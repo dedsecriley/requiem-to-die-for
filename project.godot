@@ -19,6 +19,10 @@ config/description="1976 Puerto Solís — Cinematic Open-World Narrative Game"
 run/main_scene="res://scenes/main/main.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
+[audio]
+
+buses/default_bus_layout="uid://dkvtmri1tlnp8"
+
 [autoload]
 
 GameState="*res://scripts/autoload/game_state.gd"

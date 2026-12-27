@@ -1,7 +1,7 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://dgtryxyuk45lf"]
 
-[ext_resource type="Script" path="res://scripts/main/main.gd" id="1_main"]
-[ext_resource type="Script" path="res://scripts/ui/hud_controller.gd" id="2_hud"]
+[ext_resource type="Script" uid="uid://cbelphxygacm8" path="res://scripts/main/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://cw1a5wb6877ri" path="res://scripts/ui/hud_controller.gd" id="2_hud"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.24, 0.54, 0.84, 1)
@@ -23,24 +23,24 @@ ssao_enabled = true
 glow_enabled = true
 glow_intensity = 0.35
 
-[node name="Main" type="Node3D"]
+[node name="Main" type="Node3D" unique_id=1615189750]
 script = ExtResource("1_main")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2096090493]
 environment = SubResource("Environment_1")
 
-[node name="SunLight" type="DirectionalLight3D" parent="."]
+[node name="SunLight" type="DirectionalLight3D" parent="." unique_id=892019688]
 transform = Transform3D(0.788, -0.353, 0.504, 0, 0.819, 0.573, -0.615, -0.452, 0.645, 0, 25, 0)
 light_color = Color(1, 0.93, 0.8, 1)
 light_energy = 1.35
 shadow_enabled = true
 
-[node name="CinematicCamera" type="Camera3D" parent="."]
+[node name="CinematicCamera" type="Camera3D" parent="." unique_id=1367127548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 6)
 current = true
 fov = 45.0
 
-[node name="WorldRoot" type="Node3D" parent="."]
+[node name="WorldRoot" type="Node3D" parent="." unique_id=1227772423]
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1896340401]
 script = ExtResource("2_hud")
