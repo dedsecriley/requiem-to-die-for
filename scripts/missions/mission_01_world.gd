@@ -103,8 +103,9 @@ func begin_mission_02_gameplay() -> void:
 	_sync_workshop()
 
 
-func _sync_workshop() -> void:
+func _sync_workshop(animate := false) -> void:
 	var checkpoint := MissionManager.current_checkpoint
+	details.set_tools_open(checkpoint in ["m02_collect_parts", "m02_install_parts"], animate)
 	_truck_station.active = checkpoint in ["m02_inspect_truck", "m02_install_parts"]
 	_parts_station.active = checkpoint == "m02_collect_parts"
 	_truck_station.prompt_text = "[E] Install Spare Parts & Start 1972 Delivery Truck" if checkpoint == "m02_install_parts" else "[E] Inspect 1972 Delivery Truck"
@@ -127,11 +128,12 @@ func _on_workshop_station_interacted(station_id: String) -> void:
 				hud_ref.call("show_ambient_exchange", "Spare Parts Crate collected (belt, hose, plugs).", "Everything's here. Back to the workshop.")
 		["m02_install_parts", "truck_bay"]:
 			_truck_station.active = false
+			details.set_tools_open(false, true)
 			epilogue_requested.emit()
 			return
 		_:
 			return
-	_sync_workshop()
+	_sync_workshop(MissionManager.current_checkpoint == "m02_collect_parts")
 	checkpoint_reached.emit()
 
 

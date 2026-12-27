@@ -34,3 +34,14 @@
   stationary workshop sample. This sample excludes loading and driving.
 - The world is still loaded together. District streaming and a full driving
   performance run remain future work.
+
+## 2026-12-28 — Puerto Solís garage and street assets
+
+- Integrated four CC0 garage GLBs and six Downtown City MegaKit models.
+  Retained seven animation clips and tied the chest lid to the repair stage.
+  Aligned garage boundaries, bench and forecourt, and reused market crates.
+- Verified 63 general, 77 physics and 46 campaign checks in Godot 4.8.
+  Reviewed 1080p Vulkan captures and cinematic replay. A stationary workshop
+  sample took 1.463 seconds for 120 frames on the RTX 3060. This does not
+  measure the full drive or web build.
+- [Asset review, screenshots and missing recordings](docs/asset-review/README.md).

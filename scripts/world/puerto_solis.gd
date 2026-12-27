@@ -2,6 +2,7 @@ extends Node3D
 ## Shared Puerto Solís scenery and memory set construction.
 
 const DestructibleWallScript := preload("res://scripts/world/destructible_wall.gd")
+var details: Node3D
 var _memory_wall: Node3D = null
 var _memory_apc: Node3D = null
 
@@ -198,6 +199,9 @@ func _build_neighborhood_and_shops() -> void:
 	_add_prop(root, "res://assets/architecture/bldg_market_rosa.glb", Vector3(18.0, 0.0, 35.8), 180.0)
 	_add_static_box(root, Vector3(18.0, 1.0, 36.2), Vector3(7.0, 2.0, 1.4), _make_mat(Color(0, 0, 0, 0)), true, "concrete").visible = false
 
+	for x in [16.2, 17.05]:
+		_add_prop(root, "res://assets/props/market_crate_mangoes.glb", Vector3(x, 0.16, 32.95), -7.0)
+
 	# Reconstructed 1976 Corner Coastal Café (Café Solís — Tomás) + veranda seating
 	_add_prop(root, "res://assets/architecture/bldg_cafe_solis.glb", Vector3(31.5, 0.0, 38.0), 180.0)
 	_add_static_box(root, Vector3(31.5, 2.1, 38.0), Vector3(10.0, 4.2, 7.0), _make_mat(Color(0, 0, 0, 0)), true, "concrete").visible = false
@@ -224,36 +228,53 @@ func _build_coastal_highway_and_warsaw() -> void:
 	var mat_stone := _make_mat(Color(0.82, 0.79, 0.72), 0.9, 0.0, "stucco_wall", 0.3)
 	var mat_cinder := _make_mat(Color(0.76, 0.78, 0.76), 0.92, 0.0, "workshop_concrete", 0.28)
 	var mat_floor := _make_mat(Color(0.55, 0.57, 0.56), 0.88, 0.0, "workshop_concrete", 0.25)
-	var mat_rust := _make_mat(Color(0.54, 0.30, 0.20), 0.85)
+	var mat_apron := _make_mat(Color(0.50, 0.47, 0.39), 0.92, 0.0, "workshop_concrete", 0.19)
+	_add_static_box(root, Vector3(15, 0.022, 145), Vector3(19, 0.044, 22), mat_apron)
+	var paint := _make_mat(Color(0.81, 0.58, 0.21), 0.93)
+	for z_line in [139.7, 144.8, 150.4]:
+		_add_static_box(root, Vector3(9.0, 0.048, z_line), Vector3(4.8, 0.006, 0.085), paint, false)
 
 	# Low coastal stone guardrail & realistic palms/streetlamps along highway
 	for z in range(42, 220, 14):
 		_add_static_box(root, Vector3(-6.2, 0.55, float(z)), Vector3(0.6, 1.1, 12.0), mat_stone)
 		if z % 28 == 0:
-			_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(8.0, 0.0, float(z)), float(z))
+			if z != 140:
+				_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(8.0, 0.0, float(z)), float(z))
 			_add_prop(root, "res://assets/architecture/prop_streetlamp_1976.glb", Vector3(-5.5, 0.0, float(z)), 90.0)
 
 	# Reconstructed 1976 2-Bay Cinderblock Warsaw Motor Works Garage (open front bays facing coastal highway)
 	_add_prop(root, "res://assets/architecture/bldg_warsaw_garage.glb", Vector3(18.0, 0.0, 145.0), 90.0)
-	_add_static_box(root, Vector3(18.0, 0.06, 145.0), Vector3(13.0, 0.12, 10.0), mat_floor)
-	_add_static_box(root, Vector3(24.4, 2.6, 145.0), Vector3(0.3, 5.2, 10.0), mat_cinder).visible = false
-	_add_static_box(root, Vector3(18.0, 2.6, 140.1), Vector3(13.0, 5.2, 0.3), mat_cinder).visible = false
-	_add_static_box(root, Vector3(18.0, 2.6, 149.9), Vector3(13.0, 5.2, 0.3), mat_cinder).visible = false
+	_add_static_box(root, Vector3(17.0, 0.06, 145.0), Vector3(11.0, 0.12, 14.0), mat_floor)
+	_add_static_box(root, Vector3(22.4, 2.6, 145.0), Vector3(0.3, 5.2, 14.0), mat_cinder).visible = false
+	_add_static_box(root, Vector3(18.0, 2.6, 138.0), Vector3(9.0, 5.2, 0.3), mat_cinder).visible = false
+	_add_static_box(root, Vector3(18.0, 2.6, 152.0), Vector3(9.0, 5.2, 0.3), mat_cinder).visible = false
+
+	# Match the structural pier and equipment without closing the two approaches.
+	for footprint in [
+		[Vector3(13.65, 2.1, 145), Vector3(0.44, 4.2, 0.5)],
+		[Vector3(21.6, 0.6, 145), Vector3(0.84, 0.96, 2.4)],
+		[Vector3(16.8, 0.94, 146.8), Vector3(5.0, 1.64, 1.9)],
+	]:
+		_add_static_box(root, footprint[0], footprint[1], mat_cinder).hide()
 
 	# Workshop interior equipment: hydraulic lift, workbench + toolbox, 1972 delivery truck
 	_add_prop(root, "res://assets/props/hydraulic_lift.glb", Vector3(17.5, 0.12, 142.8), 90.0)
-	_add_prop(root, "res://assets/props/mechanic_workbench.glb", Vector3(23.0, 0.12, 145.0), -90.0)
+	_add_prop(root, "res://assets/props/mechanic_workbench.glb", Vector3(21.6, 0.12, 145.0), -90.0)
 	_add_prop(root, "res://assets/vehicles/delivery_truck_1972.glb", Vector3(16.8, 0.12, 146.8), -90.0)
-	_add_prop(root, "res://assets/props/spare_parts_crate.glb", Vector3(19.6, 0.0, 31.8), 15.0)
+	_add_prop(root, "res://assets/props/spare_parts_crate.glb", Vector3(19.6, 0.16, 31.8), 15.0)
 
 	# 3D Signboard: WARSAW MOTOR WORKS
 	var sign_lbl := Label3D.new()
 	sign_lbl.text = "WARSAW MOTOR WORKS"
-	sign_lbl.font_size = 72
+	_add_static_box(root, Vector3(13.26, 4.35, 145), Vector3(0.08, 0.73, 7.5), _make_mat(Color("254c49")), false)
+	sign_lbl.font_size = 104
 	sign_lbl.modulate = Color(0.95, 0.88, 0.72)
-	sign_lbl.position = Vector3(11.3, 4.5, 145.0)
+	sign_lbl.position = Vector3(13.2, 4.35, 145.0)
 	sign_lbl.rotation_degrees.y = -90.0
 	root.add_child(sign_lbl)
+	details = preload("res://scripts/world/solis_details.gd").new()
+	details.name = "SolisDetails"
+	root.add_child(details)
 
 
 func _build_scenic_viewpoint() -> void:

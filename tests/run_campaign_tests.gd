@@ -25,6 +25,13 @@ func _run() -> void:
 	var state := root.get_node("GameState")
 	var saves := root.get_node("SaveManager")
 	var world: Node = main._mission_scene
+	var details: Node = world.details
+	for model in ["Building_Small_1", "Building_Medium_2_001", "Prop_Planter_Single", "Prop_ManholeCover", "Prop_Drain", "Prop_Bollard", "Floor_Jack_Stands_Creeper", "Rolling_Tool_Chest", "Fuel_Pump_Dispenser", "Exterior_Lot_Props_Set"]:
+		check(details.has_node(model), "installed model " + model)
+	var clips := 0
+	for animator in details.find_children("*", "AnimationPlayer", true, false):
+		clips += animator.get_animation_list().size()
+	check(clips == 7, "seven garage animations retained")
 	var path: String = saves.get_slot_path(main.save_slot)
 	main._on_start_mission_01()
 	check(director.current_sequence_id == "m01_opening_memory", "opening memory")
@@ -53,6 +60,7 @@ func _run() -> void:
 		world.player.position = Vector3.ZERO
 		mission.set_checkpoint("stale")
 		main._on_continue_saved()
+		check((details.chest.current_animation_position > 0) == (step != "m02_inspect_truck"), "tool lid restored " + step)
 		check(mission.current_checkpoint == step, "checkpoint " + step)
 		check(world.mateo_car.position.is_equal_approx(car_position), "sedan position " + step)
 		check(world.player.global_position.is_equal_approx(expected), "position " + step)
