@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const USER_AGENT = 'RequiemToDieForGameStudio/1.0 (https://github.com/pathakanurag437-droid/requiem-to-die-for)';
+const USER_AGENT = 'RequiemToDieForGameStudio/1.0 (https://github.com/dedsecriley/requiem-to-die-for)';
 
 const TARGETS = [
   {
