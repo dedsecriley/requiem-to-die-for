@@ -5,6 +5,10 @@ extends VehicleBody3D
 
 enum CameraMode { CHASE, COCKPIT, HOOD, REAR, PASSENGER }
 
+## Godot's VehicleBody3D pushes along local +Z for positive engine_force, but this sedan's
+## model, steered wheels, headlights and cameras all treat local -Z as the front.
+const DRIVE_SIGN := -1.0
+
 signal vehicle_entered
 signal vehicle_exited
 signal camera_mode_changed(mode_name: String, is_cockpit: bool)
@@ -357,7 +361,7 @@ func _physics_process(delta: float) -> void:
 		engine_force = 0.0
 		brake = max_brake_force * 1.25 * float(surf.get("braking_mult", 1.0))
 	elif throttle > 0.05 and speed_kmh < max_speed_kmh:
-		engine_force = throttle * max_engine_force * health_engine_mult
+		engine_force = DRIVE_SIGN * throttle * max_engine_force * health_engine_mult
 		brake = 0.0
 		fuel_level = maxf(0.05, fuel_level - delta * 0.0005)
 	elif throttle < -0.05:
@@ -366,7 +370,7 @@ func _physics_process(delta: float) -> void:
 			engine_force = 0.0
 			brake = absf(throttle) * max_brake_force * float(surf.get("braking_mult", 1.0))
 		else:
-			engine_force = throttle * max_engine_force * 0.55 * health_engine_mult
+			engine_force = DRIVE_SIGN * throttle * max_engine_force * 0.55 * health_engine_mult
 			brake = 0.0
 	else:
 		engine_force = 0.0

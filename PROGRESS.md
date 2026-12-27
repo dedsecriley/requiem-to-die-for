@@ -57,3 +57,19 @@
   run on the RTX 3060 took 1.166 seconds for 120 frames at 1920×1080.
   X11 reported NO GRAB once at the gameplay transition. A focused 960×540
   repeat confirmed mouse capture and logged no errors.
+
+## 2026-12-28 — Sedan drive direction fix
+
+- Godot's `VehicleBody3D` pushes along local +Z, but the sedan model, steered
+  wheels, headlights and cameras face local -Z. W drove the car backwards
+  toward the chase camera, the gear readout showed R, and S applied more
+  drive instead of braking. `classic_vehicle.gd` now applies `DRIVE_SIGN`.
+- A headless flat-ground probe now shows W reaching 45 km/h toward the
+  modelled front in 3.6 s, gears 1→2, A turning left, and S braking from
+  43 km/h to a stop in about 1.5 s before reversing.
+- Added a physics regression test that fails on the old code. Passed 63
+  general, 80 physics and 52 campaign checks. Not yet driven on the real
+  coastal route with a display.
+- Asset audit: 139 registry entries match 139 files. The only missing
+  references are `m01_open_001.ogg` and `m01_open_002.ogg`. Piper is not
+  installed locally, so they were not generated.
