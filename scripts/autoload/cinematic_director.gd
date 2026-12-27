@@ -68,11 +68,13 @@ func play_sequence(seq_data: Dictionary) -> bool:
 	return true
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if is_playing and event.is_action_pressed("cinematic_skip"):
+		skip_sequence()
+
+
 func _process(delta: float) -> void:
 	if not is_playing:
-		return
-	if Input.is_action_just_pressed("cinematic_skip"):
-		skip_sequence()
 		return
 
 	_beat_elapsed += delta

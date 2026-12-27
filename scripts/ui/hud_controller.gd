@@ -21,6 +21,7 @@ var _skip_hint_label: Label
 var _ambient_toast_panel: PanelContainer
 var _ambient_toast_label: Label
 var _nightmare_vignette: ColorRect
+var _status_panel: PanelContainer
 var _status_box: VBoxContainer
 var _health_bar: ProgressBar
 var _stamina_bar: ProgressBar
@@ -46,7 +47,9 @@ func _ready() -> void:
 	HealthSystem.health_changed.connect(_on_health_changed)
 	HealthSystem.stamina_changed.connect(_on_stamina_changed)
 	TimeWeatherManager.time_changed.connect(_on_time_changed)
+	GameState.mode_changed.connect(_on_player_mode_changed)
 	_apply_accessibility_ui()
+	_on_player_mode_changed(GameState.player_mode)
 
 	if not AccessibilityManager.content_warnings_acknowledged:
 		_content_warning_panel.visible = true
@@ -54,6 +57,28 @@ func _ready() -> void:
 	else:
 		_content_warning_panel.visible = false
 		_main_menu_panel.visible = true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("hud_toggle") and GameState.player_mode != GameState.PlayerMode.MENU:
+		_hud_hidden = not _hud_hidden
+		if _status_panel:
+			_status_panel.visible = not _hud_hidden and _is_gameplay_mode()
+	elif event.is_action_pressed("pause_menu") and GameState.player_mode != GameState.PlayerMode.MENU:
+		_accessibility_panel.visible = not _accessibility_panel.visible
+		if _accessibility_panel.visible:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		elif not OS.has_feature("web") and _is_gameplay_mode():
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _is_gameplay_mode() -> bool:
+	return GameState.player_mode == GameState.PlayerMode.ON_FOOT or GameState.player_mode == GameState.PlayerMode.IN_VEHICLE
+
+
+func _on_player_mode_changed(_new_mode: int) -> void:
+	if _status_panel:
+		_status_panel.visible = _is_gameplay_mode() and not _hud_hidden
 
 
 func _process(delta: float) -> void:
@@ -67,18 +92,6 @@ func _process(delta: float) -> void:
 		if _toast_timer <= 0.0:
 			_ambient_toast_panel.visible = false
 
-	if Input.is_action_just_pressed("hud_toggle") and GameState.player_mode != GameState.PlayerMode.MENU:
-		_hud_hidden = not _hud_hidden
-		if _status_box:
-			_status_box.visible = not _hud_hidden
-
-	if Input.is_action_just_pressed("pause_menu") and GameState.player_mode != GameState.PlayerMode.MENU:
-		_accessibility_panel.visible = not _accessibility_panel.visible
-		if _accessibility_panel.visible:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		elif GameState.player_mode == GameState.PlayerMode.ON_FOOT or GameState.player_mode == GameState.PlayerMode.IN_VEHICLE:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
 
 func _build_ui() -> void:
 	# Nightmare atmosphere vignette (non-strobing, accessibility-scaled)
@@ -88,18 +101,24 @@ func _build_ui() -> void:
 	_nightmare_vignette.color = Color(0.03, 0.05, 0.09, 0.0)
 	add_child(_nightmare_vignette)
 
-	# Objective banner (top-right)
+	# Objective banner (top-right, padded MarginContainer so text never touches borders)
 	var obj_panel := PanelContainer.new()
 	obj_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	obj_panel.offset_left = -460
-	obj_panel.offset_top = 16
+	obj_panel.offset_left = -520
+	obj_panel.offset_top = 14
 	obj_panel.offset_right = -16
-	obj_panel.offset_bottom = 60
+	obj_panel.offset_bottom = 58
 	add_child(obj_panel)
+	var obj_margin := MarginContainer.new()
+	obj_margin.add_theme_constant_override("margin_left", 14)
+	obj_margin.add_theme_constant_override("margin_right", 14)
+	obj_margin.add_theme_constant_override("margin_top", 6)
+	obj_margin.add_theme_constant_override("margin_bottom", 6)
+	obj_panel.add_child(obj_margin)
 	_objective_label = Label.new()
 	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_objective_label.text = "Requiem to Die For — 1976 Puerto Solís"
-	obj_panel.add_child(_objective_label)
+	obj_margin.add_child(_objective_label)
 
 	# Interaction prompt (center-bottom above subtitles)
 	_prompt_label = Label.new()
@@ -153,15 +172,26 @@ func _build_ui() -> void:
 	_skip_hint_label.visible = false
 	add_child(_skip_hint_label)
 
-	# Minimal Contextual Exploration & Driving HUD (bottom-left)
+	# Minimal Contextual Exploration & Driving HUD (bottom-left, high-contrast translucent card)
+	_status_panel = PanelContainer.new()
+	_status_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_status_panel.offset_left = 16
+	_status_panel.offset_right = 248
+	_status_panel.offset_top = -104
+	_status_panel.offset_bottom = -16
+	_status_panel.visible = false
+	add_child(_status_panel)
+
+	var st_margin := MarginContainer.new()
+	st_margin.add_theme_constant_override("margin_left", 10)
+	st_margin.add_theme_constant_override("margin_right", 10)
+	st_margin.add_theme_constant_override("margin_top", 8)
+	st_margin.add_theme_constant_override("margin_bottom", 8)
+	_status_panel.add_child(st_margin)
+
 	_status_box = VBoxContainer.new()
-	_status_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_status_box.offset_left = 18
-	_status_box.offset_right = 240
-	_status_box.offset_top = -98
-	_status_box.offset_bottom = -16
-	_status_box.add_theme_constant_override("separation", 4)
-	add_child(_status_box)
+	_status_box.add_theme_constant_override("separation", 5)
+	st_margin.add_child(_status_box)
 
 	_clock_label = Label.new()
 	_clock_label.add_theme_font_size_override("font_size", 13)
@@ -492,15 +522,15 @@ func _on_objective_changed(text: String) -> void:
 func _on_cinematic_started(_seq_id: String) -> void:
 	_skip_hint_label.visible = true
 	_prompt_label.visible = false
-	if _status_box:
-		_status_box.visible = false
+	if _status_panel:
+		_status_panel.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _on_cinematic_finished(_seq_id: String, _skipped: bool) -> void:
 	_skip_hint_label.visible = false
-	if _status_box:
-		_status_box.visible = not _hud_hidden
+	if _status_panel:
+		_status_panel.visible = _is_gameplay_mode() and not _hud_hidden
 	set_nightmare_overlay(false)
 
 

@@ -102,14 +102,16 @@ func _apply_lighting_preset(preset_name: String) -> void:
 	hud.set_nightmare_overlay(preset_name == "nightmare_monsoon")
 	match preset_name:
 		"afternoon_coast":
-			sun_light.light_color = Color(1.0, 0.93, 0.8)
-			sun_light.light_energy = 1.35
+			sun_light.light_color = Color(1.0, 0.92, 0.78)
+			sun_light.light_energy = 0.96
 			sun_light.rotation_degrees = Vector3(-35.0, 38.0, 0.0)
-			env.ambient_light_color = Color(0.55, 0.68, 0.82)
-			env.ambient_light_energy = 0.55
+			env.ambient_light_color = Color(0.52, 0.64, 0.78)
+			env.ambient_light_energy = 0.36
+			env.tonemap_mode = Environment.TONE_MAPPER_ACES
+			env.tonemap_exposure = 0.86
 			env.fog_enabled = true
 			env.fog_light_color = Color(0.75, 0.85, 0.92)
-			env.fog_density = 0.0025
+			env.fog_density = 0.0022
 		"dusk_home":
 			sun_light.light_color = Color(1.0, 0.68, 0.45)
 			sun_light.light_energy = 0.85

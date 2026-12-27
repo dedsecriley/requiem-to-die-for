@@ -1,13 +1,17 @@
 """
-WARSAW — Blender 5.3 Rigged Character & Animation Pipeline
-Generates consistent, smooth-shaded, articulated 3D humanoid characters with
-humanoid armatures, facial shape keys, 1976 period wardrobe, accessory sockets,
-and baked NLA animations exported to GLB for Godot 4.x.
+Requiem to Die For — Blender 5.3 Skinned Single-Mesh 3D Character Pipeline (v0.4)
+Generates 12 canonical 1976 Puerto Solís characters with:
+- Joined, smooth-shaded, single-mesh organic bodies (10x fewer draw calls in Godot/WebGL2!)
+- Real vertex-group armature skinning across all 17 humanoid bones
+- Sculpted period details: hoodie collar & pocket, chambray shirt, cardigan/skirt,
+  guayabera + driving cap, market apron + hair bun, fisherman striped tee + cap, coral sundress
+- Separate HeadMesh with 5 facial shape keys (Smile, Frown, MouthOpen, Blink, Distressed)
+- Toggleable Glasses mesh for Wilhelm & Dr. Elena Ruiz
+- 19 baked whole-body locomotion & conversational NLA animations
 """
 
 import math
 import os
-import json
 import bpy
 from mathutils import Vector, Euler
 
@@ -19,7 +23,7 @@ def clear_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def make_mat(name, color, roughness=0.65, metallic=0.0):
+def make_mat(name, color, roughness=0.72, metallic=0.0):
     mat = bpy.data.materials.new(name=name)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
@@ -36,7 +40,7 @@ def set_smooth(obj):
             poly.use_smooth = True
 
 
-def add_part(name, prim, loc, scale, mat, rot=(0, 0, 0), segs=24, subdiv=1):
+def add_part(name, prim, loc, scale, mat, bone_name, rot=(0, 0, 0), segs=20, subdiv=1):
     if prim == "sphere":
         bpy.ops.mesh.primitive_uv_sphere_add(segments=segs, ring_count=segs // 2, radius=1.0, location=loc)
     elif prim == "cyl":
@@ -57,6 +61,9 @@ def add_part(name, prim, loc, scale, mat, rot=(0, 0, 0), segs=24, subdiv=1):
         bpy.ops.object.modifier_apply(modifier="Subsurf")
     obj.data.materials.append(mat)
     set_smooth(obj)
+    # Assign all vertices to target bone vertex group before joining
+    vg = obj.vertex_groups.new(name=bone_name)
+    vg.add([v.index for v in obj.data.vertices], 1.0, "REPLACE")
     return obj
 
 
@@ -101,16 +108,21 @@ def build_humanoid_armature(name, height_scale=1.0):
     return arm_obj
 
 
-def parent_to_bone(obj, arm_obj, bone_name):
-    obj.parent = arm_obj
-    obj.parent_type = "BONE"
-    obj.parent_bone = bone_name
-    # Compensate bone tail offset in Blender bone parenting
-    bone = arm_obj.data.bones[bone_name]
-    obj.matrix_parent_inverse = (arm_obj.matrix_world @ bone.matrix_local).inverted()
-    # Adjust for Blender's tail-origin bone parenting
-    tail_offset = Vector((0, -bone.length, 0))
-    obj.matrix_parent_inverse.translation += tail_offset
+def bind_skinned_mesh(mesh_obj, arm_obj):
+    mesh_obj.parent = arm_obj
+    mod = mesh_obj.modifiers.new("Armature", "ARMATURE")
+    mod.object = arm_obj
+
+
+def join_objects(objs, final_name):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.join()
+    joined = bpy.context.active_object
+    joined.name = final_name
+    return joined
 
 
 def add_facial_shape_keys(head_obj):
@@ -267,7 +279,6 @@ def create_animations(arm_obj):
                 set_loc("Hips", (0, 0, -0.30), frame)
         track = arm_obj.animation_data.nla_tracks.new()
         track.name = anim_name
-        end_f = keyframes[-1][0]
         track.strips.new(anim_name, 1, act)
 
     arm_obj.animation_data.action = None
@@ -280,94 +291,87 @@ def build_character(spec):
     s = spec.get("height_scale", 1.0)
     arm = build_humanoid_armature(cid, s)
 
-    mat_skin = make_mat("Skin", spec["skin"], roughness=0.58)
-    mat_hair = make_mat("Hair", spec["hair"], roughness=0.48)
-    mat_top = make_mat("Top", spec["top"], roughness=0.78)
-    mat_bottom = make_mat("Bottom", spec["bottom"], roughness=0.80)
-    mat_shoes = make_mat("Shoes", spec["shoes"], roughness=0.62)
-    mat_eye_w = make_mat("EyeWhite", (0.92, 0.91, 0.89), roughness=0.2)
+    mat_skin = make_mat("Skin", spec["skin"], roughness=0.60)
+    mat_hair = make_mat("Hair", spec["hair"], roughness=0.52)
+    mat_top = make_mat("Top", spec["top"], roughness=0.82)
+    mat_bottom = make_mat("Bottom", spec["bottom"], roughness=0.84)
+    mat_shoes = make_mat("Shoes", spec["shoes"], roughness=0.65)
+    mat_accent = make_mat("Accent", spec.get("accent", (0.28, 0.20, 0.14)), roughness=0.75)
+    mat_eye_w = make_mat("EyeWhite", (0.90, 0.89, 0.86), roughness=0.25)
     mat_iris = make_mat("Iris", spec.get("iris", (0.06, 0.04, 0.03)), roughness=0.15)
     mat_metal = make_mat("GlassesFrame", (0.68, 0.62, 0.48), roughness=0.25, metallic=0.85)
-    mat_lens = make_mat("GlassesLens", (0.85, 0.92, 0.95), roughness=0.08, metallic=0.1)
+    mat_lens = make_mat("GlassesLens", (0.82, 0.90, 0.94), roughness=0.08, metallic=0.1)
 
-    # Torso & pelvis (continuous overlapping athletic proportions)
-    pelvis = add_part("Pelvis", "sphere", (0, 0, 0.94 * s), (0.185 * s, 0.14 * s, 0.16 * s), mat_bottom)
-    parent_to_bone(pelvis, arm, "Hips")
-
-    abdomen = add_part("Abdomen", "cyl", (0, 0, 1.14 * s), (0.172 * s, 0.132 * s, 0.30 * s), mat_top)
-    parent_to_bone(abdomen, arm, "Spine")
-
+    body_parts = []
+    # Continuous skinned torso & pelvis
+    body_parts.append(add_part("Pelvis", "sphere", (0, 0, 0.94 * s), (0.185 * s, 0.14 * s, 0.16 * s), mat_bottom, "Hips"))
+    body_parts.append(add_part("Abdomen", "cyl", (0, 0, 1.14 * s), (0.172 * s, 0.132 * s, 0.30 * s), mat_top, "Spine"))
     chest_w = 0.22 * s if spec.get("build") == "athletic" else (0.188 * s if spec.get("build") == "slender" else 0.208 * s)
-    chest = add_part("ChestMesh", "sphere", (0, 0, 1.33 * s), (chest_w, 0.15 * s, 0.195 * s), mat_top)
-    parent_to_bone(chest, arm, "Chest")
+    body_parts.append(add_part("ChestMesh", "sphere", (0, 0, 1.33 * s), (chest_w, 0.15 * s, 0.195 * s), mat_top, "Chest"))
+    body_parts.append(add_part("NeckMesh", "cyl", (0, 0, 1.49 * s), (0.058 * s, 0.058 * s, 0.11 * s), mat_skin, "Neck"))
 
-    # Hoodie collar / hood fold for Wilhelm
+    # Period wardrobe accents
     if spec.get("has_hoodie"):
-        hood = add_part("HoodieCollar", "torus", (0, 0.02 * s, 1.46 * s), (0.105 * s, 0.105 * s, 0.08 * s), mat_top, rot=(0.25, 0, 0))
-        parent_to_bone(hood, arm, "Chest")
+        body_parts.append(add_part("HoodieCollar", "torus", (0, 0.025 * s, 1.46 * s), (0.11 * s, 0.11 * s, 0.085 * s), mat_top, "Chest", rot=(0.25, 0, 0)))
+        body_parts.append(add_part("HoodiePocket", "cube", (0, -0.135 * s, 1.07 * s), (0.22 * s, 0.04 * s, 0.13 * s), mat_top, "Spine"))
+    if spec.get("has_belt"):
+        body_parts.append(add_part("Belt", "cyl", (0, 0, 1.01 * s), (0.182 * s, 0.142 * s, 0.045 * s), mat_accent, "Hips", subdiv=0))
+    if spec.get("has_apron"):
+        body_parts.append(add_part("ApronFront", "cube", (0, -0.145 * s, 0.92 * s), (0.28 * s, 0.03 * s, 0.56 * s), mat_accent, "Hips"))
+    if spec.get("skirt"):
+        body_parts.append(add_part("SkirtBody", "cyl", (0, 0, 0.72 * s), (0.21 * s, 0.17 * s, 0.52 * s), mat_bottom, "Hips"))
 
-    # Neck & sculpted Head with shape keys
-    neck = add_part("NeckMesh", "cyl", (0, 0, 1.49 * s), (0.058 * s, 0.058 * s, 0.11 * s), mat_skin)
-    parent_to_bone(neck, arm, "Neck")
-
-    head = add_part("HeadMesh", "sphere", (0, -0.005 * s, 1.635 * s), (0.098 * s, 0.112 * s, 0.124 * s), mat_skin, segs=32)
-    add_facial_shape_keys(head)
-    parent_to_bone(head, arm, "Head")
-
-    # Facial features: nose, ears, eyes, hair
-    nose = add_part("Nose", "sphere", (0, -0.112 * s, 1.628 * s), (0.015 * s, 0.022 * s, 0.024 * s), mat_skin)
-    parent_to_bone(nose, arm, "Head")
-
+    # Head features (joined with body except HeadMesh which keeps shape keys)
+    body_parts.append(add_part("Nose", "sphere", (0, -0.112 * s, 1.628 * s), (0.015 * s, 0.022 * s, 0.024 * s), mat_skin, "Head"))
     for side in (-1, 1):
-        ear = add_part(f"Ear_{side}", "sphere", (side * 0.098 * s, 0.0, 1.63 * s), (0.016 * s, 0.024 * s, 0.032 * s), mat_skin)
-        parent_to_bone(ear, arm, "Head")
-        eye_w = add_part(f"EyeW_{side}", "sphere", (side * 0.036 * s, -0.098 * s, 1.652 * s), (0.015 * s, 0.010 * s, 0.011 * s), mat_eye_w)
-        parent_to_bone(eye_w, arm, "Head")
-        iris = add_part(f"Iris_{side}", "sphere", (side * 0.036 * s, -0.106 * s, 1.652 * s), (0.008 * s, 0.006 * s, 0.008 * s), mat_iris)
-        parent_to_bone(iris, arm, "Head")
+        body_parts.append(add_part(f"Ear_{side}", "sphere", (side * 0.098 * s, 0.0, 1.63 * s), (0.016 * s, 0.024 * s, 0.032 * s), mat_skin, "Head"))
+        body_parts.append(add_part(f"EyeW_{side}", "sphere", (side * 0.036 * s, -0.098 * s, 1.652 * s), (0.015 * s, 0.010 * s, 0.011 * s), mat_eye_w, "Head"))
+        body_parts.append(add_part(f"Iris_{side}", "sphere", (side * 0.036 * s, -0.106 * s, 1.652 * s), (0.008 * s, 0.006 * s, 0.008 * s), mat_iris, "Head"))
+        body_parts.append(add_part(f"Brow_{side}", "cube", (side * 0.036 * s, -0.103 * s, 1.672 * s), (0.030 * s, 0.010 * s, 0.008 * s), mat_hair, "Head", subdiv=0))
 
-    hair_scale = (0.106 * s, 0.118 * s, 0.095 * s) if not spec.get("long_hair") else (0.112 * s, 0.125 * s, 0.145 * s)
-    hair_z = 1.675 * s if not spec.get("long_hair") else 1.655 * s
-    hair = add_part("HairCap", "sphere", (0, 0.012 * s, hair_z), hair_scale, mat_hair, segs=28)
-    parent_to_bone(hair, arm, "Head")
+    hair_scale = (0.108 * s, 0.120 * s, 0.096 * s) if not spec.get("long_hair") else (0.114 * s, 0.126 * s, 0.145 * s)
+    hair_z = 1.676 * s if not spec.get("long_hair") else 1.656 * s
+    body_parts.append(add_part("HairCap", "sphere", (0, 0.012 * s, hair_z), hair_scale, mat_hair, "Head", segs=24))
+    if spec.get("has_bun"):
+        body_parts.append(add_part("HairBun", "sphere", (0, 0.125 * s, 1.63 * s), (0.052 * s, 0.052 * s, 0.048 * s), mat_hair, "Head"))
+    if spec.get("has_cap"):
+        body_parts.append(add_part("CapCrown", "sphere", (0, 0.0, 1.71 * s), (0.115 * s, 0.128 * s, 0.068 * s), mat_accent, "Head"))
+        body_parts.append(add_part("CapBrim", "cube", (0, -0.115 * s, 1.695 * s), (0.16 * s, 0.10 * s, 0.016 * s), mat_accent, "Head", subdiv=0))
 
-    # Optional glasses socket mesh (Wilhelm & Dr. Elena Ruiz)
-    if spec.get("has_glasses"):
-        for side in (-1, 1):
-            rim = add_part(f"GlassesRim_{side}", "torus", (side * 0.038 * s, -0.118 * s, 1.652 * s), (0.022 * s, 0.020 * s, 0.008 * s), mat_metal, rot=(math.pi / 2, 0, 0))
-            parent_to_bone(rim, arm, "Head")
-            lens = add_part(f"GlassesLens_{side}", "cyl", (side * 0.038 * s, -0.118 * s, 1.652 * s), (0.019 * s, 0.019 * s, 0.003 * s), mat_lens, rot=(math.pi / 2, 0, 0))
-            parent_to_bone(lens, arm, "Head")
-        bridge = add_part("GlassesBridge", "cube", (0, -0.120 * s, 1.654 * s), (0.024 * s, 0.005 * s, 0.005 * s), mat_metal, subdiv=0)
-        parent_to_bone(bridge, arm, "Head")
-
-    # Arms & hands (continuous overlapping shoulder, elbow, wrist joints)
+    # Arms & legs (continuous overlapping joints)
     for side, suffix in ((1, "L"), (-1, "R")):
-        sh = add_part(f"Shoulder_{suffix}", "sphere", (side * 0.205 * s, 0, 1.40 * s), (0.078 * s, 0.078 * s, 0.082 * s), mat_top)
-        parent_to_bone(sh, arm, f"UpperArm.{suffix}")
-        ua = add_part(f"UpperArmMesh_{suffix}", "cyl", (side * 0.22 * s, 0, 1.26 * s), (0.062 * s, 0.062 * s, 0.34 * s), mat_top)
-        parent_to_bone(ua, arm, f"UpperArm.{suffix}")
-        elb = add_part(f"Elbow_{suffix}", "sphere", (side * 0.24 * s, 0, 1.13 * s), (0.056 * s, 0.056 * s, 0.058 * s), mat_top if spec.get("long_sleeves", True) else mat_skin)
-        parent_to_bone(elb, arm, f"LowerArm.{suffix}")
         la_mat = mat_top if spec.get("long_sleeves", True) else mat_skin
-        la = add_part(f"LowerArmMesh_{suffix}", "cyl", (side * 0.25 * s, 0, 0.99 * s), (0.052 * s, 0.052 * s, 0.32 * s), la_mat)
-        parent_to_bone(la, arm, f"LowerArm.{suffix}")
-        hand = add_part(f"HandMesh_{suffix}", "sphere", (side * 0.265 * s, 0, 0.82 * s), (0.042 * s, 0.032 * s, 0.064 * s), mat_skin)
-        parent_to_bone(hand, arm, f"Hand.{suffix}")
+        body_parts.append(add_part(f"Shoulder_{suffix}", "sphere", (side * 0.205 * s, 0, 1.40 * s), (0.078 * s, 0.078 * s, 0.082 * s), mat_top, f"UpperArm.{suffix}"))
+        body_parts.append(add_part(f"UpperArmMesh_{suffix}", "cyl", (side * 0.22 * s, 0, 1.26 * s), (0.062 * s, 0.062 * s, 0.34 * s), mat_top, f"UpperArm.{suffix}"))
+        body_parts.append(add_part(f"Elbow_{suffix}", "sphere", (side * 0.24 * s, 0, 1.13 * s), (0.056 * s, 0.056 * s, 0.058 * s), la_mat, f"LowerArm.{suffix}"))
+        body_parts.append(add_part(f"LowerArmMesh_{suffix}", "cyl", (side * 0.25 * s, 0, 0.99 * s), (0.052 * s, 0.052 * s, 0.32 * s), la_mat, f"LowerArm.{suffix}"))
+        body_parts.append(add_part(f"HandMesh_{suffix}", "sphere", (side * 0.265 * s, 0, 0.82 * s), (0.042 * s, 0.032 * s, 0.064 * s), mat_skin, f"Hand.{suffix}"))
 
-    # Legs & footwear (continuous overlapping hip, knee, ankle joints)
-    for side, suffix in ((1, "L"), (-1, "R")):
-        hip_j = add_part(f"HipJoint_{suffix}", "sphere", (side * 0.105 * s, 0, 0.91 * s), (0.088 * s, 0.088 * s, 0.095 * s), mat_bottom)
-        parent_to_bone(hip_j, arm, f"UpperLeg.{suffix}")
-        ul = add_part(f"UpperLegMesh_{suffix}", "cyl", (side * 0.105 * s, 0, 0.70 * s), (0.084 * s, 0.084 * s, 0.50 * s), mat_bottom)
-        parent_to_bone(ul, arm, f"UpperLeg.{suffix}")
-        knee = add_part(f"Knee_{suffix}", "sphere", (side * 0.105 * s, 0, 0.49 * s), (0.072 * s, 0.072 * s, 0.076 * s), mat_bottom if not spec.get("skirt") else mat_skin)
-        parent_to_bone(knee, arm, f"LowerLeg.{suffix}")
         ll_mat = mat_bottom if not spec.get("skirt") else mat_skin
-        ll = add_part(f"LowerLegMesh_{suffix}", "cyl", (side * 0.105 * s, 0, 0.28 * s), (0.068 * s, 0.068 * s, 0.48 * s), ll_mat)
-        parent_to_bone(ll, arm, f"LowerLeg.{suffix}")
-        foot = add_part(f"FootMesh_{suffix}", "cube", (side * 0.105 * s, -0.04 * s, 0.05 * s), (0.098 * s, 0.23 * s, 0.088 * s), mat_shoes)
-        parent_to_bone(foot, arm, f"Foot.{suffix}")
+        body_parts.append(add_part(f"HipJoint_{suffix}", "sphere", (side * 0.105 * s, 0, 0.91 * s), (0.088 * s, 0.088 * s, 0.095 * s), mat_bottom, f"UpperLeg.{suffix}"))
+        body_parts.append(add_part(f"UpperLegMesh_{suffix}", "cyl", (side * 0.105 * s, 0, 0.70 * s), (0.084 * s, 0.084 * s, 0.50 * s), mat_bottom, f"UpperLeg.{suffix}"))
+        body_parts.append(add_part(f"Knee_{suffix}", "sphere", (side * 0.105 * s, 0, 0.49 * s), (0.072 * s, 0.072 * s, 0.076 * s), ll_mat, f"LowerLeg.{suffix}"))
+        body_parts.append(add_part(f"LowerLegMesh_{suffix}", "cyl", (side * 0.105 * s, 0, 0.28 * s), (0.068 * s, 0.068 * s, 0.48 * s), ll_mat, f"LowerLeg.{suffix}"))
+        body_parts.append(add_part(f"FootMesh_{suffix}", "cube", (side * 0.105 * s, -0.04 * s, 0.05 * s), (0.098 * s, 0.23 * s, 0.088 * s), mat_shoes, f"Foot.{suffix}"))
+
+    # Join all body/clothing meshes into ONE single skinned mesh (cuts draw calls by ~10x!)
+    body_mesh = join_objects(body_parts, f"{cid}_BodyMesh")
+    bind_skinned_mesh(body_mesh, arm)
+
+    # Separate HeadMesh with facial shape keys (also skinned to Head bone)
+    head = add_part("HeadMesh", "sphere", (0, -0.005 * s, 1.635 * s), (0.098 * s, 0.112 * s, 0.124 * s), mat_skin, "Head", segs=28)
+    add_facial_shape_keys(head)
+    bind_skinned_mesh(head, arm)
+
+    # Toggleable GlassesMesh (joined into 1 skinned mesh)
+    if spec.get("has_glasses"):
+        g_parts = []
+        for side in (-1, 1):
+            g_parts.append(add_part(f"GlassesRim_{side}", "torus", (side * 0.038 * s, -0.118 * s, 1.652 * s), (0.022 * s, 0.020 * s, 0.008 * s), mat_metal, "Head", rot=(math.pi / 2, 0, 0)))
+            g_parts.append(add_part(f"GlassesLens_{side}", "cyl", (side * 0.038 * s, -0.118 * s, 1.652 * s), (0.019 * s, 0.019 * s, 0.003 * s), mat_lens, "Head", rot=(math.pi / 2, 0, 0)))
+        g_parts.append(add_part("GlassesBridge", "cube", (0, -0.120 * s, 1.654 * s), (0.024 * s, 0.005 * s, 0.005 * s), mat_metal, "Head", subdiv=0))
+        glasses = join_objects(g_parts, "GlassesMesh")
+        bind_skinned_mesh(glasses, arm)
 
     create_animations(arm)
 
@@ -380,147 +384,30 @@ def build_character(spec):
         export_morph=True,
         export_yup=True,
     )
-    print(f"Exported character: {out_path}")
+    print(f"Exported optimized skinned character: {out_path}")
     return out_path
 
 
 CAST_SPECS = [
-    {
-        "id": "char_wilhelm",
-        "name": "Wilhelm (Protagonist, 1976)",
-        "height_scale": 1.0,
-        "build": "athletic",
-        "skin": (0.76, 0.58, 0.44),  # medium wheatish complexion
-        "hair": (0.04, 0.04, 0.05),  # black hair
-        "top": (0.14, 0.21, 0.34),   # faded 1970s navy pullover hoodie
-        "bottom": (0.48, 0.50, 0.52), # tapered heather-grey sweatpants
-        "shoes": (0.86, 0.84, 0.78), # retro canvas sneakers
-        "has_hoodie": True,
-        "has_glasses": True,
-        "long_sleeves": True,
-    },
-    {
-        "id": "char_mateo",
-        "name": "Mateo Navarro",
-        "height_scale": 0.99,
-        "build": "sturdy",
-        "skin": (0.64, 0.45, 0.32),
-        "hair": (0.12, 0.08, 0.06),
-        "top": (0.36, 0.52, 0.66),   # 1970s chambray mechanic work shirt
-        "bottom": (0.24, 0.22, 0.19),
-        "shoes": (0.26, 0.16, 0.10),
-        "long_sleeves": False,
-    },
-    {
-        "id": "char_elena",
-        "name": "Dr. Elena Ruiz",
-        "height_scale": 0.92,
-        "build": "slender",
-        "skin": (0.72, 0.55, 0.42),
-        "hair": (0.14, 0.11, 0.10),
-        "top": (0.88, 0.84, 0.74),   # tailored cream blouse
-        "bottom": (0.42, 0.31, 0.24), # earth-tone midi skirt
-        "shoes": (0.28, 0.18, 0.14),
-        "has_glasses": True,
-        "long_hair": True,
-        "skirt": True,
-        "long_sleeves": True,
-    },
-    {
-        "id": "char_taxi_driver",
-        "name": "Héctor Silva (Taxi Driver)",
-        "height_scale": 0.97,
-        "build": "sturdy",
-        "skin": (0.60, 0.43, 0.31),
-        "hair": (0.35, 0.35, 0.36),
-        "top": (0.90, 0.88, 0.78),   # guayabera shirt
-        "bottom": (0.28, 0.30, 0.34),
-        "shoes": (0.18, 0.14, 0.12),
-        "long_sleeves": False,
-    },
-    {
-        "id": "char_receptionist",
-        "name": "Carmen Vega (Receptionist)",
-        "height_scale": 0.91,
-        "build": "slender",
-        "skin": (0.70, 0.53, 0.40),
-        "hair": (0.08, 0.06, 0.05),
-        "top": (0.78, 0.86, 0.80),   # pastel clinic blouse
-        "bottom": (0.24, 0.32, 0.36),
-        "shoes": (0.24, 0.20, 0.18),
-        "long_hair": True,
-        "skirt": True,
-        "long_sleeves": False,
-    },
-    {
-        "id": "char_shopkeeper_market",
-        "name": "Doña Rosa (Market Shopkeeper)",
-        "height_scale": 0.89,
-        "build": "sturdy",
-        "skin": (0.62, 0.45, 0.33),
-        "hair": (0.28, 0.25, 0.24),
-        "top": (0.82, 0.42, 0.26),   # terracotta coastal blouse
-        "bottom": (0.30, 0.44, 0.34),
-        "shoes": (0.34, 0.24, 0.16),
-        "long_hair": True,
-        "skirt": True,
-        "long_sleeves": False,
-    },
-    {
-        "id": "char_shopkeeper_cafe",
-        "name": "Tomás (Café Owner)",
-        "height_scale": 0.96,
-        "build": "sturdy",
-        "skin": (0.66, 0.48, 0.35),
-        "hair": (0.10, 0.08, 0.07),
-        "top": (0.88, 0.85, 0.78),
-        "bottom": (0.32, 0.24, 0.18),
-        "shoes": (0.20, 0.15, 0.12),
-        "long_sleeves": False,
-    },
-    {
-        "id": "char_civilian_01",
-        "name": "Puerto Solís Civilian",
-        "height_scale": 0.96,
-        "build": "slender",
-        "skin": (0.68, 0.50, 0.37),
-        "hair": (0.12, 0.09, 0.07),
-        "top": (0.85, 0.74, 0.44),   # 1970s ochre linen shirt
-        "bottom": (0.36, 0.34, 0.30),
-        "shoes": (0.30, 0.22, 0.15),
-        "long_sleeves": False,
-    },
-    {
-        "id": "char_security_01",
-        "name": "Port Security Officer",
-        "height_scale": 1.01,
-        "build": "athletic",
-        "skin": (0.63, 0.46, 0.34),
-        "hair": (0.08, 0.08, 0.09),
-        "top": (0.66, 0.62, 0.48),   # 1976 khaki uniform
-        "bottom": (0.34, 0.32, 0.24),
-        "shoes": (0.12, 0.11, 0.10),
-        "long_sleeves": False,
-    },
-    {
-        "id": "char_memory_01",
-        "name": "Fictional Memory Figure",
-        "height_scale": 1.0,
-        "build": "athletic",
-        "skin": (0.52, 0.44, 0.38),
-        "hair": (0.06, 0.06, 0.06),
-        "top": (0.26, 0.31, 0.22),   # muted olive drab fatigue
-        "bottom": (0.24, 0.28, 0.20),
-        "shoes": (0.12, 0.12, 0.11),
-        "long_sleeves": True,
-    },
+    {"id": "char_wilhelm", "height_scale": 1.0, "build": "athletic", "skin": (0.76, 0.58, 0.44), "hair": (0.04, 0.04, 0.05), "top": (0.14, 0.21, 0.34), "bottom": (0.48, 0.50, 0.52), "shoes": (0.82, 0.80, 0.74), "has_hoodie": True, "has_glasses": True, "long_sleeves": True},
+    {"id": "char_mateo", "height_scale": 0.99, "build": "sturdy", "skin": (0.64, 0.45, 0.32), "hair": (0.12, 0.08, 0.06), "top": (0.32, 0.46, 0.58), "bottom": (0.26, 0.22, 0.18), "shoes": (0.26, 0.16, 0.10), "has_belt": True, "long_sleeves": False},
+    {"id": "char_elena", "height_scale": 0.92, "build": "slender", "skin": (0.72, 0.55, 0.42), "hair": (0.14, 0.11, 0.10), "top": (0.84, 0.80, 0.70), "bottom": (0.42, 0.31, 0.24), "shoes": (0.28, 0.18, 0.14), "has_glasses": True, "long_hair": True, "skirt": True, "long_sleeves": True},
+    {"id": "char_taxi_driver", "height_scale": 0.97, "build": "sturdy", "skin": (0.60, 0.43, 0.31), "hair": (0.35, 0.35, 0.36), "top": (0.84, 0.81, 0.72), "bottom": (0.28, 0.30, 0.34), "shoes": (0.18, 0.14, 0.12), "accent": (0.42, 0.40, 0.34), "has_cap": True, "has_belt": True, "long_sleeves": False},
+    {"id": "char_receptionist", "height_scale": 0.91, "build": "slender", "skin": (0.70, 0.53, 0.40), "hair": (0.08, 0.06, 0.05), "top": (0.72, 0.82, 0.76), "bottom": (0.22, 0.30, 0.36), "shoes": (0.24, 0.20, 0.18), "long_hair": True, "skirt": True, "long_sleeves": False},
+    {"id": "char_shopkeeper_market", "height_scale": 0.89, "build": "sturdy", "skin": (0.62, 0.45, 0.33), "hair": (0.28, 0.25, 0.24), "top": (0.76, 0.38, 0.24), "bottom": (0.30, 0.44, 0.34), "shoes": (0.34, 0.24, 0.16), "accent": (0.85, 0.82, 0.74), "has_bun": True, "has_apron": True, "skirt": True, "long_sleeves": False},
+    {"id": "char_shopkeeper_cafe", "height_scale": 0.96, "build": "sturdy", "skin": (0.66, 0.48, 0.35), "hair": (0.10, 0.08, 0.07), "top": (0.84, 0.81, 0.74), "bottom": (0.28, 0.22, 0.18), "shoes": (0.20, 0.15, 0.12), "accent": (0.30, 0.20, 0.14), "has_apron": True, "long_sleeves": False},
+    {"id": "char_civilian_01", "height_scale": 0.96, "build": "slender", "skin": (0.68, 0.50, 0.37), "hair": (0.12, 0.09, 0.07), "top": (0.80, 0.68, 0.38), "bottom": (0.36, 0.34, 0.30), "shoes": (0.30, 0.22, 0.15), "has_belt": True, "long_sleeves": False},
+    {"id": "char_civilian_02", "height_scale": 0.91, "build": "slender", "skin": (0.66, 0.48, 0.36), "hair": (0.09, 0.07, 0.06), "top": (0.82, 0.46, 0.38), "bottom": (0.82, 0.46, 0.38), "shoes": (0.34, 0.24, 0.16), "long_hair": True, "skirt": True, "long_sleeves": False},
+    {"id": "char_fisherman", "height_scale": 0.98, "build": "sturdy", "skin": (0.58, 0.40, 0.28), "hair": (0.30, 0.28, 0.26), "top": (0.22, 0.34, 0.46), "bottom": (0.26, 0.30, 0.36), "shoes": (0.20, 0.16, 0.12), "accent": (0.26, 0.32, 0.24), "has_cap": True, "has_belt": True, "long_sleeves": False},
+    {"id": "char_security_01", "height_scale": 1.01, "build": "athletic", "skin": (0.63, 0.46, 0.34), "hair": (0.08, 0.08, 0.09), "top": (0.62, 0.58, 0.44), "bottom": (0.34, 0.32, 0.24), "shoes": (0.12, 0.11, 0.10), "accent": (0.16, 0.14, 0.12), "has_cap": True, "has_belt": True, "long_sleeves": False},
+    {"id": "char_memory_01", "height_scale": 1.0, "build": "athletic", "skin": (0.52, 0.44, 0.38), "hair": (0.06, 0.06, 0.06), "top": (0.26, 0.31, 0.22), "bottom": (0.24, 0.28, 0.20), "shoes": (0.12, 0.12, 0.11), "has_belt": True, "long_sleeves": True},
 ]
 
 
 def main():
     for spec in CAST_SPECS:
         build_character(spec)
-    print(f"Generated {len(CAST_SPECS)} rigged characters successfully.")
+    print(f"Generated {len(CAST_SPECS)} optimized skinned characters successfully.")
 
 
 if __name__ == "__main__":

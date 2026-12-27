@@ -14,15 +14,25 @@ func _ready() -> void:
 	_panel.visible = false
 	add_child(_panel)
 
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_right", 14)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 8)
+	_panel.add_child(margin)
+
 	_label = Label.new()
 	_label.add_theme_font_size_override("font_size", 12)
-	_panel.add_child(_label)
+	margin.add_child(_label)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_diagnostics"):
+		enabled = not enabled
+		_panel.visible = enabled
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed("toggle_diagnostics"):
-		enabled = not enabled
-		_panel.visible = enabled
 	if not enabled:
 		return
 
