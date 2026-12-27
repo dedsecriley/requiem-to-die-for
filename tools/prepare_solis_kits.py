@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import struct
+import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 INBOX = ROOT / "art/inbox"
@@ -59,6 +60,20 @@ def city_model(name):
     pack(doc, binary, DEST / "downtown" / (name + ".glb"))
 
 
+def road_markings():
+    # Share one atlas between both decals. Masked pixels avoid sorting with traffic glass.
+    target = DEST / "downtown"
+    for name in ("Decal_Crosswalk_Wide", "Decal_DoubleYellow_Straight"):
+        source = CITY / (name + ".gltf")
+        doc = json.loads(source.read_text())
+        for resource in doc["buffers"] + doc["images"]:
+            shutil.copyfile(CITY / resource["uri"], target / resource["uri"])
+        paint, = doc["materials"]
+        paint.update(alphaMode="MASK", alphaCutoff=0.28)
+        paint["pbrMetallicRoughness"].update(roughnessFactor=0.96, baseColorFactor=[0.83, 0.74, 0.53, 1])
+        (target / source.name).write_text(json.dumps(doc, indent=2) + "\n")
+
+
 def garage_model(source):
     raw = source.read_bytes()
     size = struct.unpack_from("<I", raw, 12)[0]
@@ -74,6 +89,7 @@ if __name__ == "__main__":
     for name in ("Building_Small_1", "Building_Medium_2_001", "Prop_Drain",
                  "Prop_ManholeCover", "Prop_Planter_Single", "Prop_Bollard"):
         city_model(name)
+    road_markings()
     for name in ("Rolling_Tool_Chest", "Floor_Jack_Stands_Creeper",
                  "Fuel_Pump_Dispenser", "Exterior_Lot_Props_Set"):
         garage_model(GARAGE / (name + ".glb"))

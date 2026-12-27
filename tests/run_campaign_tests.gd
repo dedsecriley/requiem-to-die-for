@@ -16,6 +16,23 @@ func check(condition: bool, message: String) -> void:
 		printerr("FAIL ", message)
 
 
+func check_landscape(coast: Node3D) -> void:
+	var markings: MultiMesh = coast.get_node("HighwayPaint").multimesh
+	check(markings.instance_count == 30, "highway centerline length")
+	var end_z: float = coast.PAINT_START + markings.instance_count * markings.mesh.get_aabb().size.x
+	check(end_z > 210 and end_z < 216, "paint ends before scenic overlook")
+	var trees: MultiMesh = coast.get_node("Windbreaks").multimesh
+	check(trees.mesh.get_surface_count() == 3, "foliage surfaces grouped by material")
+	var clear := true
+	# The headless dummy renderer returns identity transforms for MultiMesh reads.
+	check(coast.grove_origins.size() == trees.instance_count and trees.instance_count > 0, "tree placement count")
+	for pos in coast.grove_origins:
+		if absf(pos.x) < 9 or (pos.z >= 134 and pos.z <= 156 and pos.x < 28):
+			clear = false
+	check(clear, "groves leave the driving lanes and workshop apron clear")
+	check(coast.find_children("*", "CollisionObject3D", true, false).is_empty(), "scenery adds no road obstacles")
+
+
 func _run() -> void:
 	var main: Node = load("res://scenes/main/main.tscn").instantiate()
 	main.save_slot = "campaign_test_" + str(OS.get_process_id())
@@ -26,6 +43,7 @@ func _run() -> void:
 	var saves := root.get_node("SaveManager")
 	var world: Node = main._mission_scene
 	var details: Node = world.details
+	check_landscape(details.get_node("Coast"))
 	for model in ["Building_Small_1", "Building_Medium_2_001", "Prop_Planter_Single", "Prop_ManholeCover", "Prop_Drain", "Prop_Bollard", "Floor_Jack_Stands_Creeper", "Rolling_Tool_Chest", "Fuel_Pump_Dispenser", "Exterior_Lot_Props_Set"]:
 		check(details.has_node(model), "installed model " + model)
 	var clips := 0

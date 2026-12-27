@@ -46,7 +46,8 @@ const assets = files.map((abs) => {
   if (rel.startsWith('assets/kits/')) {
     const city = rel.startsWith('assets/kits/downtown/');
     return {
-      id: path.basename(rel, ext), path: rel, type: '3d_model_glb',
+      id: path.basename(rel, ext) + (ext === '.bin' ? '_buffer' : ''), path: rel,
+      type: {'.glb': '3d_model_glb', '.gltf': '3d_model_gltf', '.bin': 'gltf_buffer', '.png': 'texture_atlas'}[ext],
       source: city ? 'Downtown City MegaKit Standard' : 'Auto Garage & Gas Station Kit Sampler',
       author: city ? 'Quaternius' : 'Uncredited in supplied sampler',
       license: 'CC0 1.0 Universal', status: 'integrated', bytes,
@@ -146,7 +147,7 @@ Every external, procedural, and generated asset in this repository is tracked in
 
 ## Puerto Solís environment kits
 
-- **Downtown City MegaKit Standard** by Quaternius. The supplied License_Standard.txt dedicates the models to [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Six glTF meshes use replacement materials in assets/kits/downtown.
+- **Downtown City MegaKit Standard** by Quaternius. The supplied License_Standard.txt dedicates the models to [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Six models use replacement materials. Two road markings share the original decal atlas in assets/kits/downtown.
 - **Auto Garage & Gas Station Kit Sampler**. The supplied LICENSE.txt specifies [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Four recolored models in assets/kits/garage retain the original animations. The game adds a period meter.
 
 ## Third-Party Open-Source / CC0 Assets

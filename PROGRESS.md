@@ -45,3 +45,15 @@
   sample took 1.463 seconds for 120 frames on the RTX 3060. This does not
   measure the full drive or web build.
 - [Asset review, screenshots and missing recordings](docs/asset-review/README.md).
+
+## 2026-12-28 — Coastal route and inland skyline
+
+- Integrated two CC0 Downtown City road decals and their shared atlas. Added a
+  market crossing and 180 m of double yellow line ending before the overlook.
+  Reused the foliage cluster in batches, with procedural grasses and distant
+  hills. The added scenery does not affect driving collision.
+- Passed 63 general, 77 physics and 52 campaign checks. Inspected the
+  [route captures](docs/asset-review/coastal-route.jpg). A stationary workshop
+  run on the RTX 3060 took 1.166 seconds for 120 frames at 1920×1080.
+  X11 reported NO GRAB once at the gameplay transition. A focused 960×540
+  repeat confirmed mouse capture and logged no errors.

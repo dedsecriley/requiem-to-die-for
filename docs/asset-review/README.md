@@ -2,6 +2,8 @@
 
 ![Godot captures of the tool chest, fuel pump, service lot, avenue, market and skyline](solis-kits.jpg)
 
+![Crosswalk, coastal road, workshop approach and vegetation](coastal-route.jpg)
+
 ## Missing references
 
 The dialogue files reference 46 recordings. There are 44 OGG files. The two
@@ -25,7 +27,7 @@ These suggestions address visible gaps. None is required to launch the game.
 
 | Priority | Suggested pack | Where it helps |
 | --- | --- | --- |
-| 1 | Coastal shrubs, broadleaf trees, low grasses, rocks and sloped terrain | Break up the bare sand and horizon behind the garage and avenue. Palms are already present. |
+| 1 | Caribbean broadleaf trees, irregular limestone rocks and detailed sea grape foliage | Improve close views of the current low-detail roadside planting. The distant hills are scenery. |
 | 2 | Puerto Rican or Caribbean 1950s–1970s stucco houses, shutters, iron balconies, awnings, utility poles and wires | Fill the spaces between the clinic, market and taller brick buildings. |
 | 3 | Period service canopy, painted price board, hose reel, steel air compressor, belts, hand tools and engine hoist | Dress the empty bay and back wall. The lift, bench, chest, jack and fuel dispenser already exist. |
 | 4 | Pre-1977 pickup, station wagon, compact car and delivery van with separate wheels | Add parked street variety alongside the existing sedan, taxi and truck. |
@@ -42,10 +44,14 @@ each pack. Avoid digital displays, recent branding and modern vehicles.
   truck inspection and restores with the checkpoint. The jack, nozzles and
   dumpster are scenery. The pump has a static register and does not sell fuel.
 - The Quaternius Standard pack has 153 Godot glTF entries. All external files
-  referenced by those entries were present. Two buildings and four street props
+  referenced by those entries were present. Two buildings, four street props and two road markings
   are in use. The buildings use tinted opaque windows, simple exterior
-  collisions and no playable interiors. The other 147 entries are available
+  collisions and no playable interiors. The other 145 entries are available
   locally, including street sections, road paint, doors, roofs and trim.
+- The coastal route reuses the existing foliage cluster with a shared mesh and
+  deterministic placements. Grass, shrubs and hills are generated in Godot.
+  The highway paint stops before the overlook. The crossing sits on the market
+  side of the intersection. These visual additions have no gameplay collision.
 - The market now uses the existing mango crates. The older alternative palm
   and streetlight were left unused to keep the existing silhouettes consistent.
 

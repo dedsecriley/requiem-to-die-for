@@ -7,6 +7,9 @@ var chest: AnimationPlayer
 
 
 func _ready() -> void:
+	var landscape := preload("res://scripts/world/coastal_landscape.gd").new()
+	landscape.name = "Coast"
+	add_child(landscape)
 	_build_street()
 	_build_workshop()
 
