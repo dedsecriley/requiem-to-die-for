@@ -2,5 +2,253 @@
   "schema_version": "1.0.0",
   "project": "WARSAW",
   "last_updated": "2026-12-27",
-  "assets": []
+  "voice_status": {
+    "implemented": false,
+    "reason": "No local neural TTS engine detected in environment; subtitles and facial lip-sync hooks are active and no voice generation was fabricated."
+  },
+  "assets": [
+    {
+      "id": "coastal_waves",
+      "path": "assets/audio/ambience/coastal_waves.wav",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 882044
+    },
+    {
+      "id": "interior_quiet",
+      "path": "assets/audio/ambience/interior_quiet.wav",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 882044
+    },
+    {
+      "id": "monsoon_rain",
+      "path": "assets/audio/ambience/monsoon_rain.wav",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 882044
+    },
+    {
+      "id": "nightmare_pad_soft",
+      "path": "assets/audio/music/nightmare_pad_soft.wav",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 1058444
+    },
+    {
+      "id": "puerto_solis_radio_1976",
+      "path": "assets/audio/music/puerto_solis_radio_1976.wav",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 684476
+    },
+    {
+      "id": "warsaw_main_theme",
+      "path": "assets/audio/music/warsaw_main_theme.wav",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 910268
+    },
+    {
+      "id": "warsaw_soft_piano",
+      "path": "assets/audio/music/warsaw_soft_piano.wav",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 1411244
+    },
+    {
+      "id": "char_civilian_01",
+      "path": "assets/characters/char_civilian_01.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 470648
+    },
+    {
+      "id": "char_elena",
+      "path": "assets/characters/char_elena.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 543792
+    },
+    {
+      "id": "char_mateo",
+      "path": "assets/characters/char_mateo.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 470868
+    },
+    {
+      "id": "char_memory_01",
+      "path": "assets/characters/char_memory_01.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 473124
+    },
+    {
+      "id": "char_receptionist",
+      "path": "assets/characters/char_receptionist.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 473548
+    },
+    {
+      "id": "char_security_01",
+      "path": "assets/characters/char_security_01.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 476992
+    },
+    {
+      "id": "char_shopkeeper_cafe",
+      "path": "assets/characters/char_shopkeeper_cafe.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 470672
+    },
+    {
+      "id": "char_shopkeeper_market",
+      "path": "assets/characters/char_shopkeeper_market.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 472572
+    },
+    {
+      "id": "char_taxi_driver",
+      "path": "assets/characters/char_taxi_driver.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 474076
+    },
+    {
+      "id": "char_wilhelm",
+      "path": "assets/characters/char_wilhelm.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 566556
+    },
+    {
+      "id": "bed_iron_1976",
+      "path": "assets/props/bed_iron_1976.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 5404
+    },
+    {
+      "id": "cafe_table_set",
+      "path": "assets/props/cafe_table_set.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 20412
+    },
+    {
+      "id": "market_crate_mangoes",
+      "path": "assets/props/market_crate_mangoes.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 81992
+    },
+    {
+      "id": "palm_tree",
+      "path": "assets/props/palm_tree.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 36924
+    },
+    {
+      "id": "rotary_phone",
+      "path": "assets/props/rotary_phone.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 11844
+    },
+    {
+      "id": "street_lamp_1976",
+      "path": "assets/props/street_lamp_1976.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 19056
+    },
+    {
+      "id": "therapy_armchair",
+      "path": "assets/props/therapy_armchair.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 17720
+    },
+    {
+      "id": "transistor_radio",
+      "path": "assets/props/transistor_radio.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 5332
+    },
+    {
+      "id": "hector_taxi_1974",
+      "path": "assets/vehicles/hector_taxi_1974.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 83536
+    },
+    {
+      "id": "mateo_sedan_1974",
+      "path": "assets/vehicles/mateo_sedan_1974.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (WARSAW)",
+      "status": "production_vertical_slice",
+      "bytes": 80312
+    }
+  ]
 }

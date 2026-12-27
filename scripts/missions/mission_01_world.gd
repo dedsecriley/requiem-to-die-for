@@ -1,0 +1,374 @@
+extends Node3D
+## Constructs the complete 1976 Puerto Solís vertical slice for Mission 01:
+## Coastal Terminal, Wilhelm's House, Memory Realm, Dr. Elena Ruiz's Clinic,
+## Residential Neighborhood, Market, Café, Coastal Highway, Warsaw Motor Works, and Scenic Viewpoint.
+
+const CharacterRigScript := preload("res://scripts/character/character_rig.gd")
+const PlayerControllerScript := preload("res://scripts/character/player_controller.gd")
+const CompanionAIScript := preload("res://scripts/character/companion_ai.gd")
+const AmbientNPCScript := preload("res://scripts/npc/ambient_npc.gd")
+const ClassicVehicleScript := preload("res://scripts/vehicle/classic_vehicle.gd")
+
+var player: CharacterBody3D = null
+var wilhelm_rig: Node3D = null
+var mateo_companion: Node3D = null
+var mateo_car: CharacterBody3D = null
+var hud_ref: Node = null
+var _epilogue_triggered: bool = false
+
+
+func _ready() -> void:
+	_build_terrain_and_ocean()
+	_build_coastal_terminal()
+	_build_wilhelm_house()
+	_build_memory_realm()
+	_build_therapist_clinic()
+	_build_neighborhood_and_shops()
+	_build_coastal_highway_and_warsaw()
+	_build_scenic_viewpoint()
+	_spawn_cast_and_vehicles()
+
+
+func bind_hud(hud: Node) -> void:
+	hud_ref = hud
+	if player and hud_ref and hud_ref.has_method("show_interaction_prompt"):
+		player.interaction_prompt_changed.connect(func(txt: String) -> void:
+			hud_ref.call("show_interaction_prompt", txt)
+		)
+
+
+func begin_interactive_gameplay() -> void:
+	_epilogue_triggered = false
+	if player and wilhelm_rig:
+		# Sync player position to Wilhelm's post-prologue position
+		player.global_position = Vector3(9.4, 0.05, 22.0)
+		wilhelm_rig.position = Vector3.ZERO
+		wilhelm_rig.rotation = Vector3.ZERO
+		player.visible = true
+		player.call("activate_camera")
+	if mateo_companion:
+		mateo_companion.global_position = Vector3(11.0, 0.0, 22.5)
+		mateo_companion.visible = true
+		mateo_companion.set("active_following", true)
+
+
+func activate_gameplay_camera() -> void:
+	if player:
+		player.call("activate_camera")
+
+
+func restore_world_state(world_data: Dictionary) -> void:
+	if world_data.get("checkpoint", "") == "gameplay_neighborhood":
+		begin_interactive_gameplay()
+
+
+func _process(_delta: float) -> void:
+	if MissionManager.current_phase != MissionManager.Phase.GAMEPLAY or _epilogue_triggered:
+		return
+	var active_pos := Vector3.ZERO
+	if GameState.player_mode == GameState.PlayerMode.IN_VEHICLE and mateo_car:
+		active_pos = mateo_car.global_position
+	elif player:
+		active_pos = player.global_position
+
+	# Trigger Epilogue upon reaching Scenic Viewpoint (z >= 216)
+	if active_pos.distance_to(Vector3(0.0, 0.0, 222.0)) < 14.0:
+		_epilogue_triggered = true
+		if mateo_car and mateo_car.get("is_occupied"):
+			mateo_car.call("exit_vehicle")
+		if mateo_companion:
+			mateo_companion.set("active_following", false)
+		MissionManager.set_phase(MissionManager.Phase.EPILOGUE)
+		CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_01/epilogue.json")
+
+
+func _make_mat(color: Color, roughness: float = 0.8, metallic: float = 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = roughness
+	m.metallic = metallic
+	return m
+
+
+func _add_static_box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Material, with_collision: bool = true) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = pos
+	parent.add_child(mi)
+	if with_collision:
+		var sb := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = sz
+		cs.shape = shape
+		sb.add_child(cs)
+		mi.add_child(sb)
+	return mi
+
+
+func _add_prop(parent: Node3D, glb_path: String, pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> void:
+	if not ResourceLoader.exists(glb_path):
+		return
+	var packed: PackedScene = load(glb_path)
+	if not packed:
+		return
+	var inst: Node3D = packed.instantiate()
+	inst.position = pos
+	inst.rotation_degrees.y = rot_y_deg
+	inst.scale = Vector3.ONE * scale_f
+	parent.add_child(inst)
+
+
+func _build_terrain_and_ocean() -> void:
+	var mat_sand := _make_mat(Color(0.76, 0.71, 0.58), 0.92)
+	var mat_asphalt := _make_mat(Color(0.24, 0.25, 0.27), 0.88)
+	var mat_ocean := _make_mat(Color(0.08, 0.44, 0.58), 0.16, 0.1)
+
+	# Main coastal ground plane
+	_add_static_box(self, Vector3(25.0, -0.5, 100.0), Vector3(170.0, 1.0, 320.0), mat_sand, true)
+	# Turquoise Caribbean/Pacific ocean along the western coastline
+	_add_static_box(self, Vector3(-130.0, -1.2, 110.0), Vector3(180.0, 0.8, 420.0), mat_ocean, false)
+	# Main Avenue & Scenic Coastal Highway asphalt
+	_add_static_box(self, Vector3(0.0, 0.02, 115.0), Vector3(11.0, 0.06, 240.0), mat_asphalt, true)
+	# Cross street (Calle de las Palmas)
+	_add_static_box(self, Vector3(22.0, 0.02, 26.0), Vector3(54.0, 0.06, 10.0), mat_asphalt, true)
+
+
+func _build_coastal_terminal() -> void:
+	var root := Node3D.new()
+	root.name = "CoastalTerminal"
+	add_child(root)
+	var mat_stucco := _make_mat(Color(0.92, 0.87, 0.76), 0.85)
+	var mat_wood := _make_mat(Color(0.45, 0.29, 0.16), 0.75)
+
+	# Slatted arrival pavilion roof & pillars
+	_add_static_box(root, Vector3(0.0, 3.6, -2.5), Vector3(14.0, 0.35, 6.0), mat_wood)
+	for x in [-6.0, -2.0, 2.0, 6.0]:
+		_add_static_box(root, Vector3(x, 1.8, -4.8), Vector3(0.45, 3.6, 0.45), mat_stucco)
+	_add_prop(root, "res://assets/props/palm_tree.glb", Vector3(-8.5, 0.0, 2.0), 25.0)
+	_add_prop(root, "res://assets/props/palm_tree.glb", Vector3(8.5, 0.0, -3.0), 140.0)
+	_add_prop(root, "res://assets/vehicles/hector_taxi_1974.glb", Vector3(4.5, 0.0, 1.0), -110.0)
+
+
+func _build_wilhelm_house() -> void:
+	var root := Node3D.new()
+	root.name = "WilhelmHouse"
+	add_child(root)
+	var mat_wall := _make_mat(Color(0.93, 0.86, 0.74), 0.85)
+	var mat_floor := _make_mat(Color(0.68, 0.46, 0.34), 0.72)
+	var mat_roof := _make_mat(Color(0.66, 0.30, 0.20), 0.82)
+	var mat_desk := _make_mat(Color(0.38, 0.24, 0.14), 0.65)
+
+	_add_static_box(root, Vector3(35.0, 0.05, 0.0), Vector3(8.5, 0.1, 7.5), mat_floor)
+	_add_static_box(root, Vector3(35.0, 1.7, -3.7), Vector3(8.5, 3.4, 0.25), mat_wall)
+	_add_static_box(root, Vector3(30.8, 1.7, 0.0), Vector3(0.25, 3.4, 7.5), mat_wall)
+	_add_static_box(root, Vector3(39.2, 1.7, 0.0), Vector3(0.25, 3.4, 7.5), mat_wall)
+	_add_static_box(root, Vector3(35.0, 3.5, 0.0), Vector3(9.2, 0.3, 8.2), mat_roof)
+
+	# 1976 Interior furnishings: iron bed, desk, rotary phone, transistor radio
+	_add_prop(root, "res://assets/props/bed_iron_1976.glb", Vector3(36.2, 0.1, -0.4), 90.0)
+	_add_static_box(root, Vector3(33.2, 0.45, -2.5), Vector3(1.5, 0.8, 0.75), mat_desk)
+	_add_prop(root, "res://assets/props/rotary_phone.glb", Vector3(32.8, 0.85, -2.5), 15.0)
+	_add_prop(root, "res://assets/props/transistor_radio.glb", Vector3(33.6, 0.85, -2.5), -10.0)
+
+
+func _build_memory_realm() -> void:
+	var root := Node3D.new()
+	root.name = "MemoryRealm"
+	add_child(root)
+	var mat_ground := _make_mat(Color(0.14, 0.18, 0.15), 0.95)
+	var mat_canvas := _make_mat(Color(0.22, 0.26, 0.20), 0.9)
+	_add_static_box(root, Vector3(35.0, 0.0, -45.0), Vector3(24.0, 0.1, 24.0), mat_ground)
+	_add_static_box(root, Vector3(38.0, 1.4, -49.5), Vector3(4.2, 2.8, 3.2), mat_canvas)
+
+
+func _build_therapist_clinic() -> void:
+	var root := Node3D.new()
+	root.name = "TherapistClinic"
+	add_child(root)
+	var mat_wall := _make_mat(Color(0.88, 0.85, 0.78), 0.8)
+	var mat_wood := _make_mat(Color(0.46, 0.32, 0.20), 0.65)
+	_add_static_box(root, Vector3(70.0, 0.05, 0.0), Vector3(9.0, 0.1, 8.0), mat_wood)
+	_add_static_box(root, Vector3(70.0, 1.7, -4.0), Vector3(9.0, 3.4, 0.25), mat_wall)
+	_add_static_box(root, Vector3(65.5, 1.7, 0.0), Vector3(0.25, 3.4, 8.0), mat_wall)
+	_add_static_box(root, Vector3(74.5, 1.7, 0.0), Vector3(0.25, 3.4, 8.0), mat_wall)
+	_add_static_box(root, Vector3(70.0, 3.5, 0.0), Vector3(9.4, 0.25, 8.4), mat_wall)
+
+	_add_prop(root, "res://assets/props/therapy_armchair.glb", Vector3(69.0, 0.1, 0.6), -135.0)
+	_add_prop(root, "res://assets/props/therapy_armchair.glb", Vector3(71.4, 0.1, -0.6), 45.0)
+
+
+func _build_neighborhood_and_shops() -> void:
+	var root := Node3D.new()
+	root.name = "Neighborhood"
+	add_child(root)
+	var mat_pastel_peach := _make_mat(Color(0.92, 0.76, 0.62), 0.84)
+	var mat_pastel_mint := _make_mat(Color(0.72, 0.84, 0.78), 0.84)
+	var mat_pastel_ochre := _make_mat(Color(0.90, 0.82, 0.56), 0.84)
+	var mat_awning := _make_mat(Color(0.76, 0.26, 0.20), 0.85)
+
+	# Neighborhood Market (Doña Rosa)
+	_add_static_box(root, Vector3(18.0, 2.2, 36.0), Vector3(9.0, 4.4, 7.0), mat_pastel_ochre)
+	_add_static_box(root, Vector3(18.0, 3.0, 31.5), Vector3(8.5, 0.18, 2.4), mat_awning, false)
+	_add_prop(root, "res://assets/props/market_crate_mangoes.glb", Vector3(16.0, 0.0, 31.8), 10.0)
+	_add_prop(root, "res://assets/props/market_crate_mangoes.glb", Vector3(17.5, 0.0, 31.8), -8.0)
+
+	# Corner Café (Tomás)
+	_add_static_box(root, Vector3(31.0, 2.2, 36.0), Vector3(9.0, 4.4, 7.0), mat_pastel_mint)
+	_add_prop(root, "res://assets/props/cafe_table_set.glb", Vector3(29.0, 0.0, 31.4), 0.0)
+	_add_prop(root, "res://assets/props/cafe_table_set.glb", Vector3(32.5, 0.0, 31.4), 35.0)
+
+	# Residential pastel bungalows
+	_add_static_box(root, Vector3(16.0, 2.0, 15.0), Vector3(8.5, 4.0, 7.0), mat_pastel_peach)
+	_add_static_box(root, Vector3(30.0, 2.0, 15.0), Vector3(8.5, 4.0, 7.0), mat_pastel_ochre)
+
+	# Palms & 1976 street lamps along Calle de las Palmas
+	for px in [8.0, 22.0, 36.0]:
+		_add_prop(root, "res://assets/props/palm_tree.glb", Vector3(px, 0.0, 19.5), px * 11.0)
+		_add_prop(root, "res://assets/props/street_lamp_1976.glb", Vector3(px + 2.5, 0.0, 31.0), 180.0)
+
+
+func _build_coastal_highway_and_warsaw() -> void:
+	var root := Node3D.new()
+	root.name = "CoastalHighway"
+	add_child(root)
+	var mat_stone := _make_mat(Color(0.76, 0.73, 0.66), 0.9)
+	var mat_cinder := _make_mat(Color(0.54, 0.56, 0.55), 0.92)
+	var mat_door := _make_mat(Color(0.24, 0.36, 0.42), 0.78)
+	var mat_rust := _make_mat(Color(0.52, 0.30, 0.20), 0.85)
+
+	# Low coastal stone guardrail along west edge of highway
+	for z in range(42, 220, 14):
+		_add_static_box(root, Vector3(-6.2, 0.55, float(z)), Vector3(0.6, 1.1, 12.0), mat_stone)
+		if z % 28 == 0:
+			_add_prop(root, "res://assets/props/palm_tree.glb", Vector3(8.0, 0.0, float(z)), float(z))
+
+	# Warsaw Motor Works Exterior (foreshadowed along the coastal highway)
+	_add_static_box(root, Vector3(18.0, 2.6, 145.0), Vector3(13.0, 5.2, 10.0), mat_cinder)
+	_add_static_box(root, Vector3(11.4, 1.8, 143.0), Vector3(0.3, 3.4, 3.4), mat_door)
+	_add_static_box(root, Vector3(11.4, 1.8, 147.2), Vector3(0.3, 3.4, 3.4), mat_door)
+	_add_static_box(root, Vector3(18.0, 5.4, 145.0), Vector3(14.0, 0.35, 11.0), mat_rust)
+
+	# 3D Signboard: WARSAW MOTOR WORKS
+	var sign_lbl := Label3D.new()
+	sign_lbl.text = "WARSAW MOTOR WORKS"
+	sign_lbl.font_size = 72
+	sign_lbl.modulate = Color(0.95, 0.88, 0.72)
+	sign_lbl.position = Vector3(11.2, 4.4, 145.0)
+	sign_lbl.rotation_degrees.y = -90.0
+	root.add_child(sign_lbl)
+
+
+func _build_scenic_viewpoint() -> void:
+	var root := Node3D.new()
+	root.name = "ScenicViewpoint"
+	add_child(root)
+	var mat_stone := _make_mat(Color(0.78, 0.75, 0.68), 0.88)
+	var mat_pave := _make_mat(Color(0.58, 0.56, 0.52), 0.85)
+
+	_add_static_box(root, Vector3(0.0, 0.04, 224.0), Vector3(18.0, 0.12, 16.0), mat_pave)
+	_add_static_box(root, Vector3(0.0, 0.6, 231.5), Vector3(18.0, 1.1, 0.7), mat_stone)
+	_add_prop(root, "res://assets/props/palm_tree.glb", Vector3(-7.5, 0.0, 228.0), 40.0)
+	_add_prop(root, "res://assets/props/palm_tree.glb", Vector3(7.5, 0.0, 228.0), -60.0)
+
+
+func _spawn_cast_and_vehicles() -> void:
+	# 1. Wilhelm (PlayerController + Canonical Rig)
+	player = CharacterBody3D.new()
+	player.name = "WilhelmPlayer"
+	player.set_script(PlayerControllerScript)
+	var col := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.35
+	cap.height = 1.75
+	col.shape = cap
+	col.position = Vector3(0.0, 0.88, 0.0)
+	player.add_child(col)
+	player.position = Vector3(9.4, 0.05, 22.0)
+	add_child(player)
+
+	wilhelm_rig = Node3D.new()
+	wilhelm_rig.name = "WilhelmRig"
+	wilhelm_rig.set_script(CharacterRigScript)
+	wilhelm_rig.set("character_id", "char_wilhelm")
+	wilhelm_rig.set("model_path", "res://assets/characters/char_wilhelm.glb")
+	player.call("attach_rig", wilhelm_rig)
+
+	# 2. Mateo Navarro (Companion AI + Rig)
+	mateo_companion = Node3D.new()
+	mateo_companion.name = "MateoCompanion"
+	mateo_companion.set_script(CompanionAIScript)
+	mateo_companion.position = Vector3(11.0, 0.0, 22.5)
+	add_child(mateo_companion)
+
+	var mateo_rig := Node3D.new()
+	mateo_rig.set_script(CharacterRigScript)
+	mateo_rig.set("character_id", "char_mateo")
+	mateo_rig.set("model_path", "res://assets/characters/char_mateo.glb")
+	mateo_companion.add_child(mateo_rig)
+	mateo_companion.set("rig", mateo_rig)
+	mateo_companion.set("follow_target", player)
+
+	# 3. Mateo's 1974 Classic Coastal Sedan (parked near Market on Calle de las Palmas)
+	mateo_car = CharacterBody3D.new()
+	mateo_car.name = "MateoSedan1974"
+	mateo_car.set_script(ClassicVehicleScript)
+	var car_col := CollisionShape3D.new()
+	var car_box := BoxShape3D.new()
+	car_box.size = Vector3(1.9, 1.5, 4.6)
+	car_col.shape = car_box
+	car_col.position = Vector3(0.0, 0.78, 0.0)
+	mateo_car.add_child(car_col)
+	mateo_car.position = Vector3(4.5, 0.1, 31.5)
+	mateo_car.rotation_degrees.y = 180.0
+	add_child(mateo_car)
+	mateo_car.call("attach_model", "res://assets/vehicles/mateo_sedan_1974.glb")
+	mateo_car.set("companion_mateo", mateo_companion)
+	player.call("register_interactable", mateo_car)
+
+	# 4. Story Cast Actors (Dr. Elena Ruiz, Héctor, Carmen, Memory Figure)
+	_spawn_story_actor("char_elena", "res://assets/characters/char_elena.glb", Vector3(71.4, 0.0, -0.6), 45.0)
+	_spawn_story_actor("char_taxi_driver", "res://assets/characters/char_taxi_driver.glb", Vector3(1.8, 0.0, 0.2), -45.0)
+	_spawn_story_actor("char_receptionist", "res://assets/characters/char_receptionist.glb", Vector3(67.2, 0.0, 2.2), 0.0)
+	_spawn_story_actor("char_memory_01", "res://assets/characters/char_memory_01.glb", Vector3(36.5, 0.0, -47.0), 15.0)
+	_spawn_story_actor("char_security_01", "res://assets/characters/char_security_01.glb", Vector3(-4.5, 0.0, -1.5), 20.0)
+
+	# 5. Interactive Ambient NPCs (Doña Rosa, Tomás, Neighbor)
+	_spawn_ambient_npc("npc_dona_rosa", "Doña Rosa", "market_dona_rosa", "Talk to", "res://assets/characters/char_shopkeeper_market.glb", Vector3(18.0, 0.0, 31.0), 180.0)
+	_spawn_ambient_npc("npc_tomas", "Tomás", "cafe_tomas", "Talk to", "res://assets/characters/char_shopkeeper_cafe.glb", Vector3(31.0, 0.0, 31.0), 180.0)
+	_spawn_ambient_npc("npc_neighbor_01", "Neighbor", "civilian_greetings", "Greet", "res://assets/characters/char_civilian_01.glb", Vector3(13.0, 0.0, 20.5), 0.0)
+
+
+func _spawn_story_actor(actor_id: String, glb: String, pos: Vector3, rot_y: float) -> void:
+	var rig := Node3D.new()
+	rig.name = actor_id
+	rig.set_script(CharacterRigScript)
+	rig.set("character_id", actor_id)
+	rig.set("model_path", glb)
+	rig.position = pos
+	rig.rotation_degrees.y = rot_y
+	add_child(rig)
+
+
+func _spawn_ambient_npc(npc_id: String, dname: String, pool_id: String, verb: String, glb: String, pos: Vector3, rot_y: float) -> void:
+	var npc := Node3D.new()
+	npc.name = npc_id
+	npc.set_script(AmbientNPCScript)
+	npc.set("npc_id", npc_id)
+	npc.set("display_name", dname)
+	npc.set("ambient_pool_id", pool_id)
+	npc.set("interaction_verb", verb)
+	npc.position = pos
+	add_child(npc)
+
+	var rig := Node3D.new()
+	rig.set_script(CharacterRigScript)
+	rig.set("character_id", npc_id)
+	rig.set("model_path", glb)
+	rig.rotation_degrees.y = rot_y
+	npc.add_child(rig)
+	npc.set("rig", rig)
+	player.call("register_interactable", npc)

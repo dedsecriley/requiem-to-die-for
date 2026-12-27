@@ -1,0 +1,140 @@
+{
+  "sequence_id": "m01_epilogue",
+  "title": "Mission 01 Epilogue: The Overlook & Warsaw Motor Works",
+  "beats": [
+    {
+      "id": "epi_1_past",
+      "duration": 4.8,
+      "lighting_preset": "golden_hour_viewpoint",
+      "music_cue": "none",
+      "ambience_cue": "res://assets/audio/ambience/coastal_waves.wav",
+      "dialogue_id": "m01_epi_001",
+      "camera": { "type": "establishing", "position": [-5.5, 2.6, 220.0], "end_position": [-2.5, 1.9, 222.5], "look_at": [0.0, 1.5, 227.5], "fov": 44.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "position": [-0.9, 0.0, 227.5], "rotation_y_deg": -25.0, "animation": "Idle", "expression": "calm_polite", "visible": true },
+        { "actor_id": "char_mateo", "position": [0.9, 0.0, 227.5], "rotation_y_deg": 25.0, "animation": "Converse", "expression": "smile_gentle", "visible": true }
+      ]
+    },
+    {
+      "id": "epi_2_bikes",
+      "duration": 4.4,
+      "dialogue_id": "m01_epi_002",
+      "camera": { "type": "ots", "position": [1.8, 1.65, 226.2], "look_at": [-0.9, 1.58, 227.5], "fov": 42.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Converse", "expression": "smile_genuine" }
+      ]
+    },
+    {
+      "id": "epi_3_holding_up",
+      "duration": 5.2,
+      "dialogue_id": "m01_epi_003",
+      "camera": { "type": "ots", "position": [-1.8, 1.65, 226.2], "look_at": [0.9, 1.58, 227.5], "fov": 42.0 },
+      "actors": [
+        { "actor_id": "char_mateo", "animation": "Converse", "expression": "attentive_warm" }
+      ]
+    },
+    {
+      "id": "epi_4_future",
+      "duration": 6.2,
+      "music_cue": "res://assets/audio/music/warsaw_main_theme.wav",
+      "dialogue_id": "m01_epi_004",
+      "camera": { "type": "closeup", "position": [0.4, 1.68, 226.0], "look_at": [-0.9, 1.60, 227.5], "fov": 38.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Idle", "expression": "determined_calm" }
+      ]
+    },
+    {
+      "id": "epi_5_proposal",
+      "duration": 7.0,
+      "dialogue_id": "m01_epi_005",
+      "camera": { "type": "medium", "position": [-1.6, 1.7, 225.2], "look_at": [0.9, 1.55, 227.5], "fov": 44.0 },
+      "actors": [
+        { "actor_id": "char_mateo", "animation": "Converse", "expression": "smile_warm" }
+      ]
+    },
+    {
+      "id": "epi_6_clarify",
+      "duration": 3.5,
+      "dialogue_id": "m01_epi_006",
+      "camera": { "type": "ots", "position": [1.8, 1.65, 226.2], "look_at": [-0.9, 1.58, 227.5], "fov": 42.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Idle", "expression": "thoughtful" }
+      ]
+    },
+    {
+      "id": "epi_7_partners",
+      "duration": 6.0,
+      "dialogue_id": "m01_epi_007",
+      "camera": { "type": "ots", "position": [-1.8, 1.65, 226.2], "look_at": [0.9, 1.58, 227.5], "fov": 42.0 },
+      "actors": [
+        { "actor_id": "char_mateo", "animation": "Converse", "expression": "smile_warm" }
+      ]
+    },
+    {
+      "id": "epi_8_humorous",
+      "duration": 4.4,
+      "dialogue_id": "m01_epi_008",
+      "camera": { "type": "closeup", "position": [0.4, 1.68, 226.0], "look_at": [-0.9, 1.60, 227.5], "fov": 38.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Converse", "expression": "slight_wry_smile" }
+      ]
+    },
+    {
+      "id": "epi_9_limeade",
+      "duration": 5.0,
+      "dialogue_id": "m01_epi_009",
+      "camera": { "type": "medium", "position": [0.0, 1.75, 224.2], "look_at": [0.0, 1.5, 227.5], "fov": 46.0 },
+      "actors": [
+        { "actor_id": "char_mateo", "animation": "Converse", "expression": "grin_warm" }
+      ]
+    },
+    {
+      "id": "epi_10_agreement",
+      "duration": 3.8,
+      "dialogue_id": "m01_epi_010",
+      "camera": { "type": "closeup", "position": [0.4, 1.68, 226.0], "look_at": [-0.9, 1.60, 227.5], "fov": 38.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Idle", "expression": "smile_genuine" }
+      ]
+    },
+    {
+      "id": "epi_11_warsaw_foreshadow",
+      "duration": 5.8,
+      "dialogue_id": "m01_epi_011",
+      "camera": { "type": "tracking", "position": [2.2, 2.2, 224.5], "end_position": [6.5, 3.2, 218.0], "look_at": [18.0, 1.5, 145.0], "fov": 40.0 },
+      "actors": [
+        { "actor_id": "char_mateo", "animation": "Converse", "expression": "smile_gentle" }
+      ]
+    },
+    {
+      "id": "epi_12_stubborn_ring",
+      "duration": 4.2,
+      "dialogue_id": "m01_epi_012",
+      "camera": { "type": "closeup", "position": [0.4, 1.68, 226.0], "look_at": [-0.9, 1.60, 227.5], "fov": 38.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Idle", "expression": "smile_gentle" }
+      ]
+    },
+    {
+      "id": "epi_13_sunset_handoff",
+      "duration": 5.5,
+      "dialogue_id": "m01_epi_013",
+      "camera": { "type": "establishing", "position": [0.0, 2.4, 222.0], "end_position": [0.0, 4.8, 216.0], "look_at": [0.0, 1.6, 232.0], "fov": 50.0 },
+      "actors": [
+        { "actor_id": "char_mateo", "animation": "Idle", "expression": "smile_warm" },
+        { "actor_id": "char_wilhelm", "animation": "Idle", "expression": "smile_gentle" }
+      ]
+    }
+  ],
+  "end_state": {
+    "player_mode": "MENU",
+    "lighting_preset": "golden_hour_viewpoint",
+    "music_cue": "res://assets/audio/music/warsaw_main_theme.wav",
+    "ambience_cue": "res://assets/audio/ambience/coastal_waves.wav",
+    "flags": { "mission_01_completed": true, "agreed_to_visit_workshop": true },
+    "actors": [
+      { "actor_id": "char_wilhelm", "position": [-0.9, 0.0, 227.5], "rotation_y_deg": 0.0, "animation": "Idle", "visible": true },
+      { "actor_id": "char_mateo", "position": [0.9, 0.0, 227.5], "rotation_y_deg": 0.0, "animation": "Idle", "visible": true }
+    ]
+  }
+}

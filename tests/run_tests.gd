@@ -37,9 +37,11 @@ func _run_all() -> void:
 		_test_canonical_rules(game_state, dialogue)
 		_test_mission_state_machine(mission)
 		_test_cinematic_skip_and_restore(cinematic, game_state)
+		_test_mission_01_cinematic_files(cinematic)
 		_test_accessibility_settings(accessibility)
 		_test_ambient_dialogue_cooldowns(dialogue)
 		_test_save_load_roundtrip(save_mgr, game_state, mission)
+		_test_scene_instantiation()
 
 	print("WARSAW Headless Tests: %d passed, %d failed." % [_passed, _failures.size()])
 	quit(0 if _failures.is_empty() else 1)
@@ -124,3 +126,27 @@ func _test_save_load_roundtrip(save_mgr: Node, game_state: Node, mission: Node) 
 	var world_data: Dictionary = save_mgr.load_game("test_slot")
 	_assert(int(game_state.relationships["mateo"]) == expected_mateo, "Load game must restore relationship state")
 	_assert(world_data.has("player_pos"), "Load game must return world state")
+
+
+func _test_mission_01_cinematic_files(cinematic: Node) -> void:
+	_assert(cinematic.play_sequence_from_file("res://data/cinematics/mission_01/prologue.json"), "Mission 01 Prologue JSON must load and play")
+	cinematic.skip_sequence()
+	_assert(cinematic.is_playing == false, "Mission 01 Prologue must stop cleanly on skip")
+	_assert(cinematic.play_sequence_from_file("res://data/cinematics/mission_01/epilogue.json"), "Mission 01 Epilogue JSON must load and play")
+	cinematic.skip_sequence()
+	_assert(cinematic.is_playing == false, "Mission 01 Epilogue must stop cleanly on skip")
+
+
+func _test_scene_instantiation() -> void:
+	var main_packed: PackedScene = load("res://scenes/main/main.tscn")
+	_assert(main_packed != null, "main.tscn must load cleanly")
+	if main_packed:
+		var inst := main_packed.instantiate()
+		_assert(inst != null, "main.tscn must instantiate cleanly")
+		inst.free()
+	var m01_packed: PackedScene = load("res://scenes/missions/mission_01/mission_01_world.tscn")
+	_assert(m01_packed != null, "mission_01_world.tscn must load cleanly")
+	if m01_packed:
+		var world := m01_packed.instantiate()
+		_assert(world != null, "mission_01_world.tscn must instantiate cleanly")
+		world.free()

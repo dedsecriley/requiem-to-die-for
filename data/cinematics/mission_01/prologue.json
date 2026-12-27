@@ -1,0 +1,260 @@
+{
+  "sequence_id": "m01_prologue",
+  "title": "Mission 01 Prologue: Prelude Before Storm",
+  "beats": [
+    {
+      "id": "beat_1a_terminal_establishing",
+      "duration": 3.5,
+      "lighting_preset": "afternoon_coast",
+      "music_cue": "res://assets/audio/music/warsaw_main_theme.wav",
+      "ambience_cue": "res://assets/audio/ambience/coastal_waves.wav",
+      "camera": { "type": "establishing", "position": [-6.0, 3.2, 8.5], "end_position": [-3.0, 2.2, 6.0], "look_at": [0.0, 1.5, 0.0], "fov": 42.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "position": [-1.2, 0.0, 0.5], "rotation_y_deg": 25.0, "animation": "Idle", "expression": "calm_polite", "glasses": true, "visible": true },
+        { "actor_id": "char_taxi_driver", "position": [1.8, 0.0, 0.2], "rotation_y_deg": -45.0, "animation": "Wave", "expression": "smile_gentle", "visible": true }
+      ]
+    },
+    {
+      "id": "beat_1b_hector_greeting",
+      "duration": 4.2,
+      "dialogue_id": "m01_pro_001",
+      "camera": { "type": "medium", "position": [0.3, 1.65, 2.8], "look_at": [1.8, 1.55, 0.2], "fov": 48.0 },
+      "actors": [
+        { "actor_id": "char_taxi_driver", "animation": "Converse", "expression": "smile_gentle" }
+      ]
+    },
+    {
+      "id": "beat_1c_wilhelm_reply",
+      "duration": 4.2,
+      "dialogue_id": "m01_pro_002",
+      "camera": { "type": "closeup", "position": [0.2, 1.68, 2.4], "look_at": [-1.2, 1.60, 0.5], "fov": 38.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "AdjustGlasses", "expression": "calm_polite" }
+      ]
+    },
+    {
+      "id": "beat_1d_hector_taxi",
+      "duration": 4.5,
+      "dialogue_id": "m01_pro_003",
+      "camera": { "type": "medium", "position": [0.0, 1.9, 4.6], "look_at": [0.4, 1.4, 0.2], "fov": 46.0 },
+      "actors": [
+        { "actor_id": "char_taxi_driver", "animation": "Converse", "expression": "smile_warm" },
+        { "actor_id": "char_wilhelm", "animation": "Idle", "expression": "smile_gentle" }
+      ]
+    },
+    {
+      "id": "beat_2_house_arrival",
+      "duration": 4.2,
+      "lighting_preset": "dusk_home",
+      "ambience_cue": "res://assets/audio/ambience/interior_quiet.wav",
+      "dialogue_id": "m01_pro_004",
+      "camera": { "type": "tracking", "position": [33.2, 1.8, 3.2], "end_position": [34.4, 1.65, 2.0], "look_at": [35.0, 1.45, 0.0], "fov": 44.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "position": [35.0, 0.0, 0.4], "rotation_y_deg": 180.0, "animation": "Idle", "expression": "reflective", "glasses": false }
+      ]
+    },
+    {
+      "id": "beat_3a_nightmare_voice",
+      "duration": 4.5,
+      "lighting_preset": "nightmare_monsoon",
+      "music_cue": "res://assets/audio/music/nightmare_pad_soft.wav",
+      "ambience_cue": "res://assets/audio/ambience/monsoon_rain.wav",
+      "dialogue_id": "m01_pro_005",
+      "camera": { "type": "tracking", "position": [32.5, 1.9, -40.5], "end_position": [34.5, 1.7, -42.5], "look_at": [36.0, 1.5, -46.0], "fov": 40.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "position": [34.5, 0.0, -43.5], "rotation_y_deg": 180.0, "animation": "Idle", "expression": "distressed", "glasses": false },
+        { "actor_id": "char_memory_01", "position": [36.5, 0.0, -47.0], "rotation_y_deg": 15.0, "animation": "Idle", "visible": true }
+      ]
+    },
+    {
+      "id": "beat_3b_nightmare_wilhelm",
+      "duration": 3.8,
+      "dialogue_id": "m01_pro_006",
+      "camera": { "type": "closeup", "position": [34.2, 1.68, -41.8], "look_at": [34.5, 1.62, -43.5], "fov": 36.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Converse", "expression": "distressed" }
+      ]
+    },
+    {
+      "id": "beat_4_awakening",
+      "duration": 4.5,
+      "lighting_preset": "predawn_bedroom",
+      "music_cue": "none",
+      "ambience_cue": "res://assets/audio/ambience/interior_quiet.wav",
+      "dialogue_id": "m01_pro_007",
+      "camera": { "type": "closeup", "position": [34.1, 1.45, 2.0], "look_at": [35.4, 1.25, 0.2], "fov": 42.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "position": [35.4, 0.0, 0.2], "rotation_y_deg": 0.0, "animation": "Awaken", "expression": "recovery_breath", "glasses": false }
+      ]
+    },
+    {
+      "id": "beat_5_morning_adjustment",
+      "duration": 4.2,
+      "lighting_preset": "afternoon_coast",
+      "ambience_cue": "res://assets/audio/ambience/coastal_waves.wav",
+      "dialogue_id": "m01_pro_008",
+      "camera": { "type": "medium", "position": [33.4, 1.7, 2.6], "look_at": [35.0, 1.55, 0.4], "fov": 45.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "position": [35.0, 0.0, 0.4], "rotation_y_deg": -20.0, "animation": "Idle", "expression": "slight_wry_smile", "glasses": false }
+      ]
+    },
+    {
+      "id": "beat_6a_therapy_01",
+      "duration": 4.5,
+      "lighting_preset": "clinic_midday",
+      "ambience_cue": "res://assets/audio/ambience/interior_quiet.wav",
+      "dialogue_id": "m01_pro_009",
+      "camera": { "type": "ots", "position": [68.8, 1.45, 1.6], "look_at": [71.4, 1.25, -0.6], "fov": 44.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "position": [69.0, 0.0, 0.6], "rotation_y_deg": -135.0, "animation": "Sit", "expression": "thoughtful", "glasses": false },
+        { "actor_id": "char_elena", "position": [71.4, 0.0, -0.6], "rotation_y_deg": 45.0, "animation": "Sit", "expression": "smile_gentle", "visible": true }
+      ]
+    },
+    {
+      "id": "beat_6b_therapy_02",
+      "duration": 4.5,
+      "dialogue_id": "m01_pro_010",
+      "camera": { "type": "ots", "position": [71.2, 1.45, -1.6], "look_at": [69.0, 1.25, 0.6], "fov": 44.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Sit", "expression": "thoughtful" }
+      ]
+    },
+    {
+      "id": "beat_6c_therapy_03",
+      "duration": 5.5,
+      "dialogue_id": "m01_pro_011",
+      "camera": { "type": "medium", "position": [69.6, 1.4, 0.8], "look_at": [71.4, 1.25, -0.6], "fov": 42.0 },
+      "actors": [
+        { "actor_id": "char_elena", "animation": "Sit", "expression": "smile_gentle" }
+      ]
+    },
+    {
+      "id": "beat_6d_therapy_04",
+      "duration": 6.0,
+      "dialogue_id": "m01_pro_012",
+      "camera": { "type": "closeup", "position": [70.5, 1.38, -0.4], "look_at": [69.0, 1.28, 0.6], "fov": 38.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Sit", "expression": "serious_open" }
+      ]
+    },
+    {
+      "id": "beat_6e_therapy_05",
+      "duration": 6.0,
+      "music_cue": "res://assets/audio/music/warsaw_soft_piano.wav",
+      "dialogue_id": "m01_pro_013",
+      "camera": { "type": "ots", "position": [68.8, 1.45, 1.6], "look_at": [71.4, 1.25, -0.6], "fov": 42.0 },
+      "actors": [
+        { "actor_id": "char_elena", "animation": "Sit", "expression": "smile_warm" }
+      ]
+    },
+    {
+      "id": "beat_6f_therapy_06",
+      "duration": 5.5,
+      "dialogue_id": "m01_pro_014",
+      "camera": { "type": "ots", "position": [71.2, 1.45, -1.6], "look_at": [69.0, 1.25, 0.6], "fov": 42.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Sit", "expression": "determined_calm" }
+      ]
+    },
+    {
+      "id": "beat_6g_therapy_07",
+      "duration": 5.0,
+      "dialogue_id": "m01_pro_015",
+      "camera": { "type": "medium", "position": [69.6, 1.4, 0.8], "look_at": [71.4, 1.25, -0.6], "fov": 42.0 },
+      "actors": [
+        { "actor_id": "char_elena", "animation": "Sit", "expression": "smile_gentle" }
+      ]
+    },
+    {
+      "id": "beat_6h_therapy_08",
+      "duration": 4.2,
+      "dialogue_id": "m01_pro_016",
+      "camera": { "type": "closeup", "position": [70.5, 1.38, -0.4], "look_at": [69.0, 1.28, 0.6], "fov": 38.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Sit", "expression": "smile_genuine" }
+      ]
+    },
+    {
+      "id": "beat_6i_therapy_09",
+      "duration": 5.0,
+      "dialogue_id": "m01_pro_017",
+      "camera": { "type": "medium", "position": [70.2, 1.6, 2.8], "look_at": [70.2, 1.35, 0.0], "fov": 48.0 },
+      "actors": [
+        { "actor_id": "char_elena", "animation": "Idle", "expression": "smile_warm" },
+        { "actor_id": "char_wilhelm", "animation": "Idle", "expression": "calm_polite" }
+      ]
+    },
+    {
+      "id": "beat_6j_therapy_10",
+      "duration": 3.0,
+      "dialogue_id": "m01_pro_018",
+      "camera": { "type": "medium", "position": [70.2, 1.6, 2.8], "look_at": [69.2, 1.5, 0.4], "fov": 46.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Idle", "expression": "calm_polite" }
+      ]
+    },
+    {
+      "id": "beat_7a_mateo_reunion",
+      "duration": 4.2,
+      "lighting_preset": "afternoon_coast",
+      "music_cue": "res://assets/audio/music/warsaw_main_theme.wav",
+      "ambience_cue": "res://assets/audio/ambience/coastal_waves.wav",
+      "dialogue_id": "m01_pro_019",
+      "camera": { "type": "medium", "position": [8.5, 1.75, 25.5], "look_at": [11.5, 1.55, 22.0], "fov": 45.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "position": [9.0, 0.0, 22.0], "rotation_y_deg": -90.0, "animation": "Idle", "expression": "smile_genuine", "glasses": false },
+        { "actor_id": "char_mateo", "position": [11.5, 0.0, 22.0], "rotation_y_deg": 90.0, "animation": "Wave", "expression": "grin_warm", "visible": true }
+      ]
+    },
+    {
+      "id": "beat_7b_reunion_hug",
+      "duration": 4.5,
+      "dialogue_id": "m01_pro_020",
+      "camera": { "type": "medium", "position": [10.2, 1.65, 25.2], "look_at": [10.2, 1.5, 22.0], "fov": 44.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "position": [9.85, 0.0, 22.0], "rotation_y_deg": -90.0, "animation": "Hug", "expression": "smile_genuine" },
+        { "actor_id": "char_mateo", "position": [10.55, 0.0, 22.0], "rotation_y_deg": 90.0, "animation": "Hug", "expression": "smile_warm" }
+      ]
+    },
+    {
+      "id": "beat_7c_mateo_tease",
+      "duration": 5.0,
+      "dialogue_id": "m01_pro_021",
+      "camera": { "type": "ots", "position": [8.4, 1.65, 23.0], "look_at": [11.0, 1.55, 22.0], "fov": 44.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "position": [9.4, 0.0, 22.0], "animation": "Idle", "expression": "smile_gentle" },
+        { "actor_id": "char_mateo", "position": [11.0, 0.0, 22.0], "animation": "Converse", "expression": "smile_warm" }
+      ]
+    },
+    {
+      "id": "beat_7d_wilhelm_warm",
+      "duration": 4.0,
+      "dialogue_id": "m01_pro_022",
+      "camera": { "type": "ots", "position": [11.8, 1.65, 23.0], "look_at": [9.4, 1.55, 22.0], "fov": 44.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Converse", "expression": "smile_gentle" }
+      ]
+    },
+    {
+      "id": "beat_7e_gameplay_handoff",
+      "duration": 5.2,
+      "dialogue_id": "m01_pro_023",
+      "camera": { "type": "tracking", "position": [8.8, 2.0, 18.5], "end_position": [9.2, 2.2, 18.0], "look_at": [10.2, 1.5, 22.5], "fov": 52.0 },
+      "actors": [
+        { "actor_id": "char_mateo", "animation": "Converse", "expression": "smile_warm" },
+        { "actor_id": "char_wilhelm", "animation": "Idle", "expression": "smile_gentle" }
+      ]
+    }
+  ],
+  "end_state": {
+    "player_mode": "ON_FOOT",
+    "lighting_preset": "afternoon_coast",
+    "music_cue": "none",
+    "ambience_cue": "res://assets/audio/ambience/coastal_waves.wav",
+    "flags": { "prologue_completed": true },
+    "actors": [
+      { "actor_id": "char_wilhelm", "position": [9.4, 0.0, 22.0], "rotation_y_deg": 0.0, "animation": "Idle", "expression": "calm_polite", "visible": true },
+      { "actor_id": "char_mateo", "position": [11.0, 0.0, 22.5], "rotation_y_deg": 0.0, "animation": "Idle", "expression": "smile_warm", "visible": true }
+    ]
+  }
+}
