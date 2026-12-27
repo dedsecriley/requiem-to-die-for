@@ -35,8 +35,10 @@
     }
   ],
   "missions": [
-    { "id": "mission_01", "number": 1, "title": "Prelude Before Storm", "act": 1, "status": "vertical_slice_active", "requires": [], "compulsory_combat": false, "screenplay": "narrative/missions/mission_01_prelude_before_storm.md" },
-    { "id": "mission_02", "number": 2, "title": "Rust and Daylight", "act": 1, "status": "planned", "requires": ["mission_01"], "compulsory_combat": false },
+    { "id": "mission_01", "number": 1, "title": "Prelude Before Storm", "act": 1, "status": "vertical_slice_active", "requires": [], "compulsory_combat": false, "screenplay": "narrative/missions/mission_01_prelude_before_storm.md",
+      "runtime": {"opening": "opening_memory", "entry": "begin_interactive_gameplay", "checkpoint": "gameplay_neighborhood", "objective": "Walk with Mateo to his sedan by the corner market", "ending": "Speak with Mateo at the Scenic Viewpoint", "relationships": {"mateo": 10}, "flags": ["agreed_to_visit_workshop"]} },
+    { "id": "mission_02", "number": 2, "title": "Rust and Daylight", "act": 1, "status": "playable", "requires": ["mission_01"], "compulsory_combat": false,
+      "runtime": {"entry": "begin_mission_02_gameplay", "checkpoint": "m02_inspect_truck", "objective": "Inspect the stalled 1972 delivery truck inside Warsaw Motor Works [E]", "ending": "Celebrate first repair with Mateo at Warsaw Motor Works", "relationships": {"mateo": 8, "community": 6}, "contract": true} },
     { "id": "mission_03", "number": 3, "title": "Harbor Timetable", "act": 1, "status": "planned", "requires": ["mission_02"], "compulsory_combat": false },
     { "id": "mission_04", "number": 4, "title": "Quiet Hours", "act": 1, "status": "planned", "requires": ["mission_03"], "compulsory_combat": false },
     { "id": "mission_05", "number": 5, "title": "The Second Ledger", "act": 1, "status": "planned", "requires": ["mission_04"], "compulsory_combat": false },

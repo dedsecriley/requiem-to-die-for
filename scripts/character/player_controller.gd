@@ -89,6 +89,26 @@ func attach_rig(character_rig: Node3D) -> void:
 	add_child(rig)
 
 
+func face_destination(target: Vector3) -> void:
+	var direction := target - global_position
+	restore_view([atan2(-direction.x, -direction.z), -0.12, false])
+
+
+func view_state() -> Array:
+	return [_yaw, _pitch, is_first_person]
+
+
+func restore_view(view: Array) -> void:
+	_yaw = float(view[0])
+	_pitch = float(view[1])
+	is_first_person = bool(view[2])
+	camera_pivot.rotation = Vector3(_pitch, _yaw, 0)
+	if rig:
+		rig.rotation.y = _yaw
+		rig.visible = not is_first_person
+	activate_camera()
+
+
 func activate_camera() -> void:
 	if is_first_person and fp_camera:
 		fp_camera.current = true

@@ -137,3 +137,29 @@ func set_glasses_visible(vis: bool) -> void:
 	for g in _glasses_nodes:
 		if is_instance_valid(g):
 			g.visible = vis
+
+
+func capture_pose() -> Dictionary:
+	var pose := {"animation": _current_anim, "glasses": [], "expression": _facial_ctrl.get("_target_expr").duplicate()}
+	for glasses in _glasses_nodes:
+		pose.glasses.append(glasses.visible)
+	if _anim_player:
+		pose["time"] = _anim_player.current_animation_position
+		pose["speed"] = _anim_player.speed_scale
+		pose["playing"] = _anim_player.is_playing()
+	return pose
+
+
+func restore_pose(pose: Dictionary) -> void:
+	set_speaking(false)
+	_facial_ctrl.set("_target_expr", pose.expression)
+	for i in range(_glasses_nodes.size()):
+		_glasses_nodes[i].visible = pose.glasses[i]
+	if _anim_player:
+		_anim_player.stop()
+		_current_anim = ""
+		if not pose.animation.is_empty():
+			play_animation(pose.animation, 0.0, pose.speed)
+			_anim_player.seek(pose.time, true)
+			if not pose.playing:
+				_anim_player.pause()

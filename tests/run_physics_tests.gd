@@ -29,6 +29,8 @@ func _run_all() -> void:
 	_test_reconstructed_characters_and_anchors()
 
 	print("Requiem to Die For Physics Tests: %d passed, %d failed." % [_passed, _failed.size()])
+	root.get_node("AudioManager").stop_all()
+	await create_timer(0.35).timeout
 	quit(0 if _failed.is_empty() else 1)
 
 

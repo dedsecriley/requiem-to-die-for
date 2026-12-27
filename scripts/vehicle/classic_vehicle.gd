@@ -189,7 +189,8 @@ func interact(player: Node3D) -> void:
 		companion_mateo.visible = false
 	GameState.set_mode(GameState.PlayerMode.IN_VEHICLE)
 	_activate_camera_mode(camera_mode)
-	MissionManager.set_objective("Drive along the Scenic Coastal Road ([V] Cockpit/Camera, [R] Radio, [F] Exit)")
+	if MissionManager.active_mission_id == "mission_01":
+		MissionManager.set_objective("Drive along the Scenic Coastal Road ([V] Cockpit/Camera, [R] Radio, [F] Exit)")
 	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav", false, -6.0)
 	AudioManager.play_ambience("res://assets/audio/sfx/car_engine_1974.wav", -10.0)
 	vehicle_entered.emit()

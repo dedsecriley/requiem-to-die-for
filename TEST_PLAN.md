@@ -22,3 +22,12 @@ Run via `godot --headless --path . --script res://tests/run_tests.gd`:
   - Gameplay (7 beats: neighborhood exploration → companion walking → optional civilian/shop talk → reach car → enter car → coastal road drive → reach viewpoint).
   - Epilogue (6 beats: past → future → business proposal → workshop agreement → Warsaw Motor Works foreshadowing → Mission 02 handoff).
 - Inspect character proportions, facial expressions, foot contact, hand/glasses alignment, vehicle handling, camera collision, subtitles, and FPS telemetry.
+
+## Campaign regression
+
+Run `godot --headless --path . --script res://tests/run_campaign_tests.gd` after
+asset import. It uses a process-specific slot. Check the opening handoff,
+completion button, legacy workshop spawn, objective and vehicle restoration,
+natural and skipped replay, unchanged slot bytes and one-time rewards.
+For manual verification, quit and resume at each station, then drive the route
+and confirm the workshop objective stays visible while driving.

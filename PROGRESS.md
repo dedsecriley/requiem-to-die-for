@@ -20,3 +20,17 @@
 ## Remaining Issues & Next Milestone
 - **Secondary NPCs**: 5 background NPCs (`char_receptionist`, `char_shopkeeper_cafe`, `char_civilian_01`, `char_security_01`, `char_memory_01`) still use the Blender stylized rigs and can be upgraded to the MakeHuman CC0 + 4-view turnaround pipeline in the next pass.
 - **Next Milestone**: **Mission 03 — *Harbor Timetable*** + upgrading the remaining 5 secondary NPCs to MakeHuman CC0 4-view meshes.
+
+## Campaign checkpoint and replay fixes after v0.7
+
+- Moved chapter setup, objectives and rewards into the manifest. Separated
+  shared scenery construction and completion UI. Added workshop autosaves,
+  legacy checkpoint fallback, replay isolation and audio teardown.
+- Godot 4.8 headless runs passed 63 general, 77 physics and 32 campaign checks.
+  Static validation covered 46 dialogue lines. Added campaign checks to CI.
+- Reviewed local Vulkan captures of the menu, Mission 02 prologue, resumed
+  gameplay, completion and replay. Adjusted spawn facing and objective wrapping.
+  The RTX 3060 rendered 120 frames in 1.168 seconds at 1920×1080 during a
+  stationary workshop sample. This sample excludes loading and driving.
+- The world is still loaded together. District streaming and a full driving
+  performance run remain future work.

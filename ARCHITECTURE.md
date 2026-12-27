@@ -12,7 +12,7 @@
 4. `DialogueManager`: Loads `data/dialogue/**/*.json` and `data/ambient_dialogue/**/*.json`, resolves stable dialogue IDs, enforces canonical character rules, drives subtitles, voice playback, and facial/viseme signals.
 5. `CinematicDirector`: Executes data-driven JSON cinematic timelines (`data/cinematics/**/*.json`), controlling dedicated `Camera3D` rigs, actor blocking, animations, expressions, lighting transitions, music cues, skip/restore, and replay.
 6. `MissionManager`: Drives the 3-phase mission state machine (`PROLOGUE` → `GAMEPLAY` → `EPILOGUE` → `COMPLETE`), tracks objectives, checkpoints, and 16-mission campaign dependencies from `data/campaign/campaign_manifest.json`.
-7. `SaveManager`: Atomic JSON save/load under `user://saves/`, storing mission checkpoint, player/vehicle transforms, relationship states, and accessibility preferences.
+7. `SaveManager`: Atomic JSON save/load under `user://saves/`, storing mission checkpoint, player/vehicle transforms, relationship states, health, clock and weather.
 8. `Diagnostics`: Toggleable (`F3`) performance & state HUD (FPS, frame ms, active mission/phase/beat, player coords, draw calls, memory).
 
 ## Gameplay & Scene Subsystems
@@ -27,3 +27,24 @@
 - **Asset Pipeline (`tools/`)**:
   - Blender 5.3 headless Python generators & processors (`tools/blender/`) exporting normalized GLBs with skeletons, blendshapes, materials, collisions, and LODs.
   - Node.js validation scripts (`tools/validate_project.mjs`) checking dialogue IDs, canonical rules, asset registry, and licenses.
+
+## Campaign runtime and checkpoint boundaries
+
+The main scene owns transitions. Chapter select reads playable entries from
+`data/campaign/campaign_manifest.json`. Each playable chapter supplies a
+`runtime` block with its entry method, initial checkpoint, objectives, optional
+opening and rewards. Cinematics live in `data/cinematics/<mission_id>/`.
+Only chapters with runtime data appear as playable. The first completion grants
+rewards. Repeated completions still display the result panel.
+
+The shared scenery builder is `scripts/world/puerto_solis.gd`. The existing world
+scene adds cast, vehicles, interaction stations and triggers. Workshop progress
+uses the mission checkpoint as its single source of truth. The world signals
+checkpoint and epilogue requests to Main. The completion panel owns its buttons
+and passes the next playable chapter ID to the HUD.
+
+SaveManager writes a temporary sibling file before replacing the slot. Saves
+represent on-foot objective boundaries, including the player, companion, sedan,
+view, fuel, damage, weather and clock. Older checkpoint-only slots use chapter
+spawn defaults. Free-roaming physics objects and live vehicle motion are outside
+the snapshot. Cinematic previews bypass normal end-state rewards and saves.

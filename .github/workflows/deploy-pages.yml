@@ -37,6 +37,7 @@ jobs:
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --import --quit
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/run_tests.gd
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/run_physics_tests.gd
+          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/run_campaign_tests.gd
 
       - name: Export WebGL2 release build
         run: |
