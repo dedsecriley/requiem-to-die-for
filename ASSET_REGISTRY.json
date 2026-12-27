@@ -9,6 +9,69 @@
   },
   "assets": [
     {
+      "id": "bldg_cafe_solis",
+      "path": "assets/architecture/bldg_cafe_solis.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 486436
+    },
+    {
+      "id": "bldg_clinic_ruiz",
+      "path": "assets/architecture/bldg_clinic_ruiz.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 405832
+    },
+    {
+      "id": "bldg_market_rosa",
+      "path": "assets/architecture/bldg_market_rosa.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 351272
+    },
+    {
+      "id": "bldg_warsaw_garage",
+      "path": "assets/architecture/bldg_warsaw_garage.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 434104
+    },
+    {
+      "id": "prop_bench_1976",
+      "path": "assets/architecture/prop_bench_1976.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 86400
+    },
+    {
+      "id": "prop_palm_realistic",
+      "path": "assets/architecture/prop_palm_realistic.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 504140
+    },
+    {
+      "id": "prop_streetlamp_1976",
+      "path": "assets/architecture/prop_streetlamp_1976.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 87396
+    },
+    {
       "id": "coastal_waves",
       "path": "assets/audio/ambience/coastal_waves.wav",
       "type": "audio_wav",
@@ -523,7 +586,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4571924
+      "bytes": 2877488
     },
     {
       "id": "char_elena_char_elena_albedo",
@@ -550,7 +613,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4396296
+      "bytes": 2397680
     },
     {
       "id": "char_mateo_char_mateo_albedo",
@@ -604,7 +667,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4390196
+      "bytes": 2329468
     },
     {
       "id": "char_shopkeeper_market_char_shopkeeper_market_albedo",
@@ -622,7 +685,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4218152
+      "bytes": 2365756
     },
     {
       "id": "char_taxi_driver_char_taxi_driver_albedo",
@@ -640,7 +703,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4462092
+      "bytes": 2951260
     },
     {
       "id": "char_wilhelm_char_wilhelm_albedo",
@@ -1012,7 +1075,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 184588
+      "bytes": 461956
     },
     {
       "id": "mateo_sedan_1974",
@@ -1021,7 +1084,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 181368
+      "bytes": 455980
     }
   ]
 }

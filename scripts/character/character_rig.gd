@@ -1,6 +1,6 @@
 extends Node3D
-## Reusable rigged 3D character wrapper controlling AnimationPlayer, facial shape keys,
-## glasses accessory visibility, and subtle lip-sync when speaking.
+## Reusable rigged 3D character wrapper controlling AnimationPlayer, velocity-synced
+## playback speed, facial shape keys, glasses accessory visibility, and subtle lip-sync.
 
 @export var character_id: String = "char_wilhelm"
 @export var model_path: String = ""
@@ -37,6 +37,7 @@ func load_model(path: String) -> void:
 	add_child(_model_root)
 	_anim_player = _find_animation_player(_model_root)
 	_glasses_nodes.clear()
+	_head_mesh = null
 	_index_meshes(_model_root)
 	play_animation("Idle")
 
@@ -54,27 +55,41 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 func _index_meshes(node: Node) -> void:
 	if node is MeshInstance3D:
 		var m: MeshInstance3D = node
-		if m.name.contains("HeadMesh"):
-			_head_mesh = m
+		if m.name.contains("HeadMesh") or m.name.contains("BodyMesh"):
+			if _head_mesh == null or m.get_blend_shape_count() > 0:
+				_head_mesh = m
 		elif m.name.contains("Glasses"):
 			_glasses_nodes.append(m)
 	for child in node.get_children():
 		_index_meshes(child)
 
 
-func play_animation(anim_name: String) -> void:
+func play_animation(anim_name: String, blend_sec: float = 0.18, speed_scale: float = 1.0) -> void:
 	if not _anim_player:
 		return
 	var target := anim_name
 	if not _anim_player.has_animation(target):
-		if _anim_player.has_animation("Idle"):
+		if target in ["FastWalk", "Jog"] and _anim_player.has_animation("Walk"):
+			target = "Walk"
+		elif target in ["CrouchIdle", "CrouchWalk"] and _anim_player.has_animation("Idle"):
+			target = "Idle"
+		elif target in ["JumpTakeoff", "JumpAir", "Land"] and _anim_player.has_animation("Idle"):
+			target = "Idle"
+		elif _anim_player.has_animation("Idle"):
 			target = "Idle"
 		else:
 			return
+	_anim_player.speed_scale = clampf(speed_scale, 0.35, 2.2)
 	if _current_anim == target and _anim_player.is_playing():
 		return
 	_current_anim = target
-	_anim_player.play(target, 0.2)
+	_anim_player.play(target, blend_sec)
+
+
+func get_animation_names() -> PackedStringArray:
+	if not _anim_player:
+		return PackedStringArray()
+	return _anim_player.get_animation_list()
 
 
 func set_expression(expr: String) -> void:
@@ -118,5 +133,5 @@ func set_speaking(active: bool) -> void:
 func _process(delta: float) -> void:
 	if _speaking and _head_mesh:
 		_lip_time += delta * 14.0
-		var open_val := (sin(_lip_time) * 0.5 + 0.5) * 0.65
-		_set_bs("MouthOpen", open_val)
+		var v := clampf(0.25 + 0.55 * absf(sin(_lip_time)), 0.0, 0.85)
+		_set_bs("MouthOpen", v)

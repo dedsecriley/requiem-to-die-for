@@ -26,6 +26,7 @@ func _run_all() -> void:
 	_test_vehicle_body_damage_and_cockpit()
 	_test_doors_and_movable_props()
 	_test_save_load_health_persistence()
+	_test_reconstructed_characters_and_anchors()
 
 	print("Requiem to Die For Physics Tests: %d passed, %d failed." % [_passed, _failed.size()])
 	quit(0 if _failed.is_empty() else 1)
@@ -147,3 +148,44 @@ func _test_save_load_health_persistence() -> void:
 	hs.rest_and_recover("test")
 	sm.load_game("physics_test_slot")
 	_assert(is_equal_approx(hs.health, 70.0), "Load game must restore exact health state (70 HP)")
+
+
+func _test_reconstructed_characters_and_anchors() -> void:
+	# 1. Verify Wilhelm's reconstructed multi-mesh PBR rig has full biomechanical animation library
+	var rig_script: Script = load("res://scripts/character/character_rig.gd")
+	var rig := Node3D.new()
+	rig.set_script(rig_script)
+	root.add_child(rig)
+	rig.call("load_model", "res://assets/characters/char_wilhelm.glb")
+	var anims: PackedStringArray = rig.call("get_animation_names")
+	for req in ["Idle", "Walk", "Jog", "Sprint", "WalkBackward", "StrafeLeft", "StrafeRight", "JumpTakeoff", "JumpAir", "Land", "Sit", "SitEnter", "SitExit", "Sleep", "Drive", "Converse"]:
+		_assert(anims.has(req), "Wilhelm rig must include biomechanical animation: %s" % req)
+	rig.queue_free()
+
+	# 2. Verify InteractionAnchor prevents double-occupancy and aligns cleanly
+	var anc_script: Script = load("res://scripts/world/interaction_anchor.gd")
+	var anc := Node3D.new()
+	anc.set_script(anc_script)
+	anc.position = Vector3(10.0, 0.0, 10.0)
+	root.add_child(anc)
+	_assert(anc.call("can_interact") == true, "Empty InteractionAnchor must be interactable")
+	var dummy := Node3D.new()
+	root.add_child(dummy)
+	anc.set("occupant", dummy)
+	_assert(anc.call("can_interact") == false, "Occupied InteractionAnchor must block second character")
+	anc.call("release", dummy)
+	_assert(anc.call("can_interact") == true, "Released InteractionAnchor must become available again")
+	dummy.queue_free()
+	anc.queue_free()
+
+	# 3. Verify all 7 reconstructed 1976 Puerto Solis architecture & street prop GLBs exist
+	for glb in [
+		"res://assets/architecture/bldg_cafe_solis.glb",
+		"res://assets/architecture/bldg_clinic_ruiz.glb",
+		"res://assets/architecture/bldg_market_rosa.glb",
+		"res://assets/architecture/bldg_warsaw_garage.glb",
+		"res://assets/architecture/prop_palm_realistic.glb",
+		"res://assets/architecture/prop_streetlamp_1976.glb",
+		"res://assets/architecture/prop_bench_1976.glb",
+	]:
+		_assert(ResourceLoader.exists(glb), "Reconstructed 1976 architecture asset must exist: %s" % glb)

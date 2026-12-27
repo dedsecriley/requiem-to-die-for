@@ -1,8 +1,11 @@
 extends CharacterBody3D
 ## Physically grounded third-person & optional first-person locomotion controller for Wilhelm.
-## Decouples input, 9.81 m/s^2 physics simulation, animation state, stamina, and camera behavior.
+## - Normalized -Z forward alignment (zero moonwalking or sideways gliding)
+## - Velocity-synchronized gait animations (Walk, FastWalk, Jog, Sprint, Crouch, Jump/Air/Land)
+## - Physically aligned seating/sleeping via InteractionAnchor (zero air-sitting or chair clipping)
+## - Fixed-timestep 9.81 m/s^2 gravity, slope/stair handling, stamina, and camera collision avoidance.
 
-enum LocomotionState { IDLE, CROUCH, WALK, JOG, SPRINT, AIRBORNE, SWIM, LAND_STAGGER }
+enum LocomotionState { IDLE, CROUCH, WALK, JOG, SPRINT, JUMP_TAKEOFF, AIRBORNE, LAND_RECOVER, SWIM, SEATED, SLEEPING }
 
 signal interaction_prompt_changed(text: String)
 signal camera_mode_changed(is_first_person: bool)
@@ -10,12 +13,12 @@ signal camera_mode_changed(is_first_person: bool)
 @export var crouch_speed: float = 0.9
 @export var walk_speed: float = 1.5
 @export var jog_speed: float = 3.0
-@export var sprint_speed: float = 6.0
+@export var sprint_speed: float = 5.8
 @export var acceleration: float = 8.5
 @export var deceleration: float = 10.5
 @export var air_acceleration: float = 2.4
-@export var jump_velocity: float = 4.4
-@export var rotation_speed: float = 8.0
+@export var jump_velocity: float = 4.45
+@export var rotation_speed: float = 9.5
 @export var mouse_sensitivity: float = 0.0026
 
 var rig: Node3D = null
@@ -29,26 +32,28 @@ var current_surface: String = "dry_asphalt"
 var is_crouching: bool = false
 var is_walk_toggled: bool = false
 var is_first_person: bool = false
-var shoulder_side: float = 1.0 # +1 right, -1 left
+var shoulder_side: float = 1.0
 var collision_history: Array[String] = []
 
 var _yaw: float = 0.0
 var _pitch: float = -0.22
 var _interactables: Array[Node] = []
 var _nearest_interactable: Node = null
+var _active_anchor: Node3D = null
 var _gravity: float = 9.81
 var _step_timer: float = 0.0
 var _fall_peak_y: float = 0.0
 var _was_on_floor: bool = true
-var _stagger_timer: float = 0.0
+var _jump_takeoff_timer: float = 0.0
+var _land_recover_timer: float = 0.0
 var _col_shape: CollisionShape3D = null
 
 
 func _ready() -> void:
 	floor_max_angle = deg_to_rad(42.0)
 	floor_snap_length = 0.25
-	collision_layer = 2 # Layer 2: Characters
-	collision_mask = 1 | 2 | 3 | 4 | 5 # Env, Characters, Vehicles, DynamicProps, Doors
+	collision_layer = 2
+	collision_mask = 1 | 2 | 3 | 4 | 5
 	_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.81))
 	_build_camera_rig()
 	for child in get_children():
@@ -63,14 +68,14 @@ func _build_camera_rig() -> void:
 	add_child(camera_pivot)
 
 	spring_arm = SpringArm3D.new()
-	spring_arm.spring_length = 3.4
+	spring_arm.spring_length = 3.35
 	spring_arm.margin = 0.25
-	spring_arm.collision_mask = 1 | 5 # StaticEnv & Doors
+	spring_arm.collision_mask = 1 | 5
 	spring_arm.position = Vector3(0.42, 0.0, 0.0)
 	camera_pivot.add_child(spring_arm)
 
 	player_camera = Camera3D.new()
-	player_camera.fov = 56.0
+	player_camera.fov = 55.0
 	spring_arm.add_child(player_camera)
 
 	fp_camera = Camera3D.new()
@@ -98,6 +103,43 @@ func register_interactable(node: Node) -> void:
 		_interactables.append(node)
 
 
+func enter_interaction_anchor(anchor: Node3D) -> void:
+	_active_anchor = anchor
+	velocity = Vector3.ZERO
+	var seat_xf: Transform3D = anchor.call("get_seat_world_transform")
+	global_position = seat_xf.origin
+	if rig:
+		# Align Wilhelm's forward -Z cleanly with anchor's forward facing
+		var fwd := -seat_xf.basis.z
+		rig.rotation.y = atan2(fwd.x, fwd.z) + PI
+		rig.rotation.z = 0.0
+	if int(anchor.get("anchor_kind")) == 3: # BED
+		locomotion_state = LocomotionState.SLEEPING
+		if rig:
+			rig.call("play_animation", "Sleep", 0.25, 1.0)
+		if bool(anchor.get("heals_on_rest")):
+			HealthSystem.rest_full_recovery()
+		interaction_prompt_changed.emit("[E] Stand Up from Bed")
+	else:
+		locomotion_state = LocomotionState.SEATED
+		if rig:
+			rig.call("play_animation", "Sit", 0.22, 1.0)
+		interaction_prompt_changed.emit("[E] Stand Up")
+
+
+func exit_interaction_anchor() -> void:
+	if not _active_anchor:
+		return
+	var exit_pos: Vector3 = _active_anchor.call("get_exit_world_position")
+	_active_anchor.call("release", self)
+	_active_anchor = null
+	global_position = exit_pos
+	locomotion_state = LocomotionState.IDLE
+	if rig:
+		rig.call("play_animation", "SitExit", 0.15, 1.1)
+	interaction_prompt_changed.emit("")
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
@@ -109,10 +151,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_yaw -= event.relative.x * mouse_sensitivity
 			_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -0.82, 0.55)
 			camera_pivot.rotation = Vector3(_pitch, _yaw, 0.0)
-	elif event.is_action_pressed("interact") and _nearest_interactable:
-		if _nearest_interactable.has_method("interact"):
+	elif event.is_action_pressed("interact"):
+		if _active_anchor:
+			exit_interaction_anchor()
+		elif _nearest_interactable and _nearest_interactable.has_method("interact"):
 			_nearest_interactable.call("interact", self)
-	elif event.is_action_pressed("crouch"):
+	elif event.is_action_pressed("crouch") and _active_anchor == null:
 		is_crouching = not is_crouching
 		_apply_crouch_collider()
 	elif event.is_action_pressed("walk_toggle"):
@@ -140,14 +184,23 @@ func _physics_process(delta: float) -> void:
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
 
-	if _stagger_timer > 0.0:
-		_stagger_timer = maxf(0.0, _stagger_timer - delta)
+	# Smooth seated / sleeping state (press movement or E to stand cleanly)
+	if _active_anchor != null:
+		HealthSystem.recover_stamina(22.0, delta)
+		var exit_input := Input.get_action_strength("move_forward") + Input.get_action_strength("move_backward") + Input.get_action_strength("move_left") + Input.get_action_strength("move_right")
+		if exit_input > 0.35 or Input.is_action_just_pressed("jump"):
+			exit_interaction_anchor()
+		return
 
-	# Smooth camera shoulder & sprint FOV adjustment
+	if _jump_takeoff_timer > 0.0:
+		_jump_takeoff_timer = maxf(0.0, _jump_takeoff_timer - delta)
+	if _land_recover_timer > 0.0:
+		_land_recover_timer = maxf(0.0, _land_recover_timer - delta)
+
 	if spring_arm:
 		spring_arm.position.x = lerpf(spring_arm.position.x, 0.42 * shoulder_side, 8.0 * delta)
 	if player_camera:
-		var target_fov := 62.0 if locomotion_state == LocomotionState.SPRINT else 56.0
+		var target_fov := 61.0 if locomotion_state == LocomotionState.SPRINT else 55.0
 		player_camera.fov = lerpf(player_camera.fov, target_fov, 5.0 * delta)
 
 	var in_water := global_position.x < -58.0 and global_position.y < -0.35
@@ -162,7 +215,7 @@ func _physics_process(delta: float) -> void:
 	var friction_mult := float(surf.get("friction", 1.0))
 	var mobility_mult := HealthSystem.get_mobility_multiplier()
 
-	# Vertical physics (gravity 9.81 m/s^2 or ocean buoyancy)
+	# Physically plausible gravity (9.81 m/s^2), takeoff, falling & height-based landing
 	if in_water:
 		var depth := -0.35 - global_position.y
 		velocity.y += (depth * 14.0 - velocity.y * 3.5) * delta
@@ -179,19 +232,21 @@ func _physics_process(delta: float) -> void:
 			if fall_dist > 3.5:
 				var dmg := clampf((fall_dist - 3.0) * 14.0, 8.0, 55.0)
 				HealthSystem.apply_damage(dmg, "fall", Vector3.DOWN)
-				_stagger_timer = 0.45
+				_land_recover_timer = 0.50
 				_record_collision("Hard landing (%.1fm fall, %.0f dmg)" % [fall_dist, dmg])
+			elif fall_dist > 0.65:
+				_land_recover_timer = 0.22
 		velocity.y = 0.0
-		if Input.is_action_just_pressed("jump") and not is_crouching and _stagger_timer <= 0.0 and HealthSystem.stamina >= 10.0:
+		if Input.is_action_just_pressed("jump") and not is_crouching and _land_recover_timer <= 0.0 and HealthSystem.stamina >= 10.0:
 			velocity.y = jump_velocity
+			_jump_takeoff_timer = 0.22
 			HealthSystem.consume_stamina(10.0)
 
 	_was_on_floor = is_on_floor()
 
-	# Horizontal speed tier selection (no instantaneous max-speed snapping)
 	var wants_sprint := Input.is_action_pressed("sprint") and move_dir.length() > 0.1 and not is_crouching and HealthSystem.can_sprint()
 	var target_speed := 0.0
-	if move_dir.length() > 0.1 and _stagger_timer <= 0.0:
+	if move_dir.length() > 0.1 and _land_recover_timer <= 0.18:
 		if in_water:
 			target_speed = 2.0
 		elif is_crouching:
@@ -232,7 +287,6 @@ func _inspect_floor_and_collisions() -> void:
 		if col.get_normal().y > 0.65:
 			current_surface = SurfaceRegistry.detect_surface_from_node(collider)
 		elif collider is RigidBody3D:
-			# Apply realistic push impulse to movable RigidBody3D props without teleporting
 			var rb: RigidBody3D = collider
 			var push_dir := -col.get_normal()
 			push_dir.y = 0.0
@@ -242,14 +296,16 @@ func _inspect_floor_and_collisions() -> void:
 
 func _update_locomotion_state_and_rig(delta: float, horiz_vel: Vector3, in_water: bool) -> void:
 	var spd := horiz_vel.length()
-	if _stagger_timer > 0.0:
-		locomotion_state = LocomotionState.LAND_STAGGER
+	if _land_recover_timer > 0.0:
+		locomotion_state = LocomotionState.LAND_RECOVER
+	elif _jump_takeoff_timer > 0.0:
+		locomotion_state = LocomotionState.JUMP_TAKEOFF
 	elif in_water:
 		locomotion_state = LocomotionState.SWIM
 	elif not is_on_floor():
 		locomotion_state = LocomotionState.AIRBORNE
 	elif spd < 0.15:
-		locomotion_state = LocomotionState.IDLE
+		locomotion_state = LocomotionState.CROUCH if is_crouching else LocomotionState.IDLE
 	elif is_crouching:
 		locomotion_state = LocomotionState.CROUCH
 	elif spd < 2.1:
@@ -260,23 +316,43 @@ func _update_locomotion_state_and_rig(delta: float, horiz_vel: Vector3, in_water
 		locomotion_state = LocomotionState.SPRINT
 
 	if rig:
-		if spd > 0.18:
+		# Rotate normalized -Z character smoothly toward actual ground velocity (never sideways-gliding!)
+		if spd > 0.16:
 			var target_angle := atan2(horiz_vel.x, horiz_vel.z) + PI
 			var angle_diff := wrapf(target_angle - rig.rotation.y, -PI, PI)
 			rig.rotation.y = lerp_angle(rig.rotation.y, target_angle, rotation_speed * delta)
-			# Subtle weight-shift body lean during turns
-			rig.rotation.z = lerpf(rig.rotation.z, clampf(angle_diff * 0.12, -0.14, 0.14), 7.0 * delta)
-			var anim := "Sprint" if locomotion_state == LocomotionState.SPRINT else "Walk"
-			rig.call("play_animation", anim)
+			# Natural body lean into turns & acceleration
+			rig.rotation.z = lerpf(rig.rotation.z, clampf(angle_diff * 0.14, -0.15, 0.15), 7.5 * delta)
 		else:
 			rig.rotation.z = lerpf(rig.rotation.z, 0.0, 8.0 * delta)
-			rig.call("play_animation", "Idle")
 
-	# Surface-aware footsteps synced to speed
+		# Velocity-synchronized animation selection
+		match locomotion_state:
+			LocomotionState.JUMP_TAKEOFF:
+				rig.call("play_animation", "JumpTakeoff", 0.08, 1.1)
+			LocomotionState.AIRBORNE:
+				rig.call("play_animation", "JumpAir", 0.16, 1.0)
+			LocomotionState.LAND_RECOVER:
+				rig.call("play_animation", "Land", 0.08, 1.1)
+			LocomotionState.CROUCH:
+				if spd > 0.16:
+					rig.call("play_animation", "CrouchWalk", 0.18, clampf(spd / 0.9, 0.6, 1.4))
+				else:
+					rig.call("play_animation", "CrouchIdle", 0.20, 1.0)
+			LocomotionState.WALK:
+				rig.call("play_animation", "Walk", 0.18, clampf(spd / 1.5, 0.65, 1.35))
+			LocomotionState.JOG:
+				rig.call("play_animation", "Jog", 0.18, clampf(spd / 3.0, 0.75, 1.35))
+			LocomotionState.SPRINT:
+				rig.call("play_animation", "Sprint", 0.15, clampf(spd / 5.6, 0.85, 1.35))
+			_:
+				rig.call("play_animation", "Idle", 0.22, 1.0)
+
+	# Surface-aware footsteps synced to stride speed
 	if is_on_floor() and spd > 0.35:
 		_step_timer -= delta
 		if _step_timer <= 0.0:
-			_step_timer = clampf(0.85 / maxf(spd * 0.45, 0.5), 0.28, 0.65)
+			_step_timer = clampf(0.82 / maxf(spd * 0.48, 0.5), 0.26, 0.65)
 			var surf := SurfaceRegistry.get_surface(current_surface)
 			AudioManager.play_sfx(str(surf.get("footstep_sfx", "res://assets/audio/sfx/footstep_walk.wav")), false, float(surf.get("footstep_db", -10.0)))
 

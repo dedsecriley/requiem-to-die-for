@@ -12,6 +12,7 @@ const WorkshopInteractableScript := preload("res://scripts/missions/workshop_int
 const HingedDoorScript := preload("res://scripts/world/hinged_door.gd")
 const MovablePropScript := preload("res://scripts/world/movable_prop.gd")
 const RestStationScript := preload("res://scripts/world/rest_station.gd")
+const InteractionAnchorScript := preload("res://scripts/world/interaction_anchor.gd")
 
 var player: CharacterBody3D = null
 var wilhelm_rig: Node3D = null
@@ -229,8 +230,10 @@ func _build_coastal_terminal() -> void:
 	_add_static_box(root, Vector3(0.0, 3.6, -2.5), Vector3(14.0, 0.35, 6.0), mat_wood)
 	for x in [-6.0, -2.0, 2.0, 6.0]:
 		_add_static_box(root, Vector3(x, 1.8, -4.8), Vector3(0.45, 3.6, 0.45), mat_stucco)
-	_add_prop(root, "res://assets/props/palm_tree.glb", Vector3(-8.5, 0.0, 2.0), 25.0)
-	_add_prop(root, "res://assets/props/palm_tree.glb", Vector3(8.5, 0.0, -3.0), 140.0)
+	_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(-8.5, 0.0, 2.0), 25.0)
+	_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(8.5, 0.0, -3.0), 140.0)
+	_add_prop(root, "res://assets/architecture/prop_streetlamp_1976.glb", Vector3(-5.8, 0.0, 3.8), -90.0)
+	_add_prop(root, "res://assets/architecture/prop_bench_1976.glb", Vector3(-3.8, 0.0, -3.6), 0.0)
 	_add_prop(root, "res://assets/vehicles/hector_taxi_1974.glb", Vector3(4.5, 0.0, 1.0), -110.0)
 
 
@@ -310,30 +313,33 @@ func _build_neighborhood_and_shops() -> void:
 	var root := Node3D.new()
 	root.name = "Neighborhood"
 	add_child(root)
-	var mat_pastel_peach := _make_mat(Color(0.92, 0.76, 0.62), 0.84)
-	var mat_pastel_mint := _make_mat(Color(0.72, 0.84, 0.78), 0.84)
-	var mat_pastel_ochre := _make_mat(Color(0.90, 0.82, 0.56), 0.84)
-	var mat_awning := _make_mat(Color(0.76, 0.26, 0.20), 0.85)
+	var mat_sidewalk := _make_mat(Color(0.76, 0.72, 0.65), 0.90, 0.0, "workshop_concrete", 0.28)
 
-	# Neighborhood Market (Doña Rosa)
-	_add_static_box(root, Vector3(18.0, 2.2, 36.0), Vector3(9.0, 4.4, 7.0), mat_pastel_ochre)
-	_add_static_box(root, Vector3(18.0, 3.0, 31.5), Vector3(8.5, 0.18, 2.4), mat_awning, false)
-	_add_prop(root, "res://assets/props/market_crate_mangoes.glb", Vector3(16.0, 0.0, 31.8), 10.0)
-	_add_prop(root, "res://assets/props/market_crate_mangoes.glb", Vector3(17.5, 0.0, 31.8), -8.0)
+	# Raised concrete sidewalks & curbs along Calle de las Palmas (clear pedestrian paths)
+	_add_static_box(root, Vector3(22.0, 0.08, 32.0), Vector3(46.0, 0.16, 3.2), mat_sidewalk, true, "concrete")
+	_add_static_box(root, Vector3(22.0, 0.08, 20.0), Vector3(46.0, 0.16, 3.2), mat_sidewalk, true, "concrete")
 
-	# Corner Café (Tomás)
-	_add_static_box(root, Vector3(31.0, 2.2, 36.0), Vector3(9.0, 4.4, 7.0), mat_pastel_mint)
-	_add_prop(root, "res://assets/props/cafe_table_set.glb", Vector3(29.0, 0.0, 31.4), 0.0)
-	_add_prop(root, "res://assets/props/cafe_table_set.glb", Vector3(32.5, 0.0, 31.4), 35.0)
+	# Reconstructed 1976 Open-Air Coastal Market Pavilion (Doña Rosa) + collision bounds
+	_add_prop(root, "res://assets/architecture/bldg_market_rosa.glb", Vector3(18.0, 0.0, 35.8), 180.0)
+	_add_static_box(root, Vector3(18.0, 1.0, 36.2), Vector3(7.0, 2.0, 1.4), _make_mat(Color(0, 0, 0, 0)), true, "concrete").visible = false
 
-	# Residential pastel bungalows
-	_add_static_box(root, Vector3(16.0, 2.0, 15.0), Vector3(8.5, 4.0, 7.0), mat_pastel_peach)
-	_add_static_box(root, Vector3(30.0, 2.0, 15.0), Vector3(8.5, 4.0, 7.0), mat_pastel_ochre)
+	# Reconstructed 1976 Corner Coastal Café (Café Solís — Tomás) + veranda seating
+	_add_prop(root, "res://assets/architecture/bldg_cafe_solis.glb", Vector3(31.5, 0.0, 38.0), 180.0)
+	_add_static_box(root, Vector3(31.5, 2.1, 38.0), Vector3(10.0, 4.2, 7.0), _make_mat(Color(0, 0, 0, 0)), true, "concrete").visible = false
+	_add_prop(root, "res://assets/props/cafe_table_set.glb", Vector3(29.0, 0.16, 32.6), 0.0)
+	_add_prop(root, "res://assets/props/cafe_table_set.glb", Vector3(33.2, 0.16, 32.6), 35.0)
+	_add_prop(root, "res://assets/architecture/prop_bench_1976.glb", Vector3(24.5, 0.16, 32.6), 180.0)
 
-	# Palms & 1976 street lamps along Calle de las Palmas
-	for px in [8.0, 22.0, 36.0]:
-		_add_prop(root, "res://assets/props/palm_tree.glb", Vector3(px, 0.0, 19.5), px * 11.0)
-		_add_prop(root, "res://assets/props/street_lamp_1976.glb", Vector3(px + 2.5, 0.0, 31.0), 180.0)
+	# Reconstructed 1976 Coastal Clinic & Residential Buildings across the avenue
+	_add_prop(root, "res://assets/architecture/bldg_clinic_ruiz.glb", Vector3(16.5, 0.0, 13.5), 0.0)
+	_add_static_box(root, Vector3(16.5, 2.2, 13.5), Vector3(11.0, 4.4, 8.0), _make_mat(Color(0, 0, 0, 0)), true, "concrete").visible = false
+	_add_prop(root, "res://assets/architecture/bldg_cafe_solis.glb", Vector3(31.5, 0.0, 13.5), 0.0)
+	_add_static_box(root, Vector3(31.5, 2.1, 13.5), Vector3(10.0, 4.2, 7.0), _make_mat(Color(0, 0, 0, 0)), true, "concrete").visible = false
+
+	# Realistic curved coastal palms & 1976 gooseneck streetlamps along Calle de las Palmas
+	for px in [8.0, 22.0, 37.5]:
+		_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(px, 0.0, 19.2), px * 11.0)
+		_add_prop(root, "res://assets/architecture/prop_streetlamp_1976.glb", Vector3(px + 2.5, 0.16, 31.2), 180.0)
 
 
 func _build_coastal_highway_and_warsaw() -> void:
@@ -345,18 +351,19 @@ func _build_coastal_highway_and_warsaw() -> void:
 	var mat_floor := _make_mat(Color(0.55, 0.57, 0.56), 0.88, 0.0, "workshop_concrete", 0.25)
 	var mat_rust := _make_mat(Color(0.54, 0.30, 0.20), 0.85)
 
-	# Low coastal stone guardrail along west edge of highway
+	# Low coastal stone guardrail & realistic palms/streetlamps along highway
 	for z in range(42, 220, 14):
 		_add_static_box(root, Vector3(-6.2, 0.55, float(z)), Vector3(0.6, 1.1, 12.0), mat_stone)
 		if z % 28 == 0:
-			_add_prop(root, "res://assets/props/palm_tree.glb", Vector3(8.0, 0.0, float(z)), float(z))
+			_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(8.0, 0.0, float(z)), float(z))
+			_add_prop(root, "res://assets/architecture/prop_streetlamp_1976.glb", Vector3(-5.5, 0.0, float(z)), 90.0)
 
-	# Enterable, furnished Warsaw Motor Works Garage (open front bays facing coastal highway)
+	# Reconstructed 1976 2-Bay Cinderblock Warsaw Motor Works Garage (open front bays facing coastal highway)
+	_add_prop(root, "res://assets/architecture/bldg_warsaw_garage.glb", Vector3(18.0, 0.0, 145.0), 90.0)
 	_add_static_box(root, Vector3(18.0, 0.06, 145.0), Vector3(13.0, 0.12, 10.0), mat_floor)
-	_add_static_box(root, Vector3(24.4, 2.6, 145.0), Vector3(0.3, 5.2, 10.0), mat_cinder) # back wall
-	_add_static_box(root, Vector3(18.0, 2.6, 140.1), Vector3(13.0, 5.2, 0.3), mat_cinder) # north wall
-	_add_static_box(root, Vector3(18.0, 2.6, 149.9), Vector3(13.0, 5.2, 0.3), mat_cinder) # south wall
-	_add_static_box(root, Vector3(18.0, 5.3, 145.0), Vector3(14.0, 0.35, 11.0), mat_rust) # roof
+	_add_static_box(root, Vector3(24.4, 2.6, 145.0), Vector3(0.3, 5.2, 10.0), mat_cinder).visible = false
+	_add_static_box(root, Vector3(18.0, 2.6, 140.1), Vector3(13.0, 5.2, 0.3), mat_cinder).visible = false
+	_add_static_box(root, Vector3(18.0, 2.6, 149.9), Vector3(13.0, 5.2, 0.3), mat_cinder).visible = false
 
 	# Workshop interior equipment: hydraulic lift, workbench + toolbox, 1972 delivery truck
 	_add_prop(root, "res://assets/props/hydraulic_lift.glb", Vector3(17.5, 0.12, 142.8), 90.0)
@@ -383,8 +390,9 @@ func _build_scenic_viewpoint() -> void:
 
 	_add_static_box(root, Vector3(0.0, 0.04, 224.0), Vector3(18.0, 0.12, 16.0), mat_pave)
 	_add_static_box(root, Vector3(0.0, 0.6, 231.5), Vector3(18.0, 1.1, 0.7), mat_stone)
-	_add_prop(root, "res://assets/props/palm_tree.glb", Vector3(-7.5, 0.0, 228.0), 40.0)
-	_add_prop(root, "res://assets/props/palm_tree.glb", Vector3(7.5, 0.0, 228.0), -60.0)
+	_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(-7.5, 0.0, 228.0), 40.0)
+	_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(7.5, 0.0, 228.0), -60.0)
+	_add_prop(root, "res://assets/architecture/prop_bench_1976.glb", Vector3(-3.6, 0.10, 229.6), 180.0)
 
 
 func _spawn_cast_and_vehicles() -> void:
@@ -482,11 +490,31 @@ func _spawn_cast_and_vehicles() -> void:
 	player.call("register_interactable", house_door)
 
 	var rest_bed := Node3D.new()
-	rest_bed.set_script(RestStationScript)
-	rest_bed.set("recovery_label", "Rest at Home (Restore Health & Stamina)")
-	rest_bed.position = Vector3(36.2, 0.5, -0.4)
+	rest_bed.set_script(InteractionAnchorScript)
+	rest_bed.set("anchor_kind", 3) # BED
+	rest_bed.set("prompt_label", "Wilhelm's Bed")
+	rest_bed.set("heals_on_rest", true)
+	rest_bed.position = Vector3(39.4, 0.10, -1.6)
+	rest_bed.rotation_degrees.y = 90.0
 	add_child(rest_bed)
 	player.call("register_interactable", rest_bed)
+
+	# Physically aligned InteractionAnchors for sitting (Sofa, Cafe Bench, Viewpoint Bench)
+	var seat_defs := [
+		{"name": "LivingRoomSofaAnchor", "label": "Living Room Sofa", "pos": Vector3(34.8, 0.10, 1.1), "rot": 180.0, "kind": 2},
+		{"name": "CafeBenchAnchor", "label": "Café Solís Bench", "pos": Vector3(24.5, 0.16, 32.6), "rot": 180.0, "kind": 1},
+		{"name": "ViewpointBenchAnchor", "label": "Coastal Overlook Bench", "pos": Vector3(-3.6, 0.10, 229.6), "rot": 180.0, "kind": 1},
+	]
+	for sd in seat_defs:
+		var anc := Node3D.new()
+		anc.name = sd["name"]
+		anc.set_script(InteractionAnchorScript)
+		anc.set("anchor_kind", sd["kind"])
+		anc.set("prompt_label", sd["label"])
+		anc.position = sd["pos"]
+		anc.rotation_degrees.y = sd["rot"]
+		add_child(anc)
+		player.call("register_interactable", anc)
 
 	for p_pos in [Vector3(14.8, 0.35, 32.0), Vector3(12.6, 0.35, 142.0), Vector3(12.6, 0.35, 148.0)]:
 		var crate := RigidBody3D.new()
