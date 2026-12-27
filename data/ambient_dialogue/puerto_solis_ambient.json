@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0.0",
+  "region": "puerto_solis_1976",
+  "default_cooldown_sec": 18.0,
+  "pools": [
+    {
+      "pool_id": "market_dona_rosa",
+      "character_id": "char_shopkeeper_market",
+      "category": "shop_conversation",
+      "lines": [
+        {
+          "dialogue_id": "amb_rosa_001",
+          "weight": 1.0,
+          "min_familiarity": 0,
+          "npc_line": "Wilhelm! Fresh mangoes just came off the truck this morning. Take one for the road, no charge for a neighbor.",
+          "wilhelm_reply": "Thank you, Doña Rosa—I'll insist on paying next time, though."
+        },
+        {
+          "dialogue_id": "amb_rosa_002",
+          "weight": 0.9,
+          "min_familiarity": 0,
+          "npc_line": "Good to see you and Mateo walking the street together again. Reminds me of ten summers ago.",
+          "wilhelm_reply": "Hopefully we cause a little less trouble now, Doña Rosa."
+        },
+        {
+          "dialogue_id": "amb_rosa_003",
+          "weight": 0.8,
+          "min_familiarity": 1,
+          "npc_line": "If you need cold limeade or fresh limes for the house, I keep the best crate in the shade.",
+          "wilhelm_reply": "I appreciate that. Have a peaceful afternoon."
+        }
+      ]
+    },
+    {
+      "pool_id": "cafe_tomas",
+      "character_id": "char_shopkeeper_cafe",
+      "category": "polite_refusal",
+      "lines": [
+        {
+          "dialogue_id": "amb_tomas_001",
+          "weight": 1.0,
+          "min_familiarity": 0,
+          "npc_line": "Welcome home, Wilhelm! Can I pour you a double espresso or a cold cerveza on the house?",
+          "wilhelm_reply": "That's very kind of you, Tomás, thank you—I don't drink alcohol or strong coffee, though. Cold water or hibiscus tea is always welcome."
+        },
+        {
+          "dialogue_id": "amb_tomas_002",
+          "weight": 0.9,
+          "min_familiarity": 1,
+          "npc_line": "I remembered this time—tall glass of cold hibiscus tea whenever you want to sit in the shade.",
+          "wilhelm_reply": "You have a great memory, Tomás. I'll take you up on that soon."
+        },
+        {
+          "dialogue_id": "amb_tomas_003",
+          "weight": 0.8,
+          "min_familiarity": 0,
+          "npc_line": "Quiet afternoon on the patio. Radio says clear skies all along the coast road.",
+          "wilhelm_reply": "Sounds like the right day for a drive. Take care, Tomás."
+        }
+      ]
+    },
+    {
+      "pool_id": "civilian_greetings",
+      "character_id": "char_civilian_generic",
+      "category": "greeting",
+      "lines": [
+        {
+          "dialogue_id": "amb_civ_001",
+          "weight": 1.0,
+          "min_familiarity": 0,
+          "npc_line": "Good afternoon! Nice ocean breeze coming up the avenue today.",
+          "wilhelm_reply": "Good afternoon. It really is."
+        },
+        {
+          "dialogue_id": "amb_civ_002",
+          "weight": 0.9,
+          "min_familiarity": 0,
+          "npc_line": "If you're heading out to the coastal overlook, watch the second bend—the gravel gets loose after rain.",
+          "wilhelm_reply": "Thanks for the heads-up. I'll take it steady."
+        },
+        {
+          "dialogue_id": "amb_civ_003",
+          "weight": 0.8,
+          "min_familiarity": 0,
+          "npc_line": "Mateo's old sedan still sounds smoother than half the new cars in town.",
+          "wilhelm_reply": "He'd be proud to hear you say that."
+        }
+      ]
+    },
+    {
+      "pool_id": "mateo_companion",
+      "character_id": "char_mateo",
+      "category": "companion_comment",
+      "lines": [
+        {
+          "dialogue_id": "amb_mat_001",
+          "weight": 1.0,
+          "min_familiarity": 0,
+          "npc_line": "My car's just down past Doña Rosa's stand—the blue-and-cream sedan by the curb.",
+          "wilhelm_reply": "Got it. Lead the way."
+        },
+        {
+          "dialogue_id": "amb_mat_002",
+          "weight": 0.9,
+          "min_familiarity": 0,
+          "npc_line": "Street hasn't changed much, has it? Same bougainvillea, same stubborn shade trees.",
+          "wilhelm_reply": "Honestly, I'm glad it hasn't."
+        },
+        {
+          "dialogue_id": "amb_mat_003",
+          "weight": 0.8,
+          "min_familiarity": 0,
+          "npc_line": "You can drive once we get to the car—I want to see if you still remember every curve on the coast road.",
+          "wilhelm_reply": "Fair enough. Let's see how your brakes hold up."
+        }
+      ]
+    }
+  ]
+}

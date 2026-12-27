@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "campaign_name": "WARSAW",
+  "starting_year": 1976,
+  "region": "Puerto Solís",
+  "relationships": {
+    "mateo": { "initial": 70, "min": 0, "max": 100 },
+    "elena": { "initial": 50, "min": 0, "max": 100 },
+    "community": { "initial": 45, "min": 0, "max": 100 },
+    "syndicate_heat": { "initial": 0, "min": 0, "max": 100 }
+  },
+  "business_state": {
+    "name": "Warsaw Motor Works",
+    "founded": false,
+    "reputation": 0,
+    "vehicles_owned": 0,
+    "contracts_completed": 0,
+    "ethics_score": 50
+  },
+  "endings": [
+    {
+      "id": "ending_open_harbor",
+      "title": "Open Harbor",
+      "conditions": { "community_min": 75, "ethics_min": 70, "mateo_min": 75 }
+    },
+    {
+      "id": "ending_quiet_garage",
+      "title": "Quiet Garage",
+      "conditions": { "syndicate_heat_max": 45, "elena_min": 70 }
+    },
+    {
+      "id": "ending_long_watch",
+      "title": "Long Watch",
+      "conditions": { "default": true }
+    }
+  ],
+  "missions": [
+    { "id": "mission_01", "number": 1, "title": "Prelude Before Storm", "act": 1, "status": "vertical_slice_active", "requires": [], "compulsory_combat": false, "screenplay": "narrative/missions/mission_01_prelude_before_storm.md" },
+    { "id": "mission_02", "number": 2, "title": "Rust and Daylight", "act": 1, "status": "planned", "requires": ["mission_01"], "compulsory_combat": false },
+    { "id": "mission_03", "number": 3, "title": "Harbor Timetable", "act": 1, "status": "planned", "requires": ["mission_02"], "compulsory_combat": false },
+    { "id": "mission_04", "number": 4, "title": "Quiet Hours", "act": 1, "status": "planned", "requires": ["mission_03"], "compulsory_combat": false },
+    { "id": "mission_05", "number": 5, "title": "The Second Ledger", "act": 1, "status": "planned", "requires": ["mission_04"], "compulsory_combat": false },
+    { "id": "mission_06", "number": 6, "title": "Salt on the Brakes", "act": 2, "status": "planned", "requires": ["mission_05"], "compulsory_combat": false },
+    { "id": "mission_07", "number": 7, "title": "Old Letters", "act": 2, "status": "planned", "requires": ["mission_06"], "compulsory_combat": false },
+    { "id": "mission_08", "number": 8, "title": "Customs & Favors", "act": 2, "status": "planned", "requires": ["mission_07"], "compulsory_combat": false },
+    { "id": "mission_09", "number": 9, "title": "Rain Over Solís", "act": 2, "status": "planned", "requires": ["mission_08"], "compulsory_combat": false },
+    { "id": "mission_10", "number": 10, "title": "Broken Axle", "act": 2, "status": "planned", "requires": ["mission_09"], "compulsory_combat": false },
+    { "id": "mission_11", "number": 11, "title": "The Council Hearing", "act": 2, "status": "planned", "requires": ["mission_10"], "compulsory_combat": false },
+    { "id": "mission_12", "number": 12, "title": "Night Shift", "act": 3, "status": "planned", "requires": ["mission_11"], "compulsory_combat": false },
+    { "id": "mission_13", "number": 13, "title": "Clear Skies, Heavy Ground", "act": 3, "status": "planned", "requires": ["mission_12"], "compulsory_combat": false },
+    { "id": "mission_14", "number": 14, "title": "The Pier at Dawn", "act": 3, "status": "planned", "requires": ["mission_13"], "compulsory_combat": false },
+    { "id": "mission_15", "number": 15, "title": "Last Mile", "act": 3, "status": "planned", "requires": ["mission_14"], "compulsory_combat": false },
+    { "id": "mission_16", "number": 16, "title": "Warsaw Morning", "act": 3, "status": "planned", "requires": ["mission_15"], "compulsory_combat": false }
+  ]
+}

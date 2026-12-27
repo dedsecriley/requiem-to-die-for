@@ -1,0 +1,29 @@
+# ARCHITECTURE.md — WARSAW Technical Architecture (Godot 4.x)
+
+## Engine & Rendering
+- **Engine**: Godot 4.x (GDScript, strict static typing where practical).
+- **Renderer**: Forward+ (with Compatibility fallback supported by standard PBR `StandardMaterial3D` assets).
+- **Coordinate System**: Godot standard right-handed Y-up, 1 unit = 1 meter.
+
+## Autoload Singletons (`scripts/autoload/`)
+1. `GameState`: Global campaign flags, relationship scores (`mateo`, `elena`, `community`), Warsaw Motor Works state, combat authorization flag (`combat_authorized = false` by default), active location, and player mode (`CINEMATIC`, `ON_FOOT`, `IN_VEHICLE`, `MENU`).
+2. `AccessibilityManager`: Persisted accessibility settings (`subtitles_enabled`, `subtitle_scale`, `dialogue_volume`, `music_volume`, `sfx_volume`, `nightmare_intensity`, `sudden_noise_intensity`, `screen_distortion`, `camera_shake`, `reduced_motion`, `content_warnings_seen`). Applies audio bus gains and visual shader/camera multipliers live.
+3. `AudioManager`: Manages `Master`, `Dialogue`, `Music`, `SFX`, `Ambience` buses with peak limiting, crossfading musical cues, ambient soundscapes, and spatial SFX.
+4. `DialogueManager`: Loads `data/dialogue/**/*.json` and `data/ambient_dialogue/**/*.json`, resolves stable dialogue IDs, enforces canonical character rules, drives subtitles, voice playback, and facial/viseme signals.
+5. `CinematicDirector`: Executes data-driven JSON cinematic timelines (`data/cinematics/**/*.json`), controlling dedicated `Camera3D` rigs, actor blocking, animations, expressions, lighting transitions, music cues, skip/restore, and replay.
+6. `MissionManager`: Drives the 3-phase mission state machine (`PROLOGUE` → `GAMEPLAY` → `EPILOGUE` → `COMPLETE`), tracks objectives, checkpoints, and 16-mission campaign dependencies from `data/campaign/campaign_manifest.json`.
+7. `SaveManager`: Atomic JSON save/load under `user://saves/`, storing mission checkpoint, player/vehicle transforms, relationship states, and accessibility preferences.
+8. `Diagnostics`: Toggleable (`F3`) performance & state HUD (FPS, frame ms, active mission/phase/beat, player coords, draw calls, memory).
+
+## Gameplay & Scene Subsystems
+- **Character System (`scripts/character/`)**:
+  - `PlayerController` (`CharacterBody3D`): camera-relative movement, smooth rotation, walk/jog/sprint, interaction ray/area query, `SpringArm3D` collision avoidance, surface-aware footstep audio.
+  - `CharacterRig` (`Node3D` wrapping rigged GLB `Skeleton3D` + `AnimationPlayer` + `AnimationTree`): interchangeable clothing/accessory sockets (`GlassesSocket`, `RightHandSocket`), facial expression blendshapes, procedural breathing & lip-sync driver.
+  - `CompanionAI`: Mateo follows/walks beside Wilhelm using `NavigationAgent3D` with adaptive speed matching and natural side-by-side offset.
+- **NPC & Ambient Interaction (`scripts/npc/`)**:
+  - `AmbientNPC`: Patrol/idle schedules, look-at awareness, interaction prompt, weighted contextual dialogue selection with cooldowns and familiarity tracking. Hard rule: never initiates offensive combat unless `GameState.combat_authorized` is true.
+- **Vehicle System (`scripts/vehicle/`)**:
+  - `ClassicVehicle` (`VehicleBody3D`): 1970s sedan suspension, steering curve, smooth throttle/brake, enter/exit seat markers, driver/passenger rig parenting, engine pitch audio, and toggleable 1970s AM radio.
+- **Asset Pipeline (`tools/`)**:
+  - Blender 5.3 headless Python generators & processors (`tools/blender/`) exporting normalized GLBs with skeletons, blendshapes, materials, collisions, and LODs.
+  - Node.js validation scripts (`tools/validate_project.mjs`) checking dialogue IDs, canonical rules, asset registry, and licenses.
