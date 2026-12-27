@@ -1,4 +1,4 @@
-# STORY_BIBLE.md — WARSAW
+# STORY_BIBLE.md — Requiem to Die For
 
 ## Premise
 It is **1976** in **Puerto Solís**, a breezy tropical coastal region of pastel plaster houses, palm-lined avenues, fishing docks, and winding cliffside highways. After serving in the Vietnam War, **Wilhelm** returns to the adopted hometown that raised him. He wants quiet mornings, honest work, and peace of mind—but sleep brings fragmented memories of the war, and civilian life moves at a rhythm that feels both familiar and foreign.

@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "project": "WARSAW",
+  "project": "Requiem to Die For",
   "last_updated": "2026-12-27",
   "voice_status": {
-    "implemented": false,
-    "reason": "No local neural TTS engine detected in environment; subtitles and facial lip-sync hooks are active and no voice generation was fabricated."
+    "web_build": "Browser-native Web Speech API (window.speechSynthesis via JavaScriptBridge) with per-character pitch/rate profiles",
+    "desktop_build": "Synchronized subtitles and facial expression/lip-sync hooks active; dedicated offline neural TTS voice pack planned for Milestone 02"
   },
   "assets": [
     {
@@ -12,7 +12,7 @@
       "path": "assets/audio/ambience/coastal_waves.wav",
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 882044
     },
@@ -21,25 +21,27 @@
       "path": "assets/audio/ambience/interior_quiet.wav",
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 882044
     },
     {
-      "id": "monsoon_rain",
+      "id": "monsoon_rain_cc",
       "path": "assets/audio/ambience/monsoon_rain.wav",
       "type": "audio_wav",
-      "source": "node_procedural_synthesis",
-      "license": "Original Studio Asset (WARSAW)",
+      "source": "Wikimedia Commons Open API",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg",
+      "author": "User:Caesar",
+      "license": "Public domain",
       "status": "production_vertical_slice",
-      "bytes": 882044
+      "bytes": 882078
     },
     {
       "id": "nightmare_pad_soft",
       "path": "assets/audio/music/nightmare_pad_soft.wav",
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 1058444
     },
@@ -48,7 +50,7 @@
       "path": "assets/audio/music/puerto_solis_radio_1976.wav",
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 684476
     },
@@ -57,7 +59,7 @@
       "path": "assets/audio/music/warsaw_main_theme.wav",
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 910268
     },
@@ -66,16 +68,45 @@
       "path": "assets/audio/music/warsaw_soft_piano.wav",
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 1411244
+    },
+    {
+      "id": "car_engine_1974",
+      "path": "assets/audio/sfx/car_engine_1974.wav",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_vertical_slice",
+      "bytes": 529244
+    },
+    {
+      "id": "door_latch_cc",
+      "path": "assets/audio/sfx/door_latch.wav",
+      "type": "audio_wav",
+      "source": "Wikimedia Commons Open API",
+      "source_url": "https://commons.wikimedia.org/wiki/File:E3-2000_door_open%26close.ogg",
+      "author": "Hitachi-Train (talk)",
+      "license": "CC BY-SA 3.0",
+      "status": "production_vertical_slice",
+      "bytes": 132378
+    },
+    {
+      "id": "footstep_walk",
+      "path": "assets/audio/sfx/footstep_walk.wav",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_vertical_slice",
+      "bytes": 15920
     },
     {
       "id": "char_civilian_01",
       "path": "assets/characters/char_civilian_01.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 470648
     },
@@ -84,7 +115,7 @@
       "path": "assets/characters/char_elena.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 543792
     },
@@ -93,7 +124,7 @@
       "path": "assets/characters/char_mateo.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 470868
     },
@@ -102,7 +133,7 @@
       "path": "assets/characters/char_memory_01.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 473124
     },
@@ -111,7 +142,7 @@
       "path": "assets/characters/char_receptionist.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 473548
     },
@@ -120,7 +151,7 @@
       "path": "assets/characters/char_security_01.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 476992
     },
@@ -129,7 +160,7 @@
       "path": "assets/characters/char_shopkeeper_cafe.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 470672
     },
@@ -138,7 +169,7 @@
       "path": "assets/characters/char_shopkeeper_market.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 472572
     },
@@ -147,7 +178,7 @@
       "path": "assets/characters/char_taxi_driver.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 474076
     },
@@ -156,7 +187,7 @@
       "path": "assets/characters/char_wilhelm.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 566556
     },
@@ -165,7 +196,7 @@
       "path": "assets/props/bed_iron_1976.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 5404
     },
@@ -174,7 +205,7 @@
       "path": "assets/props/cafe_table_set.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 20412
     },
@@ -183,7 +214,7 @@
       "path": "assets/props/market_crate_mangoes.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 81992
     },
@@ -192,7 +223,7 @@
       "path": "assets/props/palm_tree.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 36924
     },
@@ -201,7 +232,7 @@
       "path": "assets/props/rotary_phone.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 11844
     },
@@ -210,7 +241,7 @@
       "path": "assets/props/street_lamp_1976.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 19056
     },
@@ -219,7 +250,7 @@
       "path": "assets/props/therapy_armchair.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 17720
     },
@@ -228,7 +259,7 @@
       "path": "assets/props/transistor_radio.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 5332
     },
@@ -237,7 +268,7 @@
       "path": "assets/vehicles/hector_taxi_1974.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 83536
     },
@@ -246,7 +277,7 @@
       "path": "assets/vehicles/mateo_sedan_1974.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
-      "license": "Original Studio Asset (WARSAW)",
+      "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_vertical_slice",
       "bytes": 80312
     }

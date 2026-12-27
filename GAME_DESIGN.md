@@ -1,7 +1,7 @@
-# GAME_DESIGN.md — WARSAW
+# GAME_DESIGN.md — Requiem to Die For
 
 ## High Concept
-**WARSAW** is a grounded, cinematic third-person open-world story game set in **1976 Puerto Solís**, a sun-drenched tropical coastal town. You play as **Wilhelm**, a disciplined Asian American Vietnam War veteran returning home to rebuild a peaceful life alongside his childhood friend **Mateo Navarro**, founding **Warsaw Motor Works**—a humble transportation and vehicle repair business that slowly pulls them into the complex social and economic currents of Puerto Solís.
+**Requiem to Die For** is a grounded, cinematic third-person open-world story game set in **1976 Puerto Solís**, a sun-drenched tropical coastal town. You play as **Wilhelm**, a disciplined Asian American Vietnam War veteran returning home to rebuild a peaceful life alongside his childhood friend **Mateo Navarro**, founding **Warsaw Motor Works**—a humble transportation and vehicle repair business that slowly pulls them into the complex social and economic currents of Puerto Solís.
 
 ## Design Pillars
 1. **Directed Storytelling Over Sandbox Noise**: Every mission is structured like a prestige film chapter—**Cinematic Prologue → Uninterrupted Interactive Gameplay → Cinematic Epilogue**.

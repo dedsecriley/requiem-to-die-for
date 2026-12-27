@@ -1,4 +1,4 @@
-# PERFORMANCE_BUDGET.md — WARSAW
+# PERFORMANCE_BUDGET.md — Requiem to Die For
 
 ## Target Hardware & Runtime Budgets (1080p, Desktop Mid-Range GPU)
 | Metric | Target | Hard Ceiling | Notes |

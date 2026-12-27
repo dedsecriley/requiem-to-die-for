@@ -151,7 +151,7 @@ if (fs.existsSync(registryPath)) {
   }
 }
 
-console.log(`WARSAW Project Validation: ${seenDialogueIds.size} dialogue lines checked.`);
+console.log(`Requiem to Die For Project Validation: ${seenDialogueIds.size} dialogue lines checked.`);
 if (warnings.length) {
   console.warn(`Warnings (${warnings.length}):`);
   for (const w of warnings) console.warn(`  - ${w}`);

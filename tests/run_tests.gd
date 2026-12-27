@@ -43,7 +43,7 @@ func _run_all() -> void:
 		_test_save_load_roundtrip(save_mgr, game_state, mission)
 		_test_scene_instantiation()
 
-	print("WARSAW Headless Tests: %d passed, %d failed." % [_passed, _failures.size()])
+	print("Requiem to Die For Headless Tests: %d passed, %d failed." % [_passed, _failures.size()])
 	quit(0 if _failures.is_empty() else 1)
 
 

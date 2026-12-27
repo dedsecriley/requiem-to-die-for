@@ -19,6 +19,7 @@ var _pitch: float = -0.25
 var _interactables: Array[Node] = []
 var _nearest_interactable: Node = null
 var _gravity: float = 18.0
+var _step_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -94,6 +95,10 @@ func _physics_process(delta: float) -> void:
 			var target_angle := atan2(move_dir.x, move_dir.z) + PI
 			rig.rotation.y = lerp_angle(rig.rotation.y, target_angle, rotation_speed * delta)
 			rig.call("play_animation", "Sprint" if sprinting else "Walk")
+		_step_timer -= delta
+		if _step_timer <= 0.0 and is_on_floor():
+			_step_timer = 0.34 if sprinting else 0.52
+			AudioManager.play_sfx("res://assets/audio/sfx/footstep_walk.wav", false, -10.0)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)

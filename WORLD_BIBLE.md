@@ -1,4 +1,4 @@
-# WORLD_BIBLE.md — 1976 Puerto Solís
+# WORLD_BIBLE.md — 1976 Puerto Solís (Requiem to Die For)
 
 ## Setting Overview
 **Puerto Solís** is a fictional tropical coastal town in 1976, blending sunlit Latin-Caribbean coastal architecture with mid-century working-class port infrastructure. Warm ocean trade winds, terracotta roofs, weathered coral-stone walls, bougainvillea vines, and 1970s American and imported sedans define its visual silhouette.

@@ -82,7 +82,7 @@ func _build_ui() -> void:
 	add_child(obj_panel)
 	_objective_label = Label.new()
 	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_objective_label.text = "WARSAW — 1976 Puerto Solís"
+	_objective_label.text = "Requiem to Die For — 1976 Puerto Solís"
 	obj_panel.add_child(_objective_label)
 
 	# Interaction prompt (center-bottom above subtitles)
@@ -157,7 +157,7 @@ func _build_content_warning() -> void:
 	_content_warning_panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "WARSAW — Content & Accessibility Notice"
+	title.text = "Requiem to Die For — Content & Accessibility Notice"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 20)
 	vbox.add_child(title)
@@ -165,7 +165,7 @@ func _build_content_warning() -> void:
 	var body := Label.new()
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.text = (
-		"WARSAW is a grounded narrative game set in 1976 Puerto Solís. "
+		"Requiem to Die For is a grounded narrative game set in 1976 Puerto Solís. "
 		+ "It sensitively depicts a returning veteran's adjustment to civilian life, "
 		+ "including a brief fictional nightmare sequence and a therapy conversation.\n\n"
 		+ "No strobing effects are used. You can adjust Nightmare Intensity, Sudden-Noise Intensity, "
@@ -209,7 +209,7 @@ func _build_main_menu() -> void:
 	_main_menu_panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "W A R S A W"
+	title.text = "R E Q U I E M   T O   D I E   F O R"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
 	vbox.add_child(title)

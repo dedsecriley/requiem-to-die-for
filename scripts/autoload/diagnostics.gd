@@ -31,7 +31,7 @@ func _process(_delta: float) -> void:
 	var draw_calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 
 	_label.text = (
-		"WARSAW Diagnostics (F3)\n"
+		"Requiem to Die For Diagnostics (F3)\n"
 		+ "FPS: %d | Frame: %.2f ms | Draws: %d | Static Mem: %.1f MB\n" % [fps, frame_ms, draw_calls, mem_mb]
 		+ "Mission: %s | Phase: %d | Checkpoint: %s\n" % [
 			MissionManager.active_mission_id,

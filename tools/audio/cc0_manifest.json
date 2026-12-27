@@ -1,0 +1,21 @@
+{
+  "fetched_at": "2026-12-27T13:48:24.371Z",
+  "items": [
+    {
+      "id": "monsoon_rain_cc",
+      "path": "assets/audio/ambience/monsoon_rain.wav",
+      "source": "Wikimedia Commons Open API",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg",
+      "author": "User:Caesar",
+      "license": "Public domain"
+    },
+    {
+      "id": "door_latch_cc",
+      "path": "assets/audio/sfx/door_latch.wav",
+      "source": "Wikimedia Commons Open API",
+      "source_url": "https://commons.wikimedia.org/wiki/File:E3-2000_door_open%26close.ogg",
+      "author": "Hitachi-Train (talk)",
+      "license": "CC BY-SA 3.0"
+    }
+  ]
+}

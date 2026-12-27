@@ -67,6 +67,8 @@ func interact(player: Node3D) -> void:
 	chase_camera.current = true
 	MissionManager.set_objective("Drive along the Scenic Coastal Road to the Viewpoint ([R] Radio, [F] Exit)")
 	MissionManager.set_checkpoint("gameplay_driving")
+	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav", false, -6.0)
+	AudioManager.play_ambience("res://assets/audio/sfx/car_engine_1974.wav", -10.0)
 	vehicle_entered.emit()
 
 
@@ -85,6 +87,8 @@ func exit_vehicle() -> void:
 		companion_mateo.global_position = global_position + global_transform.basis.x * 2.2
 		companion_mateo.visible = true
 	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
+	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav", false, -6.0)
+	AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -6.0)
 	vehicle_exited.emit()
 
 

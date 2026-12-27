@@ -76,7 +76,12 @@ func play_line(dialogue_id: String) -> float:
 		return 0.0
 	var duration := estimate_line_duration(line)
 	var audio_path := str(line.get("audio_resource", ""))
-	AudioManager.play_voice(audio_path)
+	if not AudioManager.play_voice(audio_path):
+		AudioManager.speak_web_tts(
+			str(line.get("character_id", "")),
+			str(line.get("spoken_text", "")),
+			float(line.get("delivery_speed", 1.0))
+		)
 	var subtitle := str(line.get("subtitle_text", line.get("spoken_text", "")))
 	subtitle_shown.emit(str(line.get("character_id", "")), subtitle, duration)
 	var evt := str(line.get("cinematic_event_trigger", "none"))

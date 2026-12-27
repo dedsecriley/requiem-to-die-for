@@ -1,7 +1,7 @@
-# CINEMATIC_DIRECTION.md — WARSAW
+# CINEMATIC_DIRECTION.md — Requiem to Die For
 
 ## Visual Grammar & Camera Language
-WARSAW's cinematics emulate restrained 1970s cinema—deliberate framing, natural handheld micro-sway (disabled under Reduced Motion), motivated lighting, and unhurried dialogue rhythm.
+*Requiem to Die For*'s cinematics emulate restrained 1970s cinema—deliberate framing, natural handheld micro-sway (disabled under Reduced Motion), motivated lighting, and unhurried dialogue rhythm.
 
 ### Standard Shot Types (Supported by `CinematicDirector`)
 - `establishing`: Wide 28–35 mm framing establishing Puerto Solís geography, architecture, and time of day.

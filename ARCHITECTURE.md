@@ -1,4 +1,4 @@
-# ARCHITECTURE.md — WARSAW Technical Architecture (Godot 4.x)
+# ARCHITECTURE.md — Requiem to Die For Technical Architecture (Godot 4.x)
 
 ## Engine & Rendering
 - **Engine**: Godot 4.x (GDScript, strict static typing where practical).

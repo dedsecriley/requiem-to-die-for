@@ -141,6 +141,34 @@ genAcousticTheme('puerto_solis_radio_1976.wav', [
 
 genSoftPiano('warsaw_soft_piano.wav');
 genNightmarePad('nightmare_pad_soft.wav');
-genAmbience('coastal_waves.wav', 'waves');
+if (!fs.existsSync('assets/audio/ambience/coastal_waves.wav')) genAmbience('coastal_waves.wav', 'waves');
 genAmbience('interior_quiet.wav', 'interior');
-genAmbience('monsoon_rain.wav', 'rain');
+if (!fs.existsSync('assets/audio/ambience/monsoon_rain.wav')) genAmbience('monsoon_rain.wav', 'rain');
+
+// Synthesize 1974 classic sedan idle hum & crisp pavement footstep if not fetched
+if (!fs.existsSync('assets/audio/sfx/car_engine_1974.wav')) {
+  const n = Math.floor(6.0 * SAMPLE_RATE);
+  const buf = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    buf[i] = 0.20 * (
+      0.55 * Math.sin(2 * Math.PI * 52.0 * t) +
+      0.30 * Math.sin(2 * Math.PI * 104.0 * t) +
+      0.15 * Math.sin(2 * Math.PI * 156.0 * t)
+    ) * (0.9 + 0.1 * Math.sin(2 * Math.PI * 6.5 * t));
+  }
+  writeWav('assets/audio/sfx/car_engine_1974.wav', buf);
+}
+
+if (!fs.existsSync('assets/audio/sfx/footstep_walk.wav')) {
+  const n = Math.floor(0.18 * SAMPLE_RATE);
+  const buf = new Float32Array(n);
+  let lp = 0.0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    const env = Math.exp(-t * 36.0);
+    lp = lp + 0.25 * ((Math.random() * 2 - 1) - lp);
+    buf[i] = env * (0.45 * lp + 0.35 * Math.sin(2 * Math.PI * 130.0 * t));
+  }
+  writeWav('assets/audio/sfx/footstep_walk.wav', buf);
+}

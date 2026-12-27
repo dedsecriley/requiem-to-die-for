@@ -1,7 +1,7 @@
-# AGENTS.md — WARSAW Autonomous Game Studio Rules
+# AGENTS.md — Requiem to Die For Autonomous Game Studio Rules
 
 ## Studio Identity & Mandate
-This repository contains **WARSAW**, an original, cinematic third-person open-world narrative game built in **Godot 4.x**, set in **1976 Puerto Solís**.
+This repository contains **Requiem to Die For**, an original, cinematic third-person open-world narrative game built in **Godot 4.x**, set in **1976 Puerto Solís**.
 
 All contributors and autonomous agents working in this repository MUST follow these permanent rules:
 

@@ -81,6 +81,37 @@ func play_voice(resource_path: String, volume_db: float = 0.0) -> bool:
 func stop_voice() -> void:
 	if _voice_player:
 		_voice_player.stop()
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("if (window.speechSynthesis) { window.speechSynthesis.cancel(); }")
+
+
+func speak_web_tts(character_id: String, text: String, delivery_speed: float = 1.0) -> bool:
+	if not OS.has_feature("web") or text.is_empty():
+		return false
+	var pitch := 1.0
+	var rate := clampf(delivery_speed, 0.75, 1.2)
+	match character_id:
+		"char_wilhelm":
+			pitch = 0.94
+		"char_mateo":
+			pitch = 1.04
+		"char_elena", "char_receptionist", "char_shopkeeper_market":
+			pitch = 1.18
+		"char_taxi_driver", "char_shopkeeper_cafe":
+			pitch = 0.86
+		"char_memory_01":
+			pitch = 0.82
+	var vol := clampf(AccessibilityManager.dialogue_volume, 0.0, 1.0)
+	var safe_text := text.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ")
+	var js := (
+		"if (window.speechSynthesis) {"
+		+ "window.speechSynthesis.cancel();"
+		+ "var u = new SpeechSynthesisUtterance('%s');" % safe_text
+		+ "u.lang = 'en-US'; u.pitch = %.2f; u.rate = %.2f; u.volume = %.2f;" % [pitch, rate, vol]
+		+ "window.speechSynthesis.speak(u);}"
+	)
+	JavaScriptBridge.eval(js)
+	return true
 
 
 func play_sfx(resource_path: String, is_sudden_sound: bool = false, base_db: float = -2.0) -> void:

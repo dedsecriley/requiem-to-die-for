@@ -1,4 +1,4 @@
-# CHARACTER_BIBLE.md — WARSAW
+# CHARACTER_BIBLE.md — Requiem to Die For
 
 ## 1. Wilhelm (Protagonist — `char_wilhelm`)
 - **Age (1976)**: 25

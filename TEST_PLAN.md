@@ -1,4 +1,4 @@
-# TEST_PLAN.md — WARSAW Verification & Regression Plan
+# TEST_PLAN.md — Requiem to Die For Verification & Regression Plan
 
 ## 1. Automated Static & Data Validation (`tools/validate_project.mjs`)
 - Verify all 13 permanent design documents exist and are non-empty.

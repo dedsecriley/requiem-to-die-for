@@ -1,8 +1,10 @@
-# PROGRESS.md — WARSAW Production Log
+# PROGRESS.md — Requiem to Die For Production Log
 
 ## Current Milestone
-- **Completed**: **Mission 01 (*Prelude Before Storm*) Playable Vertical Slice (v0.1)**
-- **Engine**: Godot 4.8.stable (validated headless import + automated regression tests)
+- **Completed**: **Requiem to Die For — Mission 01 (*Prelude Before Storm*) Playable WebGL2 & Desktop Release (v0.1)**
+- **Live Playable Link**: `https://pathakanurag437-droid.github.io/requiem-to-die-for/`
+- **Repository**: `https://github.com/pathakanurag437-droid/requiem-to-die-for`
+- **Engine**: Godot 4.8.stable (Forward+ Desktop / GL Compatibility WebGL2)
 - **3D Pipeline**: Blender 5.3.1 headless Python generators
 
 ## Completed Deliverables
