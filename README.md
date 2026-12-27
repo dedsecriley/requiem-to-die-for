@@ -5,7 +5,7 @@
 [![Play in Browser](https://img.shields.io/badge/Play%20Now-Live%20WebGL2%20Build-2ea44f?style=for-the-badge&logo=godotengine)](https://dedsecriley.github.io/requiem-to-die-for/)
 [![Engine](https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine)](https://godotengine.org/)
 [![3D Pipeline](https://img.shields.io/badge/Blender-5.3-e87d0d?style=for-the-badge&logo=blender)](https://www.blender.org/)
-[![Tests](https://img.shields.io/badge/Headless%20Tests-77%2F77%20Passing-success?style=for-the-badge)](tests/run_physics_tests.gd)
+[![Tests](https://img.shields.io/badge/Headless%20Tests-87%2F87%20Passing-success?style=for-the-badge)](tests/run_tests.gd)
 [![Voice Acting](https://img.shields.io/badge/Piper%20Neural%20TTS-44%20OGG%20Lines-blue?style=for-the-badge)](ASSET_REGISTRY.json)
 
 ### 🎮 Play Online
@@ -15,7 +15,11 @@
 
 ## 📸 In-Engine Screenshots (Godot 4.8 Vulkan Forward+)
 
-| Coastal Arrival Terminal (Homecoming) | Wilhelm's 1976 Bungalow Interior |
+| Prestige Cinematic Home Screen (1976 Puerto Solís) | Dusk Coastal Loading Screen |
+| :---: | :---: |
+| ![Requiem to Die For Home Screen](docs/screenshots/00_home_screen.png) | ![Requiem to Die For Loading Screen](docs/screenshots/00_loading_screen.png) |
+
+| Coastal Arrival Terminal (Homecoming) | Wilhelm's 1976 Furnished Bungalow |
 | :---: | :---: |
 | ![Homecoming at Coastal Terminal](docs/screenshots/01_homecoming_terminal.png) | ![Wilhelm's House](docs/screenshots/02_wilhelm_house.png) |
 

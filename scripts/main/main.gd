@@ -24,6 +24,7 @@ func _ready() -> void:
 
 	_apply_lighting_preset("afternoon_coast")
 	_load_mission_01_world()
+	AudioManager.play_music("res://assets/audio/music/warsaw_main_theme.wav", -8.0)
 
 
 func _load_mission_01_world() -> void:

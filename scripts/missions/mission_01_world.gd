@@ -238,22 +238,46 @@ func _build_wilhelm_house() -> void:
 	var root := Node3D.new()
 	root.name = "WilhelmHouse"
 	add_child(root)
-	var mat_wall := _make_mat(Color(0.93, 0.86, 0.74), 0.85)
-	var mat_floor := _make_mat(Color(0.68, 0.46, 0.34), 0.72)
+	var mat_wall := _make_mat(Color(0.92, 0.85, 0.74), 0.85, 0.0, "stucco_wall", 0.35)
+	var mat_floor := _make_mat(Color(0.68, 0.48, 0.34), 0.72, 0.0, "wood_planks", 0.45)
 	var mat_roof := _make_mat(Color(0.66, 0.30, 0.20), 0.82)
-	var mat_desk := _make_mat(Color(0.38, 0.24, 0.14), 0.65)
+	var mat_wood := _make_mat(Color(0.38, 0.24, 0.14), 0.65)
+	var mat_sofa := _make_mat(Color(0.32, 0.44, 0.38), 0.85)
+	var mat_counter := _make_mat(Color(0.84, 0.80, 0.72), 0.55)
 
-	_add_static_box(root, Vector3(35.0, 0.05, 0.0), Vector3(8.5, 0.1, 7.5), mat_floor)
-	_add_static_box(root, Vector3(35.0, 1.7, -3.7), Vector3(8.5, 3.4, 0.25), mat_wall)
-	_add_static_box(root, Vector3(30.8, 1.7, 0.0), Vector3(0.25, 3.4, 7.5), mat_wall)
-	_add_static_box(root, Vector3(39.2, 1.7, 0.0), Vector3(0.25, 3.4, 7.5), mat_wall)
-	_add_static_box(root, Vector3(35.0, 3.5, 0.0), Vector3(9.2, 0.3, 8.2), mat_roof)
+	# Expanded 3-room 1976 coastal bungalow: Bedroom (East) + Living Room (Center) + Kitchen (West)
+	_add_static_box(root, Vector3(35.0, 0.05, 0.0), Vector3(13.0, 0.1, 8.5), mat_floor, true, "concrete")
+	_add_static_box(root, Vector3(35.0, 1.75, -4.2), Vector3(13.0, 3.5, 0.25), mat_wall) # Back wall
+	_add_static_box(root, Vector3(28.5, 1.75, 0.0), Vector3(0.25, 3.5, 8.5), mat_wall) # West wall
+	_add_static_box(root, Vector3(41.5, 1.75, 0.0), Vector3(0.25, 3.5, 8.5), mat_wall) # East wall
+	_add_static_box(root, Vector3(35.0, 3.6, 0.0), Vector3(13.8, 0.3, 9.2), mat_roof)
 
-	# 1976 Interior furnishings: iron bed, desk, rotary phone, transistor radio
-	_add_prop(root, "res://assets/props/bed_iron_1976.glb", Vector3(36.2, 0.1, -0.4), 90.0)
-	_add_static_box(root, Vector3(33.2, 0.45, -2.5), Vector3(1.5, 0.8, 0.75), mat_desk)
-	_add_prop(root, "res://assets/props/rotary_phone.glb", Vector3(32.8, 0.85, -2.5), 15.0)
-	_add_prop(root, "res://assets/props/transistor_radio.glb", Vector3(33.6, 0.85, -2.5), -10.0)
+	# Interior room dividers (with wide walkable doorways)
+	_add_static_box(root, Vector3(37.6, 1.75, -2.2), Vector3(0.18, 3.4, 4.0), mat_wall) # Bedroom divider
+	_add_static_box(root, Vector3(32.0, 1.75, -2.2), Vector3(0.18, 3.4, 4.0), mat_wall) # Kitchen divider
+
+	# BEDROOM: Iron bed, desk, rotary phone, transistor radio
+	_add_prop(root, "res://assets/props/bed_iron_1976.glb", Vector3(39.4, 0.1, -1.6), 90.0)
+	_add_static_box(root, Vector3(35.2, 0.45, -3.2), Vector3(1.5, 0.8, 0.75), mat_wood)
+	_add_prop(root, "res://assets/props/rotary_phone.glb", Vector3(34.8, 0.85, -3.2), 15.0)
+	_add_prop(root, "res://assets/props/transistor_radio.glb", Vector3(35.6, 0.85, -3.2), -10.0)
+
+	# LIVING ROOM: 1970s sofa, coffee table, bookshelf, warm interior lamp
+	_add_static_box(root, Vector3(34.8, 0.42, 1.2), Vector3(2.2, 0.55, 0.88), mat_sofa)
+	_add_static_box(root, Vector3(34.8, 0.82, 1.56), Vector3(2.2, 0.55, 0.22), mat_sofa)
+	_add_static_box(root, Vector3(34.8, 0.28, -0.1), Vector3(1.3, 0.45, 0.65), mat_wood)
+	_add_static_box(root, Vector3(37.2, 1.1, 2.2), Vector3(0.45, 2.0, 1.4), mat_wood)
+
+	# KITCHEN: Countertop, sink, dining table & glass of water
+	_add_static_box(root, Vector3(29.8, 0.48, -2.8), Vector3(2.2, 0.9, 0.75), mat_counter)
+	_add_static_box(root, Vector3(30.2, 0.42, 1.2), Vector3(1.3, 0.78, 0.9), mat_wood)
+
+	var warm_lamp := OmniLight3D.new()
+	warm_lamp.position = Vector3(35.0, 2.9, 0.0)
+	warm_lamp.light_color = Color(1.0, 0.86, 0.68)
+	warm_lamp.light_energy = 1.1
+	warm_lamp.omni_range = 10.0
+	root.add_child(warm_lamp)
 
 
 func _build_memory_realm() -> void:

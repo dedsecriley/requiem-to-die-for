@@ -20,7 +20,29 @@ func _run() -> void:
 	var hud: Node = main_node.get_node("HUD")
 	cam.current = true
 
+	# 0A. Capture Loading Screen at ~68% progress
+	hud.call("show_loading_screen", "REQUIEM TO DIE FOR", "Loading 1976 Puerto Solís...", 5.0, Callable())
+	hud.set("_loading_elapsed", 3.4)
+	for _i in range(4):
+		await process_frame
+	var img_load := root.get_viewport().get_texture().get_image()
+	img_load.save_png(ProjectSettings.globalize_path("res://docs/screenshots/00_loading_screen.png"))
+	print("Captured screenshot: 00_loading_screen.png (%dx%d)" % [img_load.get_width(), img_load.get_height()])
+
+	# 0B. Capture Prestige Cinematic Home Screen
+	hud.set("_loading_active", false)
+	hud.get("_loading_overlay").visible = false
+	hud.get("_content_warning_panel").visible = false
+	hud.get("_home_screen").visible = true
+	for _i in range(4):
+		await process_frame
+	var img_home := root.get_viewport().get_texture().get_image()
+	img_home.save_png(ProjectSettings.globalize_path("res://docs/screenshots/00_home_screen.png"))
+	print("Captured screenshot: 00_home_screen.png (%dx%d)" % [img_home.get_width(), img_home.get_height()])
+
 	# Hide menus for clean 3D cinematic world captures
+	hud.get("_home_screen").visible = false
+	hud.get("_loading_overlay").visible = false
 	for child in hud.get_children():
 		if child is PanelContainer:
 			child.visible = false

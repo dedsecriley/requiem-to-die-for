@@ -1,6 +1,6 @@
 extends CanvasLayer
-## Full UI layer: Content Warning, Main Menu, Accessibility Settings,
-## Subtitles, Objective Tracker, Interaction Prompt, Ambient Speech Toast, and Mission Complete.
+## Prestige Cinematic Home Screen, Loading Screen, Chapter Select, Controls, Credits,
+## Content Warning, Accessibility Settings, Minimal Contextual HUD, and Subtitles.
 
 signal start_mission_requested
 signal start_mission_02_requested
@@ -8,11 +8,34 @@ signal continue_requested
 signal replay_prologue_requested
 signal replay_epilogue_requested
 
+const LOADING_TIPS := [
+	"1976 Puerto Solís — Press [V] while driving Mateo's 1974 sedan to switch into the analog first-person cockpit.",
+	"Wilhelm's Discipline — Rest at Wilhelm's bungalow bed [E] to fully restore health and stamina after major injuries.",
+	"Coastal Weather — Rain reduces asphalt tire grip and automatically engages your 1974 sedan's windshield wipers [K].",
+	"Uninterrupted Exploration — Press [H] to toggle the Minimal HUD, or [Q] to switch camera shoulders on foot.",
+	"Accessibility First — Press [ESC] at any time to adjust Subtitles, Nightmare Intensity, Reduced Motion, and Audio Buses.",
+]
+
+var _loading_overlay: Control
+var _loading_bg: TextureRect
+var _loading_title: Label
+var _loading_status: Label
+var _loading_bar: ProgressBar
+var _loading_tip: Label
+
+var _home_screen: Control
+var _home_bg: TextureRect
+var _continue_btn: Button
+var _chapter_panel: PanelContainer
+var _controls_panel: PanelContainer
+var _credits_panel: PanelContainer
 var _content_warning_panel: PanelContainer
-var _main_menu_panel: PanelContainer
 var _accessibility_panel: PanelContainer
 var _mission_complete_panel: PanelContainer
+var _mission_complete_title: Label
+var _mission_complete_desc: Label
 
+var _obj_panel: PanelContainer
 var _objective_label: Label
 var _prompt_label: Label
 var _subtitle_panel: PanelContainer
@@ -32,6 +55,11 @@ var _subtitle_timer: float = 0.0
 var _toast_timer: float = 0.0
 var _hud_hidden: bool = false
 var _is_cockpit_mode: bool = false
+var _home_zoom_time: float = 0.0
+var _loading_active: bool = false
+var _loading_elapsed: float = 0.0
+var _loading_duration: float = 1.4
+var _loading_callback: Callable = Callable()
 
 
 func _ready() -> void:
@@ -51,12 +79,27 @@ func _ready() -> void:
 	_apply_accessibility_ui()
 	_on_player_mode_changed(GameState.player_mode)
 
-	if not AccessibilityManager.content_warnings_acknowledged:
-		_content_warning_panel.visible = true
-		_main_menu_panel.visible = false
-	else:
-		_content_warning_panel.visible = false
-		_main_menu_panel.visible = true
+	# Show crisp boot Loading Screen -> Home Screen (or Content Warning on first run)
+	show_loading_screen("REQUIEM TO DIE FOR", "Loading 1976 Puerto Solís...", 1.1, func() -> void:
+		if not AccessibilityManager.content_warnings_acknowledged:
+			_home_screen.visible = true
+			_content_warning_panel.visible = true
+		else:
+			_home_screen.visible = true
+			_content_warning_panel.visible = false
+	)
+
+
+func show_loading_screen(title_text: String, status_text: String, duration_sec: float, on_complete: Callable) -> void:
+	_loading_title.text = title_text
+	_loading_status.text = status_text
+	_loading_tip.text = LOADING_TIPS[randi() % LOADING_TIPS.size()]
+	_loading_bar.value = 0.0
+	_loading_elapsed = 0.0
+	_loading_duration = maxf(duration_sec, 0.25)
+	_loading_callback = on_complete
+	_loading_active = true
+	_loading_overlay.visible = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -77,11 +120,29 @@ func _is_gameplay_mode() -> bool:
 
 
 func _on_player_mode_changed(_new_mode: int) -> void:
+	var in_menu := GameState.player_mode == GameState.PlayerMode.MENU
 	if _status_panel:
 		_status_panel.visible = _is_gameplay_mode() and not _hud_hidden
+	if _obj_panel:
+		_obj_panel.visible = not in_menu
 
 
 func _process(delta: float) -> void:
+	if _loading_active:
+		_loading_elapsed += delta
+		var pct := clampf((_loading_elapsed / _loading_duration) * 100.0, 0.0, 100.0)
+		_loading_bar.value = pct
+		if _loading_elapsed >= _loading_duration:
+			_loading_active = false
+			_loading_overlay.visible = false
+			if _loading_callback.is_valid():
+				_loading_callback.call()
+
+	if _home_screen and _home_screen.visible and _home_bg and not AccessibilityManager.reduced_motion:
+		_home_zoom_time += delta * 0.22
+		var sc := 1.03 + sin(_home_zoom_time) * 0.025
+		_home_bg.scale = Vector2(sc, sc)
+
 	if _subtitle_timer > 0.0:
 		_subtitle_timer -= delta
 		if _subtitle_timer <= 0.0:
@@ -93,6 +154,15 @@ func _process(delta: float) -> void:
 			_ambient_toast_panel.visible = false
 
 
+func _make_card_style(bg_col: Color, border_col: Color = Color(0.88, 0.62, 0.24, 0.45)) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg_col
+	sb.border_color = border_col
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	return sb
+
+
 func _build_ui() -> void:
 	# Nightmare atmosphere vignette (non-strobing, accessibility-scaled)
 	_nightmare_vignette = ColorRect.new()
@@ -101,30 +171,31 @@ func _build_ui() -> void:
 	_nightmare_vignette.color = Color(0.03, 0.05, 0.09, 0.0)
 	add_child(_nightmare_vignette)
 
-	# Objective banner (top-right, padded MarginContainer so text never touches borders)
-	var obj_panel := PanelContainer.new()
-	obj_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	obj_panel.offset_left = -520
-	obj_panel.offset_top = 14
-	obj_panel.offset_right = -16
-	obj_panel.offset_bottom = 58
-	add_child(obj_panel)
+	# Objective banner (top-right, padded)
+	_obj_panel = PanelContainer.new()
+	_obj_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_obj_panel.offset_left = -520
+	_obj_panel.offset_top = 14
+	_obj_panel.offset_right = -16
+	_obj_panel.offset_bottom = 58
+	_obj_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.08, 0.11, 0.16, 0.82)))
+	add_child(_obj_panel)
 	var obj_margin := MarginContainer.new()
 	obj_margin.add_theme_constant_override("margin_left", 14)
 	obj_margin.add_theme_constant_override("margin_right", 14)
 	obj_margin.add_theme_constant_override("margin_top", 6)
 	obj_margin.add_theme_constant_override("margin_bottom", 6)
-	obj_panel.add_child(obj_margin)
+	_obj_panel.add_child(obj_margin)
 	_objective_label = Label.new()
 	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_objective_label.text = "Requiem to Die For — 1976 Puerto Solís"
 	obj_margin.add_child(_objective_label)
 
-	# Interaction prompt (center-bottom above subtitles)
+	# Interaction prompt
 	_prompt_label = Label.new()
 	_prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_prompt_label.offset_left = -240
-	_prompt_label.offset_right = 240
+	_prompt_label.offset_left = -260
+	_prompt_label.offset_right = 260
 	_prompt_label.offset_top = -175
 	_prompt_label.offset_bottom = -145
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -139,13 +210,14 @@ func _build_ui() -> void:
 	_ambient_toast_panel.offset_top = -235
 	_ambient_toast_panel.offset_bottom = -180
 	_ambient_toast_panel.visible = false
+	_ambient_toast_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.08, 0.11, 0.16, 0.88)))
 	add_child(_ambient_toast_panel)
 	_ambient_toast_label = Label.new()
 	_ambient_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ambient_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ambient_toast_panel.add_child(_ambient_toast_label)
 
-	# Subtitle panel (bottom-center)
+	# Subtitle panel
 	_subtitle_panel = PanelContainer.new()
 	_subtitle_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_subtitle_panel.offset_left = -460
@@ -153,6 +225,7 @@ func _build_ui() -> void:
 	_subtitle_panel.offset_top = -110
 	_subtitle_panel.offset_bottom = -28
 	_subtitle_panel.visible = false
+	_subtitle_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.06, 0.08, 0.12, 0.86)))
 	add_child(_subtitle_panel)
 	_subtitle_label = Label.new()
 	_subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -160,7 +233,7 @@ func _build_ui() -> void:
 	_subtitle_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_subtitle_panel.add_child(_subtitle_label)
 
-	# Skip cinematic hint (bottom-right)
+	# Skip cinematic hint
 	_skip_hint_label = Label.new()
 	_skip_hint_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_skip_hint_label.offset_left = -380
@@ -172,7 +245,7 @@ func _build_ui() -> void:
 	_skip_hint_label.visible = false
 	add_child(_skip_hint_label)
 
-	# Minimal Contextual Exploration & Driving HUD (bottom-left, high-contrast translucent card)
+	# Minimal Contextual Exploration & Driving HUD (bottom-left)
 	_status_panel = PanelContainer.new()
 	_status_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_status_panel.offset_left = 16
@@ -180,6 +253,7 @@ func _build_ui() -> void:
 	_status_panel.offset_top = -104
 	_status_panel.offset_bottom = -16
 	_status_panel.visible = false
+	_status_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.08, 0.11, 0.16, 0.82)))
 	add_child(_status_panel)
 
 	var st_margin := MarginContainer.new()
@@ -204,7 +278,7 @@ func _build_ui() -> void:
 	_health_bar.value = 100.0
 	_health_bar.show_percentage = false
 	_health_bar.custom_minimum_size = Vector2(180, 10)
-	_health_bar.modulate = Color(0.88, 0.34, 0.28, 0.45)
+	_health_bar.modulate = Color(0.88, 0.34, 0.28, 0.55)
 	_status_box.add_child(_health_bar)
 
 	_stamina_bar = ProgressBar.new()
@@ -221,30 +295,314 @@ func _build_ui() -> void:
 	_vehicle_hud_label.visible = false
 	_status_box.add_child(_vehicle_hud_label)
 
+	_build_home_screen()
+	_build_chapter_select()
+	_build_controls_modal()
+	_build_credits_modal()
 	_build_content_warning()
-	_build_main_menu()
 	_build_accessibility_menu()
 	_build_mission_complete_panel()
+	_build_loading_overlay()
 
 
-func _build_content_warning() -> void:
-	_content_warning_panel = PanelContainer.new()
-	_content_warning_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_content_warning_panel.offset_left = -320
-	_content_warning_panel.offset_right = 320
-	_content_warning_panel.offset_top = -170
-	_content_warning_panel.offset_bottom = 170
-	add_child(_content_warning_panel)
+func _build_home_screen() -> void:
+	_home_screen = Control.new()
+	_home_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_home_screen.visible = false
+	add_child(_home_screen)
+
+	# Full-bleed Nano Banana Key Art backdrop (with graceful dark coastal fallback if missing)
+	var fallback_bg := ColorRect.new()
+	fallback_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fallback_bg.color = Color(0.08, 0.13, 0.19, 1.0)
+	_home_screen.add_child(fallback_bg)
+
+	_home_bg = TextureRect.new()
+	_home_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_home_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_home_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_home_bg.pivot_offset = Vector2(640, 360)
+	if ResourceLoader.exists("res://assets/ui/backgrounds/bg_home_screen.png"):
+		_home_bg.texture = load("res://assets/ui/backgrounds/bg_home_screen.png")
+	_home_screen.add_child(_home_bg)
+
+	# Atmospheric dark left gradient panel for crisp typography legibility
+	var left_scrim := ColorRect.new()
+	left_scrim.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	left_scrim.offset_right = 520
+	left_scrim.color = Color(0.05, 0.08, 0.13, 0.80)
+	_home_screen.add_child(left_scrim)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	margin.offset_right = 500
+	margin.add_theme_constant_override("margin_left", 52)
+	margin.add_theme_constant_override("margin_top", 56)
+	margin.add_theme_constant_override("margin_right", 36)
+	margin.add_theme_constant_override("margin_bottom", 42)
+	_home_screen.add_child(margin)
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 12)
-	_content_warning_panel.add_child(vbox)
+	margin.add_child(vbox)
+
+	var era_lbl := Label.new()
+	era_lbl.text = "PUERTO SOLÍS · SPRING 1976"
+	era_lbl.add_theme_font_size_override("font_size", 13)
+	era_lbl.modulate = Color(0.92, 0.72, 0.36, 1.0)
+	vbox.add_child(era_lbl)
 
 	var title := Label.new()
-	title.text = "Requiem to Die For — Content & Accessibility Notice"
+	title.text = "REQUIEM\nTO DIE FOR"
+	title.add_theme_font_size_override("font_size", 44)
+	title.modulate = Color(0.96, 0.94, 0.89, 1.0)
+	vbox.add_child(title)
+
+	var divider := ColorRect.new()
+	divider.custom_minimum_size = Vector2(220, 2)
+	divider.color = Color(0.88, 0.62, 0.24, 0.85)
+	vbox.add_child(divider)
+
+	var tagline := Label.new()
+	tagline.text = "A Cinematic Open-World Narrative · v0.5"
+	tagline.add_theme_font_size_override("font_size", 13)
+	tagline.modulate = Color(0.78, 0.82, 0.86, 0.92)
+	vbox.add_child(tagline)
+
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(0, 18)
+	vbox.add_child(spacer)
+
+	_add_home_button(vbox, "Start Mission 01: Prelude Before Storm", true, func() -> void:
+		_launch_mission_with_loading("MISSION 01: PRELUDE BEFORE STORM", "Arriving at Puerto Solís Coastal Terminal...", func() -> void:
+			_home_screen.visible = false
+			start_mission_requested.emit()
+		)
+	)
+
+	_continue_btn = _add_home_button(vbox, "Continue Saved Checkpoint", false, func() -> void:
+		_launch_mission_with_loading("RESUMING STORY", "Restoring Puerto Solís checkpoint...", func() -> void:
+			_home_screen.visible = false
+			continue_requested.emit()
+		)
+	)
+	_continue_btn.disabled = not SaveManager.has_save()
+
+	_add_home_button(vbox, "Chapter Select (Missions 01–02)", false, func() -> void:
+		_chapter_panel.visible = true
+	)
+	_add_home_button(vbox, "Controls & Accessibility", false, func() -> void:
+		_controls_panel.visible = true
+	)
+	_add_home_button(vbox, "Credits & Licenses", false, func() -> void:
+		_credits_panel.visible = true
+	)
+
+	if not OS.has_feature("web"):
+		_add_home_button(vbox, "Quit to Desktop", false, func() -> void:
+			get_tree().quit()
+		)
+
+
+func _add_home_button(parent: VBoxContainer, text: String, primary: bool, cb: Callable) -> Button:
+	var btn := Button.new()
+	btn.text = "  " + text
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.custom_minimum_size = Vector2(360, 42)
+	btn.add_theme_font_size_override("font_size", 15)
+	var normal_bg := Color(0.78, 0.36, 0.18, 0.92) if primary else Color(0.11, 0.16, 0.23, 0.85)
+	var hover_bg := Color(0.88, 0.44, 0.22, 1.0) if primary else Color(0.18, 0.27, 0.38, 0.95)
+	btn.add_theme_stylebox_override("normal", _make_card_style(normal_bg))
+	btn.add_theme_stylebox_override("hover", _make_card_style(hover_bg, Color(0.96, 0.78, 0.42, 0.9)))
+	btn.add_theme_stylebox_override("pressed", _make_card_style(hover_bg))
+	btn.pressed.connect(cb)
+	parent.add_child(btn)
+	return btn
+
+
+func _launch_mission_with_loading(title_text: String, status_text: String, cb: Callable) -> void:
+	show_loading_screen(title_text, status_text, 1.2, cb)
+
+
+func _build_loading_overlay() -> void:
+	_loading_overlay = Control.new()
+	_loading_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_loading_overlay.visible = false
+	add_child(_loading_overlay)
+
+	var dark_bg := ColorRect.new()
+	dark_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dark_bg.color = Color(0.05, 0.08, 0.12, 1.0)
+	_loading_overlay.add_child(dark_bg)
+
+	_loading_bg = TextureRect.new()
+	_loading_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_loading_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_loading_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if ResourceLoader.exists("res://assets/ui/backgrounds/bg_loading_screen.png"):
+		_loading_bg.texture = load("res://assets/ui/backgrounds/bg_loading_screen.png")
+	_loading_overlay.add_child(_loading_bg)
+
+	var scrim := ColorRect.new()
+	scrim.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	scrim.offset_top = -190
+	scrim.color = Color(0.04, 0.06, 0.10, 0.88)
+	_loading_overlay.add_child(scrim)
+
+	var m := MarginContainer.new()
+	m.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	m.offset_top = -178
+	m.add_theme_constant_override("margin_left", 60)
+	m.add_theme_constant_override("margin_right", 60)
+	m.add_theme_constant_override("margin_bottom", 24)
+	_loading_overlay.add_child(m)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	m.add_child(box)
+
+	_loading_title = Label.new()
+	_loading_title.text = "REQUIEM TO DIE FOR"
+	_loading_title.add_theme_font_size_override("font_size", 22)
+	_loading_title.modulate = Color(0.95, 0.84, 0.56, 1.0)
+	box.add_child(_loading_title)
+
+	_loading_status = Label.new()
+	_loading_status.text = "Loading 1976 Puerto Solís..."
+	_loading_status.add_theme_font_size_override("font_size", 14)
+	box.add_child(_loading_status)
+
+	_loading_bar = ProgressBar.new()
+	_loading_bar.min_value = 0.0
+	_loading_bar.max_value = 100.0
+	_loading_bar.custom_minimum_size = Vector2(0, 14)
+	box.add_child(_loading_bar)
+
+	_loading_tip = Label.new()
+	_loading_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_loading_tip.add_theme_font_size_override("font_size", 13)
+	_loading_tip.modulate = Color(0.80, 0.84, 0.88, 0.92)
+	box.add_child(_loading_tip)
+
+
+func _build_chapter_select() -> void:
+	_chapter_panel = _make_modal("Chapter Select — 16-Mission Campaign", Vector2(560, 360))
+	var vbox: VBoxContainer = _chapter_panel.get_node("Margin/Box")
+
+	_add_home_button(vbox, "Mission 01: Prelude Before Storm (Playable)", true, func() -> void:
+		_chapter_panel.visible = false
+		_launch_mission_with_loading("MISSION 01: PRELUDE BEFORE STORM", "Loading Coastal Terminal & Neighborhood...", func() -> void:
+			_home_screen.visible = false
+			start_mission_requested.emit()
+		)
+	)
+	_add_home_button(vbox, "Mission 02: Rust and Daylight (Playable)", false, func() -> void:
+		_chapter_panel.visible = false
+		_launch_mission_with_loading("MISSION 02: RUST AND DAYLIGHT", "Opening Warsaw Motor Works...", func() -> void:
+			_home_screen.visible = false
+			start_mission_02_requested.emit()
+		)
+	)
+
+	var upcoming := Label.new()
+	upcoming.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	upcoming.text = "Upcoming Chapters: Mission 03 (Harbor Timetable) through Mission 16 (Warsaw Morning) — tracked in campaign_manifest.json."
+	vbox.add_child(upcoming)
+
+	var btn_close := Button.new()
+	btn_close.text = "Back"
+	btn_close.pressed.connect(func() -> void: _chapter_panel.visible = false)
+	vbox.add_child(btn_close)
+
+
+func _build_controls_modal() -> void:
+	_controls_panel = _make_modal("Controls & Accessibility", Vector2(560, 400))
+	var vbox: VBoxContainer = _controls_panel.get_node("Margin/Box")
+
+	var txt := Label.new()
+	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	txt.text = (
+		"ON FOOT:  [WASD] Move · [Alt] Walk · [C] Crouch · [Shift] Sprint · [Space] Jump\n"
+		+ "CAMERA:   [Mouse] Orbit · [Q] Switch Shoulder · [V] First-Person / Cockpit View\n"
+		+ "WORLD:    [E] Interact / Talk / Open Door / Enter Car · [F] Exit Car\n"
+		+ "VEHICLE:  [Space] Handbrake · [R] 1976 AM Radio · [L] Headlights · [K] Wipers\n"
+		+ "SYSTEM:   [Space] Skip Cinematic · [H] Minimal HUD · [Esc] Accessibility · [F3] Diagnostics"
+	)
+	vbox.add_child(txt)
+
+	var btn_acc := Button.new()
+	btn_acc.text = "Open Full Accessibility & Audio Sliders"
+	btn_acc.pressed.connect(func() -> void:
+		_controls_panel.visible = false
+		_accessibility_panel.visible = true
+	)
+	vbox.add_child(btn_acc)
+
+	var btn_close := Button.new()
+	btn_close.text = "Back"
+	btn_close.pressed.connect(func() -> void: _controls_panel.visible = false)
+	vbox.add_child(btn_close)
+
+
+func _build_credits_modal() -> void:
+	_credits_panel = _make_modal("Credits & Open-Source Licenses", Vector2(560, 380))
+	var vbox: VBoxContainer = _credits_panel.get_node("Margin/Box")
+
+	var txt := Label.new()
+	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	txt.text = (
+		"Requiem to Die For — Original 1976 Puerto Solís Narrative Game\n"
+		+ "Engine: Godot 4.8.stable (Forward+ Desktop / GL Compatibility WebGL2)\n\n"
+		+ "3D Base Human Topology: MakeHuman Community (CC0 1.0 Public Domain)\n"
+		+ "PBR Surface Textures: Poly Haven Open API (CC0 1.0 Public Domain)\n"
+		+ "Field Audio: Wikimedia Commons Open API (Public Domain / CC BY-SA 3.0)\n"
+		+ "Offline Neural Voice Acting: Rhasspy Piper TTS (en_US ONNX) + Web Speech API\n"
+		+ "Full provenance manifest: ASSET_REGISTRY.json & LICENSES.md"
+	)
+	vbox.add_child(txt)
+
+	var btn_close := Button.new()
+	btn_close.text = "Back"
+	btn_close.pressed.connect(func() -> void: _credits_panel.visible = false)
+	vbox.add_child(btn_close)
+
+
+func _make_modal(title_text: String, sz: Vector2) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.set_anchors_preset(Control.PRESET_CENTER)
+	p.offset_left = -sz.x * 0.5
+	p.offset_right = sz.x * 0.5
+	p.offset_top = -sz.y * 0.5
+	p.offset_bottom = sz.y * 0.5
+	p.visible = false
+	p.add_theme_stylebox_override("panel", _make_card_style(Color(0.06, 0.09, 0.14, 0.96)))
+	add_child(p)
+
+	var m := MarginContainer.new()
+	m.name = "Margin"
+	m.add_theme_constant_override("margin_left", 24)
+	m.add_theme_constant_override("margin_right", 24)
+	m.add_theme_constant_override("margin_top", 20)
+	m.add_theme_constant_override("margin_bottom", 20)
+	p.add_child(m)
+
+	var vbox := VBoxContainer.new()
+	vbox.name = "Box"
+	vbox.add_theme_constant_override("separation", 12)
+	m.add_child(vbox)
+
+	var title := Label.new()
+	title.text = title_text
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 20)
+	title.modulate = Color(0.95, 0.84, 0.56, 1.0)
 	vbox.add_child(title)
+	return p
+
+
+func _build_content_warning() -> void:
+	_content_warning_panel = _make_modal("Requiem to Die For — Content & Accessibility Notice", Vector2(640, 340))
+	var vbox: VBoxContainer = _content_warning_panel.get_node("Margin/Box")
 
 	var body := Label.new()
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -264,104 +622,21 @@ func _build_content_warning() -> void:
 
 	var btn_acc := Button.new()
 	btn_acc.text = "Open Accessibility Settings"
-	btn_acc.pressed.connect(func() -> void:
-		_accessibility_panel.visible = true
-	)
+	btn_acc.pressed.connect(func() -> void: _accessibility_panel.visible = true)
 	btn_row.add_child(btn_acc)
 
 	var btn_ok := Button.new()
-	btn_ok.text = "Continue to Main Menu"
+	btn_ok.text = "Continue to Home Screen"
 	btn_ok.pressed.connect(func() -> void:
 		AccessibilityManager.update_setting("content_warnings_acknowledged", true)
 		_content_warning_panel.visible = false
-		_main_menu_panel.visible = true
 	)
 	btn_row.add_child(btn_ok)
 
 
-func _build_main_menu() -> void:
-	_main_menu_panel = PanelContainer.new()
-	_main_menu_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_main_menu_panel.offset_left = -220
-	_main_menu_panel.offset_right = 220
-	_main_menu_panel.offset_top = -170
-	_main_menu_panel.offset_bottom = 170
-	add_child(_main_menu_panel)
-
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 10)
-	_main_menu_panel.add_child(vbox)
-
-	var title := Label.new()
-	title.text = "R E Q U I E M   T O   D I E   F O R"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 28)
-	vbox.add_child(title)
-
-	var sub := Label.new()
-	sub.text = "Puerto Solís, 1976 — Mission 01: Prelude Before Storm"
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vbox.add_child(sub)
-
-	var btn_start := Button.new()
-	btn_start.text = "Start Mission 01: Prelude Before Storm"
-	btn_start.pressed.connect(func() -> void:
-		_main_menu_panel.visible = false
-		start_mission_requested.emit()
-	)
-	vbox.add_child(btn_start)
-
-	var btn_start_m2 := Button.new()
-	btn_start_m2.text = "Start Mission 02: Rust and Daylight"
-	btn_start_m2.pressed.connect(func() -> void:
-		_main_menu_panel.visible = false
-		start_mission_02_requested.emit()
-	)
-	vbox.add_child(btn_start_m2)
-
-	var btn_continue := Button.new()
-	btn_continue.text = "Continue Saved Checkpoint"
-	btn_continue.disabled = not SaveManager.has_save()
-	btn_continue.pressed.connect(func() -> void:
-		_main_menu_panel.visible = false
-		continue_requested.emit()
-	)
-	vbox.add_child(btn_continue)
-
-	var btn_acc := Button.new()
-	btn_acc.text = "Accessibility & Audio Settings"
-	btn_acc.pressed.connect(func() -> void:
-		_accessibility_panel.visible = true
-	)
-	vbox.add_child(btn_acc)
-
-	var btn_quit := Button.new()
-	btn_quit.text = "Quit"
-	btn_quit.pressed.connect(func() -> void:
-		get_tree().quit()
-	)
-	vbox.add_child(btn_quit)
-
-
 func _build_accessibility_menu() -> void:
-	_accessibility_panel = PanelContainer.new()
-	_accessibility_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_accessibility_panel.offset_left = -280
-	_accessibility_panel.offset_right = 280
-	_accessibility_panel.offset_top = -250
-	_accessibility_panel.offset_bottom = 250
-	_accessibility_panel.visible = false
-	add_child(_accessibility_panel)
-
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 8)
-	_accessibility_panel.add_child(vbox)
-
-	var title := Label.new()
-	title.text = "Accessibility & Audio Settings"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 18)
-	vbox.add_child(title)
+	_accessibility_panel = _make_modal("Accessibility & Audio Settings", Vector2(560, 490))
+	var vbox: VBoxContainer = _accessibility_panel.get_node("Margin/Box")
 
 	_add_check(vbox, "Subtitles Enabled", AccessibilityManager.subtitles_enabled, "subtitles_enabled")
 	_add_slider(vbox, "Subtitle Scale", AccessibilityManager.subtitle_scale, 0.75, 1.75, "subtitle_scale")
@@ -376,40 +651,20 @@ func _build_accessibility_menu() -> void:
 
 	var btn_close := Button.new()
 	btn_close.text = "Close"
-	btn_close.pressed.connect(func() -> void:
-		_accessibility_panel.visible = false
-	)
+	btn_close.pressed.connect(func() -> void: _accessibility_panel.visible = false)
 	vbox.add_child(btn_close)
 
 
 func _build_mission_complete_panel() -> void:
-	_mission_complete_panel = PanelContainer.new()
-	_mission_complete_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_mission_complete_panel.offset_left = -280
-	_mission_complete_panel.offset_right = 280
-	_mission_complete_panel.offset_top = -170
-	_mission_complete_panel.offset_bottom = 170
-	_mission_complete_panel.visible = false
-	add_child(_mission_complete_panel)
+	_mission_complete_panel = _make_modal("MISSION COMPLETE", Vector2(560, 380))
+	var vbox: VBoxContainer = _mission_complete_panel.get_node("Margin/Box")
+	_mission_complete_title = vbox.get_child(0) as Label
 
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 10)
-	_mission_complete_panel.add_child(vbox)
-
-	var title := Label.new()
-	title.text = "MISSION 01 COMPLETE — PRELUDE BEFORE STORM"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 18)
-	vbox.add_child(title)
-
-	var desc := Label.new()
-	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	desc.text = (
-		"Wilhelm has agreed to visit Warsaw Motor Works with Mateo tomorrow morning.\n\n"
-		+ "Next Chapter Unlocked: Mission 02 — Rust and Daylight"
-	)
-	vbox.add_child(desc)
+	_mission_complete_desc = Label.new()
+	_mission_complete_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_mission_complete_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mission_complete_desc.text = "Wilhelm has agreed to visit Warsaw Motor Works with Mateo tomorrow morning.\n\nNext Chapter Unlocked: Mission 02 — Rust and Daylight"
+	vbox.add_child(_mission_complete_desc)
 
 	var btn_next_m2 := Button.new()
 	btn_next_m2.text = "Play Mission 02: Rust and Daylight"
@@ -435,14 +690,14 @@ func _build_mission_complete_panel() -> void:
 	)
 	vbox.add_child(btn_replay_epi)
 
-	var btn_roam := Button.new()
-	btn_roam.text = "Free Roam Puerto Solís"
-	btn_roam.pressed.connect(func() -> void:
+	var btn_home := Button.new()
+	btn_home.text = "Return to Home Screen"
+	btn_home.pressed.connect(func() -> void:
 		_mission_complete_panel.visible = false
-		GameState.set_mode(GameState.PlayerMode.ON_FOOT)
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		GameState.set_mode(GameState.PlayerMode.MENU)
+		_home_screen.visible = true
 	)
-	vbox.add_child(btn_roam)
+	vbox.add_child(btn_home)
 
 
 func _add_check(parent: VBoxContainer, label_text: String, initial: bool, key: String) -> void:
@@ -537,7 +792,7 @@ func _on_cinematic_finished(_seq_id: String, _skipped: bool) -> void:
 func _on_health_changed(current: float, _max_v: float, _injury: int) -> void:
 	if _health_bar:
 		_health_bar.value = current
-		_health_bar.modulate.a = 0.95 if current < 99.0 else 0.35
+		_health_bar.modulate.a = 0.95 if current < 99.0 else 0.45
 
 
 func _on_stamina_changed(current: float, _max_v: float) -> void:
@@ -558,7 +813,6 @@ func set_vehicle_camera_hud(is_cockpit: bool, speed_kmh: float, gear: String, dm
 	if GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
 		_vehicle_hud_label.visible = false
 		return
-	# In 1970s first-person cockpit mode, prioritize physical analog dashboard gauges
 	if is_cockpit:
 		_vehicle_hud_label.visible = dmg > 25.0
 		_vehicle_hud_label.text = "Condition: %d%%" % int(100.0 - dmg)
@@ -567,6 +821,12 @@ func set_vehicle_camera_hud(is_cockpit: bool, speed_kmh: float, gear: String, dm
 		_vehicle_hud_label.text = "%d km/h · Gear %s · Cond %d%%" % [int(speed_kmh), gear, int(100.0 - dmg)]
 
 
-func _on_mission_completed(_mission_id: String, _next_id: String) -> void:
+func _on_mission_completed(mission_id: String, _next_id: String) -> void:
+	if mission_id == "mission_02":
+		_mission_complete_title.text = "MISSION 02 COMPLETE — RUST AND DAYLIGHT"
+		_mission_complete_desc.text = "Warsaw Motor Works is officially open for business!\n\nNext Chapter Unlocked: Mission 03 — Harbor Timetable"
+	else:
+		_mission_complete_title.text = "MISSION 01 COMPLETE — PRELUDE BEFORE STORM"
+		_mission_complete_desc.text = "Wilhelm has agreed to visit Warsaw Motor Works with Mateo tomorrow morning.\n\nNext Chapter Unlocked: Mission 02 — Rust and Daylight"
 	_mission_complete_panel.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

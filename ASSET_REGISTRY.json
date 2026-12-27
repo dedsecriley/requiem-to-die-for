@@ -523,7 +523,16 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 803044
+      "bytes": 4571924
+    },
+    {
+      "id": "char_elena_char_elena_albedo",
+      "path": "assets/characters/char_elena_char_elena_albedo.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 2876159
     },
     {
       "id": "char_fisherman",
@@ -541,7 +550,16 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 692296
+      "bytes": 4396296
+    },
+    {
+      "id": "char_mateo_char_mateo_albedo",
+      "path": "assets/characters/char_mateo_char_mateo_albedo.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 2955671
     },
     {
       "id": "char_memory_01",
@@ -586,7 +604,16 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 712504
+      "bytes": 4390196
+    },
+    {
+      "id": "char_shopkeeper_market_char_shopkeeper_market_albedo",
+      "path": "assets/characters/char_shopkeeper_market_char_shopkeeper_market_albedo.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 2951990
     },
     {
       "id": "char_taxi_driver",
@@ -595,7 +622,16 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 705848
+      "bytes": 4218152
+    },
+    {
+      "id": "char_taxi_driver_char_taxi_driver_albedo",
+      "path": "assets/characters/char_taxi_driver_char_taxi_driver_albedo.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 2782901
     },
     {
       "id": "char_wilhelm",
@@ -604,7 +640,61 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 836272
+      "bytes": 4462092
+    },
+    {
+      "id": "char_wilhelm_char_wilhelm_albedo",
+      "path": "assets/characters/char_wilhelm_char_wilhelm_albedo.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 2767616
+    },
+    {
+      "id": "char_elena_albedo",
+      "path": "assets/characters/textures/char_elena_albedo.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 2876159
+    },
+    {
+      "id": "char_mateo_albedo",
+      "path": "assets/characters/textures/char_mateo_albedo.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 2955671
+    },
+    {
+      "id": "char_shopkeeper_market_albedo",
+      "path": "assets/characters/textures/char_shopkeeper_market_albedo.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 2951990
+    },
+    {
+      "id": "char_taxi_driver_albedo",
+      "path": "assets/characters/textures/char_taxi_driver_albedo.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 2782901
+    },
+    {
+      "id": "char_wilhelm_albedo",
+      "path": "assets/characters/textures/char_wilhelm_albedo.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 2767616
     },
     {
       "id": "bed_iron_1976",
@@ -704,6 +794,24 @@
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
       "bytes": 5332
+    },
+    {
+      "id": "makehuman_base",
+      "path": "assets/source_meshes/makehuman_base.obj",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 1749303
+    },
+    {
+      "id": "makehuman_body_only",
+      "path": "assets/source_meshes/makehuman_body_only.obj",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 1490599
     },
     {
       "id": "coastal_asphalt_albedo",
@@ -869,6 +977,24 @@
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
       "bytes": 268502
+    },
+    {
+      "id": "bg_home_screen",
+      "path": "assets/ui/backgrounds/bg_home_screen.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 1551161
+    },
+    {
+      "id": "bg_loading_screen",
+      "path": "assets/ui/backgrounds/bg_loading_screen.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 1591364
     },
     {
       "id": "delivery_truck_1972",

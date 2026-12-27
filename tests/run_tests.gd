@@ -43,6 +43,7 @@ func _run_all() -> void:
 		_test_ambient_dialogue_cooldowns(dialogue)
 		_test_save_load_roundtrip(save_mgr, game_state, mission)
 		_test_scene_instantiation()
+		_test_home_and_loading_ui()
 
 	print("Requiem to Die For Headless Tests: %d passed, %d failed." % [_passed, _failures.size()])
 	quit(0 if _failures.is_empty() else 1)
@@ -167,3 +168,26 @@ func _test_scene_instantiation() -> void:
 		var world := m01_packed.instantiate()
 		_assert(world != null, "mission_01_world.tscn must instantiate cleanly")
 		world.free()
+
+
+func _test_home_and_loading_ui() -> void:
+	_assert(ResourceLoader.exists("res://assets/ui/backgrounds/bg_home_screen.png"), "bg_home_screen.png key art must exist")
+	_assert(ResourceLoader.exists("res://assets/ui/backgrounds/bg_loading_screen.png"), "bg_loading_screen.png key art must exist")
+	var main_packed: PackedScene = load("res://scenes/main/main.tscn")
+	if not main_packed:
+		return
+	var main_inst := main_packed.instantiate()
+	root.add_child(main_inst)
+	var hud := main_inst.get_node_or_null("HUD")
+	_assert(hud != null, "HUD node must exist in main.tscn")
+	if hud:
+		_assert(hud.get("_loading_overlay") != null, "HUD must build _loading_overlay")
+		_assert(hud.get("_home_screen") != null, "HUD must build _home_screen")
+		_assert(hud.get("_chapter_panel") != null, "HUD must build _chapter_panel")
+		_assert(hud.get("_controls_panel") != null, "HUD must build _controls_panel")
+		_assert(hud.get("_credits_panel") != null, "HUD must build _credits_panel")
+		var cb_called := [false]
+		hud.call("show_loading_screen", "TEST LOAD", "Testing status...", 0.3, func() -> void: cb_called[0] = true)
+		_assert(hud.get("_loading_active") == true, "show_loading_screen must activate loading overlay")
+		_assert(hud.get("_loading_overlay").visible == true, "Loading overlay must be visible when active")
+	main_inst.queue_free()
