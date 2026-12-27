@@ -103,7 +103,7 @@ func _build_wheels() -> void:
 func _build_cameras() -> void:
 	var specs := {
 		CameraMode.CHASE: {"pos": Vector3(0.0, 2.55, 5.8), "rot": Vector3(-13.0, 0.0, 0.0), "fov": 60.0},
-		CameraMode.COCKPIT: {"pos": Vector3(-0.40, 1.24, 0.02), "rot": Vector3(-4.0, 0.0, 0.0), "fov": 68.0},
+		CameraMode.COCKPIT: {"pos": Vector3(0.40, 1.30, 0.08), "rot": Vector3(-8.0, 0.0, 0.0), "fov": 68.0},
 		CameraMode.HOOD: {"pos": Vector3(0.0, 1.35, -1.05), "rot": Vector3(-5.0, 0.0, 0.0), "fov": 64.0},
 		CameraMode.REAR: {"pos": Vector3(0.0, 2.2, -5.4), "rot": Vector3(-10.0, 180.0, 0.0), "fov": 60.0},
 		CameraMode.PASSENGER: {"pos": Vector3(0.40, 1.24, 0.02), "rot": Vector3(-4.0, 8.0, 0.0), "fov": 68.0},
@@ -152,6 +152,7 @@ func attach_model(model_path: String) -> void:
 	if not packed:
 		return
 	var inst: Node3D = packed.instantiate()
+	inst.rotation_degrees.y = 180.0
 	add_child(inst)
 	_index_cockpit_nodes(inst)
 
