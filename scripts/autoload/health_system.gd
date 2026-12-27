@@ -1,0 +1,145 @@
+extends Node
+## Realistic fictional game health, gradual staged regeneration, stamina, and fatigue system.
+## Preserves Wilhelm's canonical rules: zero alcohol, tobacco, drugs, or stimulants;
+## nightmares/psychological distress never inflict physical damage.
+
+enum InjuryState { NONE, MINOR, MODERATE, SEVERE }
+
+signal health_changed(current: float, max_val: float, injury_state: int)
+signal stamina_changed(current: float, max_val: float)
+signal damage_taken(amount: float, cause: String, direction: Vector3)
+signal recovered_full(method: String)
+
+@export var max_health: float = 100.0
+@export var max_stamina: float = 100.0
+@export var regen_delay_sec: float = 15.0
+@export var passive_regen_rate: float = 0.4
+@export var major_injury_passive_cap: float = 60.0
+@export var impact_cooldown_sec: float = 0.65
+
+var health: float = 100.0
+var stamina: float = 100.0
+var fatigue: float = 0.0
+var injury_state: int = InjuryState.NONE
+var time_since_damage: float = 999.0
+var _has_major_injury: bool = false
+var _last_impact_time: float = -10.0
+var recent_impacts: Array[Dictionary] = []
+
+
+func _physics_process(delta: float) -> void:
+	step_simulation(delta)
+
+
+func step_simulation(delta: float) -> void:
+	time_since_damage += delta
+
+	# Staged gradual passive health regeneration (never instant)
+	if health < max_health and time_since_damage >= regen_delay_sec:
+		var cap := major_injury_passive_cap if _has_major_injury else max_health
+		if health < cap:
+			health = minf(health + passive_regen_rate * delta, cap)
+			_update_injury_state()
+			health_changed.emit(health, max_health, injury_state)
+
+
+func apply_damage(amount: float, cause: String = "impact", direction: Vector3 = Vector3.ZERO, now_sec: float = -1.0) -> bool:
+	if amount <= 0.0:
+		return false
+	# Canonical rule: psychological trauma or nightmares are never physical damage
+	if cause == "nightmare" or cause == "psychological":
+		return false
+	var t := now_sec if now_sec >= 0.0 else Time.get_ticks_msec() / 1000.0
+	if t - _last_impact_time < impact_cooldown_sec:
+		return false
+
+	_last_impact_time = t
+	time_since_damage = 0.0
+	health = clampf(health - amount, 1.0, max_health) # Never soft-lock Mission 01/02
+	if health < major_injury_passive_cap:
+		_has_major_injury = true
+
+	recent_impacts.append({"time": t, "amount": amount, "cause": cause})
+	if recent_impacts.size() > 8:
+		recent_impacts.pop_front()
+
+	_update_injury_state()
+	damage_taken.emit(amount, cause, direction)
+	health_changed.emit(health, max_health, injury_state)
+	return true
+
+
+func rest_and_recover(method: String = "home_rest") -> void:
+	# Canonical recovery only: home rest, sleeping, clinic, first-aid (no alcohol/stimulants)
+	health = max_health
+	stamina = max_stamina
+	fatigue = 0.0
+	_has_major_injury = false
+	_last_impact_time = -10.0
+	time_since_damage = 999.0
+	_update_injury_state()
+	health_changed.emit(health, max_health, injury_state)
+	stamina_changed.emit(stamina, max_stamina)
+	recovered_full.emit(method)
+
+
+func consume_stamina(amount: float) -> bool:
+	if amount <= 0.0:
+		return true
+	stamina = maxf(0.0, stamina - amount)
+	fatigue = clampf(fatigue + amount * 0.08, 0.0, 100.0)
+	stamina_changed.emit(stamina, max_stamina)
+	return stamina > 0.5
+
+
+func recover_stamina(rate: float, delta: float) -> void:
+	if stamina >= max_stamina:
+		return
+	var fatigue_factor := clampf(1.0 - (fatigue / 250.0), 0.55, 1.0)
+	stamina = minf(max_stamina, stamina + rate * fatigue_factor * delta)
+	fatigue = maxf(0.0, fatigue - delta * 1.2)
+	stamina_changed.emit(stamina, max_stamina)
+
+
+func can_sprint() -> bool:
+	return stamina > 8.0 and injury_state != InjuryState.SEVERE
+
+
+func get_mobility_multiplier() -> float:
+	match injury_state:
+		InjuryState.SEVERE: return 0.72
+		InjuryState.MODERATE: return 0.85
+		InjuryState.MINOR: return 0.94
+		_: return 1.0
+
+
+func _update_injury_state() -> void:
+	if health >= 85.0:
+		injury_state = InjuryState.NONE
+	elif health >= 60.0:
+		injury_state = InjuryState.MINOR
+	elif health >= 35.0:
+		injury_state = InjuryState.MODERATE
+	else:
+		injury_state = InjuryState.SEVERE
+
+
+func serialize() -> Dictionary:
+	return {
+		"health": health,
+		"stamina": stamina,
+		"fatigue": fatigue,
+		"has_major_injury": _has_major_injury,
+		"time_since_damage": time_since_damage,
+	}
+
+
+func deserialize(data: Dictionary) -> void:
+	health = clampf(float(data.get("health", max_health)), 1.0, max_health)
+	stamina = clampf(float(data.get("stamina", max_stamina)), 0.0, max_stamina)
+	fatigue = float(data.get("fatigue", 0.0))
+	_has_major_injury = bool(data.get("has_major_injury", false))
+	time_since_damage = float(data.get("time_since_damage", 999.0))
+	_update_injury_state()
+	health_changed.emit(health, max_health, injury_state)
+	stamina_changed.emit(stamina, max_stamina)

@@ -109,11 +109,28 @@ func _advance_beat() -> void:
 	for actor_cmd in beat.get("actors", []):
 		_apply_actor_command(actor_cmd)
 
-	# Dialogue & subtitles
+	# Dialogue, subtitles & automatic whole-body gesture + lip-sync
+	for aid in _actor_registry.keys():
+		var a: Node3D = _actor_registry[aid]
+		if is_instance_valid(a) and a.has_method("set_speaking"):
+			a.call("set_speaking", false)
+
 	var dlg_id := str(beat.get("dialogue_id", ""))
 	if not dlg_id.is_empty():
 		var est := DialogueManager.play_line(dlg_id)
 		_beat_duration = maxf(_beat_duration, est)
+		var line := DialogueManager.get_line(dlg_id)
+		var speaker_id := str(line.get("character_id", ""))
+		if _actor_registry.has(speaker_id):
+			var spk: Node3D = _actor_registry[speaker_id]
+			if is_instance_valid(spk):
+				if spk.has_method("set_speaking"):
+					spk.call("set_speaking", true)
+				if spk.has_method("set_expression"):
+					spk.call("set_expression", str(line.get("facial_expression", "neutral")))
+				var gesture_anim := _map_gesture_to_anim(str(line.get("gesture", "")))
+				if not gesture_anim.is_empty() and spk.has_method("play_animation"):
+					spk.call("play_animation", gesture_anim)
 	else:
 		DialogueManager.clear_subtitle()
 
@@ -200,6 +217,24 @@ func _finish_sequence(skipped: bool) -> void:
 	var finished_id := current_sequence_id
 	current_sequence_id = ""
 	sequence_finished.emit(finished_id, skipped)
+
+
+func _map_gesture_to_anim(gesture: String) -> String:
+	match gesture:
+		"wave_welcome": return "Wave"
+		"adjust_glasses": return "AdjustGlasses"
+		"hug_friend": return "Hug"
+		"awaken_steady": return "BreathingDistress"
+		"seated_listen": return "SitListen"
+		"seated_converse", "seated_gesture_open": return "SitLeanIn"
+		"seated_nod": return "SitListen"
+		"converse_open": return "ConverseOpen"
+		"converse_nod", "converse_relaxed": return "ConverseEmphatic"
+		"point_street", "point_harbor", "point_truck": return "PointDirection"
+		"reach_forward": return "HandOnHeart"
+		"inspect_photo", "inspect_card", "look_bay": return "FoldArmsThoughtful"
+		"open_door": return "ConverseOpen"
+		_: return ""
 
 
 func _vec3_from_array(arr: Variant) -> Vector3:

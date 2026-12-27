@@ -21,9 +21,16 @@ var _skip_hint_label: Label
 var _ambient_toast_panel: PanelContainer
 var _ambient_toast_label: Label
 var _nightmare_vignette: ColorRect
+var _status_box: VBoxContainer
+var _health_bar: ProgressBar
+var _stamina_bar: ProgressBar
+var _clock_label: Label
+var _vehicle_hud_label: Label
 
 var _subtitle_timer: float = 0.0
 var _toast_timer: float = 0.0
+var _hud_hidden: bool = false
+var _is_cockpit_mode: bool = false
 
 
 func _ready() -> void:
@@ -36,6 +43,9 @@ func _ready() -> void:
 	CinematicDirector.sequence_started.connect(_on_cinematic_started)
 	CinematicDirector.sequence_finished.connect(_on_cinematic_finished)
 	AccessibilityManager.settings_changed.connect(_apply_accessibility_ui)
+	HealthSystem.health_changed.connect(_on_health_changed)
+	HealthSystem.stamina_changed.connect(_on_stamina_changed)
+	TimeWeatherManager.time_changed.connect(_on_time_changed)
 	_apply_accessibility_ui()
 
 	if not AccessibilityManager.content_warnings_acknowledged:
@@ -56,6 +66,11 @@ func _process(delta: float) -> void:
 		_toast_timer -= delta
 		if _toast_timer <= 0.0:
 			_ambient_toast_panel.visible = false
+
+	if Input.is_action_just_pressed("hud_toggle") and GameState.player_mode != GameState.PlayerMode.MENU:
+		_hud_hidden = not _hud_hidden
+		if _status_box:
+			_status_box.visible = not _hud_hidden
 
 	if Input.is_action_just_pressed("pause_menu") and GameState.player_mode != GameState.PlayerMode.MENU:
 		_accessibility_panel.visible = not _accessibility_panel.visible
@@ -137,6 +152,44 @@ func _build_ui() -> void:
 	_skip_hint_label.text = "[SPACE] Skip Cinematic | [ESC] Settings"
 	_skip_hint_label.visible = false
 	add_child(_skip_hint_label)
+
+	# Minimal Contextual Exploration & Driving HUD (bottom-left)
+	_status_box = VBoxContainer.new()
+	_status_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_status_box.offset_left = 18
+	_status_box.offset_right = 240
+	_status_box.offset_top = -98
+	_status_box.offset_bottom = -16
+	_status_box.add_theme_constant_override("separation", 4)
+	add_child(_status_box)
+
+	_clock_label = Label.new()
+	_clock_label.add_theme_font_size_override("font_size", 13)
+	_clock_label.text = "02:30 PM · Clear"
+	_status_box.add_child(_clock_label)
+
+	_health_bar = ProgressBar.new()
+	_health_bar.min_value = 0.0
+	_health_bar.max_value = 100.0
+	_health_bar.value = 100.0
+	_health_bar.show_percentage = false
+	_health_bar.custom_minimum_size = Vector2(180, 10)
+	_health_bar.modulate = Color(0.88, 0.34, 0.28, 0.45)
+	_status_box.add_child(_health_bar)
+
+	_stamina_bar = ProgressBar.new()
+	_stamina_bar.min_value = 0.0
+	_stamina_bar.max_value = 100.0
+	_stamina_bar.value = 100.0
+	_stamina_bar.show_percentage = false
+	_stamina_bar.custom_minimum_size = Vector2(180, 8)
+	_stamina_bar.visible = false
+	_status_box.add_child(_stamina_bar)
+
+	_vehicle_hud_label = Label.new()
+	_vehicle_hud_label.add_theme_font_size_override("font_size", 13)
+	_vehicle_hud_label.visible = false
+	_status_box.add_child(_vehicle_hud_label)
 
 	_build_content_warning()
 	_build_main_menu()
@@ -439,12 +492,49 @@ func _on_objective_changed(text: String) -> void:
 func _on_cinematic_started(_seq_id: String) -> void:
 	_skip_hint_label.visible = true
 	_prompt_label.visible = false
+	if _status_box:
+		_status_box.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _on_cinematic_finished(_seq_id: String, _skipped: bool) -> void:
 	_skip_hint_label.visible = false
+	if _status_box:
+		_status_box.visible = not _hud_hidden
 	set_nightmare_overlay(false)
+
+
+func _on_health_changed(current: float, _max_v: float, _injury: int) -> void:
+	if _health_bar:
+		_health_bar.value = current
+		_health_bar.modulate.a = 0.95 if current < 99.0 else 0.35
+
+
+func _on_stamina_changed(current: float, _max_v: float) -> void:
+	if _stamina_bar:
+		_stamina_bar.value = current
+		_stamina_bar.visible = current < 98.0
+
+
+func _on_time_changed(_h: float, formatted: String) -> void:
+	if _clock_label:
+		_clock_label.text = "%s · %s" % [formatted, TimeWeatherManager.get_weather_name()]
+
+
+func set_vehicle_camera_hud(is_cockpit: bool, speed_kmh: float, gear: String, dmg: float) -> void:
+	_is_cockpit_mode = is_cockpit
+	if not _vehicle_hud_label:
+		return
+	if GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
+		_vehicle_hud_label.visible = false
+		return
+	# In 1970s first-person cockpit mode, prioritize physical analog dashboard gauges
+	if is_cockpit:
+		_vehicle_hud_label.visible = dmg > 25.0
+		_vehicle_hud_label.text = "Condition: %d%%" % int(100.0 - dmg)
+	else:
+		_vehicle_hud_label.visible = true
+		_vehicle_hud_label.text = "%d km/h · Gear %s · Cond %d%%" % [int(speed_kmh), gear, int(100.0 - dmg)]
 
 
 func _on_mission_completed(_mission_id: String, _next_id: String) -> void:

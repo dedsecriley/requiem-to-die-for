@@ -9,11 +9,14 @@ const CompanionAIScript := preload("res://scripts/character/companion_ai.gd")
 const AmbientNPCScript := preload("res://scripts/npc/ambient_npc.gd")
 const ClassicVehicleScript := preload("res://scripts/vehicle/classic_vehicle.gd")
 const WorkshopInteractableScript := preload("res://scripts/missions/workshop_interactable.gd")
+const HingedDoorScript := preload("res://scripts/world/hinged_door.gd")
+const MovablePropScript := preload("res://scripts/world/movable_prop.gd")
+const RestStationScript := preload("res://scripts/world/rest_station.gd")
 
 var player: CharacterBody3D = null
 var wilhelm_rig: Node3D = null
 var mateo_companion: Node3D = null
-var mateo_car: CharacterBody3D = null
+var mateo_car: VehicleBody3D = null
 var hud_ref: Node = null
 var _epilogue_triggered: bool = false
 var _truck_station: Node3D = null
@@ -118,6 +121,15 @@ func restore_world_state(world_data: Dictionary) -> void:
 
 
 func _process(_delta: float) -> void:
+	if hud_ref and mateo_car and hud_ref.has_method("set_vehicle_camera_hud"):
+		hud_ref.call(
+			"set_vehicle_camera_hud",
+			int(mateo_car.get("camera_mode")) == 1,
+			mateo_car.call("get_speed_kmh"),
+			str(mateo_car.get("current_gear")),
+			float(mateo_car.get("damage_pct"))
+		)
+
 	if MissionManager.active_mission_id != "mission_01" or MissionManager.current_phase != MissionManager.Phase.GAMEPLAY or _epilogue_triggered:
 		return
 	var active_pos := Vector3.ZERO
@@ -157,7 +169,7 @@ func _make_mat(color: Color, roughness: float = 0.8, metallic: float = 0.0, pbr_
 	return m
 
 
-func _add_static_box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Material, with_collision: bool = true) -> MeshInstance3D:
+func _add_static_box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Material, with_collision: bool = true, surface_type: String = "concrete") -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = sz
@@ -167,6 +179,8 @@ func _add_static_box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Material, w
 	parent.add_child(mi)
 	if with_collision:
 		var sb := StaticBody3D.new()
+		sb.collision_layer = 1 # Layer 1: StaticEnvironment
+		sb.set_meta("surface_type", surface_type)
 		var cs := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
 		shape.size = sz
@@ -194,14 +208,14 @@ func _build_terrain_and_ocean() -> void:
 	var mat_asphalt := _make_mat(Color(0.42, 0.43, 0.45), 0.88, 0.0, "coastal_asphalt", 0.16)
 	var mat_ocean := _make_mat(Color(0.08, 0.44, 0.58), 0.16, 0.1)
 
-	# Main coastal ground plane
-	_add_static_box(self, Vector3(25.0, -0.5, 100.0), Vector3(170.0, 1.0, 320.0), mat_sand, true)
-	# Turquoise Caribbean/Pacific ocean along the western coastline
-	_add_static_box(self, Vector3(-130.0, -1.2, 110.0), Vector3(180.0, 0.8, 420.0), mat_ocean, false)
+	# Main coastal ground plane (sand surface)
+	_add_static_box(self, Vector3(25.0, -0.5, 100.0), Vector3(170.0, 1.0, 320.0), mat_sand, true, "sand")
+	# Turquoise ocean along western coastline
+	_add_static_box(self, Vector3(-130.0, -1.2, 110.0), Vector3(180.0, 0.8, 420.0), mat_ocean, false, "puddle")
 	# Main Avenue & Scenic Coastal Highway asphalt
-	_add_static_box(self, Vector3(0.0, 0.02, 115.0), Vector3(11.0, 0.06, 240.0), mat_asphalt, true)
+	_add_static_box(self, Vector3(0.0, 0.02, 115.0), Vector3(11.0, 0.06, 240.0), mat_asphalt, true, "dry_asphalt")
 	# Cross street (Calle de las Palmas)
-	_add_static_box(self, Vector3(22.0, 0.02, 26.0), Vector3(54.0, 0.06, 10.0), mat_asphalt, true)
+	_add_static_box(self, Vector3(22.0, 0.02, 26.0), Vector3(54.0, 0.06, 10.0), mat_asphalt, true, "dry_asphalt")
 
 
 func _build_coastal_terminal() -> void:
@@ -386,17 +400,17 @@ func _spawn_cast_and_vehicles() -> void:
 	mateo_companion.set("rig", mateo_rig)
 	mateo_companion.set("follow_target", player)
 
-	# 3. Mateo's 1974 Classic Coastal Sedan (parked near Market on Calle de las Palmas)
-	mateo_car = CharacterBody3D.new()
+	# 3. Mateo's 1974 Classic Coastal Sedan (VehicleBody3D + 4x VehicleWheel3D + 1970s Cockpit)
+	mateo_car = VehicleBody3D.new()
 	mateo_car.name = "MateoSedan1974"
 	mateo_car.set_script(ClassicVehicleScript)
 	var car_col := CollisionShape3D.new()
 	var car_box := BoxShape3D.new()
-	car_box.size = Vector3(1.9, 1.5, 4.6)
+	car_box.size = Vector3(1.86, 1.12, 4.55)
 	car_col.shape = car_box
-	car_col.position = Vector3(0.0, 0.78, 0.0)
+	car_col.position = Vector3(0.0, 0.88, 0.0)
 	mateo_car.add_child(car_col)
-	mateo_car.position = Vector3(4.5, 0.1, 31.5)
+	mateo_car.position = Vector3(4.5, 0.45, 31.5)
 	mateo_car.rotation_degrees.y = 180.0
 	add_child(mateo_car)
 	mateo_car.call("attach_model", "res://assets/vehicles/mateo_sedan_1974.glb")
@@ -433,6 +447,26 @@ func _spawn_cast_and_vehicles() -> void:
 	add_child(_parts_station)
 	_parts_station.interacted.connect(_on_workshop_station_interacted)
 	player.call("register_interactable", _parts_station)
+
+	# 7. Interactive Hinged Doors, Movable RigidBody3D Props & Canonical Rest Station
+	var house_door := Node3D.new()
+	house_door.set_script(HingedDoorScript)
+	house_door.position = Vector3(34.5, 0.05, 3.7)
+	add_child(house_door)
+	player.call("register_interactable", house_door)
+
+	var rest_bed := Node3D.new()
+	rest_bed.set_script(RestStationScript)
+	rest_bed.set("recovery_label", "Rest at Home (Restore Health & Stamina)")
+	rest_bed.position = Vector3(36.2, 0.5, -0.4)
+	add_child(rest_bed)
+	player.call("register_interactable", rest_bed)
+
+	for p_pos in [Vector3(14.8, 0.35, 32.0), Vector3(12.6, 0.35, 142.0), Vector3(12.6, 0.35, 148.0)]:
+		var crate := RigidBody3D.new()
+		crate.set_script(MovablePropScript)
+		crate.position = p_pos
+		add_child(crate)
 
 
 func _spawn_story_actor(actor_id: String, glb: String, pos: Vector3, rot_y: float) -> void:

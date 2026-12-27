@@ -1,0 +1,397 @@
+{
+  "schema_version": "1.0.0",
+  "project": "Requiem to Die For",
+  "target_voice_engine": "chatterbox_tts",
+  "alternative_voice_engine": "orpheus_3b",
+  "total_characters": 5,
+  "total_lines": 44,
+  "characters": [
+    {
+      "character_id": "char_taxi_driver",
+      "voice_archetype": "Friendly, weathered, welcoming Puerto Solis cab driver (55) — warm baritone",
+      "reference_audio_path": "tools/voice_refs/char_taxi_driver.wav",
+      "lines": [
+        {
+          "id": "m01_pro_001",
+          "text": "Welcome back to Puerto Solís, son. You look like you've been a long way from the coast.",
+          "emotion": "calm",
+          "source_emotion": "warm",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_001.ogg"
+        },
+        {
+          "id": "m01_pro_003",
+          "text": "Always free for a neighbor coming home. Toss the bag in the back—window's rolled down so you get the breeze.",
+          "emotion": "calm",
+          "source_emotion": "friendly",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_003.ogg"
+        }
+      ]
+    },
+    {
+      "character_id": "char_wilhelm",
+      "voice_archetype": "Disciplined, warm, youthful American-English male veteran (25) — calm confidence, restrained intensity, subtle humor, never harsh or profane",
+      "reference_audio_path": "tools/voice_refs/char_wilhelm.wav",
+      "lines": [
+        {
+          "id": "m01_pro_002",
+          "text": "Good afternoon, sir. Longer than I expected. Calle de las Palmas, if you're free.",
+          "emotion": "fearful",
+          "source_emotion": "courteous_restrained",
+          "exaggeration": 0.65,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_002.ogg"
+        },
+        {
+          "id": "m01_pro_004",
+          "text": "Still smells like cedar and rain.",
+          "emotion": "sad",
+          "source_emotion": "nostalgic_quiet",
+          "exaggeration": 0.4,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_004.ogg"
+        },
+        {
+          "id": "m01_pro_006",
+          "text": "I'm right here. Stay with me—just stay with me.",
+          "emotion": "fearful",
+          "source_emotion": "strained_protective",
+          "exaggeration": 0.65,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_006.ogg"
+        },
+        {
+          "id": "m01_pro_007",
+          "text": "Puerto Solís. Nineteen seventy-six. You're home.",
+          "emotion": "sad",
+          "source_emotion": "grounding_breath",
+          "exaggeration": 0.4,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_007.ogg"
+        },
+        {
+          "id": "m01_pro_008",
+          "text": "Turns out quiet mornings take more practice than anyone warned me.",
+          "emotion": "sad",
+          "source_emotion": "dry_humor_quiet",
+          "exaggeration": 0.4,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_008.ogg"
+        },
+        {
+          "id": "m01_pro_010",
+          "text": "Honestly, Doctor? The house is peaceful. It's my head that hasn't read the calendar yet.",
+          "emotion": "fearful",
+          "source_emotion": "candid_restrained",
+          "exaggeration": 0.65,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_010.ogg"
+        },
+        {
+          "id": "m01_pro_012",
+          "text": "I don't want to carry that onto the street. People here are kind—Doña Rosa tried to hand me half her mango stand yesterday. I just find myself watching every doorway and checking every corner.",
+          "emotion": "sad",
+          "source_emotion": "honest_reflective",
+          "exaggeration": 0.4,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_012.ogg"
+        },
+        {
+          "id": "m01_pro_014",
+          "text": "I've been sticking to routine—running at dawn, cold water, keeping my hands busy. No liquor, no cigarettes, none of the shortcuts some guys lean on.",
+          "emotion": "calm",
+          "source_emotion": "disciplined_steady",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_014.ogg"
+        },
+        {
+          "id": "m01_pro_016",
+          "text": "Mateo Navarro. He probably already knows what time I walked in your door.",
+          "emotion": "calm",
+          "source_emotion": "warm_amused",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_016.ogg"
+        },
+        {
+          "id": "m01_pro_018",
+          "text": "I'll be here, Dr. Ruiz. Thank you.",
+          "emotion": "calm",
+          "source_emotion": "grateful_courteous",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_018.ogg"
+        },
+        {
+          "id": "m01_pro_020",
+          "text": "Mateo. You haven't changed a single inch—still waiting in the shade while everybody else works.",
+          "emotion": "calm",
+          "source_emotion": "warm_teasing",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_020.ogg"
+        },
+        {
+          "id": "m01_pro_022",
+          "text": "Habit. And it keeps the sun off. It's genuinely good to see you, Mateo.",
+          "emotion": "calm",
+          "source_emotion": "sincere_warm",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_022.ogg"
+        },
+        {
+          "id": "m01_epi_002",
+          "text": "I remember your chain snapping halfway up and me pushing both bikes the rest of the way.",
+          "emotion": "calm",
+          "source_emotion": "dry_humor_warm",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_epi_002.ogg"
+        },
+        {
+          "id": "m01_epi_004",
+          "text": "Day by day. Some nights are rough, I won't lie to you. But I don't want to spend the rest of my life looking backward. I want honest work, steady ground, something I can build.",
+          "emotion": "calm",
+          "source_emotion": "determined_honest",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_epi_004.ogg"
+        },
+        {
+          "id": "m01_epi_006",
+          "text": "You're talking about opening a transportation and repair shop.",
+          "emotion": "calm",
+          "source_emotion": "intrigued_thoughtful",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_epi_006.ogg"
+        },
+        {
+          "id": "m01_epi_008",
+          "text": "Fifty-fifty, huh? You sure you want a partner who won't even drink a celebratory beer with you?",
+          "emotion": "calm",
+          "source_emotion": "subtly_humorous",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_epi_008.ogg"
+        },
+        {
+          "id": "m01_epi_010",
+          "text": "Alright, Mateo. Tomorrow morning. I'll be there.",
+          "emotion": "calm",
+          "source_emotion": "resolved_warm",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_epi_010.ogg"
+        },
+        {
+          "id": "m01_epi_012",
+          "text": "Warsaw Motor Works. Has a certain stubborn ring to it.",
+          "emotion": "sad",
+          "source_emotion": "quietly_amused",
+          "exaggeration": 0.4,
+          "output_path": "assets/audio/voice/mission_01/m01_epi_012.ogg"
+        },
+        {
+          "id": "m02_pro_002",
+          "text": "Solid framing, clear sightlines to the highway, and room to turn a truck around. You weren't exaggerating, Mateo.",
+          "emotion": "calm",
+          "source_emotion": "observant_pleased",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_02/m02_pro_002.ogg"
+        },
+        {
+          "id": "m02_pro_004",
+          "text": "Let me inspect the truck first, then I'll take your sedan back into town and pick up the replacement parts from the market supply crate. Let's earn our first invoice the right way.",
+          "emotion": "calm",
+          "source_emotion": "steady_determined",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_02/m02_pro_004.ogg"
+        },
+        {
+          "id": "m02_epi_002",
+          "text": "Good tools and a good teacher. Our first honest job on the books.",
+          "emotion": "calm",
+          "source_emotion": "courteous_warm",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_02/m02_epi_002.ogg"
+        },
+        {
+          "id": "m02_epi_004",
+          "text": "Then we keep our word, keep our ledgers clean, and take it one harbor run at a time.",
+          "emotion": "calm",
+          "source_emotion": "resolved_calm",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_02/m02_epi_004.ogg"
+        }
+      ]
+    },
+    {
+      "character_id": "char_memory_01",
+      "voice_archetype": "Distant, urgent, softly filtered wartime memory voice — hushed and tense",
+      "reference_audio_path": "tools/voice_refs/char_memory_01.wav",
+      "lines": [
+        {
+          "id": "m01_pro_005",
+          "text": "Keep your bearings, Wilhelm... count the ridge line, don't lose the road...",
+          "emotion": "fearful",
+          "source_emotion": "distant_urgent",
+          "exaggeration": 0.65,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_005.ogg"
+        }
+      ]
+    },
+    {
+      "character_id": "char_elena",
+      "voice_archetype": "Calm, articulate, empathetic clinical psychologist (44) — measured reassuring alto",
+      "reference_audio_path": "tools/voice_refs/char_elena.wav",
+      "lines": [
+        {
+          "id": "m01_pro_009",
+          "text": "Thank you for coming in, Wilhelm. How have the first few nights back in your own house been?",
+          "emotion": "calm",
+          "source_emotion": "empathetic_calm",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_009.ogg"
+        },
+        {
+          "id": "m01_pro_011",
+          "text": "That's very common with combat fatigue. When your body spends years staying alert to keep people alive, it doesn't stand down just because you unpacked your duffel.",
+          "emotion": "calm",
+          "source_emotion": "reassuring_clinical",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_011.ogg"
+        },
+        {
+          "id": "m01_pro_013",
+          "text": "Hypervigilance isn't a flaw in your character, Wilhelm. It was a skill that served a purpose. Readjustment means teaching yourself that today, here in Puerto Solís, you're allowed to set the watch down.",
+          "emotion": "sad",
+          "source_emotion": "grounded_supportive",
+          "exaggeration": 0.4,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_013.ogg"
+        },
+        {
+          "id": "m01_pro_015",
+          "text": "Your discipline is a real strength. Just make sure discipline doesn't become isolation. Who in town still knows the Wilhelm who grew up here?",
+          "emotion": "calm",
+          "source_emotion": "gentle_insight",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_015.ogg"
+        },
+        {
+          "id": "m01_pro_017",
+          "text": "Good. Spend the afternoon with him. Let the town remind you that you belong to more than what you survived. Same time next Thursday?",
+          "emotion": "calm",
+          "source_emotion": "encouraging",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_017.ogg"
+        }
+      ]
+    },
+    {
+      "character_id": "char_mateo",
+      "voice_archetype": "Warm, upbeat, slightly raspy coastal mechanic (26) — loyal, conversational, natural brotherhood",
+      "reference_audio_path": "tools/voice_refs/char_mateo.wav",
+      "lines": [
+        {
+          "id": "m01_pro_019",
+          "text": "Well, look who finally came back to the land of warm ocean and bad parking.",
+          "emotion": "excited",
+          "source_emotion": "cheerful_warm",
+          "exaggeration": 0.6,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_019.ogg"
+        },
+        {
+          "id": "m01_pro_021",
+          "text": "Hey, I'm on my lunch break, alright? You look good, Will. Leaner, sharper—and still wearing those athletic sweats in tropical weather.",
+          "emotion": "calm",
+          "source_emotion": "playful_affectionate",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_021.ogg"
+        },
+        {
+          "id": "m01_pro_023",
+          "text": "Walk with me down the block. I parked my sedan by the corner market—thought I'd take you up the coastal road to the overlook. No rush, say hello to whoever you want on the way.",
+          "emotion": "excited",
+          "source_emotion": "inviting_upbeat",
+          "exaggeration": 0.6,
+          "output_path": "assets/audio/voice/mission_01/m01_pro_023.ogg"
+        },
+        {
+          "id": "m01_epi_001",
+          "text": "Remember when we used to ride rusted bicycles up this hill just to watch the freighters come in?",
+          "emotion": "sad",
+          "source_emotion": "nostalgic_warm",
+          "exaggeration": 0.4,
+          "output_path": "assets/audio/voice/mission_01/m01_epi_001.ogg"
+        },
+        {
+          "id": "m01_epi_003",
+          "text": "That's why I became a mechanic—so you'd stop holding that over my head. Seriously though, Will... how are you really holding up?",
+          "emotion": "calm",
+          "source_emotion": "sincere_caring",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_epi_003.ogg"
+        },
+        {
+          "id": "m01_epi_005",
+          "text": "Then hear me out. Down by the port road—you saw that old cinderblock garage we passed on the way up? The owner's retiring. Two service bays, a solid lift, and half the fishermen and shopkeepers in town need reliable hauling and honest repairs.",
+          "emotion": "sad",
+          "source_emotion": "enthusiastic_grounded",
+          "exaggeration": 0.4,
+          "output_path": "assets/audio/voice/mission_01/m01_epi_005.ogg"
+        },
+        {
+          "id": "m01_epi_007",
+          "text": "Not just a shop—our shop. I know engines inside out, and nobody in Puerto Solís has your head for logistics, routes, and keeping people calm when things go sideways. Fifty-fifty partners.",
+          "emotion": "calm",
+          "source_emotion": "earnest_confident",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_epi_007.ogg"
+        },
+        {
+          "id": "m01_epi_009",
+          "text": "More limeade for you, less headache for me. Come see the workshop tomorrow morning. No promises until you walk the floor yourself.",
+          "emotion": "calm",
+          "source_emotion": "warm_humorous",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_epi_009.ogg"
+        },
+        {
+          "id": "m01_epi_011",
+          "text": "Oh—and the old painted sign out front is half-peeled off. Used to belong to a Polish shipwright back in the fifties. Still says Warsaw Motor Works.",
+          "emotion": "sad",
+          "source_emotion": "reflective_warm",
+          "exaggeration": 0.4,
+          "output_path": "assets/audio/voice/mission_01/m01_epi_011.ogg"
+        },
+        {
+          "id": "m01_epi_013",
+          "text": "Stubborn is exactly what we'll need. Let's head back before dark—tomorrow we open the shutters.",
+          "emotion": "calm",
+          "source_emotion": "hopeful_warm",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_01/m01_epi_013.ogg"
+        },
+        {
+          "id": "m02_pro_001",
+          "text": "There she is, Will. Two bays, honest concrete, and enough sea-salt rust to keep us busy until autumn.",
+          "emotion": "excited",
+          "source_emotion": "proud_warm",
+          "exaggeration": 0.6,
+          "output_path": "assets/audio/voice/mission_02/m02_pro_001.ogg"
+        },
+        {
+          "id": "m02_pro_003",
+          "text": "Even better—we already have our first client. Old fisherman down at the pier dropped off his seventy-two pickup at dawn. Alternator belt is frayed, spark plugs are fouled, and the radiator hose is split.",
+          "emotion": "excited",
+          "source_emotion": "energetic_focused",
+          "exaggeration": 0.6,
+          "output_path": "assets/audio/voice/mission_02/m02_pro_003.ogg"
+        },
+        {
+          "id": "m02_epi_001",
+          "text": "Listen to that idle. Smooth as glass. You've got a steadier hand with a wrench than you let on, partner.",
+          "emotion": "excited",
+          "source_emotion": "warm_proud",
+          "exaggeration": 0.6,
+          "output_path": "assets/audio/voice/mission_02/m02_epi_001.ogg"
+        },
+        {
+          "id": "m02_epi_003",
+          "text": "Wait till you hear the catch—the fisherman said the Harbor Syndicate's dispatchers tried to charge him double just to park near the pier this morning. People in Puerto Solís are going to need a garage they can trust.",
+          "emotion": "calm",
+          "source_emotion": "serious_concerned",
+          "exaggeration": 0.45,
+          "output_path": "assets/audio/voice/mission_02/m02_epi_003.ogg"
+        }
+      ]
+    }
+  ]
+}

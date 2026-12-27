@@ -505,7 +505,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 551224
+      "bytes": 652264
     },
     {
       "id": "char_elena",
@@ -514,7 +514,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 620868
+      "bytes": 726604
     },
     {
       "id": "char_mateo",
@@ -523,7 +523,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 558220
+      "bytes": 654728
     },
     {
       "id": "char_memory_01",
@@ -532,7 +532,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 547244
+      "bytes": 657744
     },
     {
       "id": "char_receptionist",
@@ -541,7 +541,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 544296
+      "bytes": 648292
     },
     {
       "id": "char_security_01",
@@ -550,7 +550,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 554400
+      "bytes": 655748
     },
     {
       "id": "char_shopkeeper_cafe",
@@ -559,7 +559,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 544644
+      "bytes": 652288
     },
     {
       "id": "char_shopkeeper_market",
@@ -568,7 +568,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 549672
+      "bytes": 657448
     },
     {
       "id": "char_taxi_driver",
@@ -577,7 +577,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 551168
+      "bytes": 656464
     },
     {
       "id": "char_wilhelm",
@@ -586,7 +586,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 640676
+      "bytes": 747904
     },
     {
       "id": "bed_iron_1976",
@@ -868,7 +868,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 83536
+      "bytes": 184588
     },
     {
       "id": "mateo_sedan_1974",
@@ -877,7 +877,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 80312
+      "bytes": 181368
     }
   ]
 }

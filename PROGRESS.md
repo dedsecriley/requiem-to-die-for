@@ -1,10 +1,10 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
 ## Current Milestone
-- **Completed**: **Requiem to Die For — v0.2 Release (Mission 01 + Mission 02: *Rust and Daylight*, Poly Haven CC0 PBR Textures, 44 Offline Piper Neural TTS OGG Voice Lines, WebGL2 Polish)**
+- **Completed**: **Requiem to Die For — v0.3 Release (Realistic 9.81 m/s² Physics, Rebuilt Locomotion, `VehicleBody3D` + 1970s Cockpit View, 8 Road Surfaces, Staged Vehicle Damage, Health/Stamina & Gradual Regen, Minimal Contextual HUD, Hinged Doors & Movable Props, Time/Weather, Chatterbox/Orpheus Voice Pipeline)**
 - **Live Playable Link**: `https://dedsecriley.github.io/requiem-to-die-for/`
 - **Repository**: `https://github.com/dedsecriley/requiem-to-die-for`
-- **Automated Tests**: `48 passed, 0 failed` (Godot 4.8.stable) | 93 assets registered in `ASSET_REGISTRY.json`
+- **Automated Tests**: `77 passed, 0 failed` (`48/48` Mission/Narrative + `29/29` Physics/Sandbox) | 93 assets registered in `ASSET_REGISTRY.json`
 - **Engine**: Godot 4.8.stable (Forward+ Desktop / GL Compatibility WebGL2)
 - **3D Pipeline**: Blender 5.3.1 headless Python generators
 

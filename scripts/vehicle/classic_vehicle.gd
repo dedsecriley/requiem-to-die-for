@@ -1,30 +1,148 @@
-extends CharacterBody3D
-## 1974 Mateo's Classic Coastal Sedan — smooth coastal driving physics, enter/exit seats,
-## follow camera, and toggleable 1970s AM radio.
+extends VehicleBody3D
+## Physically grounded 1974 Mateo's Classic Coastal Sedan using VehicleBody3D + 4x VehicleWheel3D.
+## Features progressive engine torque, speed-sensitive steering, 8 road surfaces, staged damage,
+## 5 switchable cameras (including 1970s analog cockpit), headlights, wipers, and obstacle-checked exit.
+
+enum CameraMode { CHASE, COCKPIT, HOOD, REAR, PASSENGER }
 
 signal vehicle_entered
 signal vehicle_exited
+signal camera_mode_changed(mode_name: String, is_cockpit: bool)
+signal damage_changed(damage_pct: float)
 
-@export var max_speed: float = 24.0
-@export var accel: float = 12.0
-@export var brake_decel: float = 22.0
-@export var steer_speed: float = 1.85
+@export var max_engine_force: float = 2850.0
+@export var max_brake_force: float = 55.0
+@export var max_steer_angle: float = 0.48
+@export var max_speed_kmh: float = 115.0
 
 var is_occupied: bool = false
 var radio_on: bool = false
+var headlights_on: bool = false
+var wipers_on: bool = false
+var camera_mode: int = CameraMode.CHASE
+var damage_pct: float = 0.0 # 0 = pristine, 100 = heavily damaged (staged, repairable)
+var fuel_level: float = 0.78
+var current_gear: String = "N"
+var current_surface: String = "dry_asphalt"
+
 var driver_player: CharacterBody3D = null
 var companion_mateo: Node3D = null
-var chase_camera: Camera3D = null
-var _current_speed: float = 0.0
-var _wheels: Array[Node3D] = []
+
+var _cameras: Dictionary = {}
+var _wheels: Array[VehicleWheel3D] = []
+var _steering_wheel: Node3D = null
+var _speedo_needle: Node3D = null
+var _fuel_needle: Node3D = null
+var _wiper_l: Node3D = null
+var _wiper_r: Node3D = null
+var _headlight_l: SpotLight3D = null
+var _headlight_r: SpotLight3D = null
+var _front_bumper: Node3D = null
+var _smoke_particles: GPUParticles3D = null
+
+var _wiper_phase: float = 0.0
+var _last_speed_mps: float = 0.0
+var _impact_cooldown: float = 0.0
 
 
 func _ready() -> void:
-	chase_camera = Camera3D.new()
-	chase_camera.position = Vector3(0.0, 2.8, 6.2)
-	chase_camera.rotation_degrees = Vector3(-14.0, 0.0, 0.0)
-	chase_camera.fov = 62.0
-	add_child(chase_camera)
+	mass = 1380.0
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	center_of_mass = Vector3(0.0, -0.32, 0.0)
+	continuous_cd = true
+	contact_monitor = true
+	max_contacts_reported = 4
+	collision_layer = 4 # Layer 3: Vehicles
+	collision_mask = 1 | 2 | 3 | 4 | 5
+	_build_wheels()
+	_build_cameras()
+	_build_lights_and_smoke()
+	TimeWeatherManager.weather_changed.connect(_on_weather_changed)
+
+
+func _build_wheels() -> void:
+	var wheel_specs := [
+		{"name": "Wheel_FL", "pos": Vector3(-0.88, 0.38, -1.36), "steer": true, "drive": false},
+		{"name": "Wheel_FR", "pos": Vector3(0.88, 0.38, -1.36), "steer": true, "drive": false},
+		{"name": "Wheel_RL", "pos": Vector3(-0.88, 0.38, 1.36), "steer": false, "drive": true},
+		{"name": "Wheel_RR", "pos": Vector3(0.88, 0.38, 1.36), "steer": false, "drive": true},
+	]
+	var tire_mat := StandardMaterial3D.new()
+	tire_mat.albedo_color = Color(0.08, 0.08, 0.09)
+	tire_mat.roughness = 0.85
+
+	for spec in wheel_specs:
+		var w := VehicleWheel3D.new()
+		w.name = spec["name"]
+		w.position = spec["pos"]
+		w.use_as_steering = spec["steer"]
+		w.use_as_traction = spec["drive"]
+		w.wheel_radius = 0.36
+		w.wheel_rest_length = 0.22
+		w.suspension_travel = 0.28
+		w.suspension_stiffness = 42.0
+		w.damping_compression = 1.6
+		w.damping_relaxation = 2.0
+		w.wheel_friction_slip = 3.2
+		w.wheel_roll_influence = 0.14
+
+		var mesh := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.35
+		cyl.bottom_radius = 0.35
+		cyl.height = 0.22
+		mesh.mesh = cyl
+		mesh.rotation_degrees.z = 90.0
+		mesh.material_override = tire_mat
+		w.add_child(mesh)
+
+		add_child(w)
+		_wheels.append(w)
+
+
+func _build_cameras() -> void:
+	var specs := {
+		CameraMode.CHASE: {"pos": Vector3(0.0, 2.55, 5.8), "rot": Vector3(-13.0, 0.0, 0.0), "fov": 60.0},
+		CameraMode.COCKPIT: {"pos": Vector3(-0.40, 1.24, 0.02), "rot": Vector3(-4.0, 0.0, 0.0), "fov": 68.0},
+		CameraMode.HOOD: {"pos": Vector3(0.0, 1.35, -1.05), "rot": Vector3(-5.0, 0.0, 0.0), "fov": 64.0},
+		CameraMode.REAR: {"pos": Vector3(0.0, 2.2, -5.4), "rot": Vector3(-10.0, 180.0, 0.0), "fov": 60.0},
+		CameraMode.PASSENGER: {"pos": Vector3(0.40, 1.24, 0.02), "rot": Vector3(-4.0, 8.0, 0.0), "fov": 68.0},
+	}
+	for mode in specs.keys():
+		var c := Camera3D.new()
+		c.position = specs[mode]["pos"]
+		c.rotation_degrees = specs[mode]["rot"]
+		c.fov = specs[mode]["fov"]
+		add_child(c)
+		_cameras[mode] = c
+
+
+func _build_lights_and_smoke() -> void:
+	for sx in [-0.66, 0.66]:
+		var sl := SpotLight3D.new()
+		sl.position = Vector3(sx, 0.78, -2.35)
+		sl.light_color = Color(1.0, 0.94, 0.78)
+		sl.light_energy = 4.5
+		sl.spot_range = 32.0
+		sl.spot_angle = 32.0
+		sl.visible = false
+		add_child(sl)
+		if sx < 0:
+			_headlight_l = sl
+		else:
+			_headlight_r = sl
+
+	_smoke_particles = GPUParticles3D.new()
+	_smoke_particles.position = Vector3(0.0, 1.05, -1.75)
+	_smoke_particles.emitting = false
+	_smoke_particles.amount = 16
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = Vector3(0, 1, 0)
+	pm.initial_velocity_min = 0.8
+	pm.initial_velocity_max = 1.6
+	pm.gravity = Vector3(0, 0.4, 0)
+	_smoke_particles.process_material = pm
+	add_child(_smoke_particles)
 
 
 func attach_model(model_path: String) -> void:
@@ -35,15 +153,20 @@ func attach_model(model_path: String) -> void:
 		return
 	var inst: Node3D = packed.instantiate()
 	add_child(inst)
-	_wheels.clear()
-	_find_wheels(inst)
+	_index_cockpit_nodes(inst)
 
 
-func _find_wheels(node: Node) -> void:
-	if node is Node3D and node.name.begins_with("Wheel_") and not node.name.ends_with("_Hub"):
-		_wheels.append(node)
+func _index_cockpit_nodes(node: Node) -> void:
+	if node is Node3D:
+		match node.name:
+			"SteeringWheel": _steering_wheel = node
+			"SpeedometerNeedle": _speedo_needle = node
+			"FuelNeedle": _fuel_needle = node
+			"Wiper_L": _wiper_l = node
+			"Wiper_R": _wiper_r = node
+			"FrontBumper": _front_bumper = node
 	for child in node.get_children():
-		_find_wheels(child)
+		_index_cockpit_nodes(child)
 
 
 func can_interact() -> bool:
@@ -64,9 +187,8 @@ func interact(player: Node3D) -> void:
 	if companion_mateo and is_instance_valid(companion_mateo):
 		companion_mateo.visible = false
 	GameState.set_mode(GameState.PlayerMode.IN_VEHICLE)
-	chase_camera.current = true
-	MissionManager.set_objective("Drive along the Scenic Coastal Road to the Viewpoint ([R] Radio, [F] Exit)")
-	MissionManager.set_checkpoint("gameplay_driving")
+	_activate_camera_mode(camera_mode)
+	MissionManager.set_objective("Drive along the Scenic Coastal Road ([V] Cockpit/Camera, [R] Radio, [F] Exit)")
 	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav", false, -6.0)
 	AudioManager.play_ambience("res://assets/audio/sfx/car_engine_1974.wav", -10.0)
 	vehicle_entered.emit()
@@ -76,20 +198,41 @@ func exit_vehicle() -> void:
 	if not is_occupied:
 		return
 	is_occupied = false
-	_current_speed = 0.0
-	var exit_pos := global_position + global_transform.basis.x * -2.2
-	exit_pos.y = global_position.y + 0.1
+	engine_force = 0.0
+	brake = max_brake_force * 0.6
+
+	var exit_pos := _find_safe_exit_position()
 	if driver_player and is_instance_valid(driver_player):
 		driver_player.global_position = exit_pos
 		driver_player.visible = true
 		driver_player.call("activate_camera")
 	if companion_mateo and is_instance_valid(companion_mateo):
-		companion_mateo.global_position = global_position + global_transform.basis.x * 2.2
+		companion_mateo.global_position = global_position + global_transform.basis.x * 2.2 + Vector3(0, 0.1, 0)
 		companion_mateo.visible = true
 	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
+	camera_mode_changed.emit("ON_FOOT", false)
 	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav", false, -6.0)
 	AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -6.0)
 	vehicle_exited.emit()
+
+
+func _find_safe_exit_position() -> Vector3:
+	var space := get_world_3d().direct_space_state
+	for side: float in [-2.1, 2.1, -3.0]:
+		var candidate: Vector3 = global_position + global_transform.basis.x * side + Vector3(0.0, 0.4, 0.0)
+		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.8, 0), candidate)
+		q.exclude = [get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			return Vector3(candidate.x, global_position.y + 0.15, candidate.z)
+	return global_position + Vector3(0.0, 1.8, 0.0)
+
+
+func _activate_camera_mode(mode: int) -> void:
+	camera_mode = mode
+	if _cameras.has(mode):
+		(_cameras[mode] as Camera3D).current = true
+	camera_mode_changed.emit(CameraMode.keys()[mode], mode == CameraMode.COCKPIT)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -97,41 +240,164 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("vehicle_exit") or event.is_action_pressed("interact"):
 		exit_vehicle()
+	elif event.is_action_pressed("camera_mode"):
+		_activate_camera_mode((camera_mode + 1) % CameraMode.size())
 	elif event.is_action_pressed("radio_toggle"):
 		radio_on = not radio_on
 		if radio_on:
 			AudioManager.play_music("res://assets/audio/music/puerto_solis_radio_1976.wav", -6.0)
 		else:
 			AudioManager.stop_music()
+	elif event.is_action_pressed("headlights"):
+		headlights_on = not headlights_on
+		_update_headlights()
+	elif event.is_action_pressed("wipers"):
+		wipers_on = not wipers_on
+
+
+func _on_weather_changed(_w: int, _name: String) -> void:
+	wipers_on = TimeWeatherManager.is_wet_weather()
+
+
+func _update_headlights() -> void:
+	if _headlight_l:
+		_headlight_l.visible = headlights_on and damage_pct < 55.0
+	if _headlight_r:
+		_headlight_r.visible = headlights_on and damage_pct < 75.0
+
+
+func apply_vehicle_damage(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	damage_pct = clampf(damage_pct + amount, 0.0, 100.0)
+	if _front_bumper and damage_pct >= 35.0:
+		_front_bumper.rotation_degrees.z = clampf((damage_pct - 35.0) * 0.12, 0.0, 7.0)
+	if _smoke_particles:
+		_smoke_particles.emitting = damage_pct >= 65.0
+	_update_headlights()
+	damage_changed.emit(damage_pct)
+
+
+func repair_vehicle() -> void:
+	damage_pct = 0.0
+	if _front_bumper:
+		_front_bumper.rotation_degrees.z = 0.0
+	if _smoke_particles:
+		_smoke_particles.emitting = false
+	_update_headlights()
+	damage_changed.emit(damage_pct)
+
+
+func get_speed_kmh() -> float:
+	return linear_velocity.length() * 3.6
+
+
+func get_grounded_wheel_count() -> int:
+	var n := 0
+	for w in _wheels:
+		if w.is_in_contact():
+			n += 1
+	return n
 
 
 func _physics_process(delta: float) -> void:
+	if _impact_cooldown > 0.0:
+		_impact_cooldown = maxf(0.0, _impact_cooldown - delta)
+
+	# Detect road surface from wheel contacts & apply dynamic grip
+	var grounded := 0
+	for w in _wheels:
+		if w.is_in_contact():
+			grounded += 1
+			var body := w.get_contact_body()
+			if body:
+				current_surface = SurfaceRegistry.detect_surface_from_node(body)
+	var surf := SurfaceRegistry.get_surface(current_surface)
+	var grip := float(surf.get("grip", 1.0))
+	for w in _wheels:
+		w.wheel_friction_slip = 3.2 * grip
+
+	# Impact detection (staged damage + occupant injury on severe collisions)
+	var speed_mps := linear_velocity.length()
+	var decel_spike := _last_speed_mps - speed_mps
+	if decel_spike > 7.5 and _impact_cooldown <= 0.0 and get_contact_count() > 0:
+		_impact_cooldown = 0.8
+		var dmg := clampf((decel_spike - 6.0) * 5.0, 6.0, 45.0)
+		apply_vehicle_damage(dmg)
+		if is_occupied and decel_spike > 11.0:
+			HealthSystem.apply_damage(clampf(dmg * 0.6, 5.0, 30.0), "vehicle_collision")
+	_last_speed_mps = speed_mps
+
 	if not is_occupied or GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
+		engine_force = 0.0
+		brake = 12.0
+		steering = move_toward(steering, 0.0, 2.5 * delta)
 		return
 
 	var throttle := Input.get_action_strength("move_forward") - Input.get_action_strength("move_backward")
-	var steer := Input.get_action_strength("move_left") - Input.get_action_strength("move_right")
+	var steer_in := Input.get_action_strength("move_left") - Input.get_action_strength("move_right")
+	var hb := Input.is_action_pressed("handbrake")
 
-	if absf(throttle) > 0.05:
-		_current_speed = clampf(_current_speed + throttle * accel * delta, -8.0, max_speed)
+	# Speed-sensitive steering curve & staged damage steering degradation
+	var speed_kmh := get_speed_kmh()
+	var speed_factor := clampf(1.0 - (speed_kmh / 145.0), 0.32, 1.0)
+	var target_steer := steer_in * max_steer_angle * speed_factor
+	if damage_pct > 50.0:
+		target_steer += 0.03 * ((damage_pct - 50.0) / 50.0)
+	steering = move_toward(steering, target_steer, 2.4 * delta)
+
+	# Engine force degradation with damage; zero acceleration while airborne
+	var health_engine_mult := clampf(1.0 - (damage_pct / 160.0), 0.45, 1.0)
+	if grounded == 0:
+		engine_force = 0.0
+		brake = 0.0
+	elif hb:
+		engine_force = 0.0
+		brake = max_brake_force * 1.25 * float(surf.get("braking_mult", 1.0))
+	elif throttle > 0.05 and speed_kmh < max_speed_kmh:
+		engine_force = throttle * max_engine_force * health_engine_mult
+		brake = 0.0
+		fuel_level = maxf(0.05, fuel_level - delta * 0.0005)
+	elif throttle < -0.05:
+		var fwd_dot := linear_velocity.dot(-global_transform.basis.z)
+		if fwd_dot > 1.5:
+			engine_force = 0.0
+			brake = absf(throttle) * max_brake_force * float(surf.get("braking_mult", 1.0))
+		else:
+			engine_force = throttle * max_engine_force * 0.55 * health_engine_mult
+			brake = 0.0
 	else:
-		_current_speed = move_toward(_current_speed, 0.0, brake_decel * 0.45 * delta)
+		engine_force = 0.0
+		brake = 4.0 + float(surf.get("rolling_resistance", 0.015)) * 120.0
 
-	if absf(_current_speed) > 0.3:
-		var dir_sign := 1.0 if _current_speed >= 0.0 else -1.0
-		rotate_y(steer * steer_speed * dir_sign * delta * clampf(absf(_current_speed) / 6.0, 0.35, 1.0))
-
-	var forward := -global_transform.basis.z
-	velocity.x = forward.x * _current_speed
-	velocity.z = forward.z * _current_speed
-	if not is_on_floor():
-		velocity.y -= 18.0 * delta
+	# Automatic 4-speed gear readout
+	var fwd_speed := linear_velocity.dot(-global_transform.basis.z) * 3.6
+	if absf(fwd_speed) < 1.5:
+		current_gear = "N"
+	elif fwd_speed < -1.5:
+		current_gear = "R"
+	elif fwd_speed < 28.0:
+		current_gear = "1"
+	elif fwd_speed < 55.0:
+		current_gear = "2"
+	elif fwd_speed < 85.0:
+		current_gear = "3"
 	else:
-		velocity.y = 0.0
+		current_gear = "4"
 
-	move_and_slide()
+	_sync_cockpit_instruments(delta, speed_kmh)
 
-	# Spin wheels visually
-	for w in _wheels:
-		if is_instance_valid(w):
-			w.rotate_x(-_current_speed * delta * 1.4)
+
+func _sync_cockpit_instruments(delta: float, speed_kmh: float) -> void:
+	if _steering_wheel:
+		_steering_wheel.rotation.y = steering * 4.2
+	if _speedo_needle:
+		var frac := clampf(speed_kmh / 140.0, 0.0, 1.0)
+		_speedo_needle.rotation_degrees.z = lerpf(125.0, -125.0, frac)
+	if _fuel_needle:
+		_fuel_needle.rotation_degrees.z = lerpf(65.0, -65.0, fuel_level)
+	if wipers_on and _wiper_l and _wiper_r:
+		_wiper_phase += delta * 4.2
+		var ang := sin(_wiper_phase) * 32.0
+		_wiper_l.rotation_degrees.z = ang
+		_wiper_r.rotation_degrees.z = ang

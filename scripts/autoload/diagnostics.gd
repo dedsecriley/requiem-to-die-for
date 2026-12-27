@@ -1,5 +1,6 @@
 extends CanvasLayer
-## Toggleable (F3) developer diagnostics overlay displaying FPS, frame time, mission state, and memory.
+## Developer-only toggleable (F3) Physics & Performance Diagnostics panel.
+## Hidden in normal gameplay. Displays locomotion, surface, vehicle, health, stamina, and physics telemetry.
 
 var _panel: PanelContainer
 var _label: Label
@@ -14,7 +15,7 @@ func _ready() -> void:
 	add_child(_panel)
 
 	_label = Label.new()
-	_label.add_theme_font_size_override("font_size", 13)
+	_label.add_theme_font_size_override("font_size", 12)
 	_panel.add_child(_label)
 
 
@@ -26,21 +27,50 @@ func _process(_delta: float) -> void:
 		return
 
 	var fps := Engine.get_frames_per_second()
-	var frame_ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	var phys_ms := Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
 	var mem_mb := Performance.get_monitor(Performance.MEMORY_STATIC) / (1024.0 * 1024.0)
 	var draw_calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	var active_bodies := int(Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS))
+
+	var player := get_tree().root.find_child("WilhelmPlayer", true, false)
+	var car := get_tree().root.find_child("MateoSedan1974", true, false)
+
+	var p_line := "Player: n/a"
+	if player:
+		var pos: Vector3 = player.global_position
+		var vel: Vector3 = player.velocity
+		p_line = "Player: (%.1f, %.1f, %.1f) | Vel: %.2f m/s | State: %s | Floor: %s | Surface: %s" % [
+			pos.x, pos.y, pos.z, vel.length(),
+			player.call("get_locomotion_state_name") if player.has_method("get_locomotion_state_name") else "?",
+			str(player.is_on_floor()),
+			str(player.get("current_surface")),
+		]
+
+	var v_line := "Vehicle: n/a"
+	if car:
+		v_line = "Sedan: %.1f km/h | Gear: %s | Wheels: %d/4 | Surf: %s | Dmg: %.0f%%" % [
+			car.call("get_speed_kmh") if car.has_method("get_speed_kmh") else 0.0,
+			str(car.get("current_gear")),
+			car.call("get_grounded_wheel_count") if car.has_method("get_grounded_wheel_count") else 0,
+			str(car.get("current_surface")),
+			float(car.get("damage_pct")),
+		]
 
 	_label.text = (
-		"Requiem to Die For Diagnostics (F3)\n"
-		+ "FPS: %d | Frame: %.2f ms | Draws: %d | Static Mem: %.1f MB\n" % [fps, frame_ms, draw_calls, mem_mb]
-		+ "Mission: %s | Phase: %d | Checkpoint: %s\n" % [
+		"Requiem to Die For — Physics & Sandbox Diagnostics (F3)\n"
+		+ "FPS: %d | Physics: %.2f ms | Draws: %d | Active 3D Bodies: %d | Mem: %.1f MB\n" % [fps, phys_ms, draw_calls, active_bodies, mem_mb]
+		+ p_line + "\n"
+		+ v_line + "\n"
+		+ "Health: %.1f/100 (Regen in %.1fs) | Stamina: %.1f/100 | Clock: %s (%s)\n" % [
+			HealthSystem.health,
+			maxf(0.0, HealthSystem.regen_delay_sec - HealthSystem.time_since_damage),
+			HealthSystem.stamina,
+			TimeWeatherManager.get_formatted_clock(),
+			TimeWeatherManager.get_weather_name(),
+		]
+		+ "Mission: %s | Phase: %d | Combat Authorized: %s" % [
 			MissionManager.active_mission_id,
 			MissionManager.current_phase,
-			MissionManager.current_checkpoint,
-		]
-		+ "Mode: %d | Combat Authorized: %s | Location: %s" % [
-			GameState.player_mode,
 			str(GameState.combat_authorized),
-			GameState.current_location,
 		]
 	)

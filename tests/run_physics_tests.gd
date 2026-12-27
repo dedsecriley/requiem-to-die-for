@@ -1,0 +1,149 @@
+extends SceneTree
+## Dedicated Physics, Locomotion, Vehicle, Cockpit, Health, Stamina & Sandbox Verification Suite.
+## Run via: Godot_v4.8-stable_win64_console.exe --headless --path . --script res://tests/run_physics_tests.gd
+
+var _passed: int = 0
+var _failed: Array[String] = []
+
+
+func _init() -> void:
+	call_deferred("_run_all")
+
+
+func _assert(cond: bool, msg: String) -> void:
+	if cond:
+		_passed += 1
+	else:
+		_failed.append(msg)
+		printerr("[PHYSICS FAIL] %s" % msg)
+
+
+func _run_all() -> void:
+	_test_physics_project_settings()
+	_test_surface_registry_and_weather()
+	_test_health_regen_stamina_and_canon()
+	_test_frame_rate_independence()
+	_test_vehicle_body_damage_and_cockpit()
+	_test_doors_and_movable_props()
+	_test_save_load_health_persistence()
+
+	print("Requiem to Die For Physics Tests: %d passed, %d failed." % [_passed, _failed.size()])
+	quit(0 if _failed.is_empty() else 1)
+
+
+func _test_physics_project_settings() -> void:
+	var g := float(ProjectSettings.get_setting("physics/3d/default_gravity", 0.0))
+	_assert(is_equal_approx(g, 9.81), "Gravity must be 9.81 m/s^2")
+	var tps := int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 0))
+	_assert(tps == 60, "Fixed physics tick must be 60 Hz")
+	var interp := bool(ProjectSettings.get_setting("physics/common/physics_interpolation", false))
+	_assert(interp == true, "Physics interpolation must be enabled")
+
+
+func _test_surface_registry_and_weather() -> void:
+	var sr := root.get_node("SurfaceRegistry")
+	var tw := root.get_node("TimeWeatherManager")
+	_assert(sr.get_surface_names().size() == 8, "SurfaceRegistry must define all 8 road surfaces")
+	tw.set_weather(tw.Weather.CLEAR)
+	var dry_grip := float(sr.get_surface("dry_asphalt")["grip"])
+	tw.set_weather(tw.Weather.RAIN)
+	var wet_grip := float(sr.get_surface("dry_asphalt")["grip"])
+	_assert(wet_grip < dry_grip, "Rainy weather must reduce asphalt grip")
+	var sand_grip := float(sr.get_surface("sand")["grip"])
+	_assert(sand_grip < dry_grip, "Sand grip must be lower than dry asphalt")
+	tw.set_weather(tw.Weather.CLEAR)
+
+
+func _test_health_regen_stamina_and_canon() -> void:
+	var hs := root.get_node("HealthSystem")
+	hs.rest_and_recover("test_reset")
+	_assert(is_equal_approx(hs.health, 100.0), "Reset health must be 100")
+
+	# Canonical rule: nightmares never inflict physical damage
+	_assert(hs.apply_damage(25.0, "nightmare", Vector3.ZERO, 10.0) == false, "Nightmares must never cause physical damage")
+
+	# Apply major injury (55 dmg -> 45 HP)
+	_assert(hs.apply_damage(55.0, "fall", Vector3.DOWN, 20.0) == true, "Fall damage should apply")
+	_assert(is_equal_approx(hs.health, 45.0), "Health after 55 dmg must be 45")
+
+	# Impact cooldown prevents repeated ticks from same sustained collision
+	_assert(hs.apply_damage(10.0, "fall", Vector3.DOWN, 20.2) == false, "Sustained collision within cooldown must be blocked")
+
+	# No regeneration during the first 15 seconds
+	for _i in range(14):
+		hs.step_simulation(1.0)
+	_assert(is_equal_approx(hs.health, 45.0), "No passive regen allowed before 15s delay")
+
+	# After 15s delay, passive regen runs at ~0.4 HP/s and caps at 60 HP for major injuries
+	for _i in range(60):
+		hs.step_simulation(1.0)
+	_assert(is_equal_approx(hs.health, 60.0), "Major injury passive regen must cap at 60 HP")
+
+	# New damage interrupts recovery & resets delay timer
+	_assert(hs.apply_damage(10.0, "impact", Vector3.FORWARD, 100.0) == true, "New damage after cooldown should apply")
+	_assert(hs.time_since_damage == 0.0, "New damage must reset regen delay timer")
+
+	# Canonical home rest restores 100% health & stamina
+	hs.rest_and_recover("home_rest")
+	_assert(is_equal_approx(hs.health, 100.0), "Canonical rest must restore full health")
+
+	# Stamina consumption & gradual recovery
+	hs.consume_stamina(40.0)
+	_assert(is_equal_approx(hs.stamina, 60.0), "Stamina drain must reduce stamina to 60")
+	hs.recover_stamina(10.0, 2.0)
+	_assert(hs.stamina > 70.0, "Stamina must recover gradually when resting/walking")
+
+
+func _test_frame_rate_independence() -> void:
+	# Verify 30 Hz, 60 Hz, and 120 Hz step totals produce identical passive regen
+	var hs := root.get_node("HealthSystem")
+	var results: Array[float] = []
+	for hz in [30, 60, 120]:
+		hs.rest_and_recover("test")
+		hs.apply_damage(20.0, "fall", Vector3.DOWN, float(hz) * 10.0)
+		var dt := 1.0 / float(hz)
+		for _s in range(hz * 25): # 25 simulated seconds (15s delay + 10s regen)
+			hs.step_simulation(dt)
+		results.append(hs.health)
+	_assert(absf(results[0] - results[1]) < 0.25 and absf(results[1] - results[2]) < 0.25, "Simulation must remain consistent across 30/60/120 FPS")
+
+
+func _test_vehicle_body_damage_and_cockpit() -> void:
+	var car := VehicleBody3D.new()
+	car.set_script(load("res://scripts/vehicle/classic_vehicle.gd"))
+	root.add_child(car)
+	_assert(is_equal_approx(car.mass, 1380.0), "1974 Sedan mass must be 1380 kg")
+	_assert(car.continuous_cd == true, "Vehicle must enable CCD")
+	car.apply_vehicle_damage(40.0)
+	_assert(is_equal_approx(car.damage_pct, 40.0), "Staged vehicle damage must record 40%")
+	car.repair_vehicle()
+	_assert(is_equal_approx(car.damage_pct, 0.0), "Workshop repair must restore vehicle damage to 0%")
+	car.free()
+
+
+func _test_doors_and_movable_props() -> void:
+	var door := Node3D.new()
+	door.set_script(load("res://scripts/world/hinged_door.gd"))
+	root.add_child(door)
+	_assert(door.is_open == false, "Hinged door starts closed")
+	door.interact(null)
+	_assert(door.is_open == true, "Hinged door opens on interact")
+	door.free()
+
+	var prop := RigidBody3D.new()
+	prop.set_script(load("res://scripts/world/movable_prop.gd"))
+	root.add_child(prop)
+	_assert(prop.can_sleep == true, "Dynamic props must support sleeping for performance")
+	_assert(prop.mass > 1.0, "Dynamic props must have realistic mass")
+	prop.free()
+
+
+func _test_save_load_health_persistence() -> void:
+	var hs := root.get_node("HealthSystem")
+	var sm := root.get_node("SaveManager")
+	hs.rest_and_recover("test")
+	hs.apply_damage(30.0, "impact", Vector3.ZERO, 500.0)
+	_assert(sm.save_game("physics_test_slot", {}), "Save game with health state must succeed")
+	hs.rest_and_recover("test")
+	sm.load_game("physics_test_slot")
+	_assert(is_equal_approx(hs.health, 70.0), "Load game must restore exact health state (70 HP)")

@@ -106,6 +106,16 @@ func _run() -> void:
 				{"id": "char_mateo", "pos": Vector3(13.6, 0.0, 145.6), "rot": 100.0, "anim": "Converse"},
 			],
 		},
+		{
+			"file": "08_cockpit_1974_sedan.png",
+			"lighting": "afternoon_coast",
+			"use_vehicle_cockpit": true,
+			"pos": Vector3.ZERO,
+			"look": Vector3.ZERO,
+			"fov": 68.0,
+			"subtitle": "1974 Classic Coastal Sedan — First-Person Analog Cockpit View",
+			"actors": [],
+		},
 	]
 
 	var cinematic := root.get_node("CinematicDirector")
@@ -121,9 +131,15 @@ func _run() -> void:
 				"animation": a["anim"],
 				"visible": true,
 			})
-		cam.fov = float(s["fov"])
-		cam.global_position = s["pos"]
-		cam.look_at(s["look"], Vector3.UP)
+		if s.get("use_vehicle_cockpit", false):
+			var car := main_node.find_child("MateoSedan1974", true, false)
+			if car and car.has_method("_activate_camera_mode"):
+				car.call("_activate_camera_mode", 1)
+		else:
+			cam.current = true
+			cam.fov = float(s["fov"])
+			cam.global_position = s["pos"]
+			cam.look_at(s["look"], Vector3.UP)
 		dlg.subtitle_shown.emit("capture", s["subtitle"], 10.0)
 
 		for _i in range(4):

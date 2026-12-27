@@ -205,6 +205,50 @@ def create_animations(arm_obj):
             (24, {"Hips": (-10, 0, 0), "Spine": (14, 0, 0), "Head": (-8, 0, 0), "UpperArm.L": (25, 0, 10), "UpperArm.R": (25, 0, -10)}),
             (48, {"Hips": (0, 0, 0), "Spine": (6, 0, 0), "Head": (0, 0, 0), "UpperArm.L": (12, 0, 6), "UpperArm.R": (12, 0, -6)}),
         ],
+        "ConverseOpen": [
+            (1, {"Spine": (4, 0, 0), "Head": (0, 5, 0), "UpperArm.L": (26, 0, 18), "LowerArm.L": (52, 0, -20), "UpperArm.R": (26, 0, -18), "LowerArm.R": (52, 0, 20)}),
+            (20, {"Spine": (7, 0, 0), "Head": (4, -6, 0), "UpperArm.L": (36, 0, 28), "LowerArm.L": (40, 0, -10), "UpperArm.R": (36, 0, -28), "LowerArm.R": (40, 0, 10)}),
+            (40, {"Spine": (4, 0, 0), "Head": (0, 5, 0), "UpperArm.L": (26, 0, 18), "LowerArm.L": (52, 0, -20), "UpperArm.R": (26, 0, -18), "LowerArm.R": (52, 0, 20)}),
+        ],
+        "ConverseEmphatic": [
+            (1, {"Spine": (8, 2, 0), "Head": (-2, 0, 0), "UpperArm.R": (38, 0, -12), "LowerArm.R": (64, 0, 14), "UpperArm.L": (14, 0, 6), "LowerArm.L": (28, 0, -6)}),
+            (18, {"Spine": (12, -2, 0), "Head": (4, -4, 0), "UpperArm.R": (54, 0, -20), "LowerArm.R": (48, 0, 8), "UpperArm.L": (22, 0, 10), "LowerArm.L": (38, 0, -10)}),
+            (36, {"Spine": (8, 2, 0), "Head": (-2, 0, 0), "UpperArm.R": (38, 0, -12), "LowerArm.R": (64, 0, 14), "UpperArm.L": (14, 0, 6), "LowerArm.L": (28, 0, -6)}),
+        ],
+        "SitListen": [
+            (1, {"UpperLeg.L": (86, 0, 0), "LowerLeg.L": (-86, 0, 0), "UpperLeg.R": (86, 0, 0), "LowerLeg.R": (-86, 0, 0), "Spine": (6, 0, 0), "Head": (4, 6, 4), "UpperArm.L": (22, 0, 6), "LowerArm.L": (42, 0, -12), "UpperArm.R": (22, 0, -6), "LowerArm.R": (42, 0, 12)}),
+            (22, {"UpperLeg.L": (86, 0, 0), "LowerLeg.L": (-86, 0, 0), "UpperLeg.R": (86, 0, 0), "LowerLeg.R": (-86, 0, 0), "Spine": (8, 0, 0), "Head": (10, 4, 2), "UpperArm.L": (24, 0, 6), "LowerArm.L": (44, 0, -12), "UpperArm.R": (24, 0, -6), "LowerArm.R": (44, 0, 12)}),
+            (44, {"UpperLeg.L": (86, 0, 0), "LowerLeg.L": (-86, 0, 0), "UpperLeg.R": (86, 0, 0), "LowerLeg.R": (-86, 0, 0), "Spine": (6, 0, 0), "Head": (4, 6, 4), "UpperArm.L": (22, 0, 6), "LowerArm.L": (42, 0, -12), "UpperArm.R": (22, 0, -6), "LowerArm.R": (42, 0, 12)}),
+        ],
+        "SitLeanIn": [
+            (1, {"UpperLeg.L": (86, 0, 0), "LowerLeg.L": (-86, 0, 0), "UpperLeg.R": (86, 0, 0), "LowerLeg.R": (-86, 0, 0), "Spine": (18, 0, 0), "Head": (-8, 0, 0), "UpperArm.L": (42, 0, 10), "LowerArm.L": (58, 0, -24), "UpperArm.R": (42, 0, -10), "LowerArm.R": (58, 0, 24)}),
+            (24, {"UpperLeg.L": (86, 0, 0), "LowerLeg.L": (-86, 0, 0), "UpperLeg.R": (86, 0, 0), "LowerLeg.R": (-86, 0, 0), "Spine": (22, 0, 0), "Head": (-6, -4, 0), "UpperArm.L": (48, 0, 14), "LowerArm.L": (50, 0, -18), "UpperArm.R": (48, 0, -14), "LowerArm.R": (50, 0, 18)}),
+            (48, {"UpperLeg.L": (86, 0, 0), "LowerLeg.L": (-86, 0, 0), "UpperLeg.R": (86, 0, 0), "LowerLeg.R": (-86, 0, 0), "Spine": (18, 0, 0), "Head": (-8, 0, 0), "UpperArm.L": (42, 0, 10), "LowerArm.L": (58, 0, -24), "UpperArm.R": (42, 0, -10), "LowerArm.R": (58, 0, 24)}),
+        ],
+        "PointDirection": [
+            (1, {"Spine": (4, -10, 0), "Head": (0, -12, 0), "UpperArm.R": (82, 0, -24), "LowerArm.R": (10, 0, 0), "UpperArm.L": (8, 0, 4)}),
+            (24, {"Spine": (6, -14, 0), "Head": (2, -16, 0), "UpperArm.R": (88, 0, -28), "LowerArm.R": (6, 0, 0), "UpperArm.L": (10, 0, 6)}),
+            (44, {"Spine": (4, -10, 0), "Head": (0, -12, 0), "UpperArm.R": (82, 0, -24), "LowerArm.R": (10, 0, 0), "UpperArm.L": (8, 0, 4)}),
+        ],
+        "HandOnHeart": [
+            (1, {"Spine": (5, 0, 0), "Head": (4, 0, 0), "UpperArm.R": (46, 0, -12), "LowerArm.R": (92, 0, 38), "UpperArm.L": (6, 0, 4)}),
+            (24, {"Spine": (8, 0, 0), "Head": (8, 2, 0), "UpperArm.R": (50, 0, -10), "LowerArm.R": (96, 0, 42), "UpperArm.L": (8, 0, 5)}),
+            (44, {"Spine": (5, 0, 0), "Head": (4, 0, 0), "UpperArm.R": (46, 0, -12), "LowerArm.R": (92, 0, 38), "UpperArm.L": (6, 0, 4)}),
+        ],
+        "ShrugWarm": [
+            (1, {"Head": (0, 0, 4), "UpperArm.L": (18, 0, 20), "LowerArm.L": (68, 0, -12), "UpperArm.R": (18, 0, -20), "LowerArm.R": (68, 0, 12)}),
+            (16, {"Chest": (-4, 0, 0), "Head": (-2, 4, -6), "UpperArm.L": (30, 0, 34), "LowerArm.L": (78, 0, -18), "UpperArm.R": (30, 0, -34), "LowerArm.R": (78, 0, 18)}),
+            (32, {"Head": (0, 0, 4), "UpperArm.L": (18, 0, 20), "LowerArm.L": (68, 0, -12), "UpperArm.R": (18, 0, -20), "LowerArm.R": (68, 0, 12)}),
+        ],
+        "FoldArmsThoughtful": [
+            (1, {"Spine": (-3, 0, 0), "Head": (-4, 6, 0), "UpperArm.L": (34, 0, 8), "LowerArm.L": (86, 0, -48), "UpperArm.R": (34, 0, -8), "LowerArm.R": (86, 0, 48)}),
+            (30, {"Spine": (-2, 0, 0), "Head": (-2, -4, 0), "UpperArm.L": (36, 0, 8), "LowerArm.L": (88, 0, -50), "UpperArm.R": (36, 0, -8), "LowerArm.R": (88, 0, 50)}),
+        ],
+        "BreathingDistress": [
+            (1, {"Spine": (12, 0, 0), "Chest": (4, 0, 0), "Head": (12, 0, 0), "UpperArm.L": (18, 0, 10), "LowerArm.L": (36, 0, -8), "UpperArm.R": (18, 0, -10), "LowerArm.R": (36, 0, 8)}),
+            (14, {"Spine": (6, 0, 0), "Chest": (-5, 0, 0), "Head": (-2, 0, 0), "UpperArm.L": (14, 0, 14), "LowerArm.L": (30, 0, -6), "UpperArm.R": (14, 0, -14), "LowerArm.R": (30, 0, 6)}),
+            (28, {"Spine": (12, 0, 0), "Chest": (4, 0, 0), "Head": (12, 0, 0), "UpperArm.L": (18, 0, 10), "LowerArm.L": (36, 0, -8), "UpperArm.R": (18, 0, -10), "LowerArm.R": (36, 0, 8)}),
+        ],
     }
 
     if not arm_obj.animation_data:
@@ -217,7 +261,7 @@ def create_animations(arm_obj):
         for frame, bone_rots in keyframes:
             for bname, rot_deg in bone_rots.items():
                 set_rot(bname, rot_deg, frame)
-            if anim_name == "Sit":
+            if anim_name in ("Sit", "SitListen", "SitLeanIn"):
                 set_loc("Hips", (0, 0, -0.34), frame)
             elif anim_name == "Drive":
                 set_loc("Hips", (0, 0, -0.30), frame)

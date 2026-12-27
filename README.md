@@ -5,7 +5,7 @@
 [![Play in Browser](https://img.shields.io/badge/Play%20Now-Live%20WebGL2%20Build-2ea44f?style=for-the-badge&logo=godotengine)](https://dedsecriley.github.io/requiem-to-die-for/)
 [![Engine](https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine)](https://godotengine.org/)
 [![3D Pipeline](https://img.shields.io/badge/Blender-5.3-e87d0d?style=for-the-badge&logo=blender)](https://www.blender.org/)
-[![Tests](https://img.shields.io/badge/Headless%20Tests-48%2F48%20Passing-success?style=for-the-badge)](tests/run_tests.gd)
+[![Tests](https://img.shields.io/badge/Headless%20Tests-77%2F77%20Passing-success?style=for-the-badge)](tests/run_physics_tests.gd)
 [![Voice Acting](https://img.shields.io/badge/Piper%20Neural%20TTS-44%20OGG%20Lines-blue?style=for-the-badge)](ASSET_REGISTRY.json)
 
 ### 🎮 Play Online
@@ -27,9 +27,9 @@
 | :---: | :---: |
 | ![Coastal Highway & Warsaw Motor Works](docs/screenshots/05_coastal_highway_warsaw.png) | ![Scenic Viewpoint](docs/screenshots/06_scenic_viewpoint.png) |
 
-| Mission 02: *Rust and Daylight* — Furnished Warsaw Motor Works Interior |
-| :---: |
-| ![Warsaw Motor Works Interior](docs/screenshots/07_warsaw_workshop_m02.png) |
+| Mission 02: *Rust and Daylight* — Furnished Warsaw Motor Works Interior | 1974 Classic Sedan — First-Person Analog Cockpit View |
+| :---: | :---: |
+| ![Warsaw Motor Works Interior](docs/screenshots/07_warsaw_workshop_m02.png) | ![1974 Sedan Cockpit View](docs/screenshots/08_cockpit_1974_sedan.png) |
 
 ---
 
@@ -57,14 +57,15 @@ Every major chapter follows a strict three-part cinematic structure:
 | Action | Key |
 | :--- | :--- |
 | Move / Steer & Throttle | `W A S D` or Arrow Keys |
-| Sprint (On Foot) | `Shift` |
-| Camera Orbit (On Foot) | Mouse |
-| Interact / Talk / Enter Car | `E` |
+| Walk Toggle / Crouch / Sprint | `Alt` / `C` / `Shift` |
+| Jump / Vehicle Handbrake | `Space` |
+| Camera Orbit / Shoulder Switch / Cockpit & FP View | Mouse / `Q` / `V` |
+| Interact / Talk / Open Door / Enter Car | `E` |
 | Exit Vehicle | `F` |
-| Toggle 1976 AM Car Radio | `R` |
-| Skip Cinematic (Restores Exact State) | `Space` |
+| 1976 AM Radio / Headlights / Rain Wipers | `R` / `L` / `K` |
+| Toggle Minimal HUD / Skip Cinematic | `H` / `Space` |
 | Accessibility & Audio Settings | `Esc` |
-| Developer Diagnostics Overlay (FPS / State) | `F3` |
+| Physics & Performance Diagnostics Overlay | `F3` |
 
 ---
 
