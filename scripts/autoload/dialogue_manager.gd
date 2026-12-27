@@ -1,0 +1,131 @@
+extends Node
+## Loads structured dialogue resources and contextual ambient pools, driving subtitles and voice.
+
+signal subtitle_shown(speaker_id: String, text: String, duration: float)
+signal subtitle_cleared
+signal dialogue_event_triggered(event_name: String)
+
+var _lines: Dictionary = {}
+var _ambient_pools: Dictionary = {}
+var _pool_cooldowns: Dictionary = {}
+var _last_ambient_id: Dictionary = {}
+var _default_ambient_cooldown: float = 18.0
+
+
+func _ready() -> void:
+	load_dialogue_file("res://data/dialogue/mission_01/prologue.json")
+	load_dialogue_file("res://data/dialogue/mission_01/epilogue.json")
+	load_ambient_file("res://data/ambient_dialogue/puerto_solis_ambient.json")
+
+
+func load_dialogue_file(path: String) -> int:
+	if not FileAccess.file_exists(path):
+		return 0
+	var text := FileAccess.get_file_as_string(path)
+	var parsed: Variant = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return 0
+	var count := 0
+	for line in parsed.get("lines", []):
+		if typeof(line) == TYPE_DICTIONARY and line.has("dialogue_id"):
+			_lines[str(line["dialogue_id"])] = line
+			count += 1
+	return count
+
+
+func load_ambient_file(path: String) -> int:
+	if not FileAccess.file_exists(path):
+		return 0
+	var text := FileAccess.get_file_as_string(path)
+	var parsed: Variant = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return 0
+	_default_ambient_cooldown = float(parsed.get("default_cooldown_sec", 18.0))
+	var count := 0
+	for pool in parsed.get("pools", []):
+		if typeof(pool) == TYPE_DICTIONARY and pool.has("pool_id"):
+			_ambient_pools[str(pool["pool_id"])] = pool
+			count += 1
+	return count
+
+
+func get_line(dialogue_id: String) -> Dictionary:
+	return _lines.get(dialogue_id, {})
+
+
+func has_line(dialogue_id: String) -> bool:
+	return _lines.has(dialogue_id)
+
+
+func get_loaded_line_count() -> int:
+	return _lines.size()
+
+
+func estimate_line_duration(line: Dictionary) -> float:
+	var text := str(line.get("spoken_text", ""))
+	var speed := maxf(float(line.get("delivery_speed", 1.0)), 0.5)
+	var words := maxf(float(text.split(" ", false).size()), 3.0)
+	var speech_sec := (words / 2.6) / speed
+	var pause_sec := float(line.get("pause_duration", 0.4))
+	return clampf(speech_sec + pause_sec, 1.8, 12.0)
+
+
+func play_line(dialogue_id: String) -> float:
+	var line := get_line(dialogue_id)
+	if line.is_empty():
+		return 0.0
+	var duration := estimate_line_duration(line)
+	var audio_path := str(line.get("audio_resource", ""))
+	AudioManager.play_voice(audio_path)
+	var subtitle := str(line.get("subtitle_text", line.get("spoken_text", "")))
+	subtitle_shown.emit(str(line.get("character_id", "")), subtitle, duration)
+	var evt := str(line.get("cinematic_event_trigger", "none"))
+	if not evt.is_empty() and evt != "none":
+		dialogue_event_triggered.emit(evt)
+	return duration
+
+
+func clear_subtitle() -> void:
+	AudioManager.stop_voice()
+	subtitle_cleared.emit()
+
+
+func pick_ambient_exchange(pool_id: String, npc_id: String, now_sec: float = -1.0) -> Dictionary:
+	if not _ambient_pools.has(pool_id):
+		return {}
+	var current_time := now_sec if now_sec >= 0.0 else Time.get_ticks_msec() / 1000.0
+	var last_time := float(_pool_cooldowns.get(npc_id, -999.0))
+	if current_time - last_time < _default_ambient_cooldown:
+		return {}
+
+	var pool: Dictionary = _ambient_pools[pool_id]
+	var familiarity := GameState.get_familiarity(npc_id)
+	var last_id := str(_last_ambient_id.get(npc_id, ""))
+	var candidates: Array = []
+	var total_weight: float = 0.0
+
+	for entry in pool.get("lines", []):
+		if int(entry.get("min_familiarity", 0)) > familiarity:
+			continue
+		if str(entry.get("dialogue_id", "")) == last_id and pool.get("lines", []).size() > 1:
+			continue
+		var w := maxf(float(entry.get("weight", 1.0)), 0.05)
+		candidates.append({"entry": entry, "weight": w})
+		total_weight += w
+
+	if candidates.is_empty():
+		return {}
+
+	var roll := randf() * total_weight
+	var acc := 0.0
+	var chosen: Dictionary = candidates[0]["entry"]
+	for c in candidates:
+		acc += c["weight"]
+		if roll <= acc:
+			chosen = c["entry"]
+			break
+
+	_pool_cooldowns[npc_id] = current_time
+	_last_ambient_id[npc_id] = str(chosen.get("dialogue_id", ""))
+	GameState.increment_familiarity(npc_id)
+	return chosen
