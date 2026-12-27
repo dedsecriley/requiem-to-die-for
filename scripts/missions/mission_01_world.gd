@@ -13,6 +13,7 @@ const HingedDoorScript := preload("res://scripts/world/hinged_door.gd")
 const MovablePropScript := preload("res://scripts/world/movable_prop.gd")
 const RestStationScript := preload("res://scripts/world/rest_station.gd")
 const InteractionAnchorScript := preload("res://scripts/world/interaction_anchor.gd")
+const DestructibleWallScript := preload("res://scripts/world/destructible_wall.gd")
 
 var player: CharacterBody3D = null
 var wilhelm_rig: Node3D = null
@@ -23,6 +24,9 @@ var _epilogue_triggered: bool = false
 var _truck_station: Node3D = null
 var _parts_station: Node3D = null
 var _m02_stage: int = 0 # 0=inspect, 1=get_parts, 2=install_parts, 3=done
+var _memory_wall: Node3D = null
+var _memory_apc: Node3D = null
+var _apc_rolling: bool = false
 
 
 func _ready() -> void:
@@ -35,6 +39,20 @@ func _ready() -> void:
 	_build_coastal_highway_and_warsaw()
 	_build_scenic_viewpoint()
 	_spawn_cast_and_vehicles()
+	CinematicDirector.cinematic_event_triggered.connect(_on_cinematic_event)
+
+
+func _on_cinematic_event(event_name: String) -> void:
+	if event_name == "trigger_wall_collapse" and _memory_wall and _memory_wall.has_method("trigger_collapse"):
+		_memory_wall.call("trigger_collapse", Vector3(0.15, 0.35, 1.0), 115.0)
+	elif event_name == "reset_memory_wall":
+		if _memory_wall and _memory_wall.has_method("reset_wall"):
+			_memory_wall.call("reset_wall")
+		if _memory_apc:
+			_memory_apc.position = Vector3(31.5, 0.05, -51.5)
+		_apc_rolling = false
+	elif event_name == "apc_roll_forward":
+		_apc_rolling = true
 
 
 func bind_hud(hud: Node) -> void:
@@ -121,7 +139,10 @@ func restore_world_state(world_data: Dictionary) -> void:
 		begin_interactive_gameplay()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _apc_rolling and _memory_apc:
+		_memory_apc.position.x = minf(_memory_apc.position.x + 1.45 * delta, 38.5)
+		_memory_apc.position.y = 0.05 + absf(sin(Time.get_ticks_msec() * 0.008)) * 0.04
 	if hud_ref and mateo_car and hud_ref.has_method("set_vehicle_camera_hud"):
 		hud_ref.call(
 			"set_vehicle_camera_hud",
@@ -287,10 +308,29 @@ func _build_memory_realm() -> void:
 	var root := Node3D.new()
 	root.name = "MemoryRealm"
 	add_child(root)
-	var mat_ground := _make_mat(Color(0.14, 0.18, 0.15), 0.95)
-	var mat_canvas := _make_mat(Color(0.22, 0.26, 0.20), 0.9)
-	_add_static_box(root, Vector3(35.0, 0.0, -45.0), Vector3(24.0, 0.1, 24.0), mat_ground)
-	_add_static_box(root, Vector3(38.0, 1.4, -49.5), Vector3(4.2, 2.8, 3.2), mat_canvas)
+	var mat_ground := _make_mat(Color(0.13, 0.16, 0.12), 0.96)
+	_add_static_box(root, Vector3(35.0, 0.0, -45.0), Vector3(32.0, 0.1, 32.0), mat_ground, true, "mud")
+
+	# Fictional 1970s tropical jungle settlement, damaged walls, tracked APC & pre-fractured destructible wall
+	for jpos in [Vector3(28.5, 0.0, -44.0), Vector3(41.5, 0.0, -46.0), Vector3(33.0, 0.0, -54.0), Vector3(39.0, 0.0, -53.0)]:
+		_add_prop(root, "res://assets/memory/jungle_foliage_cluster.glb", jpos, jpos.x * 13.0)
+	_add_prop(root, "res://assets/memory/damaged_plaster_wall.glb", Vector3(39.5, 0.0, -47.0), -25.0)
+	_add_prop(root, "res://assets/memory/distant_aircraft_silhouette.glb", Vector3(42.0, 14.0, -68.0), 40.0, 1.4)
+
+	if ResourceLoader.exists("res://assets/memory/wartime_apc_1970s.glb"):
+		var apc_packed: PackedScene = load("res://assets/memory/wartime_apc_1970s.glb")
+		if apc_packed:
+			_memory_apc = apc_packed.instantiate()
+			_memory_apc.name = "WartimeAPC1970s"
+			_memory_apc.position = Vector3(31.5, 0.05, -51.5)
+			_memory_apc.rotation_degrees.y = -75.0
+			root.add_child(_memory_apc)
+
+	_memory_wall = Node3D.new()
+	_memory_wall.name = "DestructibleMemoryWall"
+	_memory_wall.set_script(DestructibleWallScript)
+	_memory_wall.position = Vector3(35.0, 0.05, -47.5)
+	root.add_child(_memory_wall)
 
 
 func _build_therapist_clinic() -> void:
@@ -449,11 +489,12 @@ func _spawn_cast_and_vehicles() -> void:
 	mateo_car.set("companion_mateo", mateo_companion)
 	player.call("register_interactable", mateo_car)
 
-	# 4. Story Cast Actors (Dr. Elena Ruiz, Héctor, Carmen, Memory Figure)
+	# 4. Story Cast Actors (Dr. Elena Ruiz, Héctor, Carmen, Memory Figure, Wartime Wilhelm)
 	_spawn_story_actor("char_elena", "res://assets/characters/char_elena.glb", Vector3(71.4, 0.0, -0.6), 45.0)
 	_spawn_story_actor("char_taxi_driver", "res://assets/characters/char_taxi_driver.glb", Vector3(1.8, 0.0, 0.2), -45.0)
 	_spawn_story_actor("char_receptionist", "res://assets/characters/char_receptionist.glb", Vector3(67.2, 0.0, 2.2), 0.0)
 	_spawn_story_actor("char_memory_01", "res://assets/characters/char_memory_01.glb", Vector3(36.5, 0.0, -47.0), 15.0)
+	_spawn_story_actor("char_wilhelm_memory", "res://assets/characters/char_wilhelm_memory.glb", Vector3(34.2, 0.0, -43.0), 170.0)
 	_spawn_story_actor("char_security_01", "res://assets/characters/char_security_01.glb", Vector3(-4.5, 0.0, -1.5), 20.0)
 
 	# 5. Interactive Ambient NPCs (Doña Rosa, Tomás, Neighbors, Mission 02 Fisherman)

@@ -1,0 +1,38 @@
+{
+  "mission_id": "mission_01",
+  "section": "opening_memory",
+  "lines": [
+    {
+      "dialogue_id": "m01_open_001",
+      "character_id": "char_wilhelm",
+      "spoken_text": "Just the room.",
+      "subtitle_text": "Wilhelm: Just the room.",
+      "emotion": "recovery_breath",
+      "vocal_intensity": 0.45,
+      "delivery_speed": 0.85,
+      "pause_duration": 1.6,
+      "facial_expression": "recovery_breath",
+      "gesture": "awaken_sheet_grip",
+      "camera_ref": "cam_bedroom_closeup",
+      "audio_resource": "res://assets/audio/voices/m01_open_001.ogg",
+      "localization_key": "M01_OPEN_001",
+      "cinematic_event_trigger": "awakening_beat_1"
+    },
+    {
+      "dialogue_id": "m01_open_002",
+      "character_id": "char_wilhelm",
+      "spoken_text": "I'm home.",
+      "subtitle_text": "Wilhelm: I'm home.",
+      "emotion": "relief",
+      "vocal_intensity": 0.40,
+      "delivery_speed": 0.85,
+      "pause_duration": 1.8,
+      "facial_expression": "relief",
+      "gesture": "exhale_calm",
+      "camera_ref": "cam_bedroom_closeup",
+      "audio_resource": "res://assets/audio/voices/m01_open_002.ogg",
+      "localization_key": "M01_OPEN_002",
+      "cinematic_event_trigger": "awakening_beat_2"
+    }
+  ]
+}

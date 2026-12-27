@@ -158,9 +158,30 @@ func _test_reconstructed_characters_and_anchors() -> void:
 	root.add_child(rig)
 	rig.call("load_model", "res://assets/characters/char_wilhelm.glb")
 	var anims: PackedStringArray = rig.call("get_animation_names")
-	for req in ["Idle", "Walk", "Jog", "Sprint", "WalkBackward", "StrafeLeft", "StrafeRight", "JumpTakeoff", "JumpAir", "Land", "Sit", "SitEnter", "SitExit", "Sleep", "Drive", "Converse"]:
+	for req in ["Idle", "Walk", "Jog", "Sprint", "WalkBackward", "StrafeLeft", "StrafeRight", "JumpTakeoff", "JumpAir", "Land", "Sit", "SitEnter", "SitExit", "Sleep", "Drive", "Converse", "Awaken", "OpenPalmExplain", "ReachHelp", "NodListen"]:
 		_assert(anims.has(req), "Wilhelm rig must include biomechanical animation: %s" % req)
+	_assert(int(rig.call("get_bone_count")) >= 27, "Wilhelm anatomical skeleton must have >= 27 bones (got %d)" % int(rig.call("get_bone_count")))
+	var bs_names: PackedStringArray = rig.call("get_blend_shape_names")
+	for bs in ["Blink_L", "Blink_R", "BrowUp", "BrowFurrow", "CheekRaise", "Viseme_AA", "Viseme_EE", "Viseme_OO", "Viseme_FV", "Viseme_Closed", "JawOpen"]:
+		_assert(bs_names.has(bs), "Wilhelm must include FACS/Viseme blend shape: %s" % bs)
+	rig.call("begin_speech", "Just the room. I'm home.", 2.0)
 	rig.queue_free()
+
+	# 1B. Verify DestructibleWall sleeps prior to trigger and collapses into 12 bounded RigidBody3D chunks
+	var wall_script: Script = load("res://scripts/world/destructible_wall.gd")
+	var wall := Node3D.new()
+	wall.set_script(wall_script)
+	root.add_child(wall)
+	_assert(int(wall.call("get_chunk_count")) == 12, "DestructibleWall must pre-fracture into 12 bounded chunks")
+	_assert(wall.get("is_collapsed") == false, "DestructibleWall must sleep before trigger")
+	wall.call("trigger_collapse")
+	_assert(wall.get("is_collapsed") == true, "DestructibleWall must collapse when triggered")
+	wall.call("reset_wall")
+	_assert(wall.get("is_collapsed") == false, "DestructibleWall must reset cleanly")
+	wall.queue_free()
+
+	_assert(ResourceLoader.exists("res://assets/memory/wartime_apc_1970s.glb"), "wartime_apc_1970s.glb must exist")
+	_assert(ResourceLoader.exists("res://assets/characters/char_wilhelm_memory.glb"), "char_wilhelm_memory.glb must exist")
 
 	# 2. Verify InteractionAnchor prevents double-occupancy and aligns cleanly
 	var anc_script: Script = load("res://scripts/world/interaction_anchor.gd")

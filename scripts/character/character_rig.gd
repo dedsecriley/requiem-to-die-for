@@ -1,20 +1,27 @@
 extends Node3D
 ## Reusable rigged 3D character wrapper controlling AnimationPlayer, velocity-synced
-## playback speed, facial shape keys, glasses accessory visibility, and subtle lip-sync.
+## playback speed, FACS facial expressions, natural blinking, eye gaze, phoneme/viseme lip-sync,
+## and glasses accessory visibility.
+
+const FacialLipSyncScript := preload("res://scripts/character/facial_and_lipsync_controller.gd")
 
 @export var character_id: String = "char_wilhelm"
 @export var model_path: String = ""
 
 var _model_root: Node3D = null
 var _anim_player: AnimationPlayer = null
+var _skeleton: Skeleton3D = null
 var _head_mesh: MeshInstance3D = null
 var _glasses_nodes: Array[Node3D] = []
+var _facial_ctrl: Node = null
 var _current_anim: String = ""
-var _speaking: bool = false
-var _lip_time: float = 0.0
 
 
 func _ready() -> void:
+	_facial_ctrl = Node.new()
+	_facial_ctrl.name = "FacialAndLipSyncController"
+	_facial_ctrl.set_script(FacialLipSyncScript)
+	add_child(_facial_ctrl)
 	if not model_path.is_empty():
 		load_model(model_path)
 	CinematicDirector.register_actor(character_id, self)
@@ -35,18 +42,21 @@ func load_model(path: String) -> void:
 		return
 	_model_root = packed.instantiate()
 	add_child(_model_root)
-	_anim_player = _find_animation_player(_model_root)
+	_anim_player = _find_node_of_type(_model_root, AnimationPlayer)
+	_skeleton = _find_node_of_type(_model_root, Skeleton3D)
 	_glasses_nodes.clear()
 	_head_mesh = null
 	_index_meshes(_model_root)
+	if _facial_ctrl and _head_mesh:
+		_facial_ctrl.call("bind", _head_mesh, _skeleton)
 	play_animation("Idle")
 
 
-func _find_animation_player(node: Node) -> AnimationPlayer:
-	if node is AnimationPlayer:
+func _find_node_of_type(node: Node, target_type: Variant) -> Node:
+	if is_instance_of(node, target_type):
 		return node
 	for child in node.get_children():
-		var found := _find_animation_player(child)
+		var found := _find_node_of_type(child, target_type)
 		if found:
 			return found
 	return null
@@ -55,10 +65,10 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 func _index_meshes(node: Node) -> void:
 	if node is MeshInstance3D:
 		var m: MeshInstance3D = node
-		if m.name.contains("HeadMesh") or m.name.contains("BodyMesh"):
-			if _head_mesh == null or m.get_blend_shape_count() > 0:
+		if m.name.contains("HeadMesh") or m.name.contains("BodyMesh") or m.get_blend_shape_count() > 0:
+			if _head_mesh == null or m.get_blend_shape_count() > _head_mesh.get_blend_shape_count():
 				_head_mesh = m
-		elif m.name.contains("Glasses"):
+		if m.name.contains("Glasses"):
 			_glasses_nodes.append(m)
 	for child in node.get_children():
 		_index_meshes(child)
@@ -71,9 +81,7 @@ func play_animation(anim_name: String, blend_sec: float = 0.18, speed_scale: flo
 	if not _anim_player.has_animation(target):
 		if target in ["FastWalk", "Jog"] and _anim_player.has_animation("Walk"):
 			target = "Walk"
-		elif target in ["CrouchIdle", "CrouchWalk"] and _anim_player.has_animation("Idle"):
-			target = "Idle"
-		elif target in ["JumpTakeoff", "JumpAir", "Land"] and _anim_player.has_animation("Idle"):
+		elif target in ["CrouchIdle", "CrouchWalk", "JumpTakeoff", "JumpAir", "Land"] and _anim_player.has_animation("Idle"):
 			target = "Idle"
 		elif _anim_player.has_animation("Idle"):
 			target = "Idle"
@@ -92,46 +100,40 @@ func get_animation_names() -> PackedStringArray:
 	return _anim_player.get_animation_list()
 
 
+func get_bone_count() -> int:
+	return _skeleton.get_bone_count() if _skeleton else 0
+
+
+func get_blend_shape_names() -> PackedStringArray:
+	var out := PackedStringArray()
+	if not _head_mesh:
+		return out
+	for i in range(_head_mesh.get_blend_shape_count()):
+		out.append(_head_mesh.mesh.get_blend_shape_name(i))
+	return out
+
+
 func set_expression(expr: String) -> void:
-	if not _head_mesh:
-		return
-	for shape_name in ["Smile", "Frown", "MouthOpen", "Blink", "Distressed"]:
-		var idx := _head_mesh.find_blend_shape_by_name(shape_name)
-		if idx != -1:
-			_head_mesh.set_blend_shape_value(idx, 0.0)
-
-	match expr:
-		"smile_gentle", "smile_warm", "smile_genuine", "grin_warm", "slight_wry_smile":
-			_set_bs("Smile", 0.75)
-		"distressed", "recovery_breath":
-			_set_bs("Distressed", 0.85)
-			_set_bs("Frown", 0.4)
-		"serious_open", "determined_calm", "thoughtful":
-			_set_bs("Frown", 0.25)
+	if _facial_ctrl:
+		_facial_ctrl.call("set_expression", expr)
 
 
-func _set_bs(shape_name: String, val: float) -> void:
-	if not _head_mesh:
-		return
-	var idx := _head_mesh.find_blend_shape_by_name(shape_name)
-	if idx != -1:
-		_head_mesh.set_blend_shape_value(idx, val)
+func begin_speech(spoken_text: String, duration_sec: float = 2.5) -> void:
+	if _facial_ctrl:
+		_facial_ctrl.call("begin_speech", spoken_text, duration_sec)
+
+
+func set_speaking(active: bool) -> void:
+	if not active and _facial_ctrl:
+		_facial_ctrl.call("stop_speech")
+
+
+func set_gaze_target(target_node: Node3D) -> void:
+	if _facial_ctrl:
+		_facial_ctrl.set("gaze_target", target_node)
 
 
 func set_glasses_visible(vis: bool) -> void:
 	for g in _glasses_nodes:
 		if is_instance_valid(g):
 			g.visible = vis
-
-
-func set_speaking(active: bool) -> void:
-	_speaking = active
-	if not active:
-		_set_bs("MouthOpen", 0.0)
-
-
-func _process(delta: float) -> void:
-	if _speaking and _head_mesh:
-		_lip_time += delta * 14.0
-		var v := clampf(0.25 + 0.55 * absf(sin(_lip_time)), 0.0, 0.85)
-		_set_bs("MouthOpen", v)

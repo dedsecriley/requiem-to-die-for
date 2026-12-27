@@ -52,6 +52,8 @@ func _run_all() -> void:
 func _test_canonical_rules(game_state: Node, dialogue: Node) -> void:
 	_assert(game_state.can_npc_initiate_combat() == false, "NPCs must not initiate combat before player authorization")
 	_assert(dialogue.get_loaded_line_count() >= 44, "Expected at least 44 Mission 01 + Mission 02 dialogue lines loaded")
+	_assert(dialogue.has_line("m01_open_001"), "Missing m01_open_001 (Just the room.)")
+	_assert(dialogue.has_line("m01_open_002"), "Missing m01_open_002 (I'm home.)")
 	_assert(dialogue.has_line("m01_pro_001"), "Missing m01_pro_001")
 	_assert(dialogue.has_line("m01_epi_013"), "Missing m01_epi_013")
 	_assert(dialogue.has_line("m02_pro_001"), "Missing m02_pro_001")
@@ -147,6 +149,9 @@ func _test_save_load_roundtrip(save_mgr: Node, game_state: Node, mission: Node) 
 
 
 func _test_mission_01_cinematic_files(cinematic: Node) -> void:
+	_assert(cinematic.play_sequence_from_file("res://data/cinematics/mission_01/opening_memory.json"), "Mission 01 Opening Memory JSON must load and play")
+	cinematic.skip_sequence()
+	_assert(cinematic.is_playing == false, "Mission 01 Opening Memory must stop cleanly on skip")
 	_assert(cinematic.play_sequence_from_file("res://data/cinematics/mission_01/prologue.json"), "Mission 01 Prologue JSON must load and play")
 	cinematic.skip_sequence()
 	_assert(cinematic.is_playing == false, "Mission 01 Prologue must stop cleanly on skip")
@@ -172,7 +177,8 @@ func _test_scene_instantiation() -> void:
 
 func _test_home_and_loading_ui() -> void:
 	_assert(ResourceLoader.exists("res://assets/ui/backgrounds/bg_home_screen.png"), "bg_home_screen.png key art must exist")
-	_assert(ResourceLoader.exists("res://assets/ui/backgrounds/bg_loading_screen.png"), "bg_loading_screen.png key art must exist")
+	_assert(ResourceLoader.exists("res://assets/ui/backgrounds/bg_loading_split_memory.png"), "bg_loading_split_memory.png key art must exist")
+	_assert(ResourceLoader.exists("res://assets/ui/requiem_logo_mark.png"), "requiem_logo_mark.png emblem must exist")
 	var main_packed: PackedScene = load("res://scenes/main/main.tscn")
 	if not main_packed:
 		return

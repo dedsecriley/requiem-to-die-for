@@ -172,7 +172,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 31345
+      "bytes": 31152
     },
     {
       "id": "m01_epi_002",
@@ -181,7 +181,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 27719
+      "bytes": 26244
     },
     {
       "id": "m01_epi_003",
@@ -190,7 +190,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 41349
+      "bytes": 40844
     },
     {
       "id": "m01_epi_004",
@@ -199,7 +199,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 52252
+      "bytes": 53903
     },
     {
       "id": "m01_epi_005",
@@ -208,7 +208,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 81968
+      "bytes": 83709
     },
     {
       "id": "m01_epi_006",
@@ -217,7 +217,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 22747
+      "bytes": 23192
     },
     {
       "id": "m01_epi_007",
@@ -226,7 +226,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 67069
+      "bytes": 67019
     },
     {
       "id": "m01_epi_008",
@@ -235,7 +235,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 32295
+      "bytes": 32641
     },
     {
       "id": "m01_epi_009",
@@ -244,7 +244,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 44008
+      "bytes": 42903
     },
     {
       "id": "m01_epi_010",
@@ -253,7 +253,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 19897
+      "bytes": 18297
     },
     {
       "id": "m01_epi_011",
@@ -289,7 +289,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 29527
+      "bytes": 28359
     },
     {
       "id": "m01_pro_002",
@@ -298,7 +298,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 30135
+      "bytes": 30026
     },
     {
       "id": "m01_pro_003",
@@ -307,7 +307,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 34682
+      "bytes": 36658
     },
     {
       "id": "m01_pro_004",
@@ -316,7 +316,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 15387
+      "bytes": 15741
     },
     {
       "id": "m01_pro_005",
@@ -325,7 +325,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 25484
+      "bytes": 23836
     },
     {
       "id": "m01_pro_006",
@@ -334,7 +334,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 17614
+      "bytes": 19089
     },
     {
       "id": "m01_pro_007",
@@ -343,7 +343,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 22158
+      "bytes": 22532
     },
     {
       "id": "m01_pro_008",
@@ -352,7 +352,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 22684
+      "bytes": 22734
     },
     {
       "id": "m01_pro_009",
@@ -361,7 +361,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 36319
+      "bytes": 36853
     },
     {
       "id": "m01_pro_010",
@@ -370,7 +370,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 31614
+      "bytes": 30369
     },
     {
       "id": "m01_pro_011",
@@ -379,7 +379,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 64681
+      "bytes": 66312
     },
     {
       "id": "m01_pro_012",
@@ -388,7 +388,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 56756
+      "bytes": 58270
     },
     {
       "id": "m01_pro_013",
@@ -397,7 +397,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 82676
+      "bytes": 82283
     },
     {
       "id": "m01_pro_014",
@@ -406,7 +406,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 51958
+      "bytes": 50096
     },
     {
       "id": "m01_pro_015",
@@ -415,7 +415,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 61911
+      "bytes": 61696
     },
     {
       "id": "m01_pro_016",
@@ -424,7 +424,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 26073
+      "bytes": 24332
     },
     {
       "id": "m01_pro_017",
@@ -433,7 +433,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 56930
+      "bytes": 57145
     },
     {
       "id": "m01_pro_018",
@@ -442,7 +442,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 16038
+      "bytes": 16326
     },
     {
       "id": "m01_pro_019",
@@ -451,7 +451,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 27060
+      "bytes": 26205
     },
     {
       "id": "m01_pro_020",
@@ -460,7 +460,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 31847
+      "bytes": 31606
     },
     {
       "id": "m01_pro_021",
@@ -469,7 +469,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 45263
+      "bytes": 44820
     },
     {
       "id": "m01_pro_022",
@@ -478,7 +478,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 24268
+      "bytes": 23993
     },
     {
       "id": "m01_pro_023",
@@ -487,7 +487,7 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 54494
+      "bytes": 56411
     },
     {
       "id": "m02_epi_001",
@@ -586,7 +586,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 2877488
+      "bytes": 3861512
     },
     {
       "id": "char_elena_char_elena_albedo",
@@ -613,7 +613,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 2397680
+      "bytes": 3392896
     },
     {
       "id": "char_mateo_char_mateo_albedo",
@@ -667,7 +667,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 2329468
+      "bytes": 3366576
     },
     {
       "id": "char_shopkeeper_market_char_shopkeeper_market_albedo",
@@ -685,7 +685,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 2365756
+      "bytes": 3400664
     },
     {
       "id": "char_taxi_driver_char_taxi_driver_albedo",
@@ -703,7 +703,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 2951260
+      "bytes": 3913668
     },
     {
       "id": "char_wilhelm_char_wilhelm_albedo",
@@ -713,6 +713,15 @@
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
       "bytes": 2767616
+    },
+    {
+      "id": "char_wilhelm_memory",
+      "path": "assets/characters/char_wilhelm_memory.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 3844116
     },
     {
       "id": "char_elena_albedo",
@@ -758,6 +767,51 @@
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
       "bytes": 2767616
+    },
+    {
+      "id": "damaged_photograph_prop",
+      "path": "assets/memory/damaged_photograph_prop.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 10740
+    },
+    {
+      "id": "damaged_plaster_wall",
+      "path": "assets/memory/damaged_plaster_wall.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 24312
+    },
+    {
+      "id": "distant_aircraft_silhouette",
+      "path": "assets/memory/distant_aircraft_silhouette.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 19604
+    },
+    {
+      "id": "jungle_foliage_cluster",
+      "path": "assets/memory/jungle_foliage_cluster.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 198444
+    },
+    {
+      "id": "wartime_apc_1970s",
+      "path": "assets/memory/wartime_apc_1970s.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 125260
     },
     {
       "id": "bed_iron_1976",
@@ -1058,6 +1112,24 @@
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
       "bytes": 1591364
+    },
+    {
+      "id": "bg_loading_split_memory",
+      "path": "assets/ui/backgrounds/bg_loading_split_memory.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 1521901
+    },
+    {
+      "id": "requiem_logo_mark",
+      "path": "assets/ui/requiem_logo_mark.png",
+      "type": "audio_wav",
+      "source": "node_procedural_synthesis",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 594759
     },
     {
       "id": "delivery_truck_1972",

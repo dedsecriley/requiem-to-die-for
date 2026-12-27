@@ -1,0 +1,162 @@
+extends Node
+## FACS-inspired Facial Expression, Natural Blinking, Conversational Eye Gaze,
+## and Phoneme/Viseme-Timed Lip Synchronization Controller.
+
+const EXPRESSION_PROFILES := {
+	"neutral": {"Smile": 0.0, "Frown": 0.0, "BrowUp": 0.0, "BrowFurrow": 0.0, "CheekRaise": 0.0, "Distressed": 0.0},
+	"calm_polite": {"Smile": 0.18, "CheekRaise": 0.10},
+	"smile_gentle": {"Smile": 0.55, "CheekRaise": 0.32},
+	"smile_warm": {"Smile": 0.72, "CheekRaise": 0.45, "BrowUp": 0.12},
+	"smile_genuine": {"Smile": 0.80, "CheekRaise": 0.55},
+	"grin_warm": {"Smile": 0.85, "CheekRaise": 0.60, "BrowUp": 0.18},
+	"slight_wry_smile": {"Smile": 0.35, "BrowUp": 0.15},
+	"subtle_amusement": {"Smile": 0.42, "CheekRaise": 0.25},
+	"thoughtful": {"BrowFurrow": 0.25, "Frown": 0.15},
+	"reflective": {"BrowFurrow": 0.20, "Frown": 0.18},
+	"serious_open": {"BrowFurrow": 0.32, "Frown": 0.20},
+	"determined_calm": {"BrowFurrow": 0.28, "Smile": 0.08},
+	"concern": {"BrowUp": 0.35, "BrowFurrow": 0.45, "Frown": 0.25},
+	"fatigue": {"BrowFurrow": 0.22, "Frown": 0.22, "Blink_L": 0.22, "Blink_R": 0.22},
+	"sadness": {"BrowUp": 0.30, "BrowFurrow": 0.35, "Frown": 0.48},
+	"fear": {"BrowUp": 0.65, "BrowFurrow": 0.40, "Distressed": 0.55},
+	"distressed": {"BrowFurrow": 0.65, "Frown": 0.45, "Distressed": 0.85},
+	"recovery_breath": {"BrowFurrow": 0.40, "Distressed": 0.55, "JawOpen": 0.18},
+	"relief": {"Smile": 0.30, "BrowUp": 0.15, "CheekRaise": 0.15},
+}
+
+const ALL_SHAPES := [
+	"Smile", "Frown", "MouthOpen", "Blink", "Distressed",
+	"Blink_L", "Blink_R", "BrowUp", "BrowFurrow", "CheekRaise",
+	"Viseme_Closed", "Viseme_AA", "Viseme_EE", "Viseme_OO", "Viseme_FV", "JawOpen",
+]
+
+var head_mesh: MeshInstance3D = null
+var skeleton: Skeleton3D = null
+var gaze_target: Node3D = null
+
+var _current_weights: Dictionary = {}
+var _target_expr: Dictionary = {}
+var _blink_timer: float = 3.2
+var _blink_phase: float = 0.0
+var _blinking: bool = false
+
+var _speaking: bool = false
+var _speech_elapsed: float = 0.0
+var _speech_duration: float = 1.0
+var _viseme_track: Array[Dictionary] = []
+
+
+func bind(mesh: MeshInstance3D, skel: Skeleton3D = null) -> void:
+	head_mesh = mesh
+	skeleton = skel
+	for s in ALL_SHAPES:
+		_current_weights[s] = 0.0
+	set_expression("neutral")
+
+
+func set_expression(profile_name: String) -> void:
+	var key := profile_name if EXPRESSION_PROFILES.has(profile_name) else "neutral"
+	_target_expr = EXPRESSION_PROFILES[key].duplicate()
+
+
+func begin_speech(spoken_text: String, duration_sec: float = 2.5) -> void:
+	_viseme_track.clear()
+	_speech_elapsed = 0.0
+	_speech_duration = maxf(duration_sec, 0.4)
+	_speaking = true
+
+	# Convert spoken text into coarticulated viseme frames synced across duration_sec
+	var clean := spoken_text.to_lower()
+	var n := maxi(clean.length(), 1)
+	var step := _speech_duration / float(n)
+	for i in range(n):
+		var ch := clean.substr(i, 1)
+		var v := "Viseme_Closed"
+		var jaw := 0.0
+		if ch in ["a", "e", "h"]:
+			v = "Viseme_AA"
+			jaw = 0.65
+		elif ch in ["i", "y", "s", "t", "d", "n"]:
+			v = "Viseme_EE"
+			jaw = 0.28
+		elif ch in ["o", "u", "w", "r"]:
+			v = "Viseme_OO"
+			jaw = 0.48
+		elif ch in ["f", "v"]:
+			v = "Viseme_FV"
+			jaw = 0.18
+		elif ch in ["m", "b", "p", " ", ".", ",", "?", "!"]:
+			v = "Viseme_Closed"
+			jaw = 0.0
+		else:
+			v = "Viseme_EE"
+			jaw = 0.22
+		_viseme_track.append({"t": float(i) * step, "viseme": v, "jaw": jaw})
+
+
+func stop_speech() -> void:
+	_speaking = false
+	_viseme_track.clear()
+
+
+func get_active_viseme_weights() -> Dictionary:
+	return {
+		"Viseme_AA": float(_current_weights.get("Viseme_AA", 0.0)),
+		"Viseme_EE": float(_current_weights.get("Viseme_EE", 0.0)),
+		"Viseme_OO": float(_current_weights.get("Viseme_OO", 0.0)),
+		"Viseme_FV": float(_current_weights.get("Viseme_FV", 0.0)),
+		"Viseme_Closed": float(_current_weights.get("Viseme_Closed", 0.0)),
+		"JawOpen": float(_current_weights.get("JawOpen", 0.0)),
+	}
+
+
+func _process(delta: float) -> void:
+	if not head_mesh or not is_instance_valid(head_mesh):
+		return
+
+	# 1. Natural variable-interval blinking (2.6 - 5.8s)
+	_blink_timer -= delta
+	if _blink_timer <= 0.0 and not _blinking:
+		_blinking = true
+		_blink_phase = 0.0
+		_blink_timer = randf_range(2.6, 5.8)
+
+	var blink_val := 0.0
+	if _blinking:
+		_blink_phase += delta * 11.0
+		blink_val = sin(clampf(_blink_phase, 0.0, PI))
+		if _blink_phase >= PI:
+			_blinking = false
+			blink_val = 0.0
+
+	# 2. Sample audio-timed viseme track if speaking
+	var vis_targets := {
+		"Viseme_Closed": 0.0, "Viseme_AA": 0.0, "Viseme_EE": 0.0,
+		"Viseme_OO": 0.0, "Viseme_FV": 0.0, "JawOpen": 0.0, "MouthOpen": 0.0,
+	}
+	if _speaking and not _viseme_track.is_empty():
+		_speech_elapsed += delta
+		if _speech_elapsed >= _speech_duration:
+			stop_speech()
+		else:
+			var idx := clampi(int((_speech_elapsed / _speech_duration) * float(_viseme_track.size())), 0, _viseme_track.size() - 1)
+			var frame: Dictionary = _viseme_track[idx]
+			var vkey := str(frame["viseme"])
+			vis_targets[vkey] = 0.78
+			vis_targets["JawOpen"] = float(frame["jaw"])
+			vis_targets["MouthOpen"] = float(frame["jaw"]) * 0.75
+
+	# 3. Smoothly blend all 16 FACS + Viseme blend shapes (never abrupt snapping!)
+	for shape_name in ALL_SHAPES:
+		var target := float(_target_expr.get(shape_name, 0.0))
+		if shape_name in ["Blink", "Blink_L", "Blink_R"]:
+			target = maxf(target, blink_val)
+		elif vis_targets.has(shape_name):
+			target = maxf(target, float(vis_targets[shape_name]))
+		var blend_rate := 16.0 if vis_targets.has(shape_name) else 5.5
+		var cur := float(_current_weights.get(shape_name, 0.0))
+		cur = lerpf(cur, target, clampf(blend_rate * delta, 0.0, 1.0))
+		_current_weights[shape_name] = cur
+		var bs_idx := head_mesh.find_blend_shape_by_name(shape_name)
+		if bs_idx != -1:
+			head_mesh.set_blend_shape_value(bs_idx, cur)

@@ -6,6 +6,8 @@ signal sequence_started(sequence_id: String)
 signal beat_changed(sequence_id: String, beat_id: String, beat_data: Dictionary)
 signal sequence_finished(sequence_id: String, skipped: bool)
 signal lighting_preset_requested(preset_name: String)
+signal cinematic_event_triggered(event_name: String)
+signal title_card_requested(title_text: String, subtitle_text: String, duration_sec: float)
 
 var is_playing: bool = false
 var current_sequence_id: String = ""
@@ -95,10 +97,16 @@ func _advance_beat() -> void:
 	_beat_elapsed = 0.0
 	_beat_duration = float(beat.get("duration", 3.0))
 
-	# Lighting & audio cues
+	# Lighting, scripted events, title cards & audio cues
 	var lighting := str(beat.get("lighting_preset", ""))
 	if not lighting.is_empty():
 		lighting_preset_requested.emit(lighting)
+	var evt := str(beat.get("event_trigger", ""))
+	if not evt.is_empty():
+		cinematic_event_triggered.emit(evt)
+	if beat.has("title_card") and beat["title_card"] is Dictionary:
+		var tc: Dictionary = beat["title_card"]
+		title_card_requested.emit(str(tc.get("title", "")), str(tc.get("subtitle", "")), _beat_duration)
 	if beat.has("music_cue"):
 		AudioManager.play_music(str(beat["music_cue"]))
 	if beat.has("ambience_cue"):
@@ -111,7 +119,7 @@ func _advance_beat() -> void:
 	for actor_cmd in beat.get("actors", []):
 		_apply_actor_command(actor_cmd)
 
-	# Dialogue, subtitles & automatic whole-body gesture + lip-sync
+	# Dialogue, subtitles & automatic phoneme/viseme lip-sync + whole-body gesture
 	for aid in _actor_registry.keys():
 		var a: Node3D = _actor_registry[aid]
 		if is_instance_valid(a) and a.has_method("set_speaking"):
@@ -126,7 +134,9 @@ func _advance_beat() -> void:
 		if _actor_registry.has(speaker_id):
 			var spk: Node3D = _actor_registry[speaker_id]
 			if is_instance_valid(spk):
-				if spk.has_method("set_speaking"):
+				if spk.has_method("begin_speech"):
+					spk.call("begin_speech", str(line.get("spoken_text", "")), est)
+				elif spk.has_method("set_speaking"):
 					spk.call("set_speaking", true)
 				if spk.has_method("set_expression"):
 					spk.call("set_expression", str(line.get("facial_expression", "neutral")))

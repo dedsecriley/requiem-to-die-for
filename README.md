@@ -5,7 +5,7 @@
 [![Play in Browser](https://img.shields.io/badge/Play%20Now-Live%20WebGL2%20Build-2ea44f?style=for-the-badge&logo=godotengine)](https://dedsecriley.github.io/requiem-to-die-for/)
 [![Engine](https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine)](https://godotengine.org/)
 [![3D Pipeline](https://img.shields.io/badge/Blender-5.3-e87d0d?style=for-the-badge&logo=blender)](https://www.blender.org/)
-[![Tests](https://img.shields.io/badge/Headless%20Tests-113%2F113%20Passing-success?style=for-the-badge)](tests/run_physics_tests.gd)
+[![Tests](https://img.shields.io/badge/Headless%20Tests-140%2F140%20Passing-success?style=for-the-badge)](tests/run_physics_tests.gd)
 [![Voice Acting](https://img.shields.io/badge/Piper%20Neural%20TTS-44%20OGG%20Lines-blue?style=for-the-badge)](ASSET_REGISTRY.json)
 
 ### 🎮 Play Online

@@ -16,6 +16,13 @@ const LOADING_TIPS := [
 	"Accessibility First — Press [ESC] at any time to adjust Subtitles, Nightmare Intensity, Reduced Motion, and Audio Buses.",
 ]
 
+var _launch_overlay: Control
+var _launch_timer: float = 0.0
+var _title_card_overlay: Control
+var _title_card_main: Label
+var _title_card_sub: Label
+var _title_card_timer: float = 0.0
+
 var _loading_overlay: Control
 var _loading_bg: TextureRect
 var _loading_title: Label
@@ -71,6 +78,7 @@ func _ready() -> void:
 	MissionManager.mission_completed.connect(_on_mission_completed)
 	CinematicDirector.sequence_started.connect(_on_cinematic_started)
 	CinematicDirector.sequence_finished.connect(_on_cinematic_finished)
+	CinematicDirector.title_card_requested.connect(show_title_card)
 	AccessibilityManager.settings_changed.connect(_apply_accessibility_ui)
 	HealthSystem.health_changed.connect(_on_health_changed)
 	HealthSystem.stamina_changed.connect(_on_stamina_changed)
@@ -79,7 +87,9 @@ func _ready() -> void:
 	_apply_accessibility_ui()
 	_on_player_mode_changed(GameState.player_mode)
 
-	# Show crisp boot Loading Screen -> Home Screen (or Content Warning on first run)
+	# Show Branded Launch Logo -> Real-Progress Loading Screen -> Home Screen
+	_launch_overlay.visible = true
+	_launch_timer = 1.4
 	show_loading_screen("REQUIEM TO DIE FOR", "Loading 1976 Puerto Solís...", 1.1, func() -> void:
 		if not AccessibilityManager.content_warnings_acknowledged:
 			_home_screen.visible = true
@@ -88,6 +98,15 @@ func _ready() -> void:
 			_home_screen.visible = true
 			_content_warning_panel.visible = false
 	)
+
+
+func show_title_card(title_text: String, subtitle_text: String, duration_sec: float = 4.5) -> void:
+	if not _title_card_overlay:
+		return
+	_title_card_main.text = title_text
+	_title_card_sub.text = subtitle_text
+	_title_card_timer = maxf(duration_sec, 2.0)
+	_title_card_overlay.visible = true
 
 
 func show_loading_screen(title_text: String, status_text: String, duration_sec: float, on_complete: Callable) -> void:
@@ -128,7 +147,17 @@ func _on_player_mode_changed(_new_mode: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if _loading_active:
+	if _launch_timer > 0.0:
+		_launch_timer -= delta
+		if _launch_timer <= 0.0 and _launch_overlay:
+			_launch_overlay.visible = false
+
+	if _title_card_timer > 0.0:
+		_title_card_timer -= delta
+		if _title_card_timer <= 0.0 and _title_card_overlay:
+			_title_card_overlay.visible = false
+
+	if _loading_active and _launch_timer <= 0.0:
 		_loading_elapsed += delta
 		var pct := clampf((_loading_elapsed / _loading_duration) * 100.0, 0.0, 100.0)
 		_loading_bar.value = pct
@@ -303,6 +332,91 @@ func _build_ui() -> void:
 	_build_accessibility_menu()
 	_build_mission_complete_panel()
 	_build_loading_overlay()
+	_build_launch_overlay()
+	_build_title_card_overlay()
+
+
+func _build_launch_overlay() -> void:
+	_launch_overlay = Control.new()
+	_launch_overlay.name = "BrandedLaunchOverlay"
+	_launch_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_launch_overlay.visible = false
+	add_child(_launch_overlay)
+
+	var bg := ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.063, 0.078, 0.102, 1.0)
+	_launch_overlay.add_child(bg)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_launch_overlay.add_child(center)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 18)
+	center.add_child(vbox)
+
+	var logo := TextureRect.new()
+	logo.custom_minimum_size = Vector2(210, 210)
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if ResourceLoader.exists("res://assets/ui/requiem_logo_mark.png"):
+		logo.texture = load("res://assets/ui/requiem_logo_mark.png")
+	vbox.add_child(logo)
+
+	var lbl := Label.new()
+	lbl.text = "REQUIEM TO DIE FOR"
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 32)
+	lbl.modulate = Color(0.92, 0.78, 0.44, 1.0)
+	vbox.add_child(lbl)
+
+	var sub := Label.new()
+	sub.text = "1976 · PUERTO SOLÍS"
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_size_override("font_size", 14)
+	sub.modulate = Color(0.74, 0.78, 0.84, 0.85)
+	vbox.add_child(sub)
+
+
+func _build_title_card_overlay() -> void:
+	_title_card_overlay = Control.new()
+	_title_card_overlay.name = "CinematicTitleCard"
+	_title_card_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_title_card_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_card_overlay.visible = false
+	add_child(_title_card_overlay)
+
+	var scrim := ColorRect.new()
+	scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scrim.color = Color(0.04, 0.06, 0.09, 0.36)
+	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_card_overlay.add_child(scrim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_card_overlay.add_child(center)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 10)
+	center.add_child(vbox)
+
+	_title_card_main = Label.new()
+	_title_card_main.text = "PRELUDE BEFORE STORM"
+	_title_card_main.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title_card_main.add_theme_font_size_override("font_size", 46)
+	_title_card_main.modulate = Color(0.97, 0.94, 0.86, 1.0)
+	vbox.add_child(_title_card_main)
+
+	_title_card_sub = Label.new()
+	_title_card_sub.text = "Puerto Solís · Spring 1976"
+	_title_card_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title_card_sub.add_theme_font_size_override("font_size", 18)
+	_title_card_sub.modulate = Color(0.92, 0.74, 0.38, 1.0)
+	vbox.add_child(_title_card_sub)
 
 
 func _build_home_screen() -> void:
@@ -364,7 +478,7 @@ func _build_home_screen() -> void:
 	vbox.add_child(divider)
 
 	var tagline := Label.new()
-	tagline.text = "A Cinematic Open-World Narrative · v0.5"
+	tagline.text = "A Cinematic Open-World Narrative · v0.7"
 	tagline.add_theme_font_size_override("font_size", 13)
 	tagline.modulate = Color(0.78, 0.82, 0.86, 0.92)
 	vbox.add_child(tagline)
@@ -439,7 +553,9 @@ func _build_loading_overlay() -> void:
 	_loading_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_loading_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_loading_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	if ResourceLoader.exists("res://assets/ui/backgrounds/bg_loading_screen.png"):
+	if ResourceLoader.exists("res://assets/ui/backgrounds/bg_loading_split_memory.png"):
+		_loading_bg.texture = load("res://assets/ui/backgrounds/bg_loading_split_memory.png")
+	elif ResourceLoader.exists("res://assets/ui/backgrounds/bg_loading_screen.png"):
 		_loading_bg.texture = load("res://assets/ui/backgrounds/bg_loading_screen.png")
 	_loading_overlay.add_child(_loading_bg)
 

@@ -279,7 +279,8 @@ def build_outfit_details(H, outfit_type, top_mat, bottom_mat, shoe_mat, accent_m
 
 
 def build_armature(H):
-    """Creates a clean 17-bone normalized humanoid armature facing +Y in Blender (-Z in Godot)."""
+    """Creates a clean 28-bone normalized anatomical humanoid armature facing +Y in Blender (-Z in Godot):
+    pelvis, multi-segment spine, clavicles, arms, hands, fingers, thumbs, legs, neck, head, jaw & eyes."""
     arm_data = bpy.data.armatures.new("HumanoidArmature")
     arm_obj = bpy.data.objects.new("Armature", arm_data)
     bpy.context.collection.objects.link(arm_obj)
@@ -296,20 +297,28 @@ def build_armature(H):
         return b
 
     pelvis_z = 0.53 * H
-    add_bone("Hips", (0, 0, pelvis_z), (0, 0, 0.61 * H))
-    add_bone("Spine", (0, 0, 0.61 * H), (0, 0, 0.72 * H), "Hips")
-    add_bone("Chest", (0, 0, 0.72 * H), (0, 0, 0.82 * H), "Spine")
+    add_bone("Hips", (0, 0, pelvis_z), (0, 0, 0.60 * H))
+    add_bone("Spine", (0, 0, 0.60 * H), (0, 0, 0.68 * H), "Hips")
+    add_bone("SpineUpper", (0, 0, 0.68 * H), (0, 0, 0.75 * H), "Spine")
+    add_bone("Chest", (0, 0, 0.75 * H), (0, 0, 0.82 * H), "SpineUpper")
     add_bone("Neck", (0, 0, 0.82 * H), (0, 0, 0.875 * H), "Chest")
     add_bone("Head", (0, 0, 0.875 * H), (0, 0, 0.99 * H), "Neck")
+    add_bone("Jaw", (0, 0.025 * H, 0.895 * H), (0, 0.085 * H, 0.880 * H), "Head")
 
     for side, tag in ((-1, "L"), (1, "R")):
+        add_bone(f"Eye_{tag}", (side * 0.018 * H, 0.055 * H, 0.925 * H), (side * 0.018 * H, 0.095 * H, 0.925 * H), "Head")
+        cl_x = side * 0.045 * H
         sh_x = side * 0.105 * H
         el_x = side * 0.245 * H
         wr_x = side * 0.375 * H
-        hand_x = side * 0.44 * H
-        add_bone(f"UpperArm_{tag}", (sh_x, 0, 0.805 * H), (el_x, 0, 0.725 * H), "Chest")
+        hand_x = side * 0.435 * H
+        fin_x = side * 0.475 * H
+        add_bone(f"Clavicle_{tag}", (cl_x, 0, 0.805 * H), (sh_x, 0, 0.805 * H), "Chest")
+        add_bone(f"UpperArm_{tag}", (sh_x, 0, 0.805 * H), (el_x, 0, 0.725 * H), f"Clavicle_{tag}")
         add_bone(f"Forearm_{tag}", (el_x, 0, 0.725 * H), (wr_x, 0, 0.655 * H), f"UpperArm_{tag}")
         add_bone(f"Hand_{tag}", (wr_x, 0, 0.655 * H), (hand_x, 0, 0.625 * H), f"Forearm_{tag}")
+        add_bone(f"Fingers_{tag}", (hand_x, 0, 0.625 * H), (fin_x, 0, 0.605 * H), f"Hand_{tag}")
+        add_bone(f"Thumb_{tag}", (wr_x + side * 0.02 * H, 0.018 * H, 0.642 * H), (hand_x, 0.032 * H, 0.625 * H), f"Hand_{tag}")
 
         hip_x = side * 0.056 * H
         add_bone(f"Thigh_{tag}", (hip_x, 0, pelvis_z), (hip_x, 0, 0.295 * H), "Hips")
@@ -346,11 +355,13 @@ def assign_smooth_skinning(mesh_obj, arm_obj):
         closest = a + np.outer(t, ab)
         dists[:, bi] = np.linalg.norm(coords - closest, axis=1)
 
-    # Rigid head attachment for Eyes/Eyebrows/Hair/Glasses so facial features never shear
-    is_head_prop = any(k in mesh_obj.name for k in ("Eye", "Hair", "Cap", "Glasses"))
-    if is_head_prop:
-        vg = mesh_obj.vertex_groups["Head"]
-        vg.add(list(range(n_verts)), 1.0, "REPLACE")
+    # Rigid anatomical attachment for Eyes/Eyebrows/Hair/Glasses
+    if mesh_obj.name == "Eye_L":
+        mesh_obj.vertex_groups["Eye_L"].add(list(range(n_verts)), 1.0, "REPLACE")
+    elif mesh_obj.name == "Eye_R":
+        mesh_obj.vertex_groups["Eye_R"].add(list(range(n_verts)), 1.0, "REPLACE")
+    elif any(k in mesh_obj.name for k in ("Eyebrow", "Hair", "Cap", "Glasses")):
+        mesh_obj.vertex_groups["Head"].add(list(range(n_verts)), 1.0, "REPLACE")
     else:
         top2 = np.argpartition(dists, 2, axis=1)[:, :2]
         for vi in range(n_verts):
@@ -369,24 +380,67 @@ def assign_smooth_skinning(mesh_obj, arm_obj):
 
 
 def add_facial_shape_keys(body_obj, H):
-    """Adds 5 clean facial blend shapes (Smile, Frown, MouthOpen, Blink, Distressed) on BodyMesh."""
+    """Adds 15 FACS & Speech Viseme facial blend shapes on BodyMesh for natural emotional
+    expressions, independent blinking, brow movement, and phoneme-timed lip synchronization."""
     body_obj.shape_key_add(name="Basis", from_mix=False)
-    for key_name in ("Smile", "Frown", "MouthOpen", "Blink", "Distressed"):
+    head_pts = [v.co for v in body_obj.data.vertices if v.co.z > 0.885 * H]
+    hy_max = max(p.y for p in head_pts)
+    hz_min = min(p.z for p in head_pts)
+    hz_max = max(p.z for p in head_pts)
+    hz_mid = (hz_min + hz_max) * 0.5
+
+    keys = (
+        "Smile", "Frown", "MouthOpen", "Blink", "Distressed",
+        "Blink_L", "Blink_R", "BrowUp", "BrowFurrow", "CheekRaise",
+        "Viseme_Closed", "Viseme_AA", "Viseme_EE", "Viseme_OO", "Viseme_FV", "JawOpen",
+    )
+    for key_name in keys:
         sk = body_obj.shape_key_add(name=key_name, from_mix=False)
         for i, v in enumerate(body_obj.data.vertices):
             p = sk.data[i].co
-            # Mouth region: z in [0.880*H, 0.905*H], y > 0.055*H (facing +Y)
-            if 0.880 * H <= v.co.z <= 0.905 * H and v.co.y > 0.055 * H and abs(v.co.x) < 0.035 * H:
+            if v.co.y < hy_max - 0.045 * H or v.co.z < hz_min:
+                continue
+            in_mouth = (hz_min + 0.015 * H) <= v.co.z <= (hz_mid - 0.008 * H) and abs(v.co.x) < 0.036 * H
+            in_eye = (hz_mid - 0.006 * H) <= v.co.z <= (hz_mid + 0.016 * H) and abs(v.co.x) < 0.045 * H
+            in_brow = (hz_mid + 0.014 * H) <= v.co.z <= (hz_mid + 0.032 * H) and abs(v.co.x) < 0.045 * H
+            in_cheek = (hz_mid - 0.022 * H) <= v.co.z <= (hz_mid - 0.002 * H) and 0.020 * H <= abs(v.co.x) <= 0.052 * H
+
+            if in_mouth:
+                low_lip = v.co.z < (hz_min + 0.032 * H)
                 if key_name == "Smile":
-                    p.z += 0.005 * (abs(v.co.x) / (0.035 * H))
+                    p.z += 0.0055 * (abs(v.co.x) / (0.036 * H))
+                    p.x *= 1.06
                 elif key_name == "Frown":
-                    p.z -= 0.005 * (abs(v.co.x) / (0.035 * H))
-                elif key_name == "MouthOpen" and v.co.z < 0.892 * H:
-                    p.z -= 0.009
+                    p.z -= 0.005 * (abs(v.co.x) / (0.036 * H))
+                elif key_name in ("MouthOpen", "JawOpen", "Viseme_AA") and low_lip:
+                    p.z -= 0.011 if key_name != "MouthOpen" else 0.009
+                elif key_name == "Viseme_EE":
+                    p.x *= 1.12
+                    if low_lip:
+                        p.z -= 0.004
+                elif key_name == "Viseme_OO":
+                    p.x *= 0.84
+                    p.y += 0.005
+                    if low_lip:
+                        p.z -= 0.007
+                elif key_name == "Viseme_FV" and low_lip:
+                    p.y -= 0.004
+                    p.z += 0.002
+                elif key_name == "Viseme_Closed":
+                    p.z += 0.002 if low_lip else -0.002
                 elif key_name == "Distressed":
                     p.z -= 0.004
-            elif key_name == "Blink" and 0.916 * H <= v.co.z <= 0.930 * H and v.co.y > 0.055 * H:
-                p.z -= 0.004
+            elif in_eye:
+                if key_name == "Blink" or (key_name == "Blink_L" and v.co.x < 0) or (key_name == "Blink_R" and v.co.x > 0):
+                    p.z -= 0.005
+            elif in_brow:
+                if key_name == "BrowUp":
+                    p.z += 0.005
+                elif key_name in ("BrowFurrow", "Distressed"):
+                    p.z -= 0.0045
+                    p.x *= 0.92
+            elif in_cheek and key_name in ("CheekRaise", "Smile"):
+                p.z += 0.0035
 
 
 def create_biomechanical_animations(arm_obj):
@@ -710,6 +764,63 @@ def create_biomechanical_animations(arm_obj):
             key_all(f)
     add_action("Hug", anim_hug, 32)
 
+    # 25. Awaken (startled sit-up from bed, gripping bedsheet, heavy breathing, trembling hands)
+    def anim_awaken():
+        for f, p, br in ((1, 0.0, 0.0), (10, 0.85, 1.0), (22, 1.0, 0.2), (34, 1.0, 1.0), (46, 1.0, 0.0)):
+            reset_pose()
+            pose_bone("Hips", rx=-86.0 * (1.0 - p) - 6.0 * p, loc=(0, -0.05 * p, -0.78 * (1.0 - p) - 0.44 * p))
+            pose_bone("Spine", rx=14.0 * p + 3.0 * br)
+            pose_bone("Chest", rx=-4.0 * br)
+            pose_bone("Head", rx=8.0 * p, rz=12.0 * (br - 0.5) * p)
+            pose_bone("UpperArm_L", rx=-28.0 * p, ry=44.0)
+            pose_bone("Forearm_L", rx=-45.0 * p)
+            pose_bone("Fingers_L", rx=42.0 * p)
+            pose_bone("UpperArm_R", rx=-32.0 * p, ry=-44.0)
+            pose_bone("Forearm_R", rx=-48.0 * p)
+            pose_bone("Fingers_R", rx=42.0 * p)
+            key_all(f)
+    add_action("Awaken", anim_awaken, 46)
+
+    # 26. OpenPalmExplain (calm open-palmed explanation gesture with finger articulation)
+    def anim_open_palm():
+        for f, p in ((1, 0.0), (14, 1.0), (30, 0.8), (42, 0.0)):
+            reset_pose()
+            pose_bone("Chest", rx=2.0 * p, rz=4.0 * p)
+            pose_bone("UpperArm_L", rx=-34.0 * p, ry=42.0)
+            pose_bone("Forearm_L", rx=-52.0 * p)
+            pose_bone("Hand_L", ry=-28.0 * p)
+            pose_bone("Fingers_L", rx=-10.0 * p)
+            pose_bone("UpperArm_R", rx=-38.0 * p, ry=-42.0)
+            pose_bone("Forearm_R", rx=-56.0 * p)
+            pose_bone("Hand_R", ry=28.0 * p)
+            pose_bone("Fingers_R", rx=-10.0 * p)
+            key_all(f)
+    add_action("OpenPalmExplain", anim_open_palm, 42)
+
+    # 27. ReachHelp (Wilhelm reaching forward with concern to steady someone)
+    def anim_reach_help():
+        for f, p in ((1, 0.0), (16, 1.0), (34, 0.85)):
+            reset_pose()
+            pose_bone("Spine", rx=16.0 * p)
+            pose_bone("Chest", rx=10.0 * p)
+            pose_bone("UpperArm_R", rx=-72.0 * p, ry=-32.0)
+            pose_bone("Forearm_R", rx=-18.0 * p)
+            pose_bone("Fingers_R", rx=18.0 * p)
+            pose_bone("UpperArm_L", rx=-36.0 * p, ry=42.0)
+            key_all(f)
+    add_action("ReachHelp", anim_reach_help, 34)
+
+    # 28. NodListen (subtle empathetic listener nod & attentive breathing)
+    def anim_nod_listen():
+        for f, n in ((1, 0.0), (12, 1.0), (24, -0.2), (36, 0.0)):
+            reset_pose()
+            pose_bone("Head", rx=9.0 * n)
+            pose_bone("Chest", rx=1.5 * n)
+            pose_bone("UpperArm_L", ry=46.0)
+            pose_bone("UpperArm_R", ry=-46.0)
+            key_all(f)
+    add_action("NodListen", anim_nod_listen, 36)
+
     reset_pose()
     bpy.ops.object.mode_set(mode="OBJECT")
 
@@ -827,6 +938,19 @@ CHARACTERS = [
         "accent": (0.72, 0.32, 0.20), # Terracotta Market Apron
         "top_z": (0.52, 0.835), "bot_z": (0.10, 0.55), "sleeve_x": 0.24,
         "hair_style": "rosa_bun", "outfit": "rosa_market", "glasses": False,
+    },
+    {
+        "id": "char_wilhelm_memory",
+        "height": 1.79, "width": 1.02,
+        "skin": (0.62, 0.44, 0.30),   # Canonical Wilhelm in monsoon rain lighting
+        "hair": (0.03, 0.03, 0.04),
+        "iris": (0.09, 0.06, 0.03),
+        "top": (0.18, 0.22, 0.14),    # Rain-dampened 1970s Olive Drab Field Jacket
+        "bottom": (0.16, 0.19, 0.13), # Mud-stained Utility Trousers
+        "shoe": (0.12, 0.10, 0.08),   # Dark Field Boots
+        "accent": (0.20, 0.18, 0.14),
+        "top_z": (0.51, 0.835), "bot_z": (0.06, 0.555), "sleeve_x": 0.31,
+        "hair_style": "wilhelm_neat_70s", "outfit": "mateo_mechanic", "glasses": False,
     },
 ]
 

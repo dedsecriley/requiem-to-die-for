@@ -1,11 +1,11 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
 ## Current Milestone
-- **Completed**: **Requiem to Die For — v0.6 Release (Complete 3D Visual & Physical Reconstruction: Multi-Mesh PBR Characters with Scalp-Conformed 3D Hair & 24 Biomechanical Animations, Corrected Forward-Facing Locomotion, Physically Aligned `InteractionAnchor` Seating/Sleeping, Sculpted 1974 Sedans & Analog Cockpit, Pitched-Roof 1976 Puerto Solís Architecture Kit, Prestige Home & Loading Screens)**
+- **Completed**: **Requiem to Die For — v0.7 Release (Branded Launch Emblem, Split-Mood Loading Screen, Live 3D Atmospheric Menu Camera, 7-Shot Opening Wartime Memory & Bedroom Awakening Cinematic with 1970s Tracked APC & 12-Chunk Pre-Fractured `DestructibleWall` Physics, 27-Bone Anatomical Rig with 16 FACS/Viseme Blend Shapes & Phoneme-Timed Lip-Sync)**
 - **Live Playable Link**: `https://dedsecriley.github.io/requiem-to-die-for/`
 - **Repository**: `https://github.com/dedsecriley/requiem-to-die-for`
-- **Automated Tests**: `113 passed, 0 failed` (`58/58` Mission/Narrative/UI + `55/55` Physics/Locomotion/Reconstruction) | 116 assets registered in `ASSET_REGISTRY.json`
-- **Measured Native Performance**: `1.32 ms/frame` avg CPU / `1.16 ms/frame` avg GPU @ 1280×720 Vulkan Forward+ (NVIDIA GeForce RTX 5050 Laptop GPU, 475-frame live approval capture)
+- **Automated Tests**: `140 passed, 0 failed` (`63/63` Mission/Narrative/Cinematic/UI + `77/77` Anatomy/FACS/Viseme/Physics) | 124 assets registered in `ASSET_REGISTRY.json`
+- **Measured Native Performance**: `1.87 ms/frame` avg CPU / `1.41 ms/frame` avg GPU @ 1280×720 Vulkan Forward+ (NVIDIA GeForce RTX 5050 Laptop GPU, 502-frame live approval capture)
 - **Engine**: Godot 4.8.stable (Forward+ Desktop / GL Compatibility WebGL2)
 - **3D Pipeline**: Blender 5.3.1 + MakeHuman CC0 1.0 + Nano Banana 3 4-View Turnaround Baking
 

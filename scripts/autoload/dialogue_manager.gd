@@ -13,6 +13,7 @@ var _default_ambient_cooldown: float = 18.0
 
 
 func _ready() -> void:
+	load_dialogue_file("res://data/dialogue/mission_01/opening_memory.json")
 	load_dialogue_file("res://data/dialogue/mission_01/prologue.json")
 	load_dialogue_file("res://data/dialogue/mission_01/epilogue.json")
 	load_dialogue_file("res://data/dialogue/mission_02/prologue.json")

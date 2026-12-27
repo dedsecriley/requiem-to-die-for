@@ -9,6 +9,7 @@ extends Node3D
 @onready var world_root: Node3D = $WorldRoot
 
 var _mission_scene: Node = null
+var _menu_cam_time: float = 0.0
 
 
 func _ready() -> void:
@@ -22,9 +23,21 @@ func _ready() -> void:
 	hud.replay_prologue_requested.connect(_on_replay_prologue)
 	hud.replay_epilogue_requested.connect(_on_replay_epilogue)
 
-	_apply_lighting_preset("afternoon_coast")
+	_apply_lighting_preset("golden_hour_viewpoint")
 	_load_mission_01_world()
 	AudioManager.play_music("res://assets/audio/music/warsaw_main_theme.wav", -8.0)
+
+
+func _process(delta: float) -> void:
+	# Slow atmospheric 3D camera drift overlooking 1976 Puerto Solís while in the Main Menu
+	if GameState.player_mode == GameState.PlayerMode.MENU and cinematic_camera and not CinematicDirector.is_playing:
+		_menu_cam_time += delta * 0.14
+		cinematic_camera.current = true
+		cinematic_camera.fov = 48.0
+		var px := 12.0 + sin(_menu_cam_time) * 5.0
+		var pz := 21.0 + cos(_menu_cam_time * 0.7) * 2.0
+		cinematic_camera.global_position = Vector3(px, 3.4, pz)
+		cinematic_camera.look_at(Vector3(24.0, 1.8, 35.5), Vector3.UP)
 
 
 func _load_mission_01_world() -> void:
@@ -43,7 +56,8 @@ func _load_mission_01_world() -> void:
 func _on_start_mission_01() -> void:
 	_load_mission_01_world()
 	MissionManager.start_mission("mission_01")
-	CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_01/prologue.json")
+	# Begin with the 7-shot Opening Wartime Memory & Bedroom Awakening framing sequence
+	CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_01/opening_memory.json")
 
 
 func _on_start_mission_02() -> void:
@@ -78,7 +92,9 @@ func _on_replay_epilogue() -> void:
 
 
 func _on_cinematic_finished(sequence_id: String, _skipped: bool) -> void:
-	if sequence_id == "m01_prologue":
+	if sequence_id == "m01_opening_memory":
+		CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_01/prologue.json")
+	elif sequence_id == "m01_prologue":
 		MissionManager.set_phase(MissionManager.Phase.GAMEPLAY)
 		if _mission_scene and _mission_scene.has_method("begin_interactive_gameplay"):
 			_mission_scene.call("begin_interactive_gameplay")
