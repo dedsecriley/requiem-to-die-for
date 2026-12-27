@@ -94,6 +94,18 @@ func _run() -> void:
 				{"id": "char_mateo", "pos": Vector3(0.9, 0.0, 227.5), "rot": 20.0, "anim": "Converse"},
 			],
 		},
+		{
+			"file": "07_warsaw_workshop_m02.png",
+			"lighting": "afternoon_coast",
+			"pos": Vector3(7.2, 2.3, 141.5),
+			"look": Vector3(16.8, 1.4, 145.6),
+			"fov": 50.0,
+			"subtitle": "Mateo: There she is, Will. Two bays, honest concrete, and our first client's '72 pickup.",
+			"actors": [
+				{"id": "char_wilhelm", "pos": Vector3(12.2, 0.0, 144.2), "rot": -80.0, "anim": "Idle"},
+				{"id": "char_mateo", "pos": Vector3(13.6, 0.0, 145.6), "rot": 100.0, "anim": "Converse"},
+			],
+		},
 	]
 
 	var cinematic := root.get_node("CinematicDirector")

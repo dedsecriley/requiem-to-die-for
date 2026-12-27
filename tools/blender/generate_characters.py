@@ -246,15 +246,15 @@ def build_character(spec):
     mat_metal = make_mat("GlassesFrame", (0.68, 0.62, 0.48), roughness=0.25, metallic=0.85)
     mat_lens = make_mat("GlassesLens", (0.85, 0.92, 0.95), roughness=0.08, metallic=0.1)
 
-    # Torso & pelvis (athletic tapered proportions)
-    pelvis = add_part("Pelvis", "sphere", (0, 0, 0.95 * s), (0.17 * s, 0.125 * s, 0.13 * s), mat_bottom)
+    # Torso & pelvis (continuous overlapping athletic proportions)
+    pelvis = add_part("Pelvis", "sphere", (0, 0, 0.94 * s), (0.185 * s, 0.14 * s, 0.16 * s), mat_bottom)
     parent_to_bone(pelvis, arm, "Hips")
 
-    abdomen = add_part("Abdomen", "cyl", (0, 0, 1.13 * s), (0.155 * s, 0.115 * s, 0.24 * s), mat_top)
+    abdomen = add_part("Abdomen", "cyl", (0, 0, 1.14 * s), (0.172 * s, 0.132 * s, 0.30 * s), mat_top)
     parent_to_bone(abdomen, arm, "Spine")
 
-    chest_w = 0.205 * s if spec.get("build") == "athletic" else (0.175 * s if spec.get("build") == "slender" else 0.195 * s)
-    chest = add_part("ChestMesh", "sphere", (0, 0, 1.33 * s), (chest_w, 0.135 * s, 0.17 * s), mat_top)
+    chest_w = 0.22 * s if spec.get("build") == "athletic" else (0.188 * s if spec.get("build") == "slender" else 0.208 * s)
+    chest = add_part("ChestMesh", "sphere", (0, 0, 1.33 * s), (chest_w, 0.15 * s, 0.195 * s), mat_top)
     parent_to_bone(chest, arm, "Chest")
 
     # Hoodie collar / hood fold for Wilhelm
@@ -297,26 +297,32 @@ def build_character(spec):
         bridge = add_part("GlassesBridge", "cube", (0, -0.120 * s, 1.654 * s), (0.024 * s, 0.005 * s, 0.005 * s), mat_metal, subdiv=0)
         parent_to_bone(bridge, arm, "Head")
 
-    # Arms & hands
+    # Arms & hands (continuous overlapping shoulder, elbow, wrist joints)
     for side, suffix in ((1, "L"), (-1, "R")):
-        sh = add_part(f"Shoulder_{suffix}", "sphere", (side * 0.195 * s, 0, 1.40 * s), (0.068 * s, 0.068 * s, 0.068 * s), mat_top)
+        sh = add_part(f"Shoulder_{suffix}", "sphere", (side * 0.205 * s, 0, 1.40 * s), (0.078 * s, 0.078 * s, 0.082 * s), mat_top)
         parent_to_bone(sh, arm, f"UpperArm.{suffix}")
-        ua = add_part(f"UpperArmMesh_{suffix}", "cyl", (side * 0.215 * s, 0, 1.26 * s), (0.052 * s, 0.052 * s, 0.28 * s), mat_top)
+        ua = add_part(f"UpperArmMesh_{suffix}", "cyl", (side * 0.22 * s, 0, 1.26 * s), (0.062 * s, 0.062 * s, 0.34 * s), mat_top)
         parent_to_bone(ua, arm, f"UpperArm.{suffix}")
+        elb = add_part(f"Elbow_{suffix}", "sphere", (side * 0.24 * s, 0, 1.13 * s), (0.056 * s, 0.056 * s, 0.058 * s), mat_top if spec.get("long_sleeves", True) else mat_skin)
+        parent_to_bone(elb, arm, f"LowerArm.{suffix}")
         la_mat = mat_top if spec.get("long_sleeves", True) else mat_skin
-        la = add_part(f"LowerArmMesh_{suffix}", "cyl", (side * 0.25 * s, 0, 1.00 * s), (0.044 * s, 0.044 * s, 0.26 * s), la_mat)
+        la = add_part(f"LowerArmMesh_{suffix}", "cyl", (side * 0.25 * s, 0, 0.99 * s), (0.052 * s, 0.052 * s, 0.32 * s), la_mat)
         parent_to_bone(la, arm, f"LowerArm.{suffix}")
-        hand = add_part(f"HandMesh_{suffix}", "sphere", (side * 0.265 * s, 0, 0.82 * s), (0.036 * s, 0.026 * s, 0.055 * s), mat_skin)
+        hand = add_part(f"HandMesh_{suffix}", "sphere", (side * 0.265 * s, 0, 0.82 * s), (0.042 * s, 0.032 * s, 0.064 * s), mat_skin)
         parent_to_bone(hand, arm, f"Hand.{suffix}")
 
-    # Legs & footwear
+    # Legs & footwear (continuous overlapping hip, knee, ankle joints)
     for side, suffix in ((1, "L"), (-1, "R")):
-        ul = add_part(f"UpperLegMesh_{suffix}", "cyl", (side * 0.10 * s, 0, 0.71 * s), (0.072 * s, 0.072 * s, 0.44 * s), mat_bottom)
+        hip_j = add_part(f"HipJoint_{suffix}", "sphere", (side * 0.105 * s, 0, 0.91 * s), (0.088 * s, 0.088 * s, 0.095 * s), mat_bottom)
+        parent_to_bone(hip_j, arm, f"UpperLeg.{suffix}")
+        ul = add_part(f"UpperLegMesh_{suffix}", "cyl", (side * 0.105 * s, 0, 0.70 * s), (0.084 * s, 0.084 * s, 0.50 * s), mat_bottom)
         parent_to_bone(ul, arm, f"UpperLeg.{suffix}")
+        knee = add_part(f"Knee_{suffix}", "sphere", (side * 0.105 * s, 0, 0.49 * s), (0.072 * s, 0.072 * s, 0.076 * s), mat_bottom if not spec.get("skirt") else mat_skin)
+        parent_to_bone(knee, arm, f"LowerLeg.{suffix}")
         ll_mat = mat_bottom if not spec.get("skirt") else mat_skin
-        ll = add_part(f"LowerLegMesh_{suffix}", "cyl", (side * 0.10 * s, 0, 0.29 * s), (0.056 * s, 0.056 * s, 0.42 * s), ll_mat)
+        ll = add_part(f"LowerLegMesh_{suffix}", "cyl", (side * 0.105 * s, 0, 0.28 * s), (0.068 * s, 0.068 * s, 0.48 * s), ll_mat)
         parent_to_bone(ll, arm, f"LowerLeg.{suffix}")
-        foot = add_part(f"FootMesh_{suffix}", "cube", (side * 0.10 * s, -0.04 * s, 0.045 * s), (0.088 * s, 0.21 * s, 0.075 * s), mat_shoes)
+        foot = add_part(f"FootMesh_{suffix}", "cube", (side * 0.105 * s, -0.04 * s, 0.05 * s), (0.098 * s, 0.23 * s, 0.088 * s), mat_shoes)
         parent_to_bone(foot, arm, f"Foot.{suffix}")
 
     create_animations(arm)

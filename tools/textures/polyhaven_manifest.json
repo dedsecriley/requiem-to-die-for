@@ -1,0 +1,75 @@
+{
+  "fetched_at": "2026-12-27T14:25:16.116Z",
+  "items": [
+    {
+      "slot": "stucco_wall",
+      "asset_id": "anti_slip_concrete",
+      "name": "Anti Slip Concrete",
+      "authors": "Charlotte Baglioni",
+      "license": "CC0 1.0 Public Domain",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/anti_slip_concrete",
+      "files": [
+        "assets/textures/pbr/stucco_wall/albedo.jpg",
+        "assets/textures/pbr/stucco_wall/normal.jpg",
+        "assets/textures/pbr/stucco_wall/roughness.jpg"
+      ]
+    },
+    {
+      "slot": "coastal_asphalt",
+      "asset_id": "aerial_asphalt_01",
+      "name": "Aerial Asphalt 01",
+      "authors": "Rob Tuytel",
+      "license": "CC0 1.0 Public Domain",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/aerial_asphalt_01",
+      "files": [
+        "assets/textures/pbr/coastal_asphalt/albedo.jpg",
+        "assets/textures/pbr/coastal_asphalt/normal.jpg",
+        "assets/textures/pbr/coastal_asphalt/roughness.jpg"
+      ]
+    },
+    {
+      "slot": "coastal_sand",
+      "asset_id": "aerial_beach_01",
+      "name": "Aerial Beach 01",
+      "authors": "Rob Tuytel",
+      "license": "CC0 1.0 Public Domain",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/aerial_beach_01",
+      "files": [
+        "assets/textures/pbr/coastal_sand/albedo.jpg",
+        "assets/textures/pbr/coastal_sand/normal.jpg",
+        "assets/textures/pbr/coastal_sand/roughness.jpg"
+      ]
+    },
+    {
+      "slot": "wood_planks",
+      "asset_id": "black_painted_planks",
+      "name": "Black Painted Planks",
+      "authors": "Dimitrios Savva",
+      "license": "CC0 1.0 Public Domain",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/black_painted_planks",
+      "files": [
+        "assets/textures/pbr/wood_planks/albedo.jpg",
+        "assets/textures/pbr/wood_planks/normal.jpg",
+        "assets/textures/pbr/wood_planks/roughness.jpg"
+      ]
+    },
+    {
+      "slot": "workshop_concrete",
+      "asset_id": "anti_slip_concrete",
+      "name": "Anti Slip Concrete",
+      "authors": "Charlotte Baglioni",
+      "license": "CC0 1.0 Public Domain",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/anti_slip_concrete",
+      "files": [
+        "assets/textures/pbr/workshop_concrete/albedo.jpg",
+        "assets/textures/pbr/workshop_concrete/normal.jpg",
+        "assets/textures/pbr/workshop_concrete/roughness.jpg"
+      ]
+    }
+  ]
+}

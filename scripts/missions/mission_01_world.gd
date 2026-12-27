@@ -8,6 +8,7 @@ const PlayerControllerScript := preload("res://scripts/character/player_controll
 const CompanionAIScript := preload("res://scripts/character/companion_ai.gd")
 const AmbientNPCScript := preload("res://scripts/npc/ambient_npc.gd")
 const ClassicVehicleScript := preload("res://scripts/vehicle/classic_vehicle.gd")
+const WorkshopInteractableScript := preload("res://scripts/missions/workshop_interactable.gd")
 
 var player: CharacterBody3D = null
 var wilhelm_rig: Node3D = null
@@ -15,6 +16,9 @@ var mateo_companion: Node3D = null
 var mateo_car: CharacterBody3D = null
 var hud_ref: Node = null
 var _epilogue_triggered: bool = false
+var _truck_station: Node3D = null
+var _parts_station: Node3D = null
+var _m02_stage: int = 0 # 0=inspect, 1=get_parts, 2=install_parts, 3=done
 
 
 func _ready() -> void:
@@ -39,8 +43,11 @@ func bind_hud(hud: Node) -> void:
 
 func begin_interactive_gameplay() -> void:
 	_epilogue_triggered = false
+	if _truck_station:
+		_truck_station.set("active", false)
+	if _parts_station:
+		_parts_station.set("active", false)
 	if player and wilhelm_rig:
-		# Sync player position to Wilhelm's post-prologue position
 		player.global_position = Vector3(9.4, 0.05, 22.0)
 		wilhelm_rig.position = Vector3.ZERO
 		wilhelm_rig.rotation = Vector3.ZERO
@@ -50,6 +57,54 @@ func begin_interactive_gameplay() -> void:
 		mateo_companion.global_position = Vector3(11.0, 0.0, 22.5)
 		mateo_companion.visible = true
 		mateo_companion.set("active_following", true)
+
+
+func begin_mission_02_gameplay() -> void:
+	_m02_stage = 0
+	if player and wilhelm_rig:
+		player.global_position = Vector3(10.8, 0.05, 144.2)
+		wilhelm_rig.position = Vector3.ZERO
+		wilhelm_rig.rotation = Vector3.ZERO
+		player.visible = true
+		player.call("activate_camera")
+	if mateo_companion:
+		mateo_companion.global_position = Vector3(14.2, 0.0, 146.5)
+		mateo_companion.visible = true
+		mateo_companion.set("active_following", false)
+	if mateo_car:
+		mateo_car.global_position = Vector3(5.8, 0.1, 141.0)
+		mateo_car.rotation_degrees.y = 0.0
+	if _truck_station:
+		_truck_station.set("prompt_text", "[E] Inspect 1972 Delivery Truck")
+		_truck_station.set("active", true)
+	if _parts_station:
+		_parts_station.set("active", false)
+
+
+func _on_workshop_station_interacted(station_id: String) -> void:
+	if MissionManager.active_mission_id != "mission_02":
+		return
+	if station_id == "truck_bay" and _m02_stage == 0:
+		_m02_stage = 1
+		_truck_station.set("active", false)
+		_parts_station.set("active", true)
+		MissionManager.set_objective("Drive Mateo's sedan to Puerto Solís Market & collect the Spare Parts Crate [E]")
+		if hud_ref and hud_ref.has_method("show_ambient_exchange"):
+			hud_ref.call("show_ambient_exchange", "Diagnosis: Frayed alternator belt, split radiator hose, fouled spark plugs.", "I'll drive into town and pick up the parts crate by Doña Rosa's stand.")
+	elif station_id == "parts_crate" and _m02_stage == 1:
+		_m02_stage = 2
+		_parts_station.set("active", false)
+		_truck_station.set("prompt_text", "[E] Install Spare Parts & Start 1972 Delivery Truck")
+		_truck_station.set("active", true)
+		AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav", false, -6.0)
+		MissionManager.set_objective("Return to Warsaw Motor Works and install the parts on the 1972 truck [E]")
+		if hud_ref and hud_ref.has_method("show_ambient_exchange"):
+			hud_ref.call("show_ambient_exchange", "Spare Parts Crate collected (belt, hose, plugs).", "Everything's here. Back to the workshop.")
+	elif station_id == "truck_bay" and _m02_stage == 2:
+		_m02_stage = 3
+		_truck_station.set("active", false)
+		MissionManager.set_phase(MissionManager.Phase.EPILOGUE)
+		CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_02/epilogue.json")
 
 
 func activate_gameplay_camera() -> void:
@@ -63,7 +118,7 @@ func restore_world_state(world_data: Dictionary) -> void:
 
 
 func _process(_delta: float) -> void:
-	if MissionManager.current_phase != MissionManager.Phase.GAMEPLAY or _epilogue_triggered:
+	if MissionManager.active_mission_id != "mission_01" or MissionManager.current_phase != MissionManager.Phase.GAMEPLAY or _epilogue_triggered:
 		return
 	var active_pos := Vector3.ZERO
 	if GameState.player_mode == GameState.PlayerMode.IN_VEHICLE and mateo_car:
@@ -82,11 +137,23 @@ func _process(_delta: float) -> void:
 		CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_01/epilogue.json")
 
 
-func _make_mat(color: Color, roughness: float = 0.8, metallic: float = 0.0) -> StandardMaterial3D:
+func _make_mat(color: Color, roughness: float = 0.8, metallic: float = 0.0, pbr_slot: String = "", uv_scale: float = 0.35) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.roughness = roughness
 	m.metallic = metallic
+	if not pbr_slot.is_empty():
+		var base := "res://assets/textures/pbr/%s/" % pbr_slot
+		if ResourceLoader.exists(base + "albedo.jpg"):
+			m.albedo_texture = load(base + "albedo.jpg")
+			m.uv1_triplanar = true
+			m.uv1_scale = Vector3(uv_scale, uv_scale, uv_scale)
+		if ResourceLoader.exists(base + "normal.jpg"):
+			m.normal_enabled = true
+			m.normal_texture = load(base + "normal.jpg")
+			m.normal_scale = 0.65
+		if ResourceLoader.exists(base + "roughness.jpg"):
+			m.roughness_texture = load(base + "roughness.jpg")
 	return m
 
 
@@ -123,8 +190,8 @@ func _add_prop(parent: Node3D, glb_path: String, pos: Vector3, rot_y_deg: float 
 
 
 func _build_terrain_and_ocean() -> void:
-	var mat_sand := _make_mat(Color(0.76, 0.71, 0.58), 0.92)
-	var mat_asphalt := _make_mat(Color(0.24, 0.25, 0.27), 0.88)
+	var mat_sand := _make_mat(Color(0.88, 0.84, 0.72), 0.92, 0.0, "coastal_sand", 0.12)
+	var mat_asphalt := _make_mat(Color(0.42, 0.43, 0.45), 0.88, 0.0, "coastal_asphalt", 0.16)
 	var mat_ocean := _make_mat(Color(0.08, 0.44, 0.58), 0.16, 0.1)
 
 	# Main coastal ground plane
@@ -235,10 +302,10 @@ func _build_coastal_highway_and_warsaw() -> void:
 	var root := Node3D.new()
 	root.name = "CoastalHighway"
 	add_child(root)
-	var mat_stone := _make_mat(Color(0.76, 0.73, 0.66), 0.9)
-	var mat_cinder := _make_mat(Color(0.54, 0.56, 0.55), 0.92)
-	var mat_door := _make_mat(Color(0.24, 0.36, 0.42), 0.78)
-	var mat_rust := _make_mat(Color(0.52, 0.30, 0.20), 0.85)
+	var mat_stone := _make_mat(Color(0.82, 0.79, 0.72), 0.9, 0.0, "stucco_wall", 0.3)
+	var mat_cinder := _make_mat(Color(0.76, 0.78, 0.76), 0.92, 0.0, "workshop_concrete", 0.28)
+	var mat_floor := _make_mat(Color(0.55, 0.57, 0.56), 0.88, 0.0, "workshop_concrete", 0.25)
+	var mat_rust := _make_mat(Color(0.54, 0.30, 0.20), 0.85)
 
 	# Low coastal stone guardrail along west edge of highway
 	for z in range(42, 220, 14):
@@ -246,18 +313,25 @@ func _build_coastal_highway_and_warsaw() -> void:
 		if z % 28 == 0:
 			_add_prop(root, "res://assets/props/palm_tree.glb", Vector3(8.0, 0.0, float(z)), float(z))
 
-	# Warsaw Motor Works Exterior (foreshadowed along the coastal highway)
-	_add_static_box(root, Vector3(18.0, 2.6, 145.0), Vector3(13.0, 5.2, 10.0), mat_cinder)
-	_add_static_box(root, Vector3(11.4, 1.8, 143.0), Vector3(0.3, 3.4, 3.4), mat_door)
-	_add_static_box(root, Vector3(11.4, 1.8, 147.2), Vector3(0.3, 3.4, 3.4), mat_door)
-	_add_static_box(root, Vector3(18.0, 5.4, 145.0), Vector3(14.0, 0.35, 11.0), mat_rust)
+	# Enterable, furnished Warsaw Motor Works Garage (open front bays facing coastal highway)
+	_add_static_box(root, Vector3(18.0, 0.06, 145.0), Vector3(13.0, 0.12, 10.0), mat_floor)
+	_add_static_box(root, Vector3(24.4, 2.6, 145.0), Vector3(0.3, 5.2, 10.0), mat_cinder) # back wall
+	_add_static_box(root, Vector3(18.0, 2.6, 140.1), Vector3(13.0, 5.2, 0.3), mat_cinder) # north wall
+	_add_static_box(root, Vector3(18.0, 2.6, 149.9), Vector3(13.0, 5.2, 0.3), mat_cinder) # south wall
+	_add_static_box(root, Vector3(18.0, 5.3, 145.0), Vector3(14.0, 0.35, 11.0), mat_rust) # roof
+
+	# Workshop interior equipment: hydraulic lift, workbench + toolbox, 1972 delivery truck
+	_add_prop(root, "res://assets/props/hydraulic_lift.glb", Vector3(17.5, 0.12, 142.8), 90.0)
+	_add_prop(root, "res://assets/props/mechanic_workbench.glb", Vector3(23.0, 0.12, 145.0), -90.0)
+	_add_prop(root, "res://assets/vehicles/delivery_truck_1972.glb", Vector3(16.8, 0.12, 146.8), -90.0)
+	_add_prop(root, "res://assets/props/spare_parts_crate.glb", Vector3(19.6, 0.0, 31.8), 15.0)
 
 	# 3D Signboard: WARSAW MOTOR WORKS
 	var sign_lbl := Label3D.new()
 	sign_lbl.text = "WARSAW MOTOR WORKS"
 	sign_lbl.font_size = 72
 	sign_lbl.modulate = Color(0.95, 0.88, 0.72)
-	sign_lbl.position = Vector3(11.2, 4.4, 145.0)
+	sign_lbl.position = Vector3(11.3, 4.5, 145.0)
 	sign_lbl.rotation_degrees.y = -90.0
 	root.add_child(sign_lbl)
 
@@ -340,6 +414,25 @@ func _spawn_cast_and_vehicles() -> void:
 	_spawn_ambient_npc("npc_dona_rosa", "Doña Rosa", "market_dona_rosa", "Talk to", "res://assets/characters/char_shopkeeper_market.glb", Vector3(18.0, 0.0, 31.0), 180.0)
 	_spawn_ambient_npc("npc_tomas", "Tomás", "cafe_tomas", "Talk to", "res://assets/characters/char_shopkeeper_cafe.glb", Vector3(31.0, 0.0, 31.0), 180.0)
 	_spawn_ambient_npc("npc_neighbor_01", "Neighbor", "civilian_greetings", "Greet", "res://assets/characters/char_civilian_01.glb", Vector3(13.0, 0.0, 20.5), 0.0)
+
+	# 6. Mission 02 Interactive Workshop & Parts Stations
+	_truck_station = Node3D.new()
+	_truck_station.set_script(WorkshopInteractableScript)
+	_truck_station.set("station_id", "truck_bay")
+	_truck_station.set("prompt_text", "[E] Inspect 1972 Delivery Truck")
+	_truck_station.position = Vector3(14.6, 0.5, 146.8)
+	add_child(_truck_station)
+	_truck_station.interacted.connect(_on_workshop_station_interacted)
+	player.call("register_interactable", _truck_station)
+
+	_parts_station = Node3D.new()
+	_parts_station.set_script(WorkshopInteractableScript)
+	_parts_station.set("station_id", "parts_crate")
+	_parts_station.set("prompt_text", "[E] Collect Spare Parts Crate")
+	_parts_station.position = Vector3(19.6, 0.4, 31.8)
+	add_child(_parts_station)
+	_parts_station.interacted.connect(_on_workshop_station_interacted)
+	player.call("register_interactable", _parts_station)
 
 
 func _spawn_story_actor(actor_id: String, glb: String, pos: Vector3, rot_y: float) -> void:

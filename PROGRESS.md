@@ -1,9 +1,10 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
 ## Current Milestone
-- **Completed**: **Requiem to Die For — Mission 01 (*Prelude Before Storm*) Playable WebGL2 & Desktop Release (v0.1)**
+- **Completed**: **Requiem to Die For — v0.2 Release (Mission 01 + Mission 02: *Rust and Daylight*, Poly Haven CC0 PBR Textures, 44 Offline Piper Neural TTS OGG Voice Lines, WebGL2 Polish)**
 - **Live Playable Link**: `https://dedsecriley.github.io/requiem-to-die-for/`
 - **Repository**: `https://github.com/dedsecriley/requiem-to-die-for`
+- **Automated Tests**: `48 passed, 0 failed` (Godot 4.8.stable) | 93 assets registered in `ASSET_REGISTRY.json`
 - **Engine**: Godot 4.8.stable (Forward+ Desktop / GL Compatibility WebGL2)
 - **3D Pipeline**: Blender 5.3.1 headless Python generators
 

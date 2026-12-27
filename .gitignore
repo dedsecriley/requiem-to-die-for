@@ -2,6 +2,7 @@
 .godot/
 *.translation
 build/
+.tools_cache/
 
 # OS & Editor
 .DS_Store

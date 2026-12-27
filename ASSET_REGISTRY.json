@@ -1,10 +1,11 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "project": "Requiem to Die For",
   "last_updated": "2026-12-27",
   "voice_status": {
-    "web_build": "Browser-native Web Speech API (window.speechSynthesis via JavaScriptBridge) with per-character pitch/rate profiles",
-    "desktop_build": "Synchronized subtitles and facial expression/lip-sync hooks active; dedicated offline neural TTS voice pack planned for Milestone 02"
+    "offline_neural_ogg_count": 44,
+    "engine": "Rhasspy Piper Neural TTS (en_US ONNX: ryan, amy, joe)",
+    "web_fallback": "Browser Web Speech API (window.speechSynthesis via JavaScriptBridge)"
   },
   "assets": [
     {
@@ -13,7 +14,7 @@
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 882044
     },
     {
@@ -22,7 +23,7 @@
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 882044
     },
     {
@@ -33,7 +34,7 @@
       "source_url": "https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg",
       "author": "User:Caesar",
       "license": "Public domain",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 882078
     },
     {
@@ -42,7 +43,7 @@
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 1058444
     },
     {
@@ -51,7 +52,7 @@
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 684476
     },
     {
@@ -60,7 +61,7 @@
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 910268
     },
     {
@@ -69,7 +70,7 @@
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 1411244
     },
     {
@@ -78,7 +79,7 @@
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 529244
     },
     {
@@ -89,7 +90,7 @@
       "source_url": "https://commons.wikimedia.org/wiki/File:E3-2000_door_open%26close.ogg",
       "author": "Hitachi-Train (talk)",
       "license": "CC BY-SA 3.0",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 132378
     },
     {
@@ -98,8 +99,404 @@
       "type": "audio_wav",
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 15920
+    },
+    {
+      "id": "m01_epi_001",
+      "path": "assets/audio/voice/mission_01/m01_epi_001.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 31345
+    },
+    {
+      "id": "m01_epi_002",
+      "path": "assets/audio/voice/mission_01/m01_epi_002.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 27719
+    },
+    {
+      "id": "m01_epi_003",
+      "path": "assets/audio/voice/mission_01/m01_epi_003.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 41349
+    },
+    {
+      "id": "m01_epi_004",
+      "path": "assets/audio/voice/mission_01/m01_epi_004.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 52252
+    },
+    {
+      "id": "m01_epi_005",
+      "path": "assets/audio/voice/mission_01/m01_epi_005.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 81968
+    },
+    {
+      "id": "m01_epi_006",
+      "path": "assets/audio/voice/mission_01/m01_epi_006.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 22747
+    },
+    {
+      "id": "m01_epi_007",
+      "path": "assets/audio/voice/mission_01/m01_epi_007.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 67069
+    },
+    {
+      "id": "m01_epi_008",
+      "path": "assets/audio/voice/mission_01/m01_epi_008.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 32295
+    },
+    {
+      "id": "m01_epi_009",
+      "path": "assets/audio/voice/mission_01/m01_epi_009.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 44008
+    },
+    {
+      "id": "m01_epi_010",
+      "path": "assets/audio/voice/mission_01/m01_epi_010.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 19897
+    },
+    {
+      "id": "m01_epi_011",
+      "path": "assets/audio/voice/mission_01/m01_epi_011.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 50226
+    },
+    {
+      "id": "m01_epi_012",
+      "path": "assets/audio/voice/mission_01/m01_epi_012.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 21012
+    },
+    {
+      "id": "m01_epi_013",
+      "path": "assets/audio/voice/mission_01/m01_epi_013.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 32677
+    },
+    {
+      "id": "m01_pro_001",
+      "path": "assets/audio/voice/mission_01/m01_pro_001.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 29527
+    },
+    {
+      "id": "m01_pro_002",
+      "path": "assets/audio/voice/mission_01/m01_pro_002.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 30135
+    },
+    {
+      "id": "m01_pro_003",
+      "path": "assets/audio/voice/mission_01/m01_pro_003.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 34682
+    },
+    {
+      "id": "m01_pro_004",
+      "path": "assets/audio/voice/mission_01/m01_pro_004.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 15387
+    },
+    {
+      "id": "m01_pro_005",
+      "path": "assets/audio/voice/mission_01/m01_pro_005.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 25484
+    },
+    {
+      "id": "m01_pro_006",
+      "path": "assets/audio/voice/mission_01/m01_pro_006.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 17614
+    },
+    {
+      "id": "m01_pro_007",
+      "path": "assets/audio/voice/mission_01/m01_pro_007.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 22158
+    },
+    {
+      "id": "m01_pro_008",
+      "path": "assets/audio/voice/mission_01/m01_pro_008.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 22684
+    },
+    {
+      "id": "m01_pro_009",
+      "path": "assets/audio/voice/mission_01/m01_pro_009.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 36319
+    },
+    {
+      "id": "m01_pro_010",
+      "path": "assets/audio/voice/mission_01/m01_pro_010.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 31614
+    },
+    {
+      "id": "m01_pro_011",
+      "path": "assets/audio/voice/mission_01/m01_pro_011.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 64681
+    },
+    {
+      "id": "m01_pro_012",
+      "path": "assets/audio/voice/mission_01/m01_pro_012.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 56756
+    },
+    {
+      "id": "m01_pro_013",
+      "path": "assets/audio/voice/mission_01/m01_pro_013.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 82676
+    },
+    {
+      "id": "m01_pro_014",
+      "path": "assets/audio/voice/mission_01/m01_pro_014.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 51958
+    },
+    {
+      "id": "m01_pro_015",
+      "path": "assets/audio/voice/mission_01/m01_pro_015.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 61911
+    },
+    {
+      "id": "m01_pro_016",
+      "path": "assets/audio/voice/mission_01/m01_pro_016.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 26073
+    },
+    {
+      "id": "m01_pro_017",
+      "path": "assets/audio/voice/mission_01/m01_pro_017.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 56930
+    },
+    {
+      "id": "m01_pro_018",
+      "path": "assets/audio/voice/mission_01/m01_pro_018.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 16038
+    },
+    {
+      "id": "m01_pro_019",
+      "path": "assets/audio/voice/mission_01/m01_pro_019.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 27060
+    },
+    {
+      "id": "m01_pro_020",
+      "path": "assets/audio/voice/mission_01/m01_pro_020.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 31847
+    },
+    {
+      "id": "m01_pro_021",
+      "path": "assets/audio/voice/mission_01/m01_pro_021.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 45263
+    },
+    {
+      "id": "m01_pro_022",
+      "path": "assets/audio/voice/mission_01/m01_pro_022.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 24268
+    },
+    {
+      "id": "m01_pro_023",
+      "path": "assets/audio/voice/mission_01/m01_pro_023.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 54494
+    },
+    {
+      "id": "m02_epi_001",
+      "path": "assets/audio/voice/mission_02/m02_epi_001.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 37603
+    },
+    {
+      "id": "m02_epi_002",
+      "path": "assets/audio/voice/mission_02/m02_epi_002.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 25873
+    },
+    {
+      "id": "m02_epi_003",
+      "path": "assets/audio/voice/mission_02/m02_epi_003.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 67641
+    },
+    {
+      "id": "m02_epi_004",
+      "path": "assets/audio/voice/mission_02/m02_epi_004.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 29330
+    },
+    {
+      "id": "m02_pro_001",
+      "path": "assets/audio/voice/mission_02/m02_pro_001.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 38129
+    },
+    {
+      "id": "m02_pro_002",
+      "path": "assets/audio/voice/mission_02/m02_pro_002.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 37492
+    },
+    {
+      "id": "m02_pro_003",
+      "path": "assets/audio/voice/mission_02/m02_pro_003.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 65958
+    },
+    {
+      "id": "m02_pro_004",
+      "path": "assets/audio/voice/mission_02/m02_pro_004.ogg",
+      "type": "voice_ogg",
+      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
+      "license": "Open-Source Neural Synthesis (MIT / CC0)",
+      "status": "production_v0.2",
+      "bytes": 53495
     },
     {
       "id": "char_civilian_01",
@@ -107,8 +504,8 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
-      "bytes": 470648
+      "status": "production_v0.2",
+      "bytes": 551224
     },
     {
       "id": "char_elena",
@@ -116,8 +513,8 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
-      "bytes": 543792
+      "status": "production_v0.2",
+      "bytes": 620868
     },
     {
       "id": "char_mateo",
@@ -125,8 +522,8 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
-      "bytes": 470868
+      "status": "production_v0.2",
+      "bytes": 558220
     },
     {
       "id": "char_memory_01",
@@ -134,8 +531,8 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
-      "bytes": 473124
+      "status": "production_v0.2",
+      "bytes": 547244
     },
     {
       "id": "char_receptionist",
@@ -143,8 +540,8 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
-      "bytes": 473548
+      "status": "production_v0.2",
+      "bytes": 544296
     },
     {
       "id": "char_security_01",
@@ -152,8 +549,8 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
-      "bytes": 476992
+      "status": "production_v0.2",
+      "bytes": 554400
     },
     {
       "id": "char_shopkeeper_cafe",
@@ -161,8 +558,8 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
-      "bytes": 470672
+      "status": "production_v0.2",
+      "bytes": 544644
     },
     {
       "id": "char_shopkeeper_market",
@@ -170,8 +567,8 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
-      "bytes": 472572
+      "status": "production_v0.2",
+      "bytes": 549672
     },
     {
       "id": "char_taxi_driver",
@@ -179,8 +576,8 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
-      "bytes": 474076
+      "status": "production_v0.2",
+      "bytes": 551168
     },
     {
       "id": "char_wilhelm",
@@ -188,8 +585,8 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
-      "bytes": 566556
+      "status": "production_v0.2",
+      "bytes": 640676
     },
     {
       "id": "bed_iron_1976",
@@ -197,7 +594,7 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 5404
     },
     {
@@ -206,8 +603,17 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 20412
+    },
+    {
+      "id": "hydraulic_lift",
+      "path": "assets/props/hydraulic_lift.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 22596
     },
     {
       "id": "market_crate_mangoes",
@@ -215,8 +621,17 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 81992
+    },
+    {
+      "id": "mechanic_workbench",
+      "path": "assets/props/mechanic_workbench.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 22920
     },
     {
       "id": "palm_tree",
@@ -224,7 +639,7 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 36924
     },
     {
@@ -233,8 +648,17 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 11844
+    },
+    {
+      "id": "spare_parts_crate",
+      "path": "assets/props/spare_parts_crate.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 90468
     },
     {
       "id": "street_lamp_1976",
@@ -242,7 +666,7 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 19056
     },
     {
@@ -251,7 +675,7 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 17720
     },
     {
@@ -260,8 +684,182 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 5332
+    },
+    {
+      "id": "coastal_asphalt_albedo",
+      "path": "assets/textures/pbr/coastal_asphalt/albedo.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/aerial_asphalt_01",
+      "author": "Rob Tuytel",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 635143
+    },
+    {
+      "id": "coastal_asphalt_normal",
+      "path": "assets/textures/pbr/coastal_asphalt/normal.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/aerial_asphalt_01",
+      "author": "Rob Tuytel",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 560227
+    },
+    {
+      "id": "coastal_asphalt_roughness",
+      "path": "assets/textures/pbr/coastal_asphalt/roughness.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/aerial_asphalt_01",
+      "author": "Rob Tuytel",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 312445
+    },
+    {
+      "id": "coastal_sand_albedo",
+      "path": "assets/textures/pbr/coastal_sand/albedo.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/aerial_beach_01",
+      "author": "Rob Tuytel",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 115382
+    },
+    {
+      "id": "coastal_sand_normal",
+      "path": "assets/textures/pbr/coastal_sand/normal.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/aerial_beach_01",
+      "author": "Rob Tuytel",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 262878
+    },
+    {
+      "id": "coastal_sand_roughness",
+      "path": "assets/textures/pbr/coastal_sand/roughness.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/aerial_beach_01",
+      "author": "Rob Tuytel",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 155774
+    },
+    {
+      "id": "stucco_wall_albedo",
+      "path": "assets/textures/pbr/stucco_wall/albedo.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/anti_slip_concrete",
+      "author": "Charlotte Baglioni",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 1059399
+    },
+    {
+      "id": "stucco_wall_normal",
+      "path": "assets/textures/pbr/stucco_wall/normal.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/anti_slip_concrete",
+      "author": "Charlotte Baglioni",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 973425
+    },
+    {
+      "id": "stucco_wall_roughness",
+      "path": "assets/textures/pbr/stucco_wall/roughness.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/anti_slip_concrete",
+      "author": "Charlotte Baglioni",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 268502
+    },
+    {
+      "id": "wood_planks_albedo",
+      "path": "assets/textures/pbr/wood_planks/albedo.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/black_painted_planks",
+      "author": "Dimitrios Savva",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 617926
+    },
+    {
+      "id": "wood_planks_normal",
+      "path": "assets/textures/pbr/wood_planks/normal.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/black_painted_planks",
+      "author": "Dimitrios Savva",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 696401
+    },
+    {
+      "id": "wood_planks_roughness",
+      "path": "assets/textures/pbr/wood_planks/roughness.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/black_painted_planks",
+      "author": "Dimitrios Savva",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 350805
+    },
+    {
+      "id": "workshop_concrete_albedo",
+      "path": "assets/textures/pbr/workshop_concrete/albedo.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/anti_slip_concrete",
+      "author": "Charlotte Baglioni",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 1059399
+    },
+    {
+      "id": "workshop_concrete_normal",
+      "path": "assets/textures/pbr/workshop_concrete/normal.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/anti_slip_concrete",
+      "author": "Charlotte Baglioni",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 973425
+    },
+    {
+      "id": "workshop_concrete_roughness",
+      "path": "assets/textures/pbr/workshop_concrete/roughness.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/anti_slip_concrete",
+      "author": "Charlotte Baglioni",
+      "license": "CC0 1.0 Public Domain",
+      "status": "production_v0.2",
+      "bytes": 268502
+    },
+    {
+      "id": "delivery_truck_1972",
+      "path": "assets/vehicles/delivery_truck_1972.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 39284
     },
     {
       "id": "hector_taxi_1974",
@@ -269,7 +867,7 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 83536
     },
     {
@@ -278,7 +876,7 @@
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_vertical_slice",
+      "status": "production_v0.2",
       "bytes": 80312
     }
   ]

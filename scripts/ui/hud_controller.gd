@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Subtitles, Objective Tracker, Interaction Prompt, Ambient Speech Toast, and Mission Complete.
 
 signal start_mission_requested
+signal start_mission_02_requested
 signal continue_requested
 signal replay_prologue_requested
 signal replay_epilogue_requested
@@ -128,8 +129,8 @@ func _build_ui() -> void:
 	# Skip cinematic hint (bottom-right)
 	_skip_hint_label = Label.new()
 	_skip_hint_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_skip_hint_label.offset_left = -260
-	_skip_hint_label.offset_right = -16
+	_skip_hint_label.offset_left = -380
+	_skip_hint_label.offset_right = -24
 	_skip_hint_label.offset_top = -36
 	_skip_hint_label.offset_bottom = -12
 	_skip_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -227,6 +228,14 @@ func _build_main_menu() -> void:
 	)
 	vbox.add_child(btn_start)
 
+	var btn_start_m2 := Button.new()
+	btn_start_m2.text = "Start Mission 02: Rust and Daylight"
+	btn_start_m2.pressed.connect(func() -> void:
+		_main_menu_panel.visible = false
+		start_mission_02_requested.emit()
+	)
+	vbox.add_child(btn_start_m2)
+
 	var btn_continue := Button.new()
 	btn_continue.text = "Continue Saved Checkpoint"
 	btn_continue.disabled = not SaveManager.has_save()
@@ -318,6 +327,14 @@ func _build_mission_complete_panel() -> void:
 		+ "Next Chapter Unlocked: Mission 02 — Rust and Daylight"
 	)
 	vbox.add_child(desc)
+
+	var btn_next_m2 := Button.new()
+	btn_next_m2.text = "Play Mission 02: Rust and Daylight"
+	btn_next_m2.pressed.connect(func() -> void:
+		_mission_complete_panel.visible = false
+		start_mission_02_requested.emit()
+	)
+	vbox.add_child(btn_next_m2)
 
 	var btn_replay_pro := Button.new()
 	btn_replay_pro.text = "Replay Mission 01 Prologue"

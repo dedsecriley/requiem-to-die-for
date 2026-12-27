@@ -1,0 +1,70 @@
+{
+  "mission_id": "mission_02",
+  "phase": "prologue",
+  "lines": [
+    {
+      "dialogue_id": "m02_pro_001",
+      "character_id": "char_mateo",
+      "spoken_text": "There she is, Will. Two bays, honest concrete, and enough sea-salt rust to keep us busy until autumn.",
+      "subtitle_text": "Mateo: There she is, Will. Two bays, honest concrete, and enough sea-salt rust to keep us busy until autumn.",
+      "emotion": "proud_warm",
+      "vocal_intensity": 0.52,
+      "delivery_speed": 0.98,
+      "pause_duration": 0.45,
+      "facial_expression": "grin_warm",
+      "gesture": "converse_open",
+      "camera_ref": "cam_m02_workshop_wide",
+      "audio_resource": "res://assets/audio/voice/mission_02/m02_pro_001.ogg",
+      "localization_key": "M02_PRO_001",
+      "cinematic_event_trigger": "evt_m02_doors_open"
+    },
+    {
+      "dialogue_id": "m02_pro_002",
+      "character_id": "char_wilhelm",
+      "spoken_text": "Solid framing, clear sightlines to the highway, and room to turn a truck around. You weren't exaggerating, Mateo.",
+      "subtitle_text": "Wilhelm: Solid framing, clear sightlines to the highway, and room to turn a truck around. You weren't exaggerating, Mateo.",
+      "emotion": "observant_pleased",
+      "vocal_intensity": 0.44,
+      "delivery_speed": 0.95,
+      "pause_duration": 0.45,
+      "facial_expression": "smile_gentle",
+      "gesture": "converse_nod",
+      "camera_ref": "cam_m02_wilhelm_medium",
+      "audio_resource": "res://assets/audio/voice/mission_02/m02_pro_002.ogg",
+      "localization_key": "M02_PRO_002",
+      "cinematic_event_trigger": "none"
+    },
+    {
+      "dialogue_id": "m02_pro_003",
+      "character_id": "char_mateo",
+      "spoken_text": "Even better—we already have our first client. Old fisherman down at the pier dropped off his seventy-two pickup at dawn. Alternator belt is frayed, spark plugs are fouled, and the radiator hose is split.",
+      "subtitle_text": "Mateo: Even better—we already have our first client. Old fisherman down at the pier dropped off his seventy-two pickup at dawn. Alternator belt is frayed, spark plugs are fouled, and the radiator hose is split.",
+      "emotion": "energetic_focused",
+      "vocal_intensity": 0.54,
+      "delivery_speed": 1.0,
+      "pause_duration": 0.5,
+      "facial_expression": "smile_warm",
+      "gesture": "point_truck",
+      "camera_ref": "cam_m02_truck_medium",
+      "audio_resource": "res://assets/audio/voice/mission_02/m02_pro_003.ogg",
+      "localization_key": "M02_PRO_003",
+      "cinematic_event_trigger": "none"
+    },
+    {
+      "dialogue_id": "m02_pro_004",
+      "character_id": "char_wilhelm",
+      "spoken_text": "Let me inspect the truck first, then I'll take your sedan back into town and pick up the replacement parts from the market supply crate. Let's earn our first invoice the right way.",
+      "subtitle_text": "Wilhelm: Let me inspect the truck first, then I'll take your sedan back into town and pick up the replacement parts from the market supply crate. Let's earn our first invoice the right way.",
+      "emotion": "steady_determined",
+      "vocal_intensity": 0.46,
+      "delivery_speed": 0.96,
+      "pause_duration": 0.5,
+      "facial_expression": "determined_calm",
+      "gesture": "converse_nod",
+      "camera_ref": "cam_m02_handoff",
+      "audio_resource": "res://assets/audio/voice/mission_02/m02_pro_004.ogg",
+      "localization_key": "M02_PRO_004",
+      "cinematic_event_trigger": "evt_m02_start_gameplay"
+    }
+  ]
+}

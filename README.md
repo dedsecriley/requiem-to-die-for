@@ -5,7 +5,8 @@
 [![Play in Browser](https://img.shields.io/badge/Play%20Now-Live%20WebGL2%20Build-2ea44f?style=for-the-badge&logo=godotengine)](https://dedsecriley.github.io/requiem-to-die-for/)
 [![Engine](https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine)](https://godotengine.org/)
 [![3D Pipeline](https://img.shields.io/badge/Blender-5.3-e87d0d?style=for-the-badge&logo=blender)](https://www.blender.org/)
-[![Tests](https://img.shields.io/badge/Headless%20Tests-40%2F40%20Passing-success?style=for-the-badge)](tests/run_tests.gd)
+[![Tests](https://img.shields.io/badge/Headless%20Tests-48%2F48%20Passing-success?style=for-the-badge)](tests/run_tests.gd)
+[![Voice Acting](https://img.shields.io/badge/Piper%20Neural%20TTS-44%20OGG%20Lines-blue?style=for-the-badge)](ASSET_REGISTRY.json)
 
 ### 🎮 Play Online
 👉 **[Play *Requiem to Die For* — Mission 01: Prelude Before Storm (WebGL2)](https://dedsecriley.github.io/requiem-to-die-for/)**
@@ -26,6 +27,10 @@
 | :---: | :---: |
 | ![Coastal Highway & Warsaw Motor Works](docs/screenshots/05_coastal_highway_warsaw.png) | ![Scenic Viewpoint](docs/screenshots/06_scenic_viewpoint.png) |
 
+| Mission 02: *Rust and Daylight* — Furnished Warsaw Motor Works Interior |
+| :---: |
+| ![Warsaw Motor Works Interior](docs/screenshots/07_warsaw_workshop_m02.png) |
+
 ---
 
 ## 🌴 Story & Setting — 1976 Puerto Solís
@@ -39,6 +44,11 @@ Every major chapter follows a strict three-part cinematic structure:
 1. **Cinematic Prologue (7 Beats)**: Homecoming at the coastal terminal with Héctor's 1974 taxi → arrival at Wilhelm's house → sensitive fictional monsoon nightmare (accessibility-scaled, zero strobing) → awakening in distress → morning civilian adjustment → substantial therapy conversation with Dr. Elena Ruiz → warm reunion with Mateo Navarro.
 2. **Uninterrupted Interactive Gameplay (Zero Compulsory Combat)**: Free exploration of Wilhelm's neighborhood, companion walking with Mateo, optional contextual conversations with Doña Rosa (Market) and Tomás (Café), boarding Mateo's 1974 coastal sedan, driving along the scenic coastal highway past **Warsaw Motor Works**, and arriving at the Scenic Viewpoint.
 3. **Cinematic Epilogue (6 Beats)**: Golden-hour reflection on past and future, Mateo proposing their 50/50 transportation and repair partnership, Wilhelm agreeing to visit the workshop, *Warsaw Motor Works* foreshadowing, and handoff to **Mission 02: *Rust and Daylight***.
+
+### Mission 02: *Rust and Daylight* (Playable in v0.2)
+1. **Cinematic Prologue (4 Beats)**: Morning arrival at **Warsaw Motor Works**—opening the bays to inspect the hydraulic lift, workbench, and their first client's stalled 1972 coastal delivery truck.
+2. **Uninterrupted Interactive Gameplay**: Inspect the stalled truck, drive Mateo's 1974 sedan back to Puerto Solís Market to collect the **Spare Parts Crate**, return to Warsaw Motor Works, and install the replacement belt, hose, and spark plugs.
+3. **Cinematic Epilogue (4 Beats)**: First engine turnover, honest invoice earned, founding Warsaw Motor Works, and subtle foreshadowing of the Harbor Syndicate leading into **Mission 03: *Harbor Timetable***.
 
 ---
 
@@ -73,11 +83,11 @@ Every major chapter follows a strict three-part cinematic structure:
 - **Godot 4.8 Core (`scripts/autoload/`)**: 8 singletons (`GameState`, `AccessibilityManager`, `AudioManager`, `DialogueManager`, `CinematicDirector`, `MissionManager`, `SaveManager`, `Diagnostics`).
 - **Data-Driven Cinematics & Dialogue (`data/`)**: 36 Mission 01 lines with stable IDs, weighted ambient dialogue pools with cooldowns, JSON cinematic timelines, and a 16-mission campaign manifest (`data/campaign/campaign_manifest.json`).
 - **Blender 5.3 Headless 3D Pipeline (`tools/blender/`)**: Generates 10 rigged & animated `.glb` characters (humanoid armatures, facial shape keys, 10 NLA animations), 2 period 1974 vehicles, and 8 period 1976 props.
-- **Open-Source Audio & Web APIs (`tools/audio/`)**:
-  - **Wikimedia Commons Open API** (`tools/audio/fetch_cc0_audio.mjs`) for Public Domain & CC BY-SA field recordings, peak-limited via `ffmpeg`.
-  - **Browser Web Speech API** (`window.speechSynthesis` via Godot `JavaScriptBridge`) providing live per-character spoken dialogue in the WebGL2 build.
-  - Restrained original procedural acoustic guitar, soft piano, and 1976 AM radio cues (`tools/audio/generate_audio.mjs`).
-  - Full asset provenance tracked in [`ASSET_REGISTRY.json`](ASSET_REGISTRY.json) and [`LICENSES.md`](LICENSES.md).
+- **Open-Source PBR Textures, Audio & Neural Voices (`tools/`)**:
+  - **Poly Haven Open API** (`tools/textures/fetch_polyhaven_pbr.mjs`) for 1K **CC0** PBR albedo/normal/roughness maps (coastal sand, asphalt, stucco, concrete, wood planks).
+  - **Rhasspy Piper Neural TTS** (`tools/audio/generate_piper_voices.mjs`) generating **44 offline `.ogg` voice lines** across Mission 01 & Mission 02 (`en_US-ryan-medium`, `en_US-amy-medium`, `en_US-joe-medium`), peak-limited to `-1.5 dBFS`, with browser **Web Speech API** fallback.
+  - **Wikimedia Commons Open API** (`tools/audio/fetch_cc0_audio.mjs`) for Public Domain & CC BY-SA field recordings, plus restrained original acoustic guitar, soft piano, and 1976 AM radio cues.
+  - Full asset provenance (93 registered assets) tracked in [`ASSET_REGISTRY.json`](ASSET_REGISTRY.json) and [`LICENSES.md`](LICENSES.md).
 
 ---
 

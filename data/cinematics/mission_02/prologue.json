@@ -1,0 +1,57 @@
+{
+  "sequence_id": "m02_prologue",
+  "title": "Mission 02 Prologue: Rust and Daylight",
+  "beats": [
+    {
+      "id": "m02_pro_1",
+      "duration": 5.0,
+      "lighting_preset": "afternoon_coast",
+      "music_cue": "res://assets/audio/music/warsaw_main_theme.wav",
+      "ambience_cue": "res://assets/audio/ambience/coastal_waves.wav",
+      "dialogue_id": "m02_pro_001",
+      "camera": { "type": "establishing", "position": [6.5, 2.5, 141.0], "end_position": [9.5, 2.1, 143.5], "look_at": [16.5, 1.5, 145.0], "fov": 48.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "position": [11.8, 0.0, 144.2], "rotation_y_deg": -85.0, "animation": "Idle", "expression": "smile_gentle", "visible": true },
+        { "actor_id": "char_mateo", "position": [13.2, 0.0, 145.8], "rotation_y_deg": 110.0, "animation": "Converse", "expression": "grin_warm", "visible": true }
+      ]
+    },
+    {
+      "id": "m02_pro_2",
+      "duration": 5.0,
+      "dialogue_id": "m02_pro_002",
+      "camera": { "type": "medium", "position": [14.5, 1.7, 143.0], "look_at": [11.8, 1.55, 144.2], "fov": 44.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Converse", "expression": "smile_gentle" }
+      ]
+    },
+    {
+      "id": "m02_pro_3",
+      "duration": 7.0,
+      "dialogue_id": "m02_pro_003",
+      "camera": { "type": "ots", "position": [10.8, 1.75, 144.0], "look_at": [16.8, 1.3, 146.5], "fov": 46.0 },
+      "actors": [
+        { "actor_id": "char_mateo", "animation": "Converse", "expression": "smile_warm" }
+      ]
+    },
+    {
+      "id": "m02_pro_4",
+      "duration": 6.2,
+      "dialogue_id": "m02_pro_004",
+      "camera": { "type": "medium", "position": [13.5, 1.8, 142.2], "look_at": [12.0, 1.5, 144.5], "fov": 46.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Idle", "expression": "determined_calm" }
+      ]
+    }
+  ],
+  "end_state": {
+    "player_mode": "ON_FOOT",
+    "lighting_preset": "afternoon_coast",
+    "music_cue": "none",
+    "ambience_cue": "res://assets/audio/ambience/coastal_waves.wav",
+    "flags": { "m02_prologue_completed": true },
+    "actors": [
+      { "actor_id": "char_wilhelm", "position": [10.8, 0.0, 144.2], "rotation_y_deg": -90.0, "animation": "Idle", "visible": true },
+      { "actor_id": "char_mateo", "position": [14.2, 0.0, 146.5], "rotation_y_deg": 180.0, "animation": "Idle", "visible": true }
+    ]
+  }
+}

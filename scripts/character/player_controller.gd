@@ -49,7 +49,8 @@ func attach_rig(character_rig: Node3D) -> void:
 func activate_camera() -> void:
 	if player_camera:
 		player_camera.current = true
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not OS.has_feature("web"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func register_interactable(node: Node) -> void:
@@ -60,10 +61,14 @@ func register_interactable(node: Node) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_yaw -= event.relative.x * mouse_sensitivity
-		_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -0.75, 0.45)
-		camera_pivot.rotation = Vector3(_pitch, _yaw, 0.0)
+	if event is InputEventMouseMotion:
+		var can_orbit := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		if OS.has_feature("web") and (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
+			can_orbit = true
+		if can_orbit:
+			_yaw -= event.relative.x * mouse_sensitivity
+			_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -0.75, 0.45)
+			camera_pivot.rotation = Vector3(_pitch, _yaw, 0.0)
 	elif event.is_action_pressed("interact") and _nearest_interactable:
 		if _nearest_interactable.has_method("interact"):
 			_nearest_interactable.call("interact", self)

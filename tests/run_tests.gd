@@ -36,6 +36,7 @@ func _run_all() -> void:
 	if _failures.is_empty():
 		_test_canonical_rules(game_state, dialogue)
 		_test_mission_state_machine(mission)
+		_test_mission_02_flow(mission, game_state, cinematic)
 		_test_cinematic_skip_and_restore(cinematic, game_state)
 		_test_mission_01_cinematic_files(cinematic)
 		_test_accessibility_settings(accessibility)
@@ -49,9 +50,25 @@ func _run_all() -> void:
 
 func _test_canonical_rules(game_state: Node, dialogue: Node) -> void:
 	_assert(game_state.can_npc_initiate_combat() == false, "NPCs must not initiate combat before player authorization")
-	_assert(dialogue.get_loaded_line_count() >= 36, "Expected at least 36 Mission 01 dialogue lines loaded")
+	_assert(dialogue.get_loaded_line_count() >= 44, "Expected at least 44 Mission 01 + Mission 02 dialogue lines loaded")
 	_assert(dialogue.has_line("m01_pro_001"), "Missing m01_pro_001")
 	_assert(dialogue.has_line("m01_epi_013"), "Missing m01_epi_013")
+	_assert(dialogue.has_line("m02_pro_001"), "Missing m02_pro_001")
+	_assert(dialogue.has_line("m02_epi_004"), "Missing m02_epi_004")
+
+
+func _test_mission_02_flow(mission: Node, game_state: Node, cinematic: Node) -> void:
+	mission.start_mission("mission_02")
+	_assert(mission.active_mission_id == "mission_02", "Active mission must be mission_02")
+	_assert(cinematic.play_sequence_from_file("res://data/cinematics/mission_02/prologue.json"), "Mission 02 Prologue JSON must load")
+	cinematic.skip_sequence()
+	mission.set_phase(mission.Phase.GAMEPLAY)
+	_assert(mission.current_checkpoint == "m02_inspect_truck", "Mission 02 gameplay checkpoint must be m02_inspect_truck")
+	_assert(cinematic.play_sequence_from_file("res://data/cinematics/mission_02/epilogue.json"), "Mission 02 Epilogue JSON must load")
+	cinematic.skip_sequence()
+	mission.set_phase(mission.Phase.COMPLETE)
+	_assert(game_state.business_state["founded"] == true, "Completing Mission 02 must mark Warsaw Motor Works founded")
+	_assert(mission.get_next_mission_id("mission_02") == "mission_03", "Next mission after 02 must be mission_03")
 
 
 func _test_mission_state_machine(mission: Node) -> void:

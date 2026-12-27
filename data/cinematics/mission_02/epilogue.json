@@ -1,0 +1,58 @@
+{
+  "sequence_id": "m02_epilogue",
+  "title": "Mission 02 Epilogue: Warsaw Motor Works Opens",
+  "beats": [
+    {
+      "id": "m02_epi_1",
+      "duration": 5.2,
+      "lighting_preset": "afternoon_coast",
+      "music_cue": "res://assets/audio/music/warsaw_main_theme.wav",
+      "ambience_cue": "res://assets/audio/sfx/car_engine_1974.wav",
+      "dialogue_id": "m02_epi_001",
+      "camera": { "type": "medium", "position": [10.0, 1.8, 143.5], "look_at": [15.2, 1.45, 145.8], "fov": 46.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "position": [14.4, 0.0, 144.5], "rotation_y_deg": -35.0, "animation": "Idle", "expression": "smile_genuine", "visible": true },
+        { "actor_id": "char_mateo", "position": [15.8, 0.0, 145.6], "rotation_y_deg": 45.0, "animation": "Converse", "expression": "grin_warm", "visible": true }
+      ]
+    },
+    {
+      "id": "m02_epi_2",
+      "duration": 4.2,
+      "dialogue_id": "m02_epi_002",
+      "camera": { "type": "closeup", "position": [16.0, 1.65, 143.5], "look_at": [14.4, 1.58, 144.5], "fov": 38.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Converse", "expression": "smile_genuine" }
+      ]
+    },
+    {
+      "id": "m02_epi_3",
+      "duration": 7.0,
+      "dialogue_id": "m02_epi_003",
+      "camera": { "type": "ots", "position": [13.5, 1.65, 144.0], "look_at": [15.8, 1.55, 145.6], "fov": 42.0 },
+      "actors": [
+        { "actor_id": "char_mateo", "animation": "Converse", "expression": "thoughtful" }
+      ]
+    },
+    {
+      "id": "m02_epi_4",
+      "duration": 5.5,
+      "dialogue_id": "m02_epi_004",
+      "camera": { "type": "establishing", "position": [6.5, 2.8, 141.0], "end_position": [3.5, 3.6, 138.0], "look_at": [15.5, 2.2, 145.0], "fov": 48.0 },
+      "actors": [
+        { "actor_id": "char_wilhelm", "animation": "Idle", "expression": "determined_calm" },
+        { "actor_id": "char_mateo", "animation": "Idle", "expression": "smile_warm" }
+      ]
+    }
+  ],
+  "end_state": {
+    "player_mode": "MENU",
+    "lighting_preset": "afternoon_coast",
+    "music_cue": "res://assets/audio/music/warsaw_main_theme.wav",
+    "ambience_cue": "res://assets/audio/ambience/coastal_waves.wav",
+    "flags": { "mission_02_completed": true, "warsaw_workshop_open": true },
+    "actors": [
+      { "actor_id": "char_wilhelm", "position": [14.4, 0.0, 144.5], "rotation_y_deg": 0.0, "animation": "Idle", "visible": true },
+      { "actor_id": "char_mateo", "position": [15.8, 0.0, 145.6], "rotation_y_deg": 0.0, "animation": "Idle", "visible": true }
+    ]
+  }
+}

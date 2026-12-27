@@ -24,74 +24,122 @@ if (fs.existsSync(cc0ManifestPath)) {
   }
 }
 
+const pbrMap = new Map();
+const pbrManifestPath = path.join(ROOT, 'tools', 'textures', 'polyhaven_manifest.json');
+if (fs.existsSync(pbrManifestPath)) {
+  const pbr = JSON.parse(fs.readFileSync(pbrManifestPath, 'utf8'));
+  for (const item of pbr.items || []) {
+    for (const f of item.files || []) {
+      pbrMap.set(f.replace(/\\/g, '/'), item);
+    }
+  }
+}
+
 const files = walk(ASSETS_DIR).sort();
+let piperVoiceCount = 0;
+
 const assets = files.map((abs) => {
   const rel = path.relative(ROOT, abs).replace(/\\/g, '/');
   const ext = path.extname(rel).toLowerCase();
-  const isGlb = ext === '.glb';
-  const cc0Info = cc0Map.get(rel);
-  if (cc0Info) {
+  const bytes = fs.statSync(abs).size;
+
+  if (cc0Map.has(rel)) {
+    const c = cc0Map.get(rel);
     return {
-      id: cc0Info.id,
+      id: c.id,
       path: rel,
       type: 'audio_wav',
-      source: cc0Info.source,
-      source_url: cc0Info.source_url,
-      author: cc0Info.author,
-      license: cc0Info.license,
-      status: 'production_vertical_slice',
-      bytes: fs.statSync(abs).size,
+      source: c.source,
+      source_url: c.source_url,
+      author: c.author,
+      license: c.license,
+      status: 'production_v0.2',
+      bytes,
     };
   }
+  if (pbrMap.has(rel)) {
+    const p = pbrMap.get(rel);
+    return {
+      id: `${p.slot}_${path.basename(rel, ext)}`,
+      path: rel,
+      type: 'texture_pbr',
+      source: p.source,
+      source_url: p.source_url,
+      author: p.authors,
+      license: p.license,
+      status: 'production_v0.2',
+      bytes,
+    };
+  }
+  if (rel.startsWith('assets/audio/voice/') && ext === '.ogg') {
+    piperVoiceCount++;
+    return {
+      id: path.basename(rel, ext),
+      path: rel,
+      type: 'voice_ogg',
+      source: 'Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)',
+      license: 'Open-Source Neural Synthesis (MIT / CC0)',
+      status: 'production_v0.2',
+      bytes,
+    };
+  }
+
+  const isGlb = ext === '.glb';
   return {
     id: path.basename(rel, ext),
     path: rel,
     type: isGlb ? '3d_model_glb' : 'audio_wav',
     source: isGlb ? 'blender_5.3_procedural_pipeline' : 'node_procedural_synthesis',
     license: 'Original Studio Asset (Requiem to Die For)',
-    status: 'production_vertical_slice',
-    bytes: fs.statSync(abs).size,
+    status: 'production_v0.2',
+    bytes,
   };
 });
 
 const registry = {
-  schema_version: '1.0.0',
+  schema_version: '1.1.0',
   project: 'Requiem to Die For',
   last_updated: new Date().toISOString().slice(0, 10),
   voice_status: {
-    web_build: 'Browser-native Web Speech API (window.speechSynthesis via JavaScriptBridge) with per-character pitch/rate profiles',
-    desktop_build: 'Synchronized subtitles and facial expression/lip-sync hooks active; dedicated offline neural TTS voice pack planned for Milestone 02',
+    offline_neural_ogg_count: piperVoiceCount,
+    engine: piperVoiceCount > 0 ? 'Rhasspy Piper Neural TTS (en_US ONNX: ryan, amy, joe)' : 'Pending',
+    web_fallback: 'Browser Web Speech API (window.speechSynthesis via JavaScriptBridge)',
   },
   assets,
 };
 
 fs.writeFileSync(path.join(ROOT, 'ASSET_REGISTRY.json'), JSON.stringify(registry, null, 2) + '\n');
 
-// Update LICENSES.md table with any third-party CC0/CC-BY assets
-const thirdParty = assets.filter((a) => a.source_url);
-const rows = thirdParty.length
-  ? thirdParty.map((a) => `| \`${a.id}\` | [${a.source}](${a.source_url}) | ${a.author} | ${a.license} | Converted & peak-limited to -1.5 dBFS |`).join('\n')
-  : '| *(None imported yet)* | — | — | — | — |';
+// Build LICENSES.md table
+const externalRows = [];
+for (const c of cc0Map.values()) {
+  externalRows.push(`| \`${c.id}\` | [${c.source}](${c.source_url}) | ${c.author} | ${c.license} | Audio field recording, peak-limited to -1.5 dBFS |`);
+}
+const seenPbr = new Set();
+for (const p of pbrMap.values()) {
+  if (seenPbr.has(p.slot)) continue;
+  seenPbr.add(p.slot);
+  externalRows.push(`| \`pbr_${p.slot}\` | [Poly Haven: ${p.name}](${p.source_url}) | ${p.authors} | ${p.license} | 1K PBR albedo, normal, roughness maps |`);
+}
 
 const licensesMd = `# LICENSES.md — Requiem to Die For Asset & Dependency Provenance
 
 Every external, procedural, and generated asset in this repository is tracked in \`ASSET_REGISTRY.json\` and documented here.
 
 ## Code & Original Narrative
-- **Original GDScript, Tools, Screenplays, and Design Documents**: Original work created for **Requiem to Die For**.
+- **Original GDScript, Tools, Screenplays (Missions 01 & 02), and Design Documents**: Original work created for **Requiem to Die For**.
 
-## Procedural 3D & Synthesized Audio Assets
-- All procedurally generated meshes, rigs, animations, PBR materials, and synthesized acoustic music cues produced by \`tools/blender/\` and \`tools/audio/\` are original studio assets with full redistribution rights.
+## Procedural 3D & Synthesized Music Assets
+- All procedurally generated 3D characters, vehicles, workshop equipment, and acoustic music cues produced by \`tools/blender/\` and \`tools/audio/\` are original studio assets.
 
-## Third-Party Open-Source / CC0 Audio Assets
+## Offline Neural Voice Acting
+- **${piperVoiceCount} OGG Voice Lines** synthesized locally using open-source **Rhasspy Piper** (\`en_US-ryan-medium\`, \`en_US-amy-medium\`, \`en_US-joe-medium\`), peak-limited to \`-1.5 dBFS\` via \`ffmpeg\`, with browser **Web Speech API** fallback.
+
+## Third-Party Open-Source / CC0 Assets
 | Asset ID | Source | Author | License | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-${rows}
-
-## Voice Synthesis Status
-- **WebGL2 Browser Build**: Uses the open-standard **Web Speech API** (\`window.speechSynthesis\`) via Godot \`JavaScriptBridge\` for live spoken dialogue with per-character pitch/rate profiles.
-- **Desktop Build**: Retains full synchronized subtitles and facial expression/lip-sync hooks without fabricating pre-recorded voice files.
+${externalRows.join('\n')}
 `;
 
 fs.writeFileSync(path.join(ROOT, 'LICENSES.md'), licensesMd);
-console.log(`Synced ASSET_REGISTRY.json (${assets.length} assets, ${thirdParty.length} Wikimedia CC0/CC-BY) and LICENSES.md.`);
+console.log(`Synced ASSET_REGISTRY.json (${assets.length} total assets, ${piperVoiceCount} Piper voice OGGs) and LICENSES.md.`);

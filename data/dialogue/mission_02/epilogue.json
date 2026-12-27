@@ -1,0 +1,70 @@
+{
+  "mission_id": "mission_02",
+  "phase": "epilogue",
+  "lines": [
+    {
+      "dialogue_id": "m02_epi_001",
+      "character_id": "char_mateo",
+      "spoken_text": "Listen to that idle. Smooth as glass. You've got a steadier hand with a wrench than you let on, partner.",
+      "subtitle_text": "Mateo: Listen to that idle. Smooth as glass. You've got a steadier hand with a wrench than you let on, partner.",
+      "emotion": "warm_proud",
+      "vocal_intensity": 0.52,
+      "delivery_speed": 0.98,
+      "pause_duration": 0.45,
+      "facial_expression": "grin_warm",
+      "gesture": "converse_open",
+      "camera_ref": "cam_m02_epi_wide",
+      "audio_resource": "res://assets/audio/voice/mission_02/m02_epi_001.ogg",
+      "localization_key": "M02_EPI_001",
+      "cinematic_event_trigger": "evt_m02_engine_purr"
+    },
+    {
+      "dialogue_id": "m02_epi_002",
+      "character_id": "char_wilhelm",
+      "spoken_text": "Good tools and a good teacher. Our first honest job on the books.",
+      "subtitle_text": "Wilhelm: Good tools and a good teacher. Our first honest job on the books.",
+      "emotion": "courteous_warm",
+      "vocal_intensity": 0.45,
+      "delivery_speed": 0.95,
+      "pause_duration": 0.45,
+      "facial_expression": "smile_genuine",
+      "gesture": "converse_nod",
+      "camera_ref": "cam_m02_epi_wilhelm",
+      "audio_resource": "res://assets/audio/voice/mission_02/m02_epi_002.ogg",
+      "localization_key": "M02_EPI_002",
+      "cinematic_event_trigger": "none"
+    },
+    {
+      "dialogue_id": "m02_epi_003",
+      "character_id": "char_mateo",
+      "spoken_text": "Wait till you hear the catch—the fisherman said the Harbor Syndicate's dispatchers tried to charge him double just to park near the pier this morning. People in Puerto Solís are going to need a garage they can trust.",
+      "subtitle_text": "Mateo: Wait till you hear the catch—the fisherman said the Harbor Syndicate's dispatchers tried to charge him double just to park near the pier this morning. People in Puerto Solís are going to need a garage they can trust.",
+      "emotion": "serious_concerned",
+      "vocal_intensity": 0.48,
+      "delivery_speed": 0.95,
+      "pause_duration": 0.55,
+      "facial_expression": "thoughtful",
+      "gesture": "converse_open",
+      "camera_ref": "cam_m02_epi_mateo",
+      "audio_resource": "res://assets/audio/voice/mission_02/m02_epi_003.ogg",
+      "localization_key": "M02_EPI_003",
+      "cinematic_event_trigger": "evt_m02_syndicate_foreshadow"
+    },
+    {
+      "dialogue_id": "m02_epi_004",
+      "character_id": "char_wilhelm",
+      "spoken_text": "Then we keep our word, keep our ledgers clean, and take it one harbor run at a time.",
+      "subtitle_text": "Wilhelm: Then we keep our word, keep our ledgers clean, and take it one harbor run at a time.",
+      "emotion": "resolved_calm",
+      "vocal_intensity": 0.46,
+      "delivery_speed": 0.92,
+      "pause_duration": 1.2,
+      "facial_expression": "determined_calm",
+      "gesture": "idle",
+      "camera_ref": "cam_m02_epi_outro",
+      "audio_resource": "res://assets/audio/voice/mission_02/m02_epi_004.ogg",
+      "localization_key": "M02_EPI_004",
+      "cinematic_event_trigger": "evt_mission_02_complete"
+    }
+  ]
+}

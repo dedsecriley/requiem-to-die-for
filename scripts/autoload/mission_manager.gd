@@ -39,24 +39,37 @@ func start_mission(mission_id: String = "mission_01") -> void:
 
 func set_phase(new_phase: int) -> void:
 	current_phase = new_phase
+	var is_m2 := active_mission_id == "mission_02"
 	match new_phase:
 		Phase.PROLOGUE:
 			current_checkpoint = "prologue"
-			set_objective("Watch Prologue: Prelude Before Storm")
+			set_objective("Watch Prologue: Rust and Daylight" if is_m2 else "Watch Prologue: Prelude Before Storm")
 		Phase.GAMEPLAY:
-			current_checkpoint = "gameplay_neighborhood"
-			set_objective("Walk with Mateo to his sedan by the corner market")
+			if is_m2:
+				current_checkpoint = "m02_inspect_truck"
+				set_objective("Inspect the stalled 1972 delivery truck inside Warsaw Motor Works [E]")
+			else:
+				current_checkpoint = "gameplay_neighborhood"
+				set_objective("Walk with Mateo to his sedan by the corner market")
 		Phase.EPILOGUE:
-			current_checkpoint = "epilogue_viewpoint"
-			set_objective("Speak with Mateo at the Scenic Viewpoint")
+			current_checkpoint = "m02_epilogue" if is_m2 else "epilogue_viewpoint"
+			set_objective("Celebrate first repair with Mateo at Warsaw Motor Works" if is_m2 else "Speak with Mateo at the Scenic Viewpoint")
 		Phase.COMPLETE:
 			current_checkpoint = "complete"
 			if not active_mission_id.is_empty() and not completed_missions.has(active_mission_id):
 				completed_missions.append(active_mission_id)
-			GameState.set_flag("mission_01_completed", true)
-			GameState.set_flag("agreed_to_visit_workshop", true)
-			GameState.adjust_relationship("mateo", 10)
-			set_objective("Mission 01 Complete — Next: Mission 02: Rust and Daylight")
+			if is_m2:
+				GameState.set_flag("mission_02_completed", true)
+				GameState.business_state["founded"] = true
+				GameState.business_state["contracts_completed"] = int(GameState.business_state.get("contracts_completed", 0)) + 1
+				GameState.adjust_relationship("mateo", 8)
+				GameState.adjust_relationship("community", 6)
+				set_objective("Mission 02 Complete — Next: Mission 03: Harbor Timetable")
+			else:
+				GameState.set_flag("mission_01_completed", true)
+				GameState.set_flag("agreed_to_visit_workshop", true)
+				GameState.adjust_relationship("mateo", 10)
+				set_objective("Mission 01 Complete — Next: Mission 02: Rust and Daylight")
 			mission_completed.emit(active_mission_id, get_next_mission_id(active_mission_id))
 	phase_changed.emit(active_mission_id, new_phase)
 

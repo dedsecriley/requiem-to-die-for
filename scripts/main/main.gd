@@ -17,6 +17,7 @@ func _ready() -> void:
 	CinematicDirector.sequence_finished.connect(_on_cinematic_finished)
 
 	hud.start_mission_requested.connect(_on_start_mission_01)
+	hud.start_mission_02_requested.connect(_on_start_mission_02)
 	hud.continue_requested.connect(_on_continue_saved)
 	hud.replay_prologue_requested.connect(_on_replay_prologue)
 	hud.replay_epilogue_requested.connect(_on_replay_epilogue)
@@ -42,6 +43,12 @@ func _on_start_mission_01() -> void:
 	_load_mission_01_world()
 	MissionManager.start_mission("mission_01")
 	CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_01/prologue.json")
+
+
+func _on_start_mission_02() -> void:
+	_load_mission_01_world()
+	MissionManager.start_mission("mission_02")
+	CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_02/prologue.json")
 
 
 func _on_continue_saved() -> void:
@@ -78,6 +85,14 @@ func _on_cinematic_finished(sequence_id: String, _skipped: bool) -> void:
 	elif sequence_id == "m01_epilogue":
 		MissionManager.set_phase(MissionManager.Phase.COMPLETE)
 		SaveManager.save_game("slot_01", {"checkpoint": "complete"})
+	elif sequence_id == "m02_prologue":
+		MissionManager.set_phase(MissionManager.Phase.GAMEPLAY)
+		if _mission_scene and _mission_scene.has_method("begin_mission_02_gameplay"):
+			_mission_scene.call("begin_mission_02_gameplay")
+		SaveManager.save_game("slot_01", {"checkpoint": "m02_inspect_truck"})
+	elif sequence_id == "m02_epilogue":
+		MissionManager.set_phase(MissionManager.Phase.COMPLETE)
+		SaveManager.save_game("slot_01", {"checkpoint": "m02_complete"})
 
 
 func _apply_lighting_preset(preset_name: String) -> void:
