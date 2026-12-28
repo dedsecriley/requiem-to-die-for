@@ -32,11 +32,12 @@ jobs:
           unzip -q /tmp/godot/templates.tpz -d /tmp/godot/tpl
           mv /tmp/godot/tpl/templates/* ~/.local/share/godot/export_templates/4.8.stable/
 
-      - name: Import project & run automated regression & physics tests
+      - name: Import project & run automated regression, physics & opening cinematic tests
         run: |
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --import --quit
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/run_tests.gd
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/run_physics_tests.gd
+          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://cinematics/opening/tests/test_opening_cinematic.gd
 
       - name: Export WebGL2 release build
         run: |

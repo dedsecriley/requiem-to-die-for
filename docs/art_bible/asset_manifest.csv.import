@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://snopxqqa31l3"
+
+[deps]
+
+files=["res://docs/art_bible/asset_manifest.folder.translation", "res://docs/art_bible/asset_manifest.filename.translation", "res://docs/art_bible/asset_manifest.status.translation", "res://docs/art_bible/asset_manifest.intended.translation", "res://docs/art_bible/asset_manifest.visual.translation", "res://docs/art_bible/asset_manifest.scale.translation", "res://docs/art_bible/asset_manifest.downstream.translation"]
+
+source_file="res://docs/art_bible/asset_manifest.csv"
+dest_files=["res://docs/art_bible/asset_manifest.folder.translation", "res://docs/art_bible/asset_manifest.filename.translation", "res://docs/art_bible/asset_manifest.status.translation", "res://docs/art_bible/asset_manifest.intended.translation", "res://docs/art_bible/asset_manifest.visual.translation", "res://docs/art_bible/asset_manifest.scale.translation", "res://docs/art_bible/asset_manifest.downstream.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

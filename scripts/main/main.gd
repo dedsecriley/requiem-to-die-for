@@ -9,6 +9,7 @@ extends Node3D
 @onready var world_root: Node3D = $WorldRoot
 
 var _mission_scene: Node = null
+var _opening_scene: Node = null
 var _menu_cam_time: float = 0.0
 
 
@@ -22,6 +23,7 @@ func _ready() -> void:
 	hud.continue_requested.connect(_on_continue_saved)
 	hud.replay_prologue_requested.connect(_on_replay_prologue)
 	hud.replay_epilogue_requested.connect(_on_replay_epilogue)
+	hud.replay_opening_cinematic_requested.connect(_on_play_opening_cinematic)
 
 	_apply_lighting_preset("golden_hour_viewpoint")
 	_load_mission_01_world()
@@ -89,6 +91,26 @@ func _on_replay_prologue() -> void:
 func _on_replay_epilogue() -> void:
 	MissionManager.set_phase(MissionManager.Phase.EPILOGUE)
 	CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_01/epilogue.json")
+
+
+func _on_play_opening_cinematic() -> void:
+	if _opening_scene and is_instance_valid(_opening_scene):
+		_opening_scene.queue_free()
+	var packed: PackedScene = load("res://cinematics/opening/opening_cinematic.tscn")
+	if not packed:
+		return
+	GameState.set_mode(GameState.PlayerMode.CINEMATIC)
+	AudioManager.play_music("none")
+	_opening_scene = packed.instantiate()
+	add_child(_opening_scene)
+	_opening_scene.opening_finished.connect(func(_skipped: bool) -> void:
+		if _opening_scene and is_instance_valid(_opening_scene):
+			_opening_scene.queue_free()
+			_opening_scene = null
+		GameState.set_mode(GameState.PlayerMode.MENU)
+		hud.get("_home_screen").visible = true
+		AudioManager.play_music("res://assets/audio/music/warsaw_main_theme.wav", -8.0)
+	)
 
 
 func _on_cinematic_finished(sequence_id: String, _skipped: bool) -> void:

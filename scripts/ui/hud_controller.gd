@@ -7,6 +7,7 @@ signal start_mission_02_requested
 signal continue_requested
 signal replay_prologue_requested
 signal replay_epilogue_requested
+signal replay_opening_cinematic_requested
 
 const LOADING_TIPS := [
 	"1976 Puerto Solís — Press [V] while driving Mateo's 1974 sedan to switch into the analog first-person cockpit.",
@@ -25,10 +26,13 @@ var _title_card_timer: float = 0.0
 
 var _loading_overlay: Control
 var _loading_bg: TextureRect
+var _loading_epigraph: Label
 var _loading_title: Label
 var _loading_status: Label
 var _loading_bar: ProgressBar
 var _loading_tip: Label
+var _loading_curtain: ColorRect
+var _loading_base_status: String = ""
 
 var _home_screen: Control
 var _home_bg: TextureRect
@@ -87,10 +91,10 @@ func _ready() -> void:
 	_apply_accessibility_ui()
 	_on_player_mode_changed(GameState.player_mode)
 
-	# Show Branded Launch Logo -> Real-Progress Loading Screen -> Home Screen
+	# Show Branded Launch Logo -> Unhurried Atmospheric Loading Screen -> Home Screen
 	_launch_overlay.visible = true
-	_launch_timer = 1.4
-	show_loading_screen("REQUIEM TO DIE FOR", "Loading 1976 Puerto Solís...", 1.1, func() -> void:
+	_launch_timer = 1.9
+	show_loading_screen("REQUIEM TO DIE FOR", "Preparing 1976 Puerto Solís...", 3.6, func() -> void:
 		if not AccessibilityManager.content_warnings_acknowledged:
 			_home_screen.visible = true
 			_content_warning_panel.visible = true
@@ -111,6 +115,7 @@ func show_title_card(title_text: String, subtitle_text: String, duration_sec: fl
 
 func show_loading_screen(title_text: String, status_text: String, duration_sec: float, on_complete: Callable) -> void:
 	_loading_title.text = title_text
+	_loading_base_status = status_text
 	_loading_status.text = status_text
 	_loading_tip.text = LOADING_TIPS[randi() % LOADING_TIPS.size()]
 	_loading_bar.value = 0.0
@@ -118,6 +123,10 @@ func show_loading_screen(title_text: String, status_text: String, duration_sec: 
 	_loading_duration = maxf(duration_sec, 0.25)
 	_loading_callback = on_complete
 	_loading_active = true
+	if _loading_bg:
+		_loading_bg.scale = Vector2(1.02, 1.02)
+	if _loading_curtain:
+		_loading_curtain.color = Color(0.03, 0.04, 0.06, 0.85 if duration_sec >= 1.5 else 0.0)
 	_loading_overlay.visible = true
 
 
@@ -159,8 +168,23 @@ func _process(delta: float) -> void:
 
 	if _loading_active and _launch_timer <= 0.0:
 		_loading_elapsed += delta
-		var pct := clampf((_loading_elapsed / _loading_duration) * 100.0, 0.0, 100.0)
-		_loading_bar.value = pct
+		var raw_p := clampf(_loading_elapsed / _loading_duration, 0.0, 1.0)
+		var eased_p := raw_p * raw_p * (3.0 - 2.0 * raw_p)
+		_loading_bar.value = eased_p * 100.0
+		if _loading_bg and not AccessibilityManager.reduced_motion:
+			var l_sc := 1.02 + eased_p * 0.055
+			_loading_bg.scale = Vector2(l_sc, l_sc)
+		if _loading_duration >= 2.0:
+			if raw_p < 0.35:
+				_loading_status.text = _loading_base_status
+			elif raw_p < 0.75:
+				_loading_status.text = _loading_base_status + "  ·  Synchronizing 3D character rigs & audio buses..."
+			else:
+				_loading_status.text = _loading_base_status + "  ·  Ready."
+			if _loading_curtain:
+				var fade_in_a := clampf(1.0 - (_loading_elapsed / 0.55), 0.0, 1.0) * 0.88
+				var fade_out_a := clampf((_loading_elapsed - (_loading_duration - 0.55)) / 0.55, 0.0, 1.0) * 0.92
+				_loading_curtain.color.a = maxf(fade_in_a, fade_out_a)
 		if _loading_elapsed >= _loading_duration:
 			_loading_active = false
 			_loading_overlay.visible = false
@@ -478,7 +502,7 @@ func _build_home_screen() -> void:
 	vbox.add_child(divider)
 
 	var tagline := Label.new()
-	tagline.text = "A Cinematic Open-World Narrative · v0.7"
+	tagline.text = "A Cinematic Open-World Narrative · v0.8 (60 FPS Locked)"
 	tagline.add_theme_font_size_override("font_size", 13)
 	tagline.modulate = Color(0.78, 0.82, 0.86, 0.92)
 	vbox.add_child(tagline)
@@ -504,6 +528,10 @@ func _build_home_screen() -> void:
 
 	_add_home_button(vbox, "Chapter Select (Missions 01–02)", false, func() -> void:
 		_chapter_panel.visible = true
+	)
+	_add_home_button(vbox, "Watch Opening Cinematic (Vietnam 1969)", false, func() -> void:
+		_home_screen.visible = false
+		replay_opening_cinematic_requested.emit()
 	)
 	_add_home_button(vbox, "Controls & Accessibility", false, func() -> void:
 		_controls_panel.visible = true
@@ -535,7 +563,7 @@ func _add_home_button(parent: VBoxContainer, text: String, primary: bool, cb: Ca
 
 
 func _launch_mission_with_loading(title_text: String, status_text: String, cb: Callable) -> void:
-	show_loading_screen(title_text, status_text, 1.2, cb)
+	show_loading_screen(title_text, status_text, 3.8, cb)
 
 
 func _build_loading_overlay() -> void:
@@ -546,59 +574,94 @@ func _build_loading_overlay() -> void:
 
 	var dark_bg := ColorRect.new()
 	dark_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dark_bg.color = Color(0.05, 0.08, 0.12, 1.0)
+	dark_bg.color = Color(0.05, 0.07, 0.10, 1.0)
 	_loading_overlay.add_child(dark_bg)
 
 	_loading_bg = TextureRect.new()
 	_loading_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_loading_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_loading_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_loading_bg.pivot_offset = Vector2(640, 360)
 	if ResourceLoader.exists("res://assets/ui/backgrounds/bg_loading_split_memory.png"):
 		_loading_bg.texture = load("res://assets/ui/backgrounds/bg_loading_split_memory.png")
 	elif ResourceLoader.exists("res://assets/ui/backgrounds/bg_loading_screen.png"):
 		_loading_bg.texture = load("res://assets/ui/backgrounds/bg_loading_screen.png")
 	_loading_overlay.add_child(_loading_bg)
 
+	# Top subtle cinematic letterbox bar + bottom deep editorial gradient scrim
+	var top_bar := ColorRect.new()
+	top_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top_bar.offset_bottom = 44
+	top_bar.color = Color(0.03, 0.04, 0.06, 0.72)
+	_loading_overlay.add_child(top_bar)
+
 	var scrim := ColorRect.new()
 	scrim.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	scrim.offset_top = -190
-	scrim.color = Color(0.04, 0.06, 0.10, 0.88)
+	scrim.offset_top = -236
+	scrim.color = Color(0.04, 0.06, 0.09, 0.90)
 	_loading_overlay.add_child(scrim)
 
 	var m := MarginContainer.new()
 	m.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	m.offset_top = -178
-	m.add_theme_constant_override("margin_left", 60)
-	m.add_theme_constant_override("margin_right", 60)
-	m.add_theme_constant_override("margin_bottom", 24)
+	m.offset_top = -222
+	m.add_theme_constant_override("margin_left", 68)
+	m.add_theme_constant_override("margin_right", 68)
+	m.add_theme_constant_override("margin_bottom", 26)
 	_loading_overlay.add_child(m)
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	m.add_child(box)
 
+	_loading_epigraph = Label.new()
+	_loading_epigraph.text = "\"Some wars end on paper. Others follow you home.\"  —  Puerto Solís, Spring 1976"
+	_loading_epigraph.add_theme_font_size_override("font_size", 13)
+	_loading_epigraph.modulate = Color(0.85, 0.82, 0.75, 0.85) # Aged Ivory #D9D2C0
+	box.add_child(_loading_epigraph)
+
 	_loading_title = Label.new()
 	_loading_title.text = "REQUIEM TO DIE FOR"
-	_loading_title.add_theme_font_size_override("font_size", 22)
-	_loading_title.modulate = Color(0.95, 0.84, 0.56, 1.0)
+	_loading_title.add_theme_font_size_override("font_size", 26)
+	_loading_title.modulate = Color(0.93, 0.73, 0.40, 1.0) # Filtered Amber #C68B46
 	box.add_child(_loading_title)
 
+	var rule := ColorRect.new()
+	rule.custom_minimum_size = Vector2(0, 1)
+	rule.color = Color(0.78, 0.55, 0.27, 0.45)
+	box.add_child(rule)
+
 	_loading_status = Label.new()
-	_loading_status.text = "Loading 1976 Puerto Solís..."
+	_loading_status.text = "Preparing 1976 Puerto Solís..."
 	_loading_status.add_theme_font_size_override("font_size", 14)
+	_loading_status.modulate = Color(0.88, 0.86, 0.81, 0.96)
 	box.add_child(_loading_status)
 
 	_loading_bar = ProgressBar.new()
 	_loading_bar.min_value = 0.0
 	_loading_bar.max_value = 100.0
-	_loading_bar.custom_minimum_size = Vector2(0, 14)
+	_loading_bar.show_percentage = false
+	_loading_bar.custom_minimum_size = Vector2(0, 10)
+	var bar_bg := StyleBoxFlat.new()
+	bar_bg.bg_color = Color(0.12, 0.14, 0.17, 0.92)
+	bar_bg.set_corner_radius_all(3)
+	var bar_fg := StyleBoxFlat.new()
+	bar_fg.bg_color = Color(0.78, 0.55, 0.27, 0.96)
+	bar_fg.set_corner_radius_all(3)
+	_loading_bar.add_theme_stylebox_override("background", bar_bg)
+	_loading_bar.add_theme_stylebox_override("fill", bar_fg)
 	box.add_child(_loading_bar)
 
 	_loading_tip = Label.new()
 	_loading_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_loading_tip.add_theme_font_size_override("font_size", 13)
-	_loading_tip.modulate = Color(0.80, 0.84, 0.88, 0.92)
+	_loading_tip.modulate = Color(0.76, 0.80, 0.84, 0.90)
 	box.add_child(_loading_tip)
+
+	_loading_curtain = ColorRect.new()
+	_loading_curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_loading_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_loading_curtain.color = Color(0.03, 0.04, 0.06, 0.0)
+	_loading_overlay.add_child(_loading_curtain)
 
 
 func _build_chapter_select() -> void:

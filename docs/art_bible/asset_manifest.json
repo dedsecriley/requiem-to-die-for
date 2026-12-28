@@ -1,0 +1,146 @@
+{
+  "project": "REQUIEM TO DIE FOR",
+  "engine": "Godot 4.3+",
+  "setting": "Vietnam War, late 1960s",
+  "protagonist": {
+    "name": "Wilhelm",
+    "age": 28,
+    "ethnicity": "Asian American",
+    "skin_tone": "wheatish",
+    "build": "well-built athletic",
+    "facial_detail": "realistic pores, subtle stubble, weathered grit",
+    "uniform": "Late-1960s US Army olive drab tropical jungle fatigues, M1956 canvas webbing, jungle combat boots"
+  },
+  "assets": [
+    {
+      "asset_id": "CHR_WIL_001",
+      "folder": "01_character_references",
+      "filename": "CHR_WIL_001_wilhelm_front_fullbody.png",
+      "status": "generated",
+      "intended_purpose": "Authoritative protagonist identity & uniform baseline (Front)",
+      "visual_description": "28-year-old Asian American man, wheatish skin tone, well-built athletic physique, short dark tousled hair, late-1960s US Army OD jungle fatigues, M1956 canvas webbing, jungle combat boots, neutral studio lighting.",
+      "scale_info": "Height: 1.80m (5'11\"); 1:1 metric scale",
+      "downstream_processing": "Primary 3D character blocking reference (Blender/ZBrush) & Marvelous Designer garment draping"
+    },
+    {
+      "asset_id": "CHR_WIL_002",
+      "folder": "01_character_references",
+      "filename": "CHR_WIL_002_wilhelm_face_closeup.png",
+      "status": "generated",
+      "intended_purpose": "High-frequency facial likeness & skin shader reference",
+      "visual_description": "Front-facing head and shoulders portrait of Wilhelm matching CHR_WIL_001; visible pores, fine creases, subtle stubble, sweat sheen, dog tag chain, olive drab collar.",
+      "scale_info": "Head height: 0.23m; 1:1 metric scale",
+      "downstream_processing": "High-poly face sculpt reference & Godot 4 SSS + micro-normal map authoring"
+    },
+    {
+      "asset_id": "CHR_WIL_003",
+      "folder": "01_character_references",
+      "filename": "CHR_WIL_003_wilhelm_turnaround_4view.png",
+      "status": "generated",
+      "intended_purpose": "Full-body orthographic turnaround sheet (Front A-pose, Side, Rear, 3/4)",
+      "visual_description": "Four-angle consistent studio turnaround of Wilhelm in neutral lighting showing back canteen, buttpack, M1956 harness, trousers, and boots.",
+      "scale_info": "Height: 1.80m; orthographic multi-view",
+      "downstream_processing": "Orthographic viewport projection in Blender for 3D modeling, retopology, and Skeleton3D rigging"
+    },
+    {
+      "asset_id": "ENV_VNM_001",
+      "folder": "02_environment_references",
+      "filename": "ENV_VNM_001_jungle_hut_mud_path.png",
+      "status": "generated",
+      "intended_purpose": "Master Vietnam jungle environment, architecture, foliage & lighting reference",
+      "visual_description": "Dense tropical jungle with bamboo, palms, ferns, fallen mossy tree with exposed roots, muddy rutted pathway with puddles, damaged wooden rural hut, distant misty mountains and smoke columns under humid amber sunlight.",
+      "scale_info": "Hut height: ~4.2m; fallen log diameter: ~0.65m; path width: ~3.0m",
+      "downstream_processing": "Modular biome kitbash guide, terrain heightmap/splatmap reference, and Godot 4 FogVolume + DirectionalLight3D look-dev"
+    },
+    {
+      "asset_id": "VEH_HUE_001",
+      "folder": "03_vehicle_references",
+      "filename": "VEH_HUE_001_uh1_huey_turnaround.png",
+      "status": "generated",
+      "intended_purpose": "UH-1 Huey utility helicopter orthographic turnaround sheet",
+      "visual_description": "Late-1960s US Army UH-1 Huey in weathered muted olive drab; side, front, and 3/4 views on clean neutral grey background with open cabin doors, skids, and rotor mast.",
+      "scale_info": "Fuselage length: 12.77m; Main rotor diameter: 14.63m; Height: 4.41m",
+      "downstream_processing": "Hard-surface vehicle modeling in Blender, Substance Painter weathered paint/metal PBR textures, Godot 4 rotor animation rig"
+    },
+    {
+      "asset_id": "MAT_PAL_001",
+      "folder": "04_material_references",
+      "filename": "color_palette.json",
+      "status": "packaged",
+      "intended_purpose": "Master cinematic color grading & PBR albedo baseline",
+      "visual_description": "Muted Olive Drab (#4F563E), Wet Earth Mud (#4A3B2C), Smoke Charcoal (#1E2022), Filtered Amber (#C68B46), Aged Ivory (#D9D2C0), Dried Crimson (#7A1F1F).",
+      "scale_info": "N/A (sRGB / Linear PBR)",
+      "downstream_processing": "Import into Godot 4 WorldEnvironment ColorCorrection LUT & Substance Painter material library"
+    },
+    {
+      "asset_id": "SHOT_A_001",
+      "folder": "06_cinematic_keyframes",
+      "filename": "SHOT_A_001_blackout_pov.png",
+      "status": "generated",
+      "intended_purpose": "Shot A - Blackout (16:9 Opening Keyframe)",
+      "visual_description": "Blurred first-person POV with eyelid vignette as Wilhelm wakes on wet muddy jungle ground, trembling mud-caked hands in foreground, fragmented amber sunbeams, drifting smoke, indistinct moving silhouettes.",
+      "scale_info": "16:9 (1920x1080+); 35mm anamorphic shallow DoF",
+      "downstream_processing": "Godot 4 Camera3D POV rig, eyelid vignette shader, DoF focus pull animation"
+    },
+    {
+      "asset_id": "SHOT_B_001",
+      "folder": "06_cinematic_keyframes",
+      "filename": "SHOT_B_001_awakening_ots.png",
+      "status": "generated",
+      "intended_purpose": "Shot B - Awakening (16:9 Keyframe)",
+      "visual_description": "Over-the-shoulder third-person view of mud-splattered Wilhelm pushing himself onto one knee in wet jungle mud, surveying the smoke-filled Vietnam valley battlefield.",
+      "scale_info": "16:9 (1920x1080+); 40mm lens",
+      "downstream_processing": "Transition camera blend from FPS to TPS SpringArm3D, root-motion stand-up animation"
+    },
+    {
+      "asset_id": "SHOT_C_001",
+      "folder": "06_cinematic_keyframes",
+      "filename": "SHOT_C_001_battlefield_chaos.png",
+      "status": "generated",
+      "intended_purpose": "Shot C - Battlefield Chaos (16:9 Establishing Keyframe)",
+      "visual_description": "Wide establishing shot of tropical battlefield valley; two UH-1 Hueys flying overhead, distant amber explosions, soldiers advancing through mud, crashing helicopter trailing dark smoke in rice paddies near burning huts.",
+      "scale_info": "16:9 (1920x1080+); 24mm wide lens",
+      "downstream_processing": "Level layout blocking, MultiMesh foliage, GPUParticles3D smoke/fire plumes, helicopter flight splines"
+    },
+    {
+      "asset_id": "SHOT_D_001",
+      "folder": "06_cinematic_keyframes",
+      "filename": "SHOT_D_001_running_sprint.png",
+      "status": "generated",
+      "intended_purpose": "Shot D - Running (16:9 Tracking Keyframe)",
+      "visual_description": "Dynamic tracking shot of Wilhelm sprinting desperately down a flooded muddy trail past burning wooden huts and dense jungle, splashing mud and water, rising smoke in background.",
+      "scale_info": "16:9 (1920x1080+); 35mm tracking rig",
+      "downstream_processing": "Sprint animation blendspace, footstep mud splash GPUParticles3D, camera shake & handheld noise"
+    },
+    {
+      "asset_id": "SHOT_E_001",
+      "folder": "06_cinematic_keyframes",
+      "filename": "SHOT_E_001_the_jump.png",
+      "status": "generated",
+      "intended_purpose": "Shot E - The Jump (16:9 Action Keyframe)",
+      "visual_description": "Low-angle action frame of Wilhelm airborne mid-leap over a fallen mossy log and exposed roots, flying mud droplets, amber shafts of sunlight through humid canopy.",
+      "scale_info": "16:9 (1920x1080+); 50mm fast shutter",
+      "downstream_processing": "Vault/jump animation state, physics-driven gear jiggle/cloth sim, airborne camera follow curve"
+    },
+    {
+      "asset_id": "SHOT_F_001",
+      "folder": "06_cinematic_keyframes",
+      "filename": "SHOT_F_001_the_fall_scream.png",
+      "status": "generated",
+      "intended_purpose": "Shot F - The Fall (16:9 Climax Keyframe before Cut to Black)",
+      "visual_description": "Abrupt dramatic close-up of Wilhelm's sweat- and mud-streaked face plunging into a concealed earthen jungle pit trap, mouth open screaming in shock and extreme pain, broken bamboo above, no explicit gore.",
+      "scale_info": "16:9 (1920x1080+); 28mm close handheld",
+      "downstream_processing": "Facial blendshape/morph target climax (shock/pain), abrupt vertical camera drop, hard cut-to-black audio sting"
+    },
+    {
+      "asset_id": "TTL_REQ_001",
+      "folder": "08_title_design",
+      "filename": "TTL_REQ_001_title_screen_tagline.png",
+      "status": "generated",
+      "intended_purpose": "Shot G - Title Reveal & Start Screen (with Tagline + UI Prompt)",
+      "visual_description": "16:9 dark charcoal smoky background with drifting ash; distressed classical serif aged ivory title 'REQUIEM / TO DIE FOR' with restrained dried crimson accents, tagline 'A WAR NEVER REALLY ENDS.', and bottom UI 'PRESS ANY BUTTON TO START'.",
+      "scale_info": "16:9 (1920x1080 / 3840x2160 UI canvas)",
+      "downstream_processing": "Godot 4 Control/TextureRect Title UI with animated drifting ash GPUParticles2D and pulsing start prompt"
+    }
+  ]
+}

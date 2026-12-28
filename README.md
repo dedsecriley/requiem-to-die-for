@@ -5,7 +5,7 @@
 [![Play in Browser](https://img.shields.io/badge/Play%20Now-Live%20WebGL2%20Build-2ea44f?style=for-the-badge&logo=godotengine)](https://dedsecriley.github.io/requiem-to-die-for/)
 [![Engine](https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine)](https://godotengine.org/)
 [![3D Pipeline](https://img.shields.io/badge/Blender-5.3-e87d0d?style=for-the-badge&logo=blender)](https://www.blender.org/)
-[![Tests](https://img.shields.io/badge/Headless%20Tests-140%2F140%20Passing-success?style=for-the-badge)](tests/run_physics_tests.gd)
+[![Tests](https://img.shields.io/badge/Headless%20Tests-180%2F180%20Passing-success?style=for-the-badge)](cinematics/opening/tests/test_opening_cinematic.gd)
 [![Voice Acting](https://img.shields.io/badge/Piper%20Neural%20TTS-44%20OGG%20Lines-blue?style=for-the-badge)](ASSET_REGISTRY.json)
 
 ### 🎮 Play Online
@@ -13,11 +13,15 @@
 
 ---
 
-## 📸 In-Engine Screenshots (Godot 4.8 Vulkan Forward+)
+## 📸 In-Engine Screenshots (Godot 4.8 Vulkan Forward+ · 60 FPS Locked)
 
-| Prestige Cinematic Home Screen (1976 Puerto Solís) | Dusk Coastal Loading Screen |
+| Vietnam 1969 Opening Cutscene — Battlefield Chaos & UH-1 Hueys | 60-FPS 2-Bone Analytical IK Locomotion & Two-Handed M16A1 Carry |
 | :---: | :---: |
-| ![Requiem to Die For Home Screen](docs/screenshots/00_home_screen.png) | ![Requiem to Die For Loading Screen](docs/screenshots/00_loading_screen.png) |
+| ![Vietnam 1969 Battlefield](docs/screenshots/opening/seq3_huey_battlefield.png) | ![Armed 60-FPS IK Running](docs/screenshots/opening/seq4_muddy_sprint.png) |
+
+| Interactive Distressed Serif Title Screen (D-Minor Cello Motif) | Prestige Cinematic Home Screen (1976 Puerto Solís) |
+| :---: | :---: |
+| ![Opening Title Screen](docs/screenshots/opening/seq6_title_screen.png) | ![Requiem to Die For Home Screen](docs/screenshots/00_home_screen.png) |
 
 | Coastal Arrival Terminal (Homecoming) | Wilhelm's 1976 Furnished Bungalow |
 | :---: | :---: |

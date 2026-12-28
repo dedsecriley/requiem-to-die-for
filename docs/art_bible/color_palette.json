@@ -1,0 +1,65 @@
+{
+  "name": "REQUIEM TO DIE FOR - Master Cinematic Palette",
+  "colors": [
+    {
+      "role": "primary",
+      "name": "Muted Olive Drab",
+      "hex": "#4F563E",
+      "rgb": [
+        79,
+        86,
+        62
+      ]
+    },
+    {
+      "role": "secondary",
+      "name": "Wet Earth Mud",
+      "hex": "#4A3B2C",
+      "rgb": [
+        74,
+        59,
+        44
+      ]
+    },
+    {
+      "role": "shadow",
+      "name": "Smoke Charcoal",
+      "hex": "#1E2022",
+      "rgb": [
+        30,
+        32,
+        34
+      ]
+    },
+    {
+      "role": "highlight",
+      "name": "Filtered Amber",
+      "hex": "#C68B46",
+      "rgb": [
+        198,
+        139,
+        70
+      ]
+    },
+    {
+      "role": "title_ivory",
+      "name": "Aged Ivory",
+      "hex": "#D9D2C0",
+      "rgb": [
+        217,
+        210,
+        192
+      ]
+    },
+    {
+      "role": "accent_crimson",
+      "name": "Dried Crimson",
+      "hex": "#7A1F1F",
+      "rgb": [
+        122,
+        31,
+        31
+      ]
+    }
+  ]
+}

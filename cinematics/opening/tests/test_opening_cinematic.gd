@@ -1,0 +1,100 @@
+extends SceneTree
+## Automated QA Suite for the 60-FPS Locked 60-Second Opening Cinematic, Armed IK Locomotion,
+## Populated 7-Soldier Battlefield, and Unhurried Loading Screen Direction.
+
+var _passed: int = 0
+var _failed: Array[String] = []
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _assert(cond: bool, msg: String) -> void:
+	if cond:
+		_passed += 1
+	else:
+		_failed.append(msg)
+		printerr("[OPENING FAIL] %s" % msg)
+
+
+func _run() -> void:
+	# 0. Verify global 60 FPS lock across entire project
+	var max_fps := int(ProjectSettings.get_setting("application/run/max_fps", 0))
+	var phys_fps := int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 0))
+	_assert(max_fps == 60, "Project application/run/max_fps must be locked to 60 (got %d)" % max_fps)
+	_assert(phys_fps == 60, "Project physics_ticks_per_second must be locked to 60 (got %d)" % phys_fps)
+
+	# 1. Verify all newly generated 3D weapon, soldier & battlefield destruction GLB assets exist
+	for asset_path in [
+		"res://assets/weapons/m16a1_service_rifle_1968.glb",
+		"res://assets/characters/char_soldier_vietnam.glb",
+		"res://cinematics/opening/environment/m1_helmet_1968.glb",
+		"res://cinematics/opening/environment/sandbag_bunker_1968.glb",
+		"res://cinematics/opening/environment/crater_mud_berm.glb",
+		"res://cinematics/opening/environment/burning_hut_ruin.glb",
+		"res://cinematics/opening/environment/uh1_huey_wreckage.glb",
+	]:
+		_assert(ResourceLoader.exists(asset_path), "Required 3D asset must exist: %s" % asset_path)
+
+	var packed: PackedScene = load("res://cinematics/opening/opening_cinematic.tscn")
+	_assert(packed != null, "opening_cinematic.tscn must load cleanly")
+	if not packed:
+		quit(1)
+		return
+
+	var inst := packed.instantiate()
+	root.add_child(inst)
+	await process_frame
+
+	# 2. Verify all 6 audio buses & LowPassFilter exist
+	for bname in ["CinematicMusic", "BattlefieldAmbience", "Vehicles", "CharacterFoley", "VocalPerformance", "UI"]:
+		_assert(AudioServer.get_bus_index(bname) != -1, "Audio bus must exist: %s" % bname)
+
+	# 3. Verify authoritative Wilhelm 60-FPS IK + armed rifle animations & attached M16A1 weapon
+	var wilhelm: Node3D = inst.get("_wilhelm")
+	_assert(wilhelm != null, "OpeningWilhelm actor must exist")
+	_assert(bool(inst.call("has_wilhelm_rifle")), "OpeningWilhelm must have an attached 3D M16A1 service rifle")
+	_assert(int(inst.call("get_squad_soldier_count")) >= 6, "Battlefield must contain at least 6 animated 3D US infantry squad soldiers")
+
+	if wilhelm:
+		var anims: PackedStringArray = wilhelm.call("get_animation_names")
+		for req in [
+			"PushUpFromMud",
+			"TacticalStaggerRifle",
+			"TacticalSprintRifle",
+			"SquadAdvanceRifle",
+			"CrouchFireCover",
+			"JumpOverLogRifle",
+			"JumpOverLog",
+			"FallIntoTrap",
+			"Sprint",
+		]:
+			_assert(anims.has(req), "Opening Wilhelm must include 60-FPS IK animation: %s" % req)
+
+	# 4. Verify all 6 sequences advance deterministically across 0-60s and toggle rifle visibility accurately
+	var checks := [[3.0, 1], [12.5, 2], [19.0, 3], [33.0, 4], [45.0, 5], [55.0, 6]]
+	for c in checks:
+		inst.call("advance_to_time", float(c[0]))
+		_assert(int(inst.get("current_sequence")) == int(c[1]), "Time %.1fs must be Sequence %d" % [c[0], c[1]])
+		if float(c[0]) == 33.0:
+			var w_rifle: Node3D = inst.get("_wilhelm_rifle")
+			_assert(w_rifle != null and w_rifle.visible, "Wilhelm's M16A1 rifle must be visible in his hands while running in Sequence 4")
+
+	# 5. Verify Quality Profiles (LOW, MEDIUM, HIGH)
+	var qm: Node = inst.get("_quality_mgr")
+	_assert(qm != null, "QualityManager must exist")
+	if qm:
+		for lv in [0, 1, 2]:
+			var cfg: Dictionary = qm.call("apply_profile", lv, inst)
+			_assert(cfg.has("name"), "Quality profile %d must return config" % lv)
+
+	# 6. Verify Skip & Finish signal works cleanly without trapping player
+	var finished_flag := [false]
+	inst.opening_finished.connect(func(_s: bool) -> void: finished_flag[0] = true)
+	inst.call("skip_to_title_or_exit")
+	_assert(finished_flag[0] == true, "Skipping from Title Screen must emit opening_finished")
+
+	inst.queue_free()
+	print("Requiem to Die For Opening Cinematic Tests: %d passed, %d failed." % [_passed, _failed.size()])
+	quit(0 if _failed.is_empty() else 1)

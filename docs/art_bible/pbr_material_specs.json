@@ -1,0 +1,28 @@
+{
+  "skin_wilhelm": {
+    "shader": "Godot4 StandardMaterial3D + SSS",
+    "roughness": "0.35-0.55 (sweat mask)",
+    "subsurface_scale": 0.05
+  },
+  "od_jungle_fatigues": {
+    "fabric": "Ripstop cotton poplin",
+    "roughness": "0.80 dry / 0.35 wet mud",
+    "normal_detail": "woven ripstop grid"
+  },
+  "m1956_webbing": {
+    "fabric": "Heavy cotton canvas",
+    "roughness": "0.88",
+    "metallic": 0.0,
+    "hardware": "blackened brass/steel (metallic 0.85, roughness 0.45)"
+  },
+  "vietnam_mud": {
+    "roughness": "0.12 puddles / 0.65 wet clay",
+    "clearcoat": 0.6,
+    "height_parallax": true
+  },
+  "uh1_huey_hull": {
+    "paint": "Matte olive drab enamel",
+    "metallic": 0.15,
+    "roughness": "0.60 chipped edges 0.35"
+  }
+}
