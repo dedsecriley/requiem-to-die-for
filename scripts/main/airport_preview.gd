@@ -4,13 +4,18 @@ extends "res://scripts/main/main.gd"
 const PICKUP := Vector3(0.65, 0.05, 1.1)
 const ARRIVAL := "res://data/cinematics/mission_01/airport_preview.json"
 const TAXI := "res://data/cinematics/mission_01/taxi.json"
+const ARRIVALS := "res://assets/audio/ambience/airport_arrivals.wav"
+const AIRCRAFT := "res://assets/audio/sfx/aircraft_pass.wav"
 var walking := false
+var aircraft: AudioStreamPlayer
 var finished := false
 
 
 func _ready() -> void:
 	use_modular_cast = true
 	super()
+	AudioManager.stop_music()
+	AudioManager.play_ambience(ARRIVALS, -5.0)
 	save_slot = "chapter_one_preview"
 	hud.dismiss_intro()
 	_mission_scene.dress_airport()
@@ -31,6 +36,12 @@ func _ready() -> void:
 		if saved.get("scene") == "walk":
 			_begin_walk()
 			return
+	aircraft = AudioStreamPlayer.new()
+	aircraft.bus = "SFX"
+	aircraft.stream = load(AIRCRAFT)
+	aircraft.volume_db = -7.0
+	add_child(aircraft)
+	aircraft.play()
 	_show_sequence(ARRIVAL)
 
 
@@ -50,8 +61,11 @@ func _checkpoint(scene: String) -> void:
 func _on_cinematic_finished(sequence: String, _skipped: bool) -> void:
 	match sequence:
 		"airport_preview":
+			if _skipped and aircraft:
+				aircraft.stop()
 			_begin_walk()
 		"ch01_taxi":
+			AudioManager.play_ambience(ARRIVALS, -5.0)
 			_mission_scene.wilhelm_rig.position = Vector3.ZERO
 			_mission_scene.player.face_destination(Vector3(3, 0, 1))
 			MissionManager.set_objective("End of arrival preview")
@@ -72,6 +86,9 @@ func _begin_walk() -> void:
 
 
 func _start_taxi() -> void:
+	if aircraft:
+		aircraft.stop()
+	AudioManager.play_ambience(ARRIVALS, -13.0)
 	_mission_scene.arrival_target = Vector3.INF
 	_mission_scene.player.restore_view([0.0, -0.12, false])
 	walking = false

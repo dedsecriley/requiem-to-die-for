@@ -214,6 +214,17 @@ func _build_neighborhood_and_shops() -> void:
 	_add_static_box(root, Vector3(22.0, 0.08, 32.0), Vector3(46.0, 0.16, 3.2), mat_sidewalk, true, "concrete")
 	_add_static_box(root, Vector3(22.0, 0.08, 20.0), Vector3(46.0, 0.16, 3.2), mat_sidewalk, true, "concrete")
 
+	var crowd := AudioStreamPlayer3D.new()
+	crowd.name = "MarketAmbience"
+	crowd.bus = "Ambience"
+	crowd.stream = load("res://assets/audio/ambience/market_square.wav")
+	crowd.position = Vector3(18, 1.4, 34.2)
+	crowd.unit_size = 5.0
+	crowd.max_distance = 24.0
+	crowd.volume_db = -6.0
+	root.add_child(crowd)
+	crowd.play()
+
 	# Reconstructed 1976 Open-Air Coastal Market Pavilion (Doña Rosa) + collision bounds
 	_add_prop(root, "res://assets/architecture/bldg_market_rosa.glb", Vector3(18.0, 0.0, 35.8), 180.0)
 	_add_static_box(root, Vector3(18.0, 1.0, 36.2), Vector3(7.0, 2.0, 1.4), _make_mat(Color(0, 0, 0, 0)), true, "concrete").visible = false

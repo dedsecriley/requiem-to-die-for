@@ -63,4 +63,11 @@ The supplied Quaternius packs use [CC0 1.0](https://creativecommons.org/publicdo
 - Nature Crops Pack (January 2020) supplies the palms.
 - Survival Pack (September 2020) supplies the first aid kit.
 
-The source catalog lists other packs for review. The Animated FPS Guns folder lacks a license file. The Sonniss Game Audio GDC Bundle 2024 Part 8 is archived with its supplied license and credit spreadsheet. Its sounds are outside the playable build.
+The source catalog lists other packs for review. The Animated FPS Guns folder lacks a license file. The Sonniss Game Audio GDC Bundle 2024 Part 8 is archived with its supplied license and credit spreadsheet. The game uses six edited cues under the supplied Sonniss Game Audio GDC Bundle agreement, which permits modification and synchronization in games. Source credits and excerpt times are recorded in ASSET_REGISTRY.json.
+
+- Jake Fielding supplied the voices and insects for the airport and the town square recording for the market.
+- Pole Position Production supplied the Beechcraft Baron 58 landing for the aircraft pass.
+- Bryan Gold supplied the 1967 Corvette door recording used for the sedan.
+- Rogue Waves supplied the wooden door recording used for opening and closing the house door.
+
+The source archive and duplicate batches are in art/inbox. The game uses only the edited cues.

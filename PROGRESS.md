@@ -1,5 +1,13 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Sonniss sound integration
+
+Cataloged 605 distinct WAVs and matched every filename to the supplied spreadsheet. Verified 490 duplicate recordings by SHA-256. The original files and duplicate batches are under art/inbox/sonniss_gdc and art/inbox/sonniss_gdc_batches. The game registry now contains 187 assets.
+
+The airport preview uses a 30-second loop of voices and insects, a distant aircraft pass and an 8 dB reduction in ambience during the taxi conversation. The market uses a positional town square loop. New sounds cover sedan and wooden door interactions. The airport preview starts with environmental sound in place of the menu theme.
+
+Verified loop playback across the boundary, skip behavior, the 16-second airport capture and the rebuilt pack. All 235 existing assertions and the airport, navigation, audio and resume tests passed. Godot still reports resources in use at shutdown. The 1280×720 recording at fixed 30 FPS on RTX 3060 averaged 1.17 ms CPU and 3.95 ms GPU render time per frame.
+
 ## Puerto Solís pack intake
 
 Indexed 14 packs with 2,591 files and verified their studio copies. The source catalogs in docs/asset-review cover the model packs, animation names and Sonniss audio credits. Licensed runtime models are grouped by location under assets/kits. The FPS pack lacks a license file and is held in the source archive.

@@ -47,7 +47,8 @@ func get_interaction_prompt() -> String:
 func interact(_player: Node3D) -> void:
 	is_open = not is_open
 	_target_angle = deg_to_rad(open_angle_deg) if is_open else 0.0
-	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav", false, -6.0)
+	var cue := "wood_door_open" if is_open else "wood_door_close"
+	AudioManager.play_sfx("res://assets/audio/sfx/" + cue + ".wav", false, -4.0)
 
 
 func _physics_process(delta: float) -> void:

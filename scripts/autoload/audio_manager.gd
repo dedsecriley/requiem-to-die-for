@@ -56,6 +56,7 @@ func play_ambience(resource_path: String, volume_db: float = -6.0) -> void:
 		current_ambience_cue = ""
 		return
 	if resource_path == current_ambience_cue and _ambience_player.playing:
+		_ambience_player.volume_db = volume_db
 		return
 	current_ambience_cue = resource_path
 	if ResourceLoader.exists(resource_path):

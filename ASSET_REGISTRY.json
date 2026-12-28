@@ -1760,6 +1760,147 @@
       "status": "integrated",
       "bytes": 34524,
       "sha256": "0322508b749e621e2d531278a09c0291c19e71de8a6800e19097010bce80e074"
+    },
+    {
+      "id": "airport_arrivals",
+      "path": "assets/audio/ambience/airport_arrivals.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "Jake Fielding, Jake Fielding",
+      "sources": [
+        {
+          "file": "Jake Fielding - Neutral Interior Walla/CRWDWalla_Neutral Interior Walla, Hushed Voices, Reverberant,_Jake Fielding_INT WALLA_05.wav",
+          "bytes": 14150556,
+          "library": "Neutral Interior Walla",
+          "supplier": "Jake Fielding",
+          "url": "https://sonniss.com/product/neutral-interior-walla",
+          "start_seconds": 5,
+          "duration_seconds": 32
+        },
+        {
+          "file": "Jake Fielding - Sounds of Spain/AMBBird_Cicadas, Crickets, Insects, Birds, Nature,_Jake Fielding_Sounds of Spain_02.wav",
+          "bytes": 38316570,
+          "library": "Sounds of Spain",
+          "supplier": "Jake Fielding",
+          "url": "https://sonniss.com/product/sounds-of-spain",
+          "start_seconds": 30,
+          "duration_seconds": 32
+        }
+      ],
+      "status": "integrated",
+      "bytes": 2880044,
+      "sha256": "057884f6670d41ec75b37eed1d6e174098100c89598cc940bc7096070a5ee360"
+    },
+    {
+      "id": "market_square",
+      "path": "assets/audio/ambience/market_square.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "Jake Fielding",
+      "sources": [
+        {
+          "file": "Jake Fielding - Sounds of Spain/AMBTown_Town Square 02_Jake Fielding_Sounds of Spain.wav",
+          "bytes": 17368952,
+          "library": "Sounds of Spain",
+          "supplier": "Jake Fielding",
+          "url": "https://sonniss.com/product/sounds-of-spain",
+          "start_seconds": 1,
+          "duration_seconds": 14
+        }
+      ],
+      "status": "integrated",
+      "bytes": 1152044,
+      "sha256": "52671987b37b7cc92288db210218eece9146f848f31d719873a34debf2ee4c2f"
+    },
+    {
+      "id": "aircraft_pass",
+      "path": "assets/audio/sfx/aircraft_pass.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "Pole Position Production",
+      "sources": [
+        {
+          "file": "Pole Position - Beechcraft Baron 58 1969/Beechcraft Baron 58 - t4 - EXT - LAND - By - Distant - ORTF - CMC6.wav",
+          "bytes": 27427884,
+          "library": "Beechcraft Baron 58 1970",
+          "supplier": "Pole Position Production",
+          "url": "https://sonniss.com/product/beechcraft-baron-58-1970",
+          "start_seconds": 18,
+          "duration_seconds": 10
+        }
+      ],
+      "status": "integrated",
+      "bytes": 960044,
+      "sha256": "48b301b37bb15a789ffd95d93d323a0e02f72e5e963d7b527370f45efa97df47"
+    },
+    {
+      "id": "sedan_close",
+      "path": "assets/audio/sfx/sedan_close.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "Bryan Gold",
+      "sources": [
+        {
+          "file": "Bryan Gold - 1967 Corvette Convertible Work-Up/VEHDoor_1967 Corvette EXT-Drivers Door Open & Close 03_GoldSND_M1C 101419_aayuRl#mUfTk.wav",
+          "bytes": 5390432,
+          "library": "1970 Corvette Convertible Work-Up",
+          "supplier": "Bryan Gold",
+          "url": "https://sonniss.com/product/1967-corvette-convertible-work-up",
+          "start_seconds": 3.23,
+          "duration_seconds": 0.95
+        }
+      ],
+      "status": "integrated",
+      "bytes": 91244,
+      "sha256": "d3c421002caeef451e2baaa8a30557fa321261c130e622b129c161f112f1233e"
+    },
+    {
+      "id": "wood_door_open",
+      "path": "assets/audio/sfx/wood_door_open.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "Rogue Waves",
+      "sources": [
+        {
+          "file": "Rogue Waves - Creaking Door/DOORCreak_Wooden Door, Opening and Closing 09_RogueWaves_CreakingDoor.wav",
+          "bytes": 5111968,
+          "library": "Creaking Door",
+          "supplier": "Rogue Waves",
+          "url": "https://sonniss.com/product/creaking-door",
+          "start_seconds": 0.12,
+          "duration_seconds": 1.5
+        }
+      ],
+      "status": "integrated",
+      "bytes": 144044,
+      "sha256": "d550a45e53010c14443b383202dd6872daf07b76f29592a56fa9afc99170ed95"
+    },
+    {
+      "id": "wood_door_close",
+      "path": "assets/audio/sfx/wood_door_close.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "Rogue Waves",
+      "sources": [
+        {
+          "file": "Rogue Waves - Creaking Door/DOORCreak_Wooden Door, Opening and Closing 09_RogueWaves_CreakingDoor.wav",
+          "bytes": 5111968,
+          "library": "Creaking Door",
+          "supplier": "Rogue Waves",
+          "url": "https://sonniss.com/product/creaking-door",
+          "start_seconds": 3.05,
+          "duration_seconds": 2.65
+        }
+      ],
+      "status": "integrated",
+      "bytes": 254444,
+      "sha256": "08ae987899b8b86c1ac5ef5a09fed814bca7151575e0d57a5a3178a54ba0f9e0"
     }
   ]
 }
