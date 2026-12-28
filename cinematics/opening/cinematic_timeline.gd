@@ -1,0 +1,845 @@
+extends Node3D
+## Deterministic 60-Second AAA Opening Cinematic Controller (Sequences 1–6, 60 FPS Locked).
+## 0-7s:   Blackout POV + LowPass consciousness recovery + Eyelid Vignette opening amidst crossfire
+## 7-15s:  PushUpFromMud + Wilhelm grabs his 1968 M16A1 service rifle + FP-to-TPS smooth transition
+## 15-25s: Full Vietnam valley battlefield chaos — 7 US infantry squad soldiers firing/advancing,
+##         sandbag bunkers, blast craters, burning hut ruins, downed Huey wreckage, 3 airborne Hueys, mortar blasts
+## 25-43s: Armed two-handed TacticalStaggerRifle -> TacticalSprintRifle down muddy trail + multi-cam tracking
+## 43-52s: JumpOverLogRifle hurdle leap -> concealed pit trap collapse + screaming FACS climax -> hard cut to black
+## 52-60s: Silence -> original D-minor solo cello motif -> Interactive Distressed Title Screen
+
+signal opening_finished(skipped: bool)
+
+const CharacterRigScript := preload("res://scripts/character/character_rig.gd")
+const QualityManagerScript := preload("res://cinematics/opening/quality_manager.gd")
+const TitleOverlayScript := preload("res://cinematics/opening/title/title_overlay.gd")
+
+var elapsed: float = 0.0
+var is_running: bool = false
+var current_sequence: int = 1
+
+var _cam: Camera3D = null
+var _wilhelm: Node3D = null
+var _wilhelm_rifle: Node3D = null
+var _wilhelm_hand_attach: BoneAttachment3D = null
+var _ground_rifle: Node3D = null
+var _dropped_trap_rifle: Node3D = null
+
+var _squad_soldiers: Array[Dictionary] = []
+var _fire_lights: Array[OmniLight3D] = []
+var _mortar_events: Array[Dictionary] = []
+
+var _huey_a: Node3D = null
+var _huey_b: Node3D = null
+var _huey_crash: Node3D = null
+var _crash_smoke: CPUParticles3D = null
+var _mud_splash: CPUParticles3D = null
+var _trap_node: Node3D = null
+var _title_ui: CanvasLayer = null
+var _quality_mgr: Node = null
+
+var _sfx_ambience: AudioStreamPlayer = null
+var _sfx_heartbeat: AudioStreamPlayer = null
+var _sfx_huey: AudioStreamPlayer = null
+var _sfx_steps: AudioStreamPlayer = null
+var _sfx_climax: AudioStreamPlayer = null
+var _music_cello: AudioStreamPlayer = null
+
+var _seq_entered := {}
+
+
+func _ready() -> void:
+	_quality_mgr = Node.new()
+	_quality_mgr.name = "QualityManager"
+	_quality_mgr.set_script(QualityManagerScript)
+	add_child(_quality_mgr)
+
+	_build_environment_and_lighting()
+	_build_vietnam_valley()
+	_spawn_cast_and_helicopters()
+	_build_audio_players()
+
+	_cam = Camera3D.new()
+	_cam.name = "OpeningCamera"
+	_cam.fov = 38.0
+	_cam.current = true
+	add_child(_cam)
+
+	_title_ui = CanvasLayer.new()
+	_title_ui.name = "OpeningTitleOverlay"
+	_title_ui.set_script(TitleOverlayScript)
+	add_child(_title_ui)
+	_title_ui.start_requested.connect(_on_title_start_pressed)
+	_title_ui.skip_requested.connect(skip_to_title_or_exit)
+
+	_quality_mgr.call("apply_profile", _quality_mgr.call("detect_default_quality"), self)
+	start_opening()
+
+
+func start_opening() -> void:
+	elapsed = 0.0
+	is_running = true
+	current_sequence = 1
+	_seq_entered.clear()
+	for ev in _mortar_events:
+		ev["triggered"] = false
+	_set_lowpass_cutoff(320.0)
+	if _cam:
+		_cam.current = true
+	if _ground_rifle:
+		_ground_rifle.visible = true
+	if _dropped_trap_rifle:
+		_dropped_trap_rifle.visible = false
+	if _wilhelm_rifle:
+		_wilhelm_rifle.visible = false
+	if _title_ui:
+		_title_ui.set("is_title_active", false)
+		_title_ui.call("set_eyelid_state", 0.0, 0.65, 0.0)
+	_play_stream(_sfx_ambience, "res://cinematics/opening/audio/battlefield_ambience.wav", -5.5)
+	_play_stream(_sfx_heartbeat, "res://cinematics/opening/audio/heartbeat_tinnitus.wav", -4.0)
+
+
+func skip_to_title_or_exit() -> void:
+	if elapsed < 52.0:
+		elapsed = 52.0
+		_enter_sequence_6()
+	else:
+		_finish(true)
+
+
+func _on_title_start_pressed() -> void:
+	_finish(false)
+
+
+func _finish(skipped: bool) -> void:
+	is_running = false
+	_set_lowpass_cutoff(18000.0)
+	for p in [_sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax, _music_cello]:
+		if p and is_instance_valid(p):
+			p.stop()
+	opening_finished.emit(skipped)
+
+
+func get_squad_soldier_count() -> int:
+	return _squad_soldiers.size()
+
+
+func has_wilhelm_rifle() -> bool:
+	return _wilhelm_rifle != null and is_instance_valid(_wilhelm_rifle)
+
+
+func _set_lowpass_cutoff(hz: float) -> void:
+	var bus_idx := AudioServer.get_bus_index("BattlefieldAmbience")
+	if bus_idx == -1 or AudioServer.get_bus_effect_count(bus_idx) == 0:
+		return
+	var eff := AudioServer.get_bus_effect(bus_idx, 0)
+	if eff is AudioEffectLowPassFilter:
+		eff.cutoff_hz = clampf(hz, 240.0, 18000.0)
+
+
+func _play_stream(player: AudioStreamPlayer, path: String, vol_db: float) -> void:
+	if not player or not ResourceLoader.exists(path):
+		return
+	player.stream = load(path)
+	player.volume_db = vol_db
+	player.play()
+
+
+func _build_environment_and_lighting() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var smat := ProceduralSkyMaterial.new()
+	smat.sky_top_color = Color(0.17, 0.20, 0.21)     # Smoke Charcoal overcast (#1E2022)
+	smat.sky_horizon_color = Color(0.56, 0.43, 0.28) # Filtered Amber haze (#C68B46)
+	smat.ground_bottom_color = Color(0.15, 0.13, 0.10)
+	sky.sky_material = smat
+	env.sky = sky
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 0.94
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.32, 0.34, 0.28)
+	env.ambient_light_energy = 0.56
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.46, 0.39, 0.30)
+	env.fog_density = 0.011
+	env.volumetric_fog_enabled = not OS.has_feature("web")
+	env.volumetric_fog_density = 0.016
+	env.volumetric_fog_albedo = Color(0.42, 0.37, 0.30)
+
+	var we := WorldEnvironment.new()
+	we.name = "OpeningWorldEnv"
+	we.environment = env
+	add_child(we)
+
+	var sun := DirectionalLight3D.new()
+	sun.name = "ValleySun"
+	sun.light_color = Color(0.95, 0.71, 0.43) # Filtered Amber sunlight
+	sun.light_energy = 1.28
+	sun.rotation_degrees = Vector3(-25.0, 38.0, 0.0)
+	sun.shadow_enabled = true
+	add_child(sun)
+
+
+func _build_vietnam_valley() -> void:
+	# Continuous 140m muddy jungle valley floor (Wet Earth Mud #4A3B2C — matte earth so OmniLights never cast harsh specular ovals, while craters hold glossy water puddles!)
+	var mud_mat := StandardMaterial3D.new()
+	mud_mat.albedo_color = Color(0.23, 0.18, 0.13)
+	mud_mat.roughness = 0.78
+	mud_mat.metallic_specular = 0.22
+
+	var floor_mi := MeshInstance3D.new()
+	var plane := BoxMesh.new()
+	plane.size = Vector3(130.0, 0.4, 170.0)
+	floor_mi.mesh = plane
+	floor_mi.material_override = mud_mat
+	floor_mi.position = Vector3(0.0, -0.2, -58.0)
+	add_child(floor_mi)
+
+	# 3 Stacked Sandbag Defensive Bunkers with ammo crates right along the battle corridor
+	for b_cfg in [
+		[Vector3(-4.2, 0.0, -14.2), 18.0],
+		[Vector3(4.6, 0.0, -32.0), -22.0],
+		[Vector3(-4.8, 0.0, -56.0), 15.0],
+	]:
+		_spawn_glb("res://cinematics/opening/environment/sandbag_bunker_1968.glb", b_cfg[0], float(b_cfg[1]))
+
+	# 5 Sculpted Blast Craters with muddy rainwater puddles & splintered charred tree stumps
+	for c_pos in [
+		Vector3(3.6, 0.0, -9.5),
+		Vector3(-4.0, 0.0, -23.5),
+		Vector3(4.4, 0.0, -41.5),
+		Vector3(-3.9, 0.0, -63.0),
+		Vector3(4.1, 0.0, -71.5),
+	]:
+		_spawn_glb("res://cinematics/opening/environment/crater_mud_berm.glb", c_pos, c_pos.z * 7.0)
+
+	# 3 Charred Burning Hut Ruins w/ glowing ember rafters, flickering firelight & ember plumes
+	for r_pos in [Vector3(-8.8, 0.0, -19.5), Vector3(9.2, 0.0, -38.5), Vector3(-8.6, 0.0, -61.5)]:
+		_spawn_glb("res://cinematics/opening/environment/burning_hut_ruin.glb", r_pos, r_pos.x * 6.0)
+		_add_smoke_plume(r_pos + Vector3(0.0, 1.8, 0.0), 22, Color(0.11, 0.11, 0.12, 0.55))
+		_add_ember_sparks(r_pos + Vector3(0.0, 0.9, 0.0), 16)
+		var fl := OmniLight3D.new()
+		fl.position = r_pos + Vector3(0.0, 2.4, 0.0)
+		fl.light_color = Color(1.0, 0.48, 0.16)
+		fl.light_energy = 1.8
+		fl.omni_range = 16.0
+		fl.omni_attenuation = 1.35
+		add_child(fl)
+		_fire_lights.append(fl)
+
+	# 2 Weathered Stilt Jungle Huts + smoke
+	for hpos in [Vector3(10.8, 0.0, -26.5), Vector3(-10.6, 0.0, -48.5)]:
+		_spawn_glb("res://cinematics/opening/environment/vietnam_jungle_hut.glb", hpos, hpos.x * 4.0)
+		_add_smoke_plume(hpos + Vector3(0.0, 3.2, 0.0), 14, Color(0.15, 0.15, 0.16, 0.45))
+
+	# Downed Battle-Damaged UH-1 Huey Wreckage burning in the midfield
+	var wreck := _spawn_glb("res://cinematics/opening/environment/uh1_huey_wreckage.glb", Vector3(7.4, 0.0, -51.0), -34.0)
+	if wreck:
+		_add_smoke_plume(Vector3(7.4, 2.0, -51.0), 26, Color(0.09, 0.09, 0.10, 0.65))
+		_add_ember_sparks(Vector3(7.4, 1.4, -51.0), 20)
+		var wl := OmniLight3D.new()
+		wl.position = Vector3(7.2, 2.2, -50.8)
+		wl.light_color = Color(1.0, 0.42, 0.12)
+		wl.light_energy = 3.4
+		wl.omni_range = 16.0
+		add_child(wl)
+		_fire_lights.append(wl)
+
+	# Timed Distant Mortar Blast Events (amber flash + mud-debris fountain)
+	for m_cfg in [
+		[8.5, Vector3(5.8, 0.2, -16.0)],
+		[16.8, Vector3(-6.2, 0.2, -25.0)],
+		[22.4, Vector3(6.5, 0.2, -36.5)],
+		[30.5, Vector3(-5.8, 0.2, -49.0)],
+		[38.2, Vector3(5.9, 0.2, -66.5)],
+	]:
+		_create_mortar_event(float(m_cfg[0]), m_cfg[1])
+
+	# Sequence 5 Obstacle: Fallen Mossy Log at Z = -76.0, Concealed Pit Trap at Z = -82.5
+	_spawn_glb("res://cinematics/opening/environment/fallen_mossy_log.glb", Vector3(0.0, 0.0, -76.0), 6.0)
+	_trap_node = _spawn_glb("res://cinematics/opening/environment/concealed_pit_trap.glb", Vector3(0.0, 0.0, -82.5), 0.0)
+
+	# Ground M16A1 lying in the mud beside Wilhelm at t=0..11.2s before he grabs it, plus pit-rim dropped rifle
+	_ground_rifle = _spawn_glb("res://assets/weapons/m16a1_service_rifle_1968.glb", Vector3(0.36, 0.05, -0.32), -24.0)
+	if _ground_rifle:
+		_ground_rifle.rotation_degrees.z = 78.0
+	_dropped_trap_rifle = _spawn_glb("res://assets/weapons/m16a1_service_rifle_1968.glb", Vector3(0.42, 0.06, -81.7), 32.0)
+	if _dropped_trap_rifle:
+		_dropped_trap_rifle.rotation_degrees.z = 82.0
+		_dropped_trap_rifle.visible = false
+
+	# 48 Sculpted Volumetric Jungle Canopy Trees framing the valley walls
+	for i in range(48):
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var tx := side * (8.2 + fmod(float(i) * 5.3, 22.0))
+		var tz := 6.0 - float(i) * 2.35
+		var t_inst := _spawn_glb("res://cinematics/opening/environment/tropical_canopy_tree.glb", Vector3(tx, 0.0, tz), tx * 13.0)
+		if t_inst:
+			var sc := 0.88 + fmod(absf(tz) * 0.07, 0.44)
+			t_inst.scale = Vector3.ONE * sc
+
+	# Foreground lush jungle ferns & scattered M1 helmets along trail shoulders
+	for tz in [-6.0, -16.0, -26.0, -36.0, -46.0, -56.0, -66.0, -76.0, -86.0]:
+		_spawn_glb("res://cinematics/opening/environment/jungle_fern_clump.glb", Vector3(-4.4, 0.0, tz + 1.5), tz * 11.0)
+		_spawn_glb("res://cinematics/opening/environment/jungle_fern_clump.glb", Vector3(4.5, 0.0, tz - 1.5), tz * 9.0)
+	_spawn_glb("res://cinematics/opening/environment/m1_helmet_1968.glb", Vector3(-0.62, 0.04, -0.55), 40.0)
+	_spawn_glb("res://cinematics/opening/environment/m1_helmet_1968.glb", Vector3(2.85, 0.04, -10.2), -65.0)
+
+
+func _spawn_cast_and_helicopters() -> void:
+	# Authoritative Wilhelm (28-bone 16-FACS + 60-FPS 2-Bone IK + M1956 webbing & M16A1 service rifle)
+	_wilhelm = Node3D.new()
+	_wilhelm.name = "OpeningWilhelm"
+	_wilhelm.set_script(CharacterRigScript)
+	_wilhelm.set("character_id", "opening_wilhelm")
+	_wilhelm.set("model_path", "res://assets/characters/char_wilhelm_memory.glb")
+	_wilhelm.position = Vector3(0.0, 0.0, 0.0)
+	add_child(_wilhelm)
+
+	var w_attach := _attach_rifle_to_actor(_wilhelm, "WilhelmM16A1")
+	_wilhelm_rifle = w_attach.get("rifle")
+	_wilhelm_hand_attach = w_attach.get("bone_attach")
+	if _wilhelm_rifle:
+		_wilhelm_rifle.visible = false
+
+	# 7 Animated 3D US Infantry Squad Soldiers filling the flanks (kept outside |X| >= 4.0m camera track corridor so they never occlude the lens!)
+	var squad_specs := [
+		{"pos": Vector3(-4.1, 0.0, -13.4), "rot": 8.0, "role": "cover_fire", "speed": 0.0, "phase": 0.2},
+		{"pos": Vector3(-2.6, 0.0, -11.5), "rot": -12.0, "role": "rally_advance", "speed": 1.85, "phase": 0.0},
+		{"pos": Vector3(4.5, 0.0, -31.2), "rot": -10.0, "role": "cover_fire", "speed": 0.0, "phase": 1.4},
+		{"pos": Vector3(4.4, 0.0, -8.5), "rot": 0.0, "role": "flank_sprint", "speed": 3.35, "phase": 0.5},
+		{"pos": Vector3(-4.3, 0.0, -18.5), "rot": 0.0, "role": "squad_advance", "speed": 2.35, "phase": 1.1},
+		{"pos": Vector3(-4.7, 0.0, -55.2), "rot": 12.0, "role": "cover_fire", "speed": 0.0, "phase": 2.3},
+		{"pos": Vector3(4.9, 0.0, -34.0), "rot": 0.0, "role": "flank_sprint", "speed": 3.15, "phase": 1.8},
+	]
+	for i in range(squad_specs.size()):
+		var sp: Dictionary = squad_specs[i]
+		var sol := Node3D.new()
+		sol.name = "SquadSoldier_%d" % i
+		sol.set_script(CharacterRigScript)
+		sol.set("character_id", "squad_soldier_%d" % i)
+		sol.set("model_path", "res://assets/characters/char_soldier_vietnam.glb")
+		sol.position = sp["pos"]
+		sol.rotation_degrees.y = float(sp["rot"])
+		add_child(sol)
+
+		var r_info := _attach_rifle_to_actor(sol, "SoldierM16_%d" % i)
+		var muzzle: OmniLight3D = null
+		if sp["role"] in ["cover_fire", "squad_advance"]:
+			muzzle = OmniLight3D.new()
+			muzzle.light_color = Color(1.0, 0.72, 0.28)
+			muzzle.light_energy = 0.0
+			muzzle.omni_range = 6.5
+			sol.add_child(muzzle)
+			muzzle.position = Vector3(0.0, 1.15, -0.95)
+
+		_squad_soldiers.append({
+			"node": sol,
+			"rifle": r_info.get("rifle"),
+			"skel": r_info.get("skel"),
+			"muzzle": muzzle,
+			"base_pos": sp["pos"],
+			"role": sp["role"],
+			"speed": float(sp["speed"]),
+			"phase": float(sp["phase"]),
+		})
+
+	# Soft mud-spray mist trailing Wilhelm's boots during Sequence 4 sprint (no opaque dark balls!)
+	_mud_splash = _add_smoke_plume(Vector3.ZERO, 18, Color(0.28, 0.22, 0.16, 0.22))
+	var spray_qm := QuadMesh.new()
+	spray_qm.size = Vector2(0.28, 0.28)
+	var spray_mat := StandardMaterial3D.new()
+	spray_mat.albedo_color = Color(0.28, 0.22, 0.16, 0.22)
+	spray_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	spray_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	spray_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spray_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	spray_qm.material = spray_mat
+	_mud_splash.mesh = spray_qm
+	_mud_splash.lifetime = 0.42
+	_mud_splash.gravity = Vector3(0.0, -4.5, 0.0)
+	_mud_splash.initial_velocity_min = 0.9
+	_mud_splash.initial_velocity_max = 1.9
+	_mud_splash.emitting = false
+
+	# 3 Sculpted UH-1 Huey Helicopters (2 overhead flyby down valley, 1 banking crash trailing dark smoke)
+	_huey_a = _spawn_glb("res://cinematics/opening/environment/uh1_huey_1970s.glb", Vector3(-28.0, 13.5, -18.0), -35.0)
+	_huey_b = _spawn_glb("res://cinematics/opening/environment/uh1_huey_1970s.glb", Vector3(-38.0, 17.5, -34.0), -30.0)
+	_huey_crash = _spawn_glb("res://cinematics/opening/environment/uh1_huey_1970s.glb", Vector3(24.0, 17.0, -48.0), 42.0)
+	if _huey_crash:
+		_crash_smoke = _add_smoke_plume(Vector3(0.0, 1.5, -2.0), 28, Color(0.10, 0.10, 0.11, 0.78))
+		_crash_smoke.reparent(_huey_crash, false)
+
+
+func _attach_rifle_to_actor(actor: Node3D, rifle_name: String) -> Dictionary:
+	var skel: Skeleton3D = _find_skeleton(actor)
+	var ba: BoneAttachment3D = null
+	if skel:
+		ba = BoneAttachment3D.new()
+		ba.name = rifle_name + "_HandAttach"
+		ba.bone_name = "Hand_R"
+		skel.add_child(ba)
+	var rifle: Node3D = null
+	if ResourceLoader.exists("res://assets/weapons/m16a1_service_rifle_1968.glb"):
+		var packed: PackedScene = load("res://assets/weapons/m16a1_service_rifle_1968.glb")
+		if packed:
+			rifle = packed.instantiate()
+			rifle.name = rifle_name
+			actor.add_child(rifle)
+	return {"rifle": rifle, "skel": skel, "bone_attach": ba}
+
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node
+	for ch in node.get_children():
+		var found := _find_skeleton(ch)
+		if found:
+			return found
+	return null
+
+
+func _sync_two_hand_rifle(rifle: Node3D, skel: Skeleton3D) -> void:
+	if not rifle or not rifle.visible or not skel:
+		return
+	var idx_r := skel.find_bone("Hand_R")
+	var idx_l := skel.find_bone("Hand_L")
+	if idx_r == -1 or idx_l == -1:
+		return
+	var pos_r := skel.global_transform * skel.get_bone_global_pose(idx_r).origin
+	var pos_l := skel.global_transform * skel.get_bone_global_pose(idx_l).origin
+	rifle.global_position = pos_r
+	if pos_r.distance_to(pos_l) > 0.05:
+		var up_v := Vector3.UP
+		var idx_c := skel.find_bone("Chest")
+		if idx_c != -1:
+			var chest_up := (skel.global_transform.basis * skel.get_bone_global_pose(idx_c).basis.y).normalized()
+			if chest_up.length_squared() > 0.5 and absf(chest_up.dot((pos_l - pos_r).normalized())) < 0.94:
+				up_v = chest_up
+		rifle.look_at(pos_l, up_v)
+
+
+func _sync_all_rifles() -> void:
+	if _wilhelm and _wilhelm_rifle:
+		_sync_two_hand_rifle(_wilhelm_rifle, _find_skeleton(_wilhelm))
+	for s in _squad_soldiers:
+		_sync_two_hand_rifle(s.get("rifle"), s.get("skel"))
+
+
+func _create_mortar_event(trigger_t: float, pos: Vector3) -> void:
+	var light := OmniLight3D.new()
+	light.position = pos + Vector3(0.0, 1.5, 0.0)
+	light.light_color = Color(1.0, 0.56, 0.18)
+	light.light_energy = 0.0
+	light.omni_range = 20.0
+	add_child(light)
+
+	var burst := CPUParticles3D.new()
+	burst.position = pos
+	burst.emitting = false
+	burst.one_shot = true
+	burst.explosiveness = 0.92
+	burst.amount = 34
+	burst.lifetime = 1.4
+	burst.direction = Vector3(0.0, 1.0, 0.0)
+	burst.spread = 38.0
+	burst.gravity = Vector3(0.0, -9.81, 0.0)
+	burst.initial_velocity_min = 5.5
+	burst.initial_velocity_max = 11.5
+	var dm := SphereMesh.new()
+	dm.radius = 0.11
+	dm.height = 0.22
+	var dmat := StandardMaterial3D.new()
+	dmat.albedo_color = Color(0.18, 0.14, 0.10)
+	dmat.roughness = 0.85
+	dm.material = dmat
+	burst.mesh = dm
+	add_child(burst)
+
+	_mortar_events.append({
+		"time": trigger_t,
+		"pos": pos,
+		"light": light,
+		"burst": burst,
+		"triggered": false,
+	})
+
+
+func _add_ember_sparks(pos: Vector3, amt: int) -> CPUParticles3D:
+	var cp := CPUParticles3D.new()
+	cp.position = pos
+	cp.amount = amt
+	cp.set_meta("base_amount", amt)
+	cp.lifetime = 2.0
+	cp.direction = Vector3(0.1, 1.0, 0.05)
+	cp.spread = 32.0
+	cp.gravity = Vector3(0.3, 1.2, 0.0)
+	cp.initial_velocity_min = 0.8
+	cp.initial_velocity_max = 2.2
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.07, 0.07)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.52, 0.14, 0.90)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	qm.material = mat
+	cp.mesh = qm
+	add_child(cp)
+	return cp
+
+
+func _build_audio_players() -> void:
+	_sfx_ambience = _mk_audio("BattlefieldAmbience")
+	_sfx_heartbeat = _mk_audio("VocalPerformance")
+	_sfx_huey = _mk_audio("Vehicles")
+	_sfx_steps = _mk_audio("CharacterFoley")
+	_sfx_climax = _mk_audio("VocalPerformance")
+	_music_cello = _mk_audio("CinematicMusic")
+
+
+func _mk_audio(bus_name: String) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.bus = bus_name
+	add_child(p)
+	return p
+
+
+func _spawn_glb(path: String, pos: Vector3, rot_y_deg: float) -> Node3D:
+	if not ResourceLoader.exists(path):
+		return null
+	var packed: PackedScene = load(path)
+	if not packed:
+		return null
+	var inst: Node3D = packed.instantiate()
+	inst.position = pos
+	inst.rotation_degrees.y = rot_y_deg
+	add_child(inst)
+	return inst
+
+
+func _add_smoke_plume(pos: Vector3, amt: int, col: Color) -> CPUParticles3D:
+	var cp := CPUParticles3D.new()
+	cp.position = pos
+	cp.amount = amt
+	cp.set_meta("base_amount", amt)
+	cp.lifetime = 3.2
+	cp.direction = Vector3(0.15, 1.0, 0.05)
+	cp.spread = 28.0
+	cp.gravity = Vector3(0.2, 0.4, 0.0)
+	cp.initial_velocity_min = 1.2
+	cp.initial_velocity_max = 2.6
+	var qm := QuadMesh.new()
+	qm.size = Vector2(2.2, 2.2)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(col.r, col.g, col.b, minf(col.a, 0.16))
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	qm.material = mat
+	cp.mesh = qm
+	add_child(cp)
+	return cp
+
+
+func _spin_huey_rotors(huey: Node3D, delta: float) -> void:
+	if not huey:
+		return
+	var mr := huey.find_child("MainRotor", true, false)
+	if mr:
+		mr.rotate_y(delta * 26.0)
+	var tr := huey.find_child("TailRotor", true, false)
+	if tr:
+		tr.rotate_x(delta * 42.0)
+
+
+func _update_battlefield_actors_and_fx(t: float) -> void:
+	# 1. Flickering firelights on burning huts & downed Huey wreckage
+	for i in range(_fire_lights.size()):
+		var fl := _fire_lights[i]
+		if is_instance_valid(fl):
+			fl.light_energy = 1.75 + 0.55 * sin(t * 9.5 + float(i) * 2.1) + 0.22 * cos(t * 17.0 + float(i))
+
+	# 2. Timed mortar explosions & amber blast flash decay
+	for ev in _mortar_events:
+		var trig_t: float = float(ev["time"])
+		var light: OmniLight3D = ev["light"]
+		var burst: CPUParticles3D = ev["burst"]
+		if t >= trig_t and t < trig_t + 1.2:
+			if not bool(ev["triggered"]):
+				ev["triggered"] = true
+				burst.restart()
+				burst.emitting = true
+			var dt := t - trig_t
+			light.light_energy = 9.5 * exp(-dt * 4.8)
+		else:
+			light.light_energy = 0.0
+
+	# 3. Continuous airborne UH-1 Huey gunships sweeping down the valley across Sequences 2-5
+	if t >= 7.0 and t < 52.0:
+		var hp := (t - 7.0) / 38.0
+		if _huey_a:
+			_huey_a.position = Vector3(-24.0 + hp * 52.0, 12.5 + sin(t * 0.7) * 1.1, -12.0 - hp * 78.0)
+		if _huey_b:
+			_huey_b.position = Vector3(-34.0 + hp * 48.0, 16.5 + cos(t * 0.6) * 1.0, -24.0 - hp * 82.0)
+	if _huey_crash and t >= 13.0 and t < 52.0:
+		var cp := clampf((t - 13.0) / 14.0, 0.0, 1.0)
+		_huey_crash.position = Vector3(24.0 - cp * 15.5, maxf(1.1, 17.5 - cp * cp * 16.8), -44.0 - cp * 14.0)
+		_huey_crash.rotation_degrees.z = 10.0 + cp * 46.0
+		_huey_crash.rotation_degrees.x = -8.0 - cp * 22.0
+
+	# 4. 7 US Infantry Squad Soldiers advancing, sprinting, rallying, and firing behind sandbag cover
+	for i in range(_squad_soldiers.size()):
+		var s: Dictionary = _squad_soldiers[i]
+		var sol: Node3D = s["node"]
+		var role: String = s["role"]
+		var base_p: Vector3 = s["base_pos"]
+		var spd: float = float(s["speed"])
+		var ph: float = float(s["phase"])
+		var muzzle: OmniLight3D = s["muzzle"]
+
+		if role == "cover_fire":
+			sol.position = base_p
+			sol.call("play_animation", "CrouchFireCover", 0.2, 1.0)
+			if muzzle:
+				var pulse := sin(t * 18.0 + ph * 5.0)
+				var burst_gate := sin(t * 2.4 + ph * 3.0)
+				muzzle.light_energy = 4.2 if (burst_gate > 0.25 and pulse > 0.45 and t < 52.0) else 0.0
+		elif role == "rally_advance":
+			if t < 18.5:
+				sol.position = base_p
+				sol.rotation_degrees.y = 165.0 # Turned back waving/shouting for Wilhelm to get up & move!
+				sol.call("play_animation", "Wave", 0.25, 1.05)
+			else:
+				var adv_t := t - 18.5
+				sol.rotation_degrees.y = 0.0
+				sol.position = base_p + Vector3(sin(adv_t * 0.6) * 0.3, 0.0, -minf(68.0, adv_t * spd))
+				sol.call("play_animation", "SquadAdvanceRifle", 0.25, 1.0)
+		elif role == "flank_sprint":
+			var run_t := maxf(0.0, t - 5.0 - ph * 2.0)
+			var dz := fmod(run_t * spd, 76.0)
+			sol.position = Vector3(base_p.x + sin(run_t * 0.8 + ph) * 0.35, 0.0, base_p.z - dz)
+			sol.call("play_animation", "TacticalSprintRifle", 0.2, 0.94)
+		elif role == "squad_advance":
+			var adv_t2 := maxf(0.0, t - 2.0)
+			var dz2 := fmod(adv_t2 * spd, 66.0)
+			sol.position = Vector3(base_p.x + cos(adv_t2 * 0.5 + ph) * 0.25, 0.0, base_p.z - dz2)
+			sol.call("play_animation", "SquadAdvanceRifle", 0.2, 0.98)
+			if muzzle:
+				muzzle.light_energy = 3.5 if (sin(t * 3.1 + ph) > 0.55 and sin(t * 21.0) > 0.5 and t < 52.0) else 0.0
+
+
+func _process(delta: float) -> void:
+	if not is_running:
+		return
+	elapsed += delta
+	_spin_huey_rotors(_huey_a, delta)
+	_spin_huey_rotors(_huey_b, delta)
+	_spin_huey_rotors(_huey_crash, delta)
+	advance_to_time(elapsed)
+
+
+func advance_to_time(t: float) -> void:
+	elapsed = t
+	_update_battlefield_actors_and_fx(t)
+	if t < 7.0:
+		_update_sequence_1(t)
+	elif t < 15.0:
+		_update_sequence_2(t)
+	elif t < 25.0:
+		_update_sequence_3(t)
+	elif t < 43.0:
+		_update_sequence_4(t)
+	elif t < 52.0:
+		_update_sequence_5(t)
+	else:
+		_enter_sequence_6()
+	_sync_all_rifles()
+
+
+func _update_sequence_1(t: float) -> void:
+	current_sequence = 1
+	# 0-7s: Blackout -> Eyelids flutter open -> LowPass filter restores audio spectrum amidst crossfire
+	var open_p := clampf((t - 1.2) / 5.4, 0.0, 1.0)
+	var blink_dip := 0.18 * sin(t * 2.4) if (t > 2.2 and t < 4.5) else 0.0
+	_title_ui.call("set_eyelid_state", maxf(0.0, open_p - maxf(0.0, blink_dip)), 0.65 - open_p * 0.25, 0.0)
+	_set_lowpass_cutoff(lerpf(320.0, 4200.0, open_p))
+
+	if _wilhelm_rifle:
+		_wilhelm_rifle.visible = false
+	if _ground_rifle:
+		_ground_rifle.visible = true
+
+	_wilhelm.position = Vector3(0.0, 0.0, 0.0)
+	_wilhelm.call("play_animation", "PushUpFromMud", 0.1, 0.04)
+	_wilhelm.call("set_expression", "fatigue")
+	# First-person mud-level POV looking past his M16A1 in the mud toward squadmates firing behind sandbags
+	_cam.fov = 40.0
+	_cam.global_position = Vector3(0.05, 0.32 + open_p * 0.12, -0.32)
+	_cam.look_at(Vector3(-1.4, 0.95, -14.5), Vector3.UP)
+
+
+func _update_sequence_2(t: float) -> void:
+	current_sequence = 2
+	var p := clampf((t - 7.0) / 8.0, 0.0, 1.0)
+	var sp := p * p * (3.0 - 2.0 * p)
+	_title_ui.call("set_eyelid_state", 1.0, 0.30, 0.0)
+	_set_lowpass_cutoff(lerpf(4200.0, 18000.0, p))
+	if not _seq_entered.has(2):
+		_seq_entered[2] = true
+		# PushUpFromMud is 144 frames @ 60 FPS (2.4s); play at 0.35x so it unfolds smoothly across 7..14s!
+		_wilhelm.call("play_animation", "PushUpFromMud", 0.2, 0.34)
+		_wilhelm.call("set_expression", "concern")
+
+	# At t >= 11.2s, Wilhelm lifts his M16A1 service rifle out of the mud into two-handed tactical carry!
+	var armed_now := t >= 11.2
+	if _wilhelm_rifle:
+		_wilhelm_rifle.visible = armed_now
+	if _ground_rifle:
+		_ground_rifle.visible = not armed_now
+
+	# Smooth FP -> Over-the-Shoulder Third-Person camera transition
+	var cam_fp := Vector3(0.05, 0.48, -0.28)
+	var cam_ots := Vector3(1.05, 1.65, 2.75)
+	_cam.fov = lerpf(40.0, 46.0, sp)
+	_cam.global_position = cam_fp.lerp(cam_ots, sp)
+	_cam.look_at(Vector3(-0.4, 1.25, -14.0), Vector3.UP)
+
+
+func _update_sequence_3(t: float) -> void:
+	current_sequence = 3
+	var p := clampf((t - 15.0) / 10.0, 0.0, 1.0)
+	var sp := p * p * (3.0 - 2.0 * p)
+	if _wilhelm_rifle:
+		_wilhelm_rifle.visible = true
+	if _ground_rifle:
+		_ground_rifle.visible = false
+	if not _seq_entered.has(3):
+		_seq_entered[3] = true
+		_play_stream(_sfx_huey, "res://cinematics/opening/audio/huey_rotor_loop.wav", -4.5)
+		_wilhelm.call("set_expression", "distressed")
+
+	# Wilhelm takes cautious armed tactical steps forward (-Z: 0 -> -4.5m) surveying the burning valley
+	var wz := -sp * 4.5
+	_wilhelm.position = Vector3(0.0, 0.0, wz)
+	_wilhelm.call("play_animation", "SquadAdvanceRifle", 0.30, 0.55)
+
+	# Sweeping establishing battlefield crane shot behind armed Wilhelm revealing Hueys, bunkers, soldiers & fire
+	_cam.fov = lerpf(46.0, 54.0, sp)
+	_cam.global_position = Vector3(1.1 + sp * 2.4, 1.65 + sp * 2.1, wz + 2.8 + sp * 1.8)
+	_cam.look_at(Vector3(0.8, 1.8 - sp * 0.3, -36.0), Vector3.UP)
+
+
+func _update_sequence_4(t: float) -> void:
+	current_sequence = 4
+	var local_t := t - 25.0 # 0..18.0s
+	var p := clampf(local_t / 18.0, 0.0, 1.0)
+	if _wilhelm_rifle:
+		_wilhelm_rifle.visible = true
+	if not _seq_entered.has(4):
+		_seq_entered[4] = true
+		_play_stream(_sfx_steps, "res://cinematics/opening/audio/mud_footsteps_flee.wav", -3.0)
+		_mud_splash.emitting = true
+
+	# Physically integrated position & instantaneous ground velocity v(t) from Z = -4.5m to Z = -72.5m (68.0m over 18.0s):
+	# 0..4s: smooth acceleration from 1.6 m/s to 4.15 m/s; 4..18s: steady athletic 4.15 m/s armed sprint!
+	var wz: float = -4.5
+	var inst_speed: float = 1.6
+	if local_t < 4.0:
+		var u := local_t / 4.0
+		inst_speed = lerpf(1.6, 4.15, u)
+		wz = -4.5 - (1.6 * local_t + 0.5 * (4.15 - 1.6) * local_t * u) # reaches -16.0m at local_t = 4.0s
+	else:
+		inst_speed = 4.04
+		wz = -16.0 - (local_t - 4.0) * 4.035 # reaches -72.5m at local_t = 18.0s
+
+	var wx := sin(p * PI * 2.5) * 0.42
+	_wilhelm.position = Vector3(wx, 0.0, wz)
+	_wilhelm.rotation_degrees.y = -cos(p * PI * 2.5) * 4.5
+	_mud_splash.position = Vector3(wx, 0.10, wz + 0.32)
+
+	# Velocity-matched playback speed -> ZERO foot sliding, 100% natural human stride!
+	if local_t < 3.6:
+		_wilhelm.call("play_animation", "TacticalStaggerRifle", 0.25, clampf(inst_speed / 3.1, 0.65, 1.08))
+	else:
+		_wilhelm.call("play_animation", "TacticalSprintRifle", 0.25, clampf(inst_speed / 4.25, 0.85, 1.04))
+	_wilhelm.call("set_expression", "distressed")
+
+	# 3-Shot Cinematic Tracking Coverage:
+	# Shot 4A (25-31s): Tight Over-the-Shoulder combat tracking behind armed Wilhelm
+	# Shot 4B (31-37.5s): Dynamic Front-Quarter Side Tracking showing Wilhelm's face & two-handed M16A1 carry!
+	# Shot 4C (37.5-43s): Wide High Tracking Shot revealing burning Huey wreckage & advancing squad behind him
+	if local_t < 6.0:
+		_cam.fov = 45.0
+		_cam.global_position = Vector3(wx + 1.05, 1.52, wz + 3.1)
+		_cam.look_at(Vector3(wx - 0.15, 1.28, wz - 6.5), Vector3.UP)
+	elif local_t < 12.5:
+		_cam.fov = 40.0
+		_cam.global_position = Vector3(wx + 2.65, 1.38, wz - 2.85)
+		_cam.look_at(Vector3(wx, 1.22, wz - 0.35), Vector3.UP)
+	else:
+		_cam.fov = 50.0
+		_cam.global_position = Vector3(wx - 3.6, 2.85, wz + 4.8)
+		_cam.look_at(Vector3(wx + 0.4, 1.20, wz - 6.0), Vector3.UP)
+
+
+func _update_sequence_5(t: float) -> void:
+	current_sequence = 5
+	var local_t := t - 43.0 # 0..9.0s
+	if local_t < 4.5:
+		# 43-47.5s: Athletic armed hurdle leap over fallen mossy log at Z = -76.0 (JumpOverLogRifle!)
+		if _wilhelm_rifle:
+			_wilhelm_rifle.visible = true
+		if _dropped_trap_rifle:
+			_dropped_trap_rifle.visible = false
+		var jp := local_t / 4.5
+		var wz := lerpf(-72.5, -81.8, jp)
+		var arc_y := sin(clampf((jp - 0.18) / 0.50, 0.0, 1.0) * PI) * 0.92 if (jp > 0.18 and jp < 0.68) else 0.0
+		_wilhelm.position = Vector3(0.0, arc_y, wz)
+		_wilhelm.rotation_degrees.y = 0.0
+		if jp > 0.14 and jp < 0.72:
+			_wilhelm.call("play_animation", "JumpOverLogRifle", 0.14, 0.85)
+		else:
+			_wilhelm.call("play_animation", "TacticalSprintRifle", 0.16, 0.96)
+		_cam.fov = 46.0
+		_cam.global_position = Vector3(3.15, 1.18 + arc_y * 0.35, -75.0)
+		_cam.look_at(Vector3(0.0, 1.12 + arc_y * 0.45, wz), Vector3.UP)
+	else:
+		# 47.5-52.0s: Concealed jungle pit trap collapse! Rifle drops at rim as Wilhelm plummets screaming -> hard cut to black!
+		var fp := clampf((local_t - 4.5) / 4.5, 0.0, 1.0)
+		if _wilhelm_rifle:
+			_wilhelm_rifle.visible = false
+		if _dropped_trap_rifle:
+			_dropped_trap_rifle.visible = true
+		if not _seq_entered.has(55):
+			_seq_entered[55] = true
+			_mud_splash.emitting = false
+			if _sfx_steps:
+				_sfx_steps.stop()
+			_play_stream(_sfx_climax, "res://cinematics/opening/audio/climax_scream_cut.wav", -2.0)
+			_wilhelm.call("play_animation", "FallIntoTrap", 0.10, 0.75)
+			_wilhelm.call("set_expression", "fear")
+			_wilhelm.call("begin_speech", "Aaaahhh!", 2.0)
+		var drop_y := -fp * fp * 2.6
+		_wilhelm.position = Vector3(0.0, drop_y, -82.5)
+		# Front-facing high-angle pit-rim camera looking directly at Wilhelm's face & outstretched hands as he plummets!
+		_cam.fov = 38.0
+		_cam.global_position = Vector3(0.32, 1.48 + drop_y * 0.42, -84.15)
+		_cam.look_at(Vector3(0.0, 1.32 + drop_y, -82.5), Vector3.UP)
+		if fp > 0.86:
+			_title_ui.call("set_eyelid_state", 0.0, 1.0, 1.0)
+
+
+func _enter_sequence_6() -> void:
+	current_sequence = 6
+	if _seq_entered.has(6):
+		return
+	_seq_entered[6] = true
+	for p in [_sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps]:
+		if p:
+			p.stop()
+	_title_ui.call("set_eyelid_state", 0.0, 1.0, 1.0)
+	_title_ui.call("show_title_screen")
+	_play_stream(_music_cello, "res://cinematics/opening/audio/cello_requiem_motif.wav", -3.0)

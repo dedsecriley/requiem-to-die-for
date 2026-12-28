@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "project": "Requiem to Die For",
-  "last_updated": "2026-12-27",
+  "last_updated": "2026-12-28",
   "voice_status": {
     "offline_neural_ogg_count": 44,
     "engine": "Rhasspy Piper Neural TTS (en_US ONNX: ryan, amy, joe)",
@@ -586,7 +586,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 3861512
+      "bytes": 4504288
     },
     {
       "id": "char_elena_char_elena_albedo",
@@ -613,7 +613,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 3392896
+      "bytes": 4041716
     },
     {
       "id": "char_mateo_char_mateo_albedo",
@@ -667,7 +667,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 3366576
+      "bytes": 4006124
     },
     {
       "id": "char_shopkeeper_market_char_shopkeeper_market_albedo",
@@ -679,13 +679,22 @@
       "bytes": 2951990
     },
     {
+      "id": "char_soldier_vietnam",
+      "path": "assets/characters/char_soldier_vietnam.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 4545096
+    },
+    {
       "id": "char_taxi_driver",
       "path": "assets/characters/char_taxi_driver.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 3400664
+      "bytes": 4045452
     },
     {
       "id": "char_taxi_driver_char_taxi_driver_albedo",
@@ -703,7 +712,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 3913668
+      "bytes": 4555640
     },
     {
       "id": "char_wilhelm_char_wilhelm_albedo",
@@ -721,7 +730,7 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 3844116
+      "bytes": 4498796
     },
     {
       "id": "char_elena_albedo",
@@ -1157,6 +1166,15 @@
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
       "bytes": 455980
+    },
+    {
+      "id": "m16a1_service_rifle_1968",
+      "path": "assets/weapons/m16a1_service_rifle_1968.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.2",
+      "bytes": 96080
     }
   ]
 }
