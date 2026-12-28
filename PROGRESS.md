@@ -1,5 +1,11 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Wilhelm clothing and shoulder carry
+
+Matched civilian garment weights to the body and removed covered skin faces. Reduced hair gloss and attached the smaller canvas bag and strap to the chest pose. The studio stores the original model, fitted Blender file, recipe and matched Godot captures in work/wilhelm_fit_v1.
+
+The taxi and walking views showed clear improvement across the chest and back. Cuff edges and glasses alignment need further work. The 235 existing checks and the airport, navigation and resume tests passed. Godot still reports live resources at shutdown. Rebuilt the local pack. Review captures used 1280×720 on RTX 3060 at fixed 60 simulation steps per second. Frame timing was not measured.
+
 ## Poly Haven asset integration
 
 The supplied 4K Blender projects are archived in art/inbox/polyhaven and the external studio's work/polyhaven_4k folder. The airport uses the green suitcase and the market pickup uses the wooden crate. The roads use Aerial Asphalt 01. Concrete Wall 004 covers walls, the guardrail and sidewalks. The game uses 2K color and 1K material maps.

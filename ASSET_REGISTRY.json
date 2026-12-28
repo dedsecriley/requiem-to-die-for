@@ -709,10 +709,11 @@
       "id": "char_wilhelm",
       "path": "assets/characters/char_wilhelm.glb",
       "type": "3d_model_glb",
-      "source": "blender_5.3_procedural_pipeline",
+      "source": "Blender 5.3, game-studio/projects/requiem/work/wilhelm_fit_v1/fit.py",
       "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_v0.2",
-      "bytes": 4555640
+      "status": "preview",
+      "bytes": 4087336,
+      "sha256": "0954f8513c20d22895a2e2ac16e3c11d895c512165c32a9734bf913a0bf7b7ef"
     },
     {
       "id": "char_wilhelm_char_wilhelm_albedo",

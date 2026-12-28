@@ -1,26 +1,51 @@
 extends Node3D
-## Temporary canvas carry prop attached to the same rig during shots and play.
+## Shoulder carry. The strap and bag follow the chest relative to its rest pose.
+
+var _rig: Node3D
+
 
 func _ready() -> void:
 	name = "CanvasDuffel"
-	position = Vector3(-0.26, 0.94, 0.19)
-	rotation_degrees.z = -12
+	_rig = get_parent()
+	var bag := Node3D.new()
+	bag.position = Vector3(-0.27, 0.92, 0.14)
+	bag.rotation_degrees.z = -9
+	add_child(bag)
 	var canvas := CapsuleMesh.new()
-	canvas.radius = 0.19
-	canvas.height = 0.72
-	_piece(canvas, Vector3.ZERO, 90, Color("545539"))
-	for z in [-0.17, 0.17]:
+	canvas.radius = 0.145
+	canvas.height = 0.66
+	_piece(bag, canvas, Vector3.ZERO, 90, Color("67633e"))
+	for z in [-0.18, 0.18]:
 		var band := CylinderMesh.new()
-		band.top_radius = 0.195
-		band.bottom_radius = 0.195
-		band.height = 0.045
-		_piece(band, Vector3(0, 0, z), 90, Color("333726"))
-		var strap := BoxMesh.new()
-		strap.size = Vector3(0.055, 0.47, 0.025)
-		_piece(strap, Vector3(0, 0.35, z * 0.54 - 0.09), -15 - z * 128, Color("46422a"))
+		band.top_radius = 0.149
+		band.bottom_radius = 0.149
+		band.height = 0.037
+		_piece(bag, band, Vector3(0, 0, z), 90, Color("373822"))
+		var loop := BoxMesh.new()
+		loop.size = Vector3(0.058, 0.035, 0.02)
+		_piece(bag, loop, Vector3(0, 0.15, z), 0, Color("a18a52"))
+	var path := PackedVector3Array([
+		Vector3(-0.27, 1.07, -0.04), Vector3(-0.21, 1.32, -0.066),
+		Vector3(-0.16, 1.47, -0.018), Vector3(-0.16, 1.49, 0.064),
+		Vector3(-0.17, 1.44, 0.16), Vector3(-0.21, 1.28, 0.22),
+		Vector3(-0.27, 1.07, 0.32)])
+	for i in range(1, path.size()):
+		var segment := BoxMesh.new()
+		segment.size = Vector3(0.049, path[i].distance_to(path[i - 1]) + 0.01, 0.014)
+		var strap := _piece(self, segment, path[i].lerp(path[i - 1], 0.5), 0, Color("454329"))
+		strap.basis = Basis(Quaternion(Vector3.UP, (path[i] - path[i - 1]).normalized()))
 
 
-func _piece(mesh: Mesh, offset: Vector3, angle: float, tint: Color) -> void:
+func _process(_delta: float) -> void:
+	var skeleton: Skeleton3D = _rig.get("_skeleton")
+	if not skeleton:
+		return
+	var chest := skeleton.find_bone("Chest")
+	if chest >= 0:
+		transform = skeleton.get_bone_global_pose(chest) * skeleton.get_bone_global_rest(chest).affine_inverse()
+
+
+func _piece(parent: Node3D, mesh: Mesh, offset: Vector3, angle: float, tint: Color) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
@@ -29,4 +54,5 @@ func _piece(mesh: Mesh, offset: Vector3, angle: float, tint: Color) -> void:
 	part.material_override = material
 	part.position = offset
 	part.rotation_degrees.x = angle
-	add_child(part)
+	parent.add_child(part)
+	return part
