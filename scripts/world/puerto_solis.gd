@@ -77,10 +77,20 @@ func _build_terrain_and_ocean() -> void:
 	_add_static_box(self, Vector3(22.0, 0.02, 26.0), Vector3(54.0, 0.06, 10.0), mat_asphalt, true, "dry_asphalt")
 
 
+func _plant(parent: Node3D, species: String, pos: Vector3, size_factor: float, yaw: float) -> void:
+	_add_prop(parent, "res://assets/kits/nature/" + species + ".gltf", pos, yaw, size_factor)
+
+
 func _build_coastal_terminal() -> void:
 	var root := Node3D.new()
 	root.name = "CoastalTerminal"
 	add_child(root)
+	for side in [-1, 1]:
+		_plant(root, "CommonTree_1", Vector3(side * 12.0, 0, -5.5), 1.25, side * 64)
+		_plant(root, "Bush_Common", Vector3(side * 8.3, 0, -1.4), 0.95, side * 30)
+		_plant(root, "Fern_1", Vector3(side * 7.6, 0, 1.2), 0.64, side * 76)
+		for i in range(4):
+			_plant(root, "Grass_Common_Short", Vector3(side * (7.6 + i * 0.42), 0, 2.2), 0.28, i * 47)
 	var mat_stucco := _make_mat(Color(0.92, 0.87, 0.76), 0.85)
 	var mat_wood := _make_mat(Color(0.45, 0.29, 0.16), 0.75)
 
@@ -190,6 +200,10 @@ func _build_neighborhood_and_shops() -> void:
 	var root := Node3D.new()
 	root.name = "Neighborhood"
 	add_child(root)
+	for x in [12.0, 24.0, 40.0]:
+		_plant(root, "CommonTree_1", Vector3(x, 0, 41.5), 1.05, x * 5)
+		_plant(root, "Bush_Common", Vector3(x, 0, 34.7), 0.72, x * 3)
+		_plant(root, "Fern_1", Vector3(x + 1.1, 0, 34.4), 0.43, x * 6)
 	var mat_sidewalk := _make_mat(Color(0.76, 0.72, 0.65), 0.90, 0.0, "painted_concrete", 0.28)
 
 	# Raised concrete sidewalks & curbs along Calle de las Palmas (clear pedestrian paths)

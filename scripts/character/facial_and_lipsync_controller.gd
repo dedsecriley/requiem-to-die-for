@@ -48,7 +48,38 @@ var _speech_duration: float = 1.0
 var _viseme_track: Array[Dictionary] = []
 
 
+var _mouth: MeshInstance3D
+
+
+func bind_modular(skel: Skeleton3D, model: String) -> void:
+	_eyes.clear()
+	_mouth = null
+	skeleton = skel
+	head_mesh = null
+	if model not in ["driver", "wilhelm"]:
+		return
+	var anchor := BoneAttachment3D.new()
+	anchor.bone_name = "Head"
+	skeleton.add_child(anchor)
+	var face := skeleton.find_children("*Head*", "MeshInstance3D", true, false).front() as MeshInstance3D
+	var bind_pose := face.skin.get_bind_pose(skeleton.find_bone("Head"))
+	_mouth = MeshInstance3D.new()
+	var lip := SphereMesh.new()
+	lip.radius = 0.022
+	lip.height = 0.044
+	lip.radial_segments = 12
+	lip.rings = 6
+	_mouth.mesh = lip
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("442721")
+	_mouth.material_override = material
+	anchor.add_child(_mouth)
+	_mouth.position = bind_pose * Vector3(0, 1.602, 0.158)
+	_mouth.scale = Vector3(1, 0.10, 0.21)
+
+
 func bind(mesh: MeshInstance3D, skel: Skeleton3D = null) -> void:
+	_mouth = null
 	head_mesh = mesh
 	skeleton = skel
 	_eyes.clear()
@@ -119,7 +150,7 @@ func get_active_viseme_weights() -> Dictionary:
 
 
 func _process(delta: float) -> void:
-	if not head_mesh or not is_instance_valid(head_mesh):
+	if not is_instance_valid(head_mesh) and not is_instance_valid(_mouth):
 		return
 
 	_track_eyes(delta)
@@ -166,6 +197,11 @@ func _process(delta: float) -> void:
 		var cur := float(_current_weights.get(shape_name, 0.0))
 		cur = lerpf(cur, target, clampf(blend_rate * delta, 0.0, 1.0))
 		_current_weights[shape_name] = cur
+		if is_instance_valid(_mouth):
+			if shape_name == "JawOpen":
+				_mouth.scale.y = 0.10 + cur * 0.48
+				_mouth.scale.x = 1.0 - float(_current_weights.get("Viseme_OO", 0.0)) * 0.4
+			continue
 		var bs_idx := head_mesh.find_blend_shape_by_name(shape_name)
 		if bs_idx != -1:
 			head_mesh.set_blend_shape_value(bs_idx, cur)

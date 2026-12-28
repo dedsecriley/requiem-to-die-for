@@ -1430,6 +1430,226 @@
       "status": "integrated",
       "bytes": 11437492,
       "sha256": "2f86d7f5669ed458f277696eed093d5b7807def36db67c8b92dabc66c9dd05fd"
+    },
+    {
+      "id": "kit_wilhelm",
+      "path": "assets/kits/cast/wilhelm.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Modular Men- Feb 2022 / Casual_Hoodie (civilian clips and wardrobe colors)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 1199720,
+      "sha256": "82bb88ce4984b311b3eb01e0153ff9b033daa3f00ec1a61ab48e7fd17efbf76e"
+    },
+    {
+      "id": "kit_driver",
+      "path": "assets/kits/cast/driver.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Modular Men- Feb 2022 / Worker (civilian clips and wardrobe colors)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 1094436,
+      "sha256": "6fa4ab072a8af75bb1842887810563c24863695850bf268d897ce732b3ad0cc2"
+    },
+    {
+      "id": "kit_mateo",
+      "path": "assets/kits/cast/mateo.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Modular Men- Feb 2022 / Casual_2 (civilian clips and wardrobe colors)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 1165132,
+      "sha256": "706ef687b4f0bed97e5992a11439140f6959ad58a4192a01486ba7b955cf5fa4"
+    },
+    {
+      "id": "kit_attendant",
+      "path": "assets/kits/cast/attendant.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Modular Men- Feb 2022 / Suit (civilian clips and wardrobe colors)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 1354904,
+      "sha256": "074765108ea3a5dca219c1fc63b44e603a3f6159cf2f8364644e5599e61a8105"
+    },
+    {
+      "id": "kit_traveler",
+      "path": "assets/kits/cast/traveler.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Modular Women - April 2022 / Casual (civilian clips and wardrobe colors)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 1223652,
+      "sha256": "f5f902784164472600c21999c528035fceb86c2d6f749220ba7ef268f96f0a2b"
+    },
+    {
+      "id": "kit_elena",
+      "path": "assets/kits/cast/elena.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Modular Women - April 2022 / Formal (civilian clips and wardrobe colors)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 1186868,
+      "sha256": "1dd53cb83d6f65a3471db56bcc23bd7b418a83b215a9a9dc8f156a40e8d38b4d"
+    },
+    {
+      "id": "kit_market",
+      "path": "assets/kits/cast/market.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Modular Women - April 2022 / Worker (civilian clips and wardrobe colors)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 1193884,
+      "sha256": "14c2d637a97c1227f0ce70f468e79c57db69f75383763196f6e68c72096e13d0"
+    },
+    {
+      "id": "kit_Fern_1",
+      "path": "assets/kits/nature/Fern_1.gltf",
+      "type": "3d_model_gltf",
+      "source": "Stylized Nature MegaKit[Standard]",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 2058,
+      "sha256": "d41915cffe9dbbde1ae88be381eb9c60f7caa2274511436cc78fe4de627468ab"
+    },
+    {
+      "id": "kit_Fern_1_buffer",
+      "path": "assets/kits/nature/Fern_1.bin",
+      "type": "gltf_buffer",
+      "source": "Stylized Nature MegaKit[Standard]",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 11448,
+      "sha256": "5e92b87a27f81a69fe15347a533df3c77d567b48298dceeef43168ccb7c22853"
+    },
+    {
+      "id": "kit_Leaves",
+      "path": "assets/kits/nature/Leaves.png",
+      "type": "texture_atlas",
+      "source": "Stylized Nature MegaKit[Standard]",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 2586432,
+      "sha256": "23248cebe28a24e78add32db3c2ee2f4d7b9219e9d2467279722f0197a7b6bd5"
+    },
+    {
+      "id": "kit_Bush_Common",
+      "path": "assets/kits/nature/Bush_Common.gltf",
+      "type": "3d_model_gltf",
+      "source": "Stylized Nature MegaKit[Standard] / Bush_Common with Leaves_NormalTree_C",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 2583,
+      "sha256": "b0039b8c4c54e28ccd47bcba5cc5856d03e7af584e46eee5544397a142104554"
+    },
+    {
+      "id": "kit_Bush_Common_buffer",
+      "path": "assets/kits/nature/Bush_Common.bin",
+      "type": "gltf_buffer",
+      "source": "Stylized Nature MegaKit[Standard]",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 91800,
+      "sha256": "a5e1a773c8ba78fd9c05a8b342131eba4879302a8fddd2c5186cab9ee1ef4966"
+    },
+    {
+      "id": "kit_CommonTree_1",
+      "path": "assets/kits/nature/CommonTree_1.gltf",
+      "type": "3d_model_gltf",
+      "source": "Stylized Nature MegaKit[Standard]",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 3869,
+      "sha256": "b51cdea6545edb51d102dd6c27caafe62aa75e3c328ac8f9039f4e7bfd690bfa"
+    },
+    {
+      "id": "kit_CommonTree_1_buffer",
+      "path": "assets/kits/nature/CommonTree_1.bin",
+      "type": "gltf_buffer",
+      "source": "Stylized Nature MegaKit[Standard]",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 491576,
+      "sha256": "9dd689e84e1aa2f5b08db8def591254d582783c73737af54ba0d89b3e549c3ae"
+    },
+    {
+      "id": "kit_Bark_NormalTree_Normal",
+      "path": "assets/kits/nature/Bark_NormalTree_Normal.png",
+      "type": "texture_atlas",
+      "source": "Stylized Nature MegaKit[Standard]",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 4384496,
+      "sha256": "852f6155404b8c39e100e41e26970e02a6a5c81b482d3726618dab28e3ad03a2"
+    },
+    {
+      "id": "kit_Bark_NormalTree",
+      "path": "assets/kits/nature/Bark_NormalTree.png",
+      "type": "texture_atlas",
+      "source": "Stylized Nature MegaKit[Standard]",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 3894788,
+      "sha256": "f36e94fdd73255347325b998e02a0b2575fdf714b0315bfe5e8ff34bc8e13603"
+    },
+    {
+      "id": "kit_Leaves_NormalTree_C",
+      "path": "assets/kits/nature/Leaves_NormalTree_C.png",
+      "type": "texture_atlas",
+      "source": "Stylized Nature MegaKit[Standard]",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 158796,
+      "sha256": "998612bdf0b76a22f5f54d65cd7a457815d2842d89653fa4348a4ebb42933ad3"
+    },
+    {
+      "id": "kit_Grass_Common_Short",
+      "path": "assets/kits/nature/Grass_Common_Short.gltf",
+      "type": "3d_model_gltf",
+      "source": "Stylized Nature MegaKit[Standard]",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 2023,
+      "sha256": "6957b50622c9e26e7296c1b47ea8653bc0d957e0a547de444e2ed96f0075a21a"
+    },
+    {
+      "id": "kit_Grass_Common_Short_buffer",
+      "path": "assets/kits/nature/Grass_Common_Short.bin",
+      "type": "gltf_buffer",
+      "source": "Stylized Nature MegaKit[Standard]",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 7052,
+      "sha256": "7a0f0f7a9ac39cfa4b303bac03a6594f43e48d873b73553fa06a79e4df1271e9"
+    },
+    {
+      "id": "kit_Grass",
+      "path": "assets/kits/nature/Grass.png",
+      "type": "texture_atlas",
+      "source": "Stylized Nature MegaKit[Standard]",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 33605,
+      "sha256": "5d69048193b246a73c996b892607fb36c75d0c60afcb2dab8aa12de3c0b2d9bd"
     }
   ]
 }

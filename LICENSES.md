@@ -44,3 +44,11 @@ Legacy voice audit remains open. The [Ryan medium card](https://huggingface.co/r
 - [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01) by James Ray Cock. CC0 1.0. Used for the market parts pickup.
 
 The studio exported both props from the supplied Blender files with 2K color and 1K material maps.
+
+## Quaternius character and nature kits
+
+The supplied Ultimate Modular Men (February 2022), Ultimate Modular Women (April 2022) and Stylized Nature MegaKit Standard licenses specify [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Both character license files use the title Ultimate Modular Males. The models and textures are by Quaternius.
+
+- The character exports in `assets/kits/cast` retain nine civilian clips per rig. The game adjusts clothing and skin colors, reshapes the driver's cap and adds a simple animated mouth to the two taxi speakers.
+- The nature kit in `assets/kits/nature` includes CommonTree_1, Fern_1, Bush_Common and Grass_Common_Short. The bush uses the kit's green normal-tree foliage texture.
+- The original packs are in `art/inbox`. Individual sources and SHA-256 hashes are recorded in the registry.

@@ -35,19 +35,26 @@ func load_model(path: String) -> void:
 	model_path = path
 	if _model_root and is_instance_valid(_model_root):
 		_model_root.queue_free()
+		_current_anim = ""
 	if not ResourceLoader.exists(path):
 		return
 	var packed: PackedScene = load(path)
 	if not packed:
 		return
 	_model_root = packed.instantiate()
+	if path.begins_with("res://assets/kits/cast/"):
+		_model_root.rotation.y = PI
+		if character_id == "char_wilhelm":
+			_model_root.scale = Vector3.ONE * (1.78 / 1.866)
 	add_child(_model_root)
 	_anim_player = _find_node_of_type(_model_root, AnimationPlayer)
 	_skeleton = _find_node_of_type(_model_root, Skeleton3D)
 	_glasses_nodes.clear()
 	_head_mesh = null
 	_index_meshes(_model_root)
-	if _facial_ctrl and _head_mesh:
+	if model_path.begins_with("res://assets/kits/cast/") and _skeleton:
+		_facial_ctrl.bind_modular(_skeleton, model_path.get_file().get_basename())
+	elif _facial_ctrl and _head_mesh:
 		_facial_ctrl.call("bind", _head_mesh, _skeleton)
 	play_animation("Idle")
 
@@ -78,6 +85,15 @@ func play_animation(anim_name: String, blend_sec: float = 0.18, speed_scale: flo
 	if not _anim_player:
 		return
 	var target := anim_name
+	if model_path.begins_with("res://assets/kits/cast/"):
+		match target:
+			"FastWalk": target = "Walk"
+			"Jog", "Sprint": target = "Run"
+			"WalkBackward": target = "Run_Back"
+			"StrafeLeft": target = "Run_Left"
+			"StrafeRight": target = "Run_Right"
+			"Converse", "NodListen": target = "Idle_Neutral"
+			"OpenPalmExplain", "DoorOpen": target = "Interact"
 	if not _anim_player.has_animation(target):
 		if target in ["FastWalk", "Jog"] and _anim_player.has_animation("Walk"):
 			target = "Walk"

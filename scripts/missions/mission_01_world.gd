@@ -14,6 +14,7 @@ const MovablePropScript := preload("res://scripts/world/movable_prop.gd")
 const RestStationScript := preload("res://scripts/world/rest_station.gd")
 const InteractionAnchorScript := preload("res://scripts/world/interaction_anchor.gd")
 
+var use_modular_cast := false
 var player: CharacterBody3D = null
 var wilhelm_rig: Node3D = null
 var mateo_companion: Node3D = null
@@ -221,7 +222,7 @@ func _spawn_cast_and_vehicles() -> void:
 	wilhelm_rig.name = "WilhelmRig"
 	wilhelm_rig.set_script(CharacterRigScript)
 	wilhelm_rig.set("character_id", "char_wilhelm")
-	wilhelm_rig.set("model_path", "res://assets/characters/char_wilhelm.glb")
+	wilhelm_rig.set("model_path", "res://assets/kits/cast/wilhelm.glb" if use_modular_cast else "res://assets/characters/char_wilhelm.glb")
 	player.call("attach_rig", wilhelm_rig)
 
 	# 2. Mateo Navarro (Companion AI + Rig)
@@ -259,17 +260,17 @@ func _spawn_cast_and_vehicles() -> void:
 	# 4. Story Cast Actors (Dr. Elena Ruiz, Héctor, Carmen, Memory Figure, Wartime Wilhelm)
 	_spawn_story_actor("char_elena", "res://assets/characters/char_elena.glb", Vector3(71.4, 0.0, -0.6), 45.0)
 	_spawn_story_actor("char_taxi_driver", "res://assets/characters/char_taxi_driver.glb", Vector3(1.8, 0.0, 0.2), -45.0)
-	_spawn_story_actor("char_receptionist", "res://assets/characters/char_receptionist.glb", Vector3(67.2, 0.0, 2.2), 0.0)
+	_spawn_story_actor("char_receptionist", "res://assets/kits/cast/elena.glb", Vector3(67.2, 0.0, 2.2), 0.0)
 	_spawn_story_actor("char_memory_01", "res://assets/characters/char_memory_01.glb", Vector3(36.5, 0.0, -47.0), 15.0)
 	_spawn_story_actor("char_wilhelm_memory", "res://assets/characters/char_wilhelm_memory.glb", Vector3(34.2, 0.0, -43.0), 170.0)
 	_spawn_story_actor("char_security_01", "res://assets/characters/char_security_01.glb", Vector3(-4.5, 0.0, -1.5), 20.0)
 
 	# 5. Interactive Ambient NPCs (Doña Rosa, Tomás, Neighbors, Mission 02 Fisherman)
-	_spawn_ambient_npc("npc_dona_rosa", "Doña Rosa", "market_dona_rosa", "Talk to", "res://assets/characters/char_shopkeeper_market.glb", Vector3(18.0, 0.0, 31.0), 180.0)
-	_spawn_ambient_npc("npc_tomas", "Tomás", "cafe_tomas", "Talk to", "res://assets/characters/char_shopkeeper_cafe.glb", Vector3(31.0, 0.0, 31.0), 180.0)
-	_spawn_ambient_npc("npc_neighbor_01", "Neighbor", "civilian_greetings", "Greet", "res://assets/characters/char_civilian_01.glb", Vector3(13.0, 0.0, 20.5), 0.0)
-	_spawn_ambient_npc("npc_neighbor_02", "Puerto Solís Resident", "civilian_greetings", "Greet", "res://assets/characters/char_civilian_02.glb", Vector3(25.5, 0.0, 21.0), 15.0)
-	_spawn_ambient_npc("npc_fisherman", "Harbor Fisherman", "civilian_greetings", "Talk to", "res://assets/characters/char_fisherman.glb", Vector3(11.0, 0.0, 148.5), -65.0)
+	_spawn_ambient_npc("npc_dona_rosa", "Doña Rosa", "market_dona_rosa", "Talk to", "res://assets/kits/cast/market.glb", Vector3(18.0, 0.0, 31.0), 180.0)
+	_spawn_ambient_npc("npc_tomas", "Tomás", "cafe_tomas", "Talk to", "res://assets/kits/cast/attendant.glb", Vector3(31.0, 0.0, 31.0), 180.0)
+	_spawn_ambient_npc("npc_neighbor_01", "Neighbor", "civilian_greetings", "Greet", "res://assets/kits/cast/mateo.glb", Vector3(13.0, 0.0, 20.5), 0.0)
+	_spawn_ambient_npc("npc_neighbor_02", "Puerto Solís Resident", "civilian_greetings", "Greet", "res://assets/kits/cast/traveler.glb", Vector3(25.5, 0.0, 21.0), 15.0)
+	_spawn_ambient_npc("npc_fisherman", "Harbor Fisherman", "civilian_greetings", "Talk to", "res://assets/kits/cast/driver.glb", Vector3(11.0, 0.0, 148.5), -65.0)
 
 	# 6. Mission 02 Interactive Workshop & Parts Stations
 	_truck_station = Node3D.new()
@@ -332,6 +333,11 @@ func _spawn_cast_and_vehicles() -> void:
 
 
 func _spawn_story_actor(actor_id: String, glb: String, pos: Vector3, rot_y: float) -> void:
+	if use_modular_cast:
+		match actor_id:
+			"char_taxi_driver": glb = "res://assets/kits/cast/driver.glb"
+			"char_security_01": glb = "res://assets/kits/cast/attendant.glb"
+			"char_elena": glb = "res://assets/kits/cast/elena.glb"
 	var rig := Node3D.new()
 	rig.name = actor_id
 	rig.set_script(CharacterRigScript)

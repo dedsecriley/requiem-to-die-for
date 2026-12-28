@@ -9,12 +9,14 @@ var finished := false
 
 
 func _ready() -> void:
+	use_modular_cast = true
 	super()
 	save_slot = "chapter_one_preview"
 	hud.dismiss_intro()
 	_mission_scene.dress_airport()
 	_stage_reunion()
-	_mission_scene.get_node("char_security_01").rotation_degrees.y = 25
+	_mission_scene.get_node("char_security_01").position = Vector3(-6.4, 0.05, -2.8)
+	_mission_scene.get_node("char_security_01").rotation_degrees.y = 155
 	_mission_scene.player.global_position = Vector3(-2.6, 0.05, 0.5)
 	_mission_scene.player.visible = true
 	_mission_scene.get_node("char_taxi_driver").rotation_degrees.y = 127
@@ -88,22 +90,22 @@ func _process(delta: float) -> void:
 func _stage_reunion() -> void:
 	var greeter := preload("res://scripts/character/character_rig.gd").new()
 	greeter.character_id = "airport_greeter"
-	greeter.model_path = "res://assets/characters/char_civilian_01.glb"
-	greeter.position = Vector3(-4.3, 0, -0.8)
+	greeter.model_path = "res://assets/kits/cast/mateo.glb"
+	greeter.position = Vector3(-5.0, 0.05, -1.15)
 	greeter.rotation_degrees.y = -90
 	add_child(greeter)
 	greeter.play_animation("Wave")
 	var traveler := preload("res://scripts/character/character_rig.gd").new()
 	traveler.character_id = "airport_traveler"
-	traveler.model_path = "res://assets/characters/char_civilian_02.glb"
-	traveler.position = Vector3(-1.3, 0, -0.8)
+	traveler.model_path = "res://assets/kits/cast/traveler.glb"
+	traveler.position = Vector3(-3.5, 0.05, -1.15)
 	traveler.rotation_degrees.y = 90
 	add_child(traveler)
 	traveler.play_animation("Walk")
 	var approach := create_tween()
-	approach.tween_property(traveler, "position:x", -3.7, 1.8)
+	approach.tween_property(traveler, "position:x", -4.25, 1.8)
 	for person in [greeter, traveler]:
-		approach.tween_callback(person.play_animation.bind("Hug"))
+		approach.tween_callback(person.play_animation.bind("Interact"))
 	approach.tween_interval(2.1)
 	for person in [greeter, traveler]:
 		approach.tween_callback(person.play_animation.bind("Converse"))

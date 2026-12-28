@@ -11,6 +11,7 @@ extends Node3D
 var save_slot := SaveManager.DEFAULT_SLOT
 var _replaying := false
 var _part := ""
+var use_modular_cast := false
 var _mission_scene: Node = null
 var _opening_scene: Node = null
 var _menu_cam_time: float = 0.0
@@ -53,6 +54,7 @@ func _load_world() -> void:
 		var packed: PackedScene = load(scene_path)
 		if packed:
 			_mission_scene = packed.instantiate()
+			_mission_scene.use_modular_cast = use_modular_cast
 			world_root.add_child(_mission_scene)
 			if _mission_scene.has_method("bind_hud"):
 				_mission_scene.call("bind_hud", hud)

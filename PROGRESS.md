@@ -1,5 +1,11 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Quaternius cast and landscape
+
+The Chapter I airport preview uses the supplied modular men and women for Wilhelm, Héctor, the attendant and the arriving family. The neighborhood and market use the new background cast. The airport and market have trees, ferns, shrubs and grass from the nature kit. The military sequence and legacy campaign leads retain their original rigs for the authored animations. The modular models have nine civilian clips and a simple scripted mouth for the taxi speakers. They lack full facial morphs and the original seated and armed animation sets.
+
+Verified the packaged airport launch, all 235 existing checks, navigation, airport and resume tests. Godot still reports resources at shutdown. Reviewed the arrival, walk and dialogue in Godot. The 481-frame recording at 1280×720 and fixed 30 FPS on RTX 3060 averaged 1.26 ms CPU and 4.49 ms GPU render time per frame. The review file is `build/kit-airport.mp4`.
+
 ## Wilhelm clothing and shoulder carry
 
 Matched civilian garment weights to the body and removed covered skin faces. Reduced hair gloss and attached the smaller canvas bag and strap to the chest pose. The studio stores the original model, fitted Blender file, recipe and matched Godot captures in work/wilhelm_fit_v1.

@@ -42,7 +42,9 @@ func _process(_delta: float) -> void:
 		return
 	var chest := skeleton.find_bone("Chest")
 	if chest >= 0:
-		transform = skeleton.get_bone_global_pose(chest) * skeleton.get_bone_global_rest(chest).affine_inverse()
+		var motion := skeleton.get_bone_global_pose(chest) * skeleton.get_bone_global_rest(chest).affine_inverse()
+		var frame := _rig.get("_model_root") as Node3D
+		transform = frame.transform * motion * frame.transform.affine_inverse()
 
 
 func _piece(parent: Node3D, mesh: Mesh, offset: Vector3, angle: float, tint: Color) -> MeshInstance3D:
