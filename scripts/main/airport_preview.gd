@@ -63,12 +63,14 @@ func _begin_walk() -> void:
 	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
 	_mission_scene.wilhelm_rig.position = Vector3.ZERO
 	_mission_scene.player.face_destination(PICKUP)
-	MissionManager.set_objective("Walk to the taxi")
+	_mission_scene.arrival_target = PICKUP
+	MissionManager.set_objective("Walk to the gold marker beside the taxi  ·  WASD")
 	walking = true
 	_checkpoint("walk")
 
 
 func _start_taxi() -> void:
+	_mission_scene.arrival_target = Vector3.INF
 	_mission_scene.player.restore_view([0.0, -0.12, false])
 	walking = false
 	_mission_scene.player.velocity = Vector3.ZERO

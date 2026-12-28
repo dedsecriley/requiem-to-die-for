@@ -22,6 +22,7 @@ Every external, procedural, and generated asset in this repository is tracked in
 | `monsoon_rain_cc` | [Wikimedia Commons Open API](https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg) | User:Caesar | Public domain | Audio field recording, peak-limited to -1.5 dBFS |
 | `door_latch_cc` | [Wikimedia Commons Open API](https://commons.wikimedia.org/wiki/File:E3-2000_door_open%26close.ogg) | Hitachi-Train (talk) | CC BY-SA 3.0 | Audio field recording, peak-limited to -1.5 dBFS |
 | `pbr_stucco_wall` | [Poly Haven: Anti Slip Concrete](https://polyhaven.com/a/anti_slip_concrete) | Charlotte Baglioni | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
+| `pbr_painted_concrete` | [Poly Haven: Concrete Wall 004](https://polyhaven.com/a/concrete_wall_004) | Charlotte Baglioni and Dario Barresi | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
 | `pbr_coastal_asphalt` | [Poly Haven: Aerial Asphalt 01](https://polyhaven.com/a/aerial_asphalt_01) | Rob Tuytel | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
 | `pbr_coastal_sand` | [Poly Haven: Aerial Beach 01](https://polyhaven.com/a/aerial_beach_01) | Rob Tuytel | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
 | `pbr_wood_planks` | [Poly Haven: Black Painted Planks](https://polyhaven.com/a/black_painted_planks) | Dimitrios Savva | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
@@ -32,3 +33,7 @@ Every external, procedural, and generated asset in this repository is tracked in
 The four new audio files in `assets/audio/voice/chapter_01/` are temporary Piper 1.9.2 syntheses of the supplied Chapter I script. The [Joe medium model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/joe/medium/MODEL_CARD) identifies CC0 source data for the taxi driver (01, 03). The [Bryce medium model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/bryce/medium/MODEL_CARD) identifies public domain data for Wilhelm (02, 04). No model weights are bundled. The Godot canvas bag and terminal geometry are original project code.
 
 Legacy voice audit remains open. The [Ryan medium card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ryan/medium/MODEL_CARD) identifies CC BY-NC-SA 4.0 training data. Do not infer commercial clearance for legacy audio from blanket MIT/CC0 registry labels. Identify the precise historical models and line assignments before distribution.
+
+## Arrivals cart
+
+`assets/props/arrivals_cart_1976.glb` is original studio geometry and materials created in Blender 5.3.0 for Requiem to Die For. The project may modify and ship it with the game. No external asset dependencies or third-party attribution. Editable source and generation recipe live in `game-studio/projects/requiem/work/airport_v2/`.

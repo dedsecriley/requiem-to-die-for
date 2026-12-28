@@ -98,7 +98,7 @@ func _build_wilhelm_house() -> void:
 	var root := Node3D.new()
 	root.name = "WilhelmHouse"
 	add_child(root)
-	var mat_wall := _make_mat(Color(0.92, 0.85, 0.74), 0.85, 0.0, "stucco_wall", 0.35)
+	var mat_wall := _make_mat(Color(0.92, 0.85, 0.74), 0.85, 0.0, "painted_concrete", 0.35)
 	var mat_floor := _make_mat(Color(0.68, 0.48, 0.34), 0.72, 0.0, "wood_planks", 0.45)
 	var mat_roof := _make_mat(Color(0.66, 0.30, 0.20), 0.82)
 	var mat_wood := _make_mat(Color(0.38, 0.24, 0.14), 0.65)
@@ -225,7 +225,7 @@ func _build_coastal_highway_and_warsaw() -> void:
 	var root := Node3D.new()
 	root.name = "CoastalHighway"
 	add_child(root)
-	var mat_stone := _make_mat(Color(0.82, 0.79, 0.72), 0.9, 0.0, "stucco_wall", 0.3)
+	var mat_stone := _make_mat(Color(0.82, 0.79, 0.72), 0.9, 0.0, "painted_concrete", 0.3)
 	var mat_cinder := _make_mat(Color(0.76, 0.78, 0.76), 0.92, 0.0, "workshop_concrete", 0.28)
 	var mat_floor := _make_mat(Color(0.55, 0.57, 0.56), 0.88, 0.0, "workshop_concrete", 0.25)
 	var mat_apron := _make_mat(Color(0.50, 0.47, 0.39), 0.92, 0.0, "workshop_concrete", 0.19)
@@ -293,10 +293,12 @@ func _build_scenic_viewpoint() -> void:
 
 func dress_airport() -> void:
 	var terminal := get_node("CoastalTerminal")
+	_add_prop(terminal, "res://assets/props/arrivals_cart_1976.glb", Vector3(-1.1, 0.05, -1.55), -18.0)
+	_add_static_box(terminal, Vector3(-1.1, 0.54, -1.55), Vector3(1.3, 1.0, 0.78), _make_mat(Color.BLACK)).hide()
 	var teal := _make_mat(Color("15504e"))
 	var amber := _make_mat(Color("eda843"))
 	var glass := _make_mat(Color("48656a"), 0.24, 0.35)
-	var cream := _make_mat(Color("eee2c5"))
+	var cream := _make_mat(Color("eee2c5"), 0.85, 0.0, "painted_concrete", 0.35)
 	_add_static_box(terminal, Vector3(0, 3.42, 0.56), Vector3(14, 0.84, 0.16), teal, false)
 	_add_static_box(terminal, Vector3(0, 2.97, 0.56), Vector3(14, 0.06, 0.18), amber, false)
 	_airport_label(terminal, "AEROPUERTO DE PUERTO SOLÍS", Vector3(-2, 3.42, 0.66), 0.006)

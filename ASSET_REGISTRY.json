@@ -1361,6 +1361,50 @@
       "license": "Original script; public domain voice dataset (see LICENSES.md)",
       "status": "temporary",
       "bytes": 12841
+    },
+    {
+      "id": "arrivals_cart_1976",
+      "path": "assets/props/arrivals_cart_1976.glb",
+      "type": "3d_model_glb",
+      "author": "Requiem to Die For studio",
+      "source": "game-studio/projects/requiem/work/airport_v2/build.py (Blender 5.3.0)",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "preview",
+      "bytes": 148332,
+      "sha256": "e5d6ea385bfc8f5ef174d28eb3d6083f161bb979420c1fd1de4f7c48d29488ff"
+    },
+    {
+      "id": "painted_concrete_albedo",
+      "path": "assets/textures/pbr/painted_concrete/albedo.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/concrete_wall_004",
+      "author": "Charlotte Baglioni and Dario Barresi",
+      "license": "CC0 1.0 Public Domain",
+      "status": "integrated",
+      "bytes": 531968
+    },
+    {
+      "id": "painted_concrete_normal",
+      "path": "assets/textures/pbr/painted_concrete/normal.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/concrete_wall_004",
+      "author": "Charlotte Baglioni and Dario Barresi",
+      "license": "CC0 1.0 Public Domain",
+      "status": "integrated",
+      "bytes": 993350
+    },
+    {
+      "id": "painted_concrete_roughness",
+      "path": "assets/textures/pbr/painted_concrete/roughness.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/concrete_wall_004",
+      "author": "Charlotte Baglioni and Dario Barresi",
+      "license": "CC0 1.0 Public Domain",
+      "status": "integrated",
+      "bytes": 233170
     }
   ]
 }

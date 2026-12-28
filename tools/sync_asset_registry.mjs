@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -35,6 +36,9 @@ if (fs.existsSync(pbrManifestPath)) {
   }
 }
 
+// Keep hand-reviewed provenance for studio assets when regenerating the inventory.
+const existing = JSON.parse(fs.readFileSync(path.join(ROOT, 'ASSET_REGISTRY.json'), 'utf8'));
+const reviewed = new Map(existing.assets.filter(a => a.sha256 || a.status === 'temporary').map(a => [a.path, a]));
 const files = walk(ASSETS_DIR).sort();
 let piperVoiceCount = 0;
 
@@ -43,6 +47,13 @@ const assets = files.map((abs) => {
   const ext = path.extname(rel).toLowerCase();
   const bytes = fs.statSync(abs).size;
 
+  if (reviewed.has(rel)) {
+    const prior = reviewed.get(rel);
+    if (prior.sha256 && createHash('sha256').update(fs.readFileSync(abs)).digest('hex') !== prior.sha256)
+      throw new Error('Update studio revision and provenance for ' + rel);
+    if (prior.type === 'voice_ogg') piperVoiceCount++;
+    return {...prior, bytes};
+  }
   if (rel.startsWith('assets/kits/')) {
     const city = rel.startsWith('assets/kits/downtown/');
     return {
@@ -112,7 +123,7 @@ const registry = {
   last_updated: new Date().toISOString().slice(0, 10),
   voice_status: {
     offline_neural_ogg_count: piperVoiceCount,
-    engine: piperVoiceCount > 0 ? 'Rhasspy Piper Neural TTS (en_US ONNX: ryan, amy, joe)' : 'Pending',
+    engine: existing.voice_status.engine,
     web_fallback: 'Browser Web Speech API (window.speechSynthesis via JavaScriptBridge)',
   },
   assets,
@@ -156,5 +167,7 @@ Every external, procedural, and generated asset in this repository is tracked in
 ${externalRows.join('\n')}
 `;
 
-fs.writeFileSync(path.join(ROOT, 'LICENSES.md'), licensesMd);
+const licenseFile = path.join(ROOT, 'LICENSES.md');
+const notes = fs.readFileSync(licenseFile, 'utf8').match(/^## Chapter I airport preview[\s\S]*/m);
+fs.writeFileSync(licenseFile, licensesMd.trimEnd() + '\n' + (notes ? '\n' + notes[0] : ''));
 console.log(`Synced ASSET_REGISTRY.json (${assets.length} total assets, ${piperVoiceCount} Piper voice OGGs) and LICENSES.md.`);

@@ -24,6 +24,8 @@ var _truck_station: Node3D = null
 var _parts_station: Node3D = null
 signal checkpoint_reached
 signal epilogue_requested
+const VIEWPOINT := Vector3(0.0, 0.0, 222.0)
+var arrival_target := Vector3.INF
 var _apc_rolling: bool = false
 
 
@@ -55,6 +57,8 @@ func _on_cinematic_event(event_name: String) -> void:
 
 func bind_hud(hud: Node) -> void:
 	hud_ref = hud
+	if hud.has_method("bind_navigation"):
+		hud.bind_navigation(self)
 	if player and hud_ref and hud_ref.has_method("show_interaction_prompt"):
 		player.interaction_prompt_changed.connect(func(txt: String) -> void:
 			hud_ref.call("show_interaction_prompt", txt)
@@ -117,12 +121,12 @@ func _on_workshop_station_interacted(station_id: String) -> void:
 	match [MissionManager.current_checkpoint, station_id]:
 		["m02_inspect_truck", "truck_bay"]:
 			MissionManager.set_checkpoint("m02_collect_parts")
-			MissionManager.set_objective("Drive to Puerto Solís Market and collect the spare parts crate [E]")
+			MissionManager.set_objective("Take the highway north to the market · [F] Exit · [E] Collect parts")
 			if hud_ref:
 				hud_ref.call("show_ambient_exchange", "Diagnosis: Frayed alternator belt, split radiator hose, fouled spark plugs.", "I'll drive into town and pick up the parts crate by Doña Rosa's stand.")
 		["m02_collect_parts", "parts_crate"]:
 			MissionManager.set_checkpoint("m02_install_parts")
-			MissionManager.set_objective("Return to Warsaw Motor Works and install the parts on the truck [E]")
+			MissionManager.set_objective("Follow the highway south to the garage · [F] Exit · [E] Install parts")
 			AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav", false, -6.0)
 			if hud_ref:
 				hud_ref.call("show_ambient_exchange", "Spare Parts Crate collected (belt, hose, plugs).", "Everything's here. Back to the workshop.")
@@ -189,7 +193,7 @@ func _process(delta: float) -> void:
 		active_pos = player.global_position
 
 	# Trigger Epilogue upon reaching Scenic Viewpoint (z >= 216)
-	if active_pos.distance_to(Vector3(0.0, 0.0, 222.0)) < 14.0:
+	if active_pos.distance_to(VIEWPOINT) < 14.0:
 		_epilogue_triggered = true
 		if mateo_car and mateo_car.get("is_occupied"):
 			mateo_car.call("exit_vehicle")
@@ -357,3 +361,20 @@ func _spawn_ambient_npc(npc_id: String, dname: String, pool_id: String, verb: St
 	npc.add_child(rig)
 	npc.set("rig", rig)
 	player.call("register_interactable", npc)
+
+
+func navigation_goal() -> Dictionary:
+	if arrival_target.is_finite():
+		return {"point": arrival_target, "label": "Taxi pickup"}
+	if MissionManager.current_phase != MissionManager.Phase.GAMEPLAY:
+		return {}
+	match MissionManager.current_checkpoint:
+		"gameplay_neighborhood":
+			if mateo_car.is_occupied:
+				return {"point": VIEWPOINT, "label": "Scenic viewpoint"}
+			return {"point": mateo_car.global_position, "label": "Mateo’s sedan"}
+		"m02_inspect_truck", "m02_install_parts":
+			return {"point": _truck_station.global_position, "label": "Truck bay"}
+		"m02_collect_parts":
+			return {"point": _parts_station.global_position, "label": "Market crate"}
+	return {}

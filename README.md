@@ -71,6 +71,7 @@ Every major chapter follows a strict three-part cinematic structure:
 | Interact / Talk / Open Door / Enter Car | `E` |
 | Exit Vehicle | `F` |
 | 1976 AM Radio / Headlights / Rain Wipers | `R` / `L` / `K` |
+| Toggle live map (north up, gold objective, P for parked sedan) | `M` |
 | Toggle Minimal HUD / Skip Cinematic | `H` / `Space` |
 | Accessibility & Audio Settings | `Esc` |
 | Physics & Performance Diagnostics Overlay | `F3` |

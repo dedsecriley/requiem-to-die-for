@@ -63,6 +63,7 @@ var _vehicle_hud_label: Label
 
 var _subtitle_timer: float = 0.0
 var _toast_timer: float = 0.0
+var navigation := preload("res://scripts/ui/navigation_map.gd").new()
 var _hud_hidden: bool = false
 var _is_cockpit_mode: bool = false
 var _home_zoom_time: float = 0.0
@@ -75,6 +76,7 @@ var _loading_callback: Callable = Callable()
 func _ready() -> void:
 	layer = 10
 	_build_ui()
+	_accessibility_panel.visibility_changed.connect(_refresh_navigation)
 	DialogueManager.subtitle_shown.connect(_on_subtitle_shown)
 	DialogueManager.subtitle_cleared.connect(_on_subtitle_cleared)
 	MissionManager.objective_changed.connect(_on_objective_changed)
@@ -129,11 +131,27 @@ func show_loading_screen(title_text: String, status_text: String, duration_sec: 
 	_loading_overlay.visible = true
 
 
+func bind_navigation(world: Node) -> void:
+	navigation.world = world
+	navigation.groves = world.details.get_node("Coast").grove_origins
+	add_child(navigation)
+	_refresh_navigation()
+
+
+func _refresh_navigation() -> void:
+	navigation.visible = _is_gameplay_mode() and not _hud_hidden and not _accessibility_panel.visible
+	if not navigation.visible:
+		navigation.expanded = false
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("map_toggle") and navigation.visible:
+		navigation.expanded = not navigation.expanded
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("hud_toggle") and GameState.player_mode != GameState.PlayerMode.MENU:
 		_hud_hidden = not _hud_hidden
-		if _status_panel:
-			_status_panel.visible = not _hud_hidden and _is_gameplay_mode()
+		_on_player_mode_changed(GameState.player_mode)
 	elif event.is_action_pressed("pause_menu") and GameState.player_mode != GameState.PlayerMode.MENU:
 		_accessibility_panel.visible = not _accessibility_panel.visible
 		if _accessibility_panel.visible:
@@ -147,6 +165,7 @@ func _is_gameplay_mode() -> bool:
 
 
 func _on_player_mode_changed(_new_mode: int) -> void:
+	_refresh_navigation()
 	if _status_panel:
 		_status_panel.visible = _is_gameplay_mode() and not _hud_hidden
 	if _obj_panel:
@@ -702,7 +721,7 @@ func _build_controls_modal() -> void:
 		+ "CAMERA:   [Mouse] Orbit · [Q] Switch Shoulder · [V] First-Person / Cockpit View\n"
 		+ "WORLD:    [E] Interact / Talk / Open Door / Enter Car · [F] Exit Car\n"
 		+ "VEHICLE:  [Space] Handbrake · [R] 1976 AM Radio · [L] Headlights · [K] Wipers\n"
-		+ "SYSTEM:   [Space] Skip Cinematic · [H] Minimal HUD · [Esc] Accessibility · [F3] Diagnostics"
+		+ "SYSTEM:   [Space] Skip Cinematic · [M] Map · [H] Minimal HUD · [Esc] Accessibility · [F3] Diagnostics"
 	)
 	vbox.add_child(txt)
 

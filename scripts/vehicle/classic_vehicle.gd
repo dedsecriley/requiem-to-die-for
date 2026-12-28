@@ -194,7 +194,7 @@ func interact(player: Node3D) -> void:
 	GameState.set_mode(GameState.PlayerMode.IN_VEHICLE)
 	_activate_camera_mode(camera_mode)
 	if MissionManager.active_mission_id == "mission_01":
-		MissionManager.set_objective("Drive along the Scenic Coastal Road ([V] Cockpit/Camera, [R] Radio, [F] Exit)")
+		MissionManager.set_objective("Follow the coastal highway south to the scenic viewpoint")
 	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav", false, -6.0)
 	AudioManager.play_ambience("res://assets/audio/sfx/car_engine_1974.wav", -10.0)
 	vehicle_entered.emit()
@@ -216,6 +216,8 @@ func exit_vehicle() -> void:
 		companion_mateo.global_position = global_position + global_transform.basis.x * 2.2 + Vector3(0, 0.1, 0)
 		companion_mateo.visible = true
 	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
+	if MissionManager.active_mission_id == "mission_01" and MissionManager.current_phase == MissionManager.Phase.GAMEPLAY:
+		MissionManager.set_objective("Return to Mateo’s sedan  ·  [E] Enter")
 	camera_mode_changed.emit("ON_FOOT", false)
 	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav", false, -6.0)
 	AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -6.0)

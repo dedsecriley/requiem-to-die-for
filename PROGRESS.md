@@ -1,5 +1,12 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Navigation and airport art • 2026-12-28
+
+- M expands the live map. H hides the map and objective. Gold diamonds follow the taxi, sedan, viewpoint and repair stations. Distances are straight-line metres. Dashed highway guidance uses a simplified street layout and does not calculate obstacle avoidance. Gameplay continues while the map is open.
+- Integrated an original Blender luggage cart from the external studio and CC0 Concrete Wall 004 from Poly Haven. The local catalog now tracks 149 files including 52 GLBs. The game runs independently of the external drive.
+- Verified the map, driving, offscreen arrow, workshop targets and skip paths in Godot. All 235 existing assertions passed along with navigation, airport and resume scripts. Headless shutdown warnings remain. The 1280×720 airport recording averaged 1.54 ms CPU and 5.41 ms GPU render time per frame at fixed 30 FPS. No sustained frame rate claim.
+- Run `tools/chapter_one.sh play` for the rebuilt preview. The local review video is `build/Chapter-I-navigation.mp4`. See `build/nav-route.png` for the expanded map on the legacy highway drive. The airport cut still ends after the taxi conversation. Character clipping, vehicle materials and the broader environment remain unfinished.
+
 ## Chapter I review checkpoint • 2026-12-28
 
 [The War Within preview, asset inventory and outstanding work](OPENING_PLAN.md) follows the supplied Chapter I script. The playable cut ends after the airport taxi exchange. No Chapter I mission has been signed off. The legacy campaign remains separately accessible.
