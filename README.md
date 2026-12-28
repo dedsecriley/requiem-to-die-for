@@ -5,8 +5,12 @@
 [![Play in Browser](https://img.shields.io/badge/Play%20Now-Live%20WebGL2%20Build-2ea44f?style=for-the-badge&logo=godotengine)](https://dedsecriley.github.io/requiem-to-die-for/)
 [![Engine](https://img.shields.io/badge/Godot-4.8-478cbf?style=for-the-badge&logo=godotengine)](https://godotengine.org/)
 [![3D Pipeline](https://img.shields.io/badge/Blender-5.3-e87d0d?style=for-the-badge&logo=blender)](https://www.blender.org/)
-[![Tests](https://img.shields.io/badge/Headless%20Tests-180%2F180%20Passing-success?style=for-the-badge)](cinematics/opening/tests/test_opening_cinematic.gd)
-[![Voice Acting](https://img.shields.io/badge/Piper%20Neural%20TTS-44%20OGG%20Lines-blue?style=for-the-badge)](ASSET_REGISTRY.json)
+[![Tests](https://img.shields.io/badge/Headless%20Tests-235%2F235%20Passing-success?style=for-the-badge)](cinematics/opening/tests/test_opening_cinematic.gd)
+[![Voice Acting](https://img.shields.io/badge/Piper%20Neural%20TTS-114%20OGG%20Lines-blue?style=for-the-badge)](ASSET_REGISTRY.json)
+
+### Chapter I local build
+
+Run `tools/chapter_one.sh build` and then `tools/chapter_one.sh play` for the five-mission draft of *The War Within*. Use `tools/chapter_one.sh resume` to continue. The [Chapter I guide](OPENING_PLAN.md) covers controls, testing and current limitations. The web link and campaign descriptions below refer to the earlier campaign.
 
 ### 🎮 Play Online
 👉 **[Play *Requiem to Die For* — Mission 01: Prelude Before Storm (WebGL2)](https://dedsecriley.github.io/requiem-to-die-for/)**

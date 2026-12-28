@@ -3,8 +3,8 @@
   "project": "Requiem to Die For",
   "last_updated": "2026-12-28",
   "voice_status": {
-    "offline_neural_ogg_count": 48,
-    "engine": "Rhasspy Piper Neural TTS (en_US ONNX: ryan, amy, joe); Chapter I preview: Joe and Bryce",
+    "offline_neural_ogg_count": 114,
+    "engine": "Rhasspy Piper Neural TTS (en_US ONNX: ryan, amy, joe); Chapter I preview: Joe and Bryce; chapter voices John and Kathleen",
     "web_fallback": "Browser Web Speech API (window.speechSynthesis via JavaScriptBridge)"
   },
   "assets": [
@@ -1901,6 +1901,721 @@
       "status": "integrated",
       "bytes": 254444,
       "sha256": "08ae987899b8b86c1ac5ef5a09fed814bca7151575e0d57a5a3178a54ba0f9e0"
+    },
+    {
+      "id": "ch01_m01_05",
+      "path": "assets/audio/voice/chapter_01/ch01_m01_05.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 15287,
+      "sha256": "530971855573ed342ef919a0c680339ea221e53257883a62a21288f490c95ae8"
+    },
+    {
+      "id": "ch01_m02_01",
+      "path": "assets/audio/voice/chapter_01/ch01_m02_01.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-kathleen-medium",
+      "license": "Original script, CC0 training data",
+      "status": "temporary",
+      "bytes": 14238,
+      "sha256": "2d557359f51b453d65ca53fb634e3fb9fa467b1fb0dcda237beca2f4b4e403a4"
+    },
+    {
+      "id": "ch01_m02_02",
+      "path": "assets/audio/voice/chapter_01/ch01_m02_02.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 28889,
+      "sha256": "f7905d52ea77c116a153f16479e744c779e8993d3668680615ec3cba7dc686dd"
+    },
+    {
+      "id": "ch01_m02_03",
+      "path": "assets/audio/voice/chapter_01/ch01_m02_03.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-kathleen-medium",
+      "license": "Original script, CC0 training data",
+      "status": "temporary",
+      "bytes": 10869,
+      "sha256": "c6cb8b332706972e7c32262ee1d94091182f43514c77a1d58660103f474cda13"
+    },
+    {
+      "id": "ch01_m02_04",
+      "path": "assets/audio/voice/chapter_01/ch01_m02_04.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 26105,
+      "sha256": "01f7bad31d77aecd65d072682765c60c05d77671c1f8ee29df277621c988f9de"
+    },
+    {
+      "id": "ch01_m02_05",
+      "path": "assets/audio/voice/chapter_01/ch01_m02_05.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-kathleen-medium",
+      "license": "Original script, CC0 training data",
+      "status": "temporary",
+      "bytes": 31041,
+      "sha256": "4cd472ec4b44aab7d3e21ccae188fa4a6ed7963d708fed18e847b7f413865140"
+    },
+    {
+      "id": "ch01_m02_06",
+      "path": "assets/audio/voice/chapter_01/ch01_m02_06.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 27470,
+      "sha256": "5dea946d45b2dc85c8509c41a4baf705c49606015cbd82146c075c6066a2ab5d"
+    },
+    {
+      "id": "ch01_m02_07",
+      "path": "assets/audio/voice/chapter_01/ch01_m02_07.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-kathleen-medium",
+      "license": "Original script, CC0 training data",
+      "status": "temporary",
+      "bytes": 34572,
+      "sha256": "f3053713fa21074513da2dfa0dc5d36c4ccd1917bf87b9adc3b7cbbc4dee4d8c"
+    },
+    {
+      "id": "ch01_m02_08",
+      "path": "assets/audio/voice/chapter_01/ch01_m02_08.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 24393,
+      "sha256": "f52a4ce4d6bb263252c4e68ee309c88c48df77e010241b1fa6851f96fae77180"
+    },
+    {
+      "id": "ch01_m02_09",
+      "path": "assets/audio/voice/chapter_01/ch01_m02_09.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-kathleen-medium",
+      "license": "Original script, CC0 training data",
+      "status": "temporary",
+      "bytes": 17196,
+      "sha256": "cad54f2270e2fe4d5df11b6c0b20f42d0e08818dd7716575c03c731a387d3506"
+    },
+    {
+      "id": "ch01_m03_01",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_01.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 30481,
+      "sha256": "91dd2fe020c6e87e4444ba14a76254c0d77616c53d32ce0cb2830732e45463e2"
+    },
+    {
+      "id": "ch01_m03_02",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_02.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 14525,
+      "sha256": "1c753d74512f7e883a13a62c5aaca9b3260e60247cb6701d7919357a5f8ec073"
+    },
+    {
+      "id": "ch01_m03_03",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_03.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 28901,
+      "sha256": "c0ed2de9beddf06ac1656af6451cd8e89d25b20022a77ef436f0bc512d91b687"
+    },
+    {
+      "id": "ch01_m03_04",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_04.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 24506,
+      "sha256": "069ea71a06e646093620bbfe5f4fcfe4c6b1834eb3aa2ef6686d53f0030009a2"
+    },
+    {
+      "id": "ch01_m03_05",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_05.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 27710,
+      "sha256": "d896ca1b67f2bedef9a0b667c856791e01fd4a6bf141364bae4711acf009d9a3"
+    },
+    {
+      "id": "ch01_m03_06",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_06.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 33883,
+      "sha256": "7fcf8f845dfc9a17c72c07efe87ec5687fdbe46bf6b8e339121817631676c0fe"
+    },
+    {
+      "id": "ch01_m03_07",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_07.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 37270,
+      "sha256": "8be4133a06df9307eea11083569ce88b8bd583817c117ebff281e031a5ccff1b"
+    },
+    {
+      "id": "ch01_m03_08",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_08.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 26234,
+      "sha256": "44c2c502e6932a5005dc3f5528fa68add353437ef0e1e9a5b07c6e0187b6a246"
+    },
+    {
+      "id": "ch01_m03_09",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_09.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 18309,
+      "sha256": "4938f31409a2ee07f57fa8f25ae07f1682ee827422d304d8366612d96147ce71"
+    },
+    {
+      "id": "ch01_m03_10",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_10.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 12639,
+      "sha256": "68d6ec87eabf6e52f852998fc3a619040a3a6a7721fc218e33f81c68817d0f05"
+    },
+    {
+      "id": "ch01_m03_11",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_11.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 14654,
+      "sha256": "5b0d76bb4a788459dab681e2c8ade743ad90262b9eef1befeb3121a1f6df59a6"
+    },
+    {
+      "id": "ch01_m03_12",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_12.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 45863,
+      "sha256": "d0ba5d67b2b0f84db3d2aaae7bd6b97f5f266a538d2a0844b9c1d616cf0fb11d"
+    },
+    {
+      "id": "ch01_m03_13",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_13.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 11086,
+      "sha256": "8cd19bda0b1957608788114f28a90972545c2d1e3d0fe67e82f9e85f864400c8"
+    },
+    {
+      "id": "ch01_m03_14",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_14.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 49644,
+      "sha256": "d32e3c164b83fa5a7b5ed761c81c61a58f2441b935f568393aaad7d8c0f45640"
+    },
+    {
+      "id": "ch01_m03_15",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_15.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 29515,
+      "sha256": "e14a8bf9cccae0dc16a284b57b5bf3426bfa2b0150e1516468840cd282dbab5c"
+    },
+    {
+      "id": "ch01_m03_16",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_16.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 27920,
+      "sha256": "fc5b30b3c801000797037c7cfbf126259d0250b74c0c9282cc352db633b90f39"
+    },
+    {
+      "id": "ch01_m03_17",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_17.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 16499,
+      "sha256": "7b0cf075bce5231f8988edf2c1a842faf47eafcb2313072e3b2bb3dd2ed6f90c"
+    },
+    {
+      "id": "ch01_m03_18",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_18.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 19280,
+      "sha256": "dd2de90dff3188e879c75eaa3722c63b12afc8f9edfc30092cac55820f3fa752"
+    },
+    {
+      "id": "ch01_m03_19",
+      "path": "assets/audio/voice/chapter_01/ch01_m03_19.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 21783,
+      "sha256": "3f9ee88e8b975ff16c58e200a8144e4970ca3824d1f1916544369be761ad2981"
+    },
+    {
+      "id": "ch01_m04_01",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_01.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 15866,
+      "sha256": "808b7ffae84f571df095cedc68a6f86c883ae5d73bc8a758741140412a8b377f"
+    },
+    {
+      "id": "ch01_m04_02",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_02.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 14813,
+      "sha256": "e3c23b0a8b2b6bd4627832941c7797c22897901d6f13f4143c7066183bf302c0"
+    },
+    {
+      "id": "ch01_m04_03",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_03.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 12315,
+      "sha256": "bf506c08f4e8b9b0e69d7bd80089ab411487b2b8a423c717ccbd3bbddf5c9686"
+    },
+    {
+      "id": "ch01_m04_04",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_04.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 20540,
+      "sha256": "233860159d933dbd4dca325ed4fa42b7982051422b0f49ef51e276ad5ec5fce4"
+    },
+    {
+      "id": "ch01_m04_05",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_05.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 12702,
+      "sha256": "775aa1813d35b4fe5dd4909cb31bacaf4902d6e82376dd7b52746d70f2ae1e37"
+    },
+    {
+      "id": "ch01_m04_06",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_06.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-joe-medium",
+      "license": "Original script, CC0 training data",
+      "status": "temporary",
+      "bytes": 20535,
+      "sha256": "4cc59544cd06657c55e4541b2de2a6cde168ec3bbd614237e24c7ec66b357642"
+    },
+    {
+      "id": "ch01_m04_07",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_07.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 13744,
+      "sha256": "7bd1bdcdd5393fd493e69634ab6fb6955f00585d89382e2159121a93bcafe4d8"
+    },
+    {
+      "id": "ch01_m04_08",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_08.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-joe-medium",
+      "license": "Original script, CC0 training data",
+      "status": "temporary",
+      "bytes": 11671,
+      "sha256": "cbb0469614e944a721a7c9ddadc31a74918c307e3392ae425ed87923faadf4c4"
+    },
+    {
+      "id": "ch01_m04_09",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_09.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 38644,
+      "sha256": "4bf8b871ad26216a1ea8f94e5a07300f494438d3eee7d2d31fa4ed3fdc20fb70"
+    },
+    {
+      "id": "ch01_m04_10",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_10.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-joe-medium",
+      "license": "Original script, CC0 training data",
+      "status": "temporary",
+      "bytes": 31864,
+      "sha256": "8d9d375f418d8139519ac3ebc0436a24065aa16055a3f1ab1844862578cfb8aa"
+    },
+    {
+      "id": "ch01_m04_11",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_11.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 12479,
+      "sha256": "f3e4e4e2efcf2019e226aaf1c632659bbd909784bbca78567617d2e243bb5ca8"
+    },
+    {
+      "id": "ch01_m04_12",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_12.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 16854,
+      "sha256": "58f4b70886b332bf597f17bec65c747d5c8493c51fd39f0f80ea78cce27c8eb5"
+    },
+    {
+      "id": "ch01_m04_13",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_13.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 21952,
+      "sha256": "2395fd7e5138cb7d420c261f3ccb49d048df14123dcbea47d1a500cab0815795"
+    },
+    {
+      "id": "ch01_m04_14",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_14.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 29693,
+      "sha256": "7a4fd760ccc1db879b9ba7038befaf1fc6993991b95aafd08f839a2931b7e06f"
+    },
+    {
+      "id": "ch01_m04_15",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_15.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 34652,
+      "sha256": "ef7d6904cb3f6d1391c3c2c1fe3a1b3089175fc1e6e434d3cc19f3078cdfe7bb"
+    },
+    {
+      "id": "ch01_m04_16",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_16.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 22262,
+      "sha256": "ecba23f1a26314c3510fa8a4ef6749b369937d7bc2e9b5260feab49f9721126c"
+    },
+    {
+      "id": "ch01_m04_17",
+      "path": "assets/audio/voice/chapter_01/ch01_m04_17.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 10338,
+      "sha256": "c9a47d215ffda54d5899f6d5519612d4d7e2a05550f5a57453d6a231db16d2b9"
+    },
+    {
+      "id": "ch01_m05_01",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_01.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 34351,
+      "sha256": "3a2b89cd8b77fc7e13a090f44f49b0b961ff9b787709bb8ae999fa78bb189a24"
+    },
+    {
+      "id": "ch01_m05_02",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_02.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 17031,
+      "sha256": "53604d39063f7954be4371821defc765d2f935ee7bd2f0ec3a195d0243e1236a"
+    },
+    {
+      "id": "ch01_m05_03",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_03.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-joe-medium",
+      "license": "Original script, CC0 training data",
+      "status": "temporary",
+      "bytes": 16325,
+      "sha256": "fbda6197c3d19f541a8523e5fcd2e29422ad23f480275e0a64d939ec638680f9"
+    },
+    {
+      "id": "ch01_m05_04",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_04.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 23652,
+      "sha256": "70d2caeaa228004e0fb0c4105b1d18c0b4e903dbaa4d6095c8a0a61ecb735b56"
+    },
+    {
+      "id": "ch01_m05_05",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_05.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-joe-medium",
+      "license": "Original script, CC0 training data",
+      "status": "temporary",
+      "bytes": 26045,
+      "sha256": "83f51b0d768ef731a2979b7b91364514d4385f8a4ff1b53985321815550b7394"
+    },
+    {
+      "id": "ch01_m05_06",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_06.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 12566,
+      "sha256": "5bab82ff7d29e142abb17cda8bd88c8c45a5826f29977413c1166964abf99644"
+    },
+    {
+      "id": "ch01_m05_07",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_07.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-joe-medium",
+      "license": "Original script, CC0 training data",
+      "status": "temporary",
+      "bytes": 16649,
+      "sha256": "29826b1283a8b090133bf2dfd264f6f6464bc65a9d371d94ab08bbbe34a3a4e6"
+    },
+    {
+      "id": "ch01_m05_08",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_08.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 7911,
+      "sha256": "b7a3167409d25b0e67502aff4734098c0720ea09ffab7644fc63458af714f365"
+    },
+    {
+      "id": "ch01_m05_09",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_09.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 9751,
+      "sha256": "0dc9b734cb5d24a55688ba771bb54d14cad3e3e5899e6d4a4b88a0ef95d49e4b"
+    },
+    {
+      "id": "ch01_m05_10",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_10.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 17331,
+      "sha256": "600f5b77f6b415d22a9bbf938eda56d660f3c4675199ddc475a0836f5960ee93"
+    },
+    {
+      "id": "ch01_m05_11",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_11.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 11807,
+      "sha256": "c1756632080b7e4dfc9cc14ba7e530c1b8d759c3ee15e5a415a0a9f1286d44a7"
+    },
+    {
+      "id": "ch01_m05_12",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_12.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 10497,
+      "sha256": "96c9548557c9128ef3c03b0730feec20f7d8db393975fddd9cfbff9d6ad831aa"
+    },
+    {
+      "id": "ch01_m05_13",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_13.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 17561,
+      "sha256": "518b08a2c4c3b170bd8a61bc5c0f316d4b02ac59ba09187616186fd833a81ee2"
+    },
+    {
+      "id": "ch01_m05_14",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_14.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 15976,
+      "sha256": "46e010ae7b80f7ffb42aa80815c737304d231458bd3dc6f0fff140a39a4c4e72"
+    },
+    {
+      "id": "ch01_m05_15",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_15.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 11450,
+      "sha256": "755d7c099bd3e7fe8fa387b5ff9ef1bddc0b6c4d26b2693e4814be92dff42663"
+    },
+    {
+      "id": "ch01_m05_16",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_16.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 13378,
+      "sha256": "17af95e7256283ca4515f6bfd13b2f636cdc72ddedee69184e91896d8d8a0e1a"
+    },
+    {
+      "id": "ch01_m05_17",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_17.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 31864,
+      "sha256": "c8d9dacc642e21721268d2876a2ae1c5e67931752086b451fecee74de2b05403"
+    },
+    {
+      "id": "ch01_m05_18",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_18.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-bryce-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 22651,
+      "sha256": "525d7af30c0e1ca6790efdc28fb568b4aa79b99e2675f0139c4681ab6e793889"
+    },
+    {
+      "id": "ch01_m05_19",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_19.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 11799,
+      "sha256": "dbd1f0b0d70f556314402a3c1ba016fac47dd9b09fd26acc3c1e1cd6e9ce87fc"
+    },
+    {
+      "id": "ch01_m05_20",
+      "path": "assets/audio/voice/chapter_01/ch01_m05_20.ogg",
+      "type": "voice_ogg",
+      "source": "Piper 1.9.2 en_US-john-medium",
+      "license": "Original script, public domain training data",
+      "status": "temporary",
+      "bytes": 14797,
+      "sha256": "46edc151f5e179377fd0a274e1411d0189d346ba731575e1a73e435066b14545"
+    },
+    {
+      "id": "kit_Bed_Single",
+      "path": "assets/kits/home/Bed_Single.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate House Interior Pack - June 2020 / OBJ/Bed_Single.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 20544,
+      "sha256": "7a09e3dab1574d8207f14ae652a7c31629577bb8a400f839af6bbf417941b682"
+    },
+    {
+      "id": "kit_Chair_1",
+      "path": "assets/kits/home/Chair_1.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate House Interior Pack - June 2020 / OBJ/Chair_1.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 12076,
+      "sha256": "586c34dbbf7984038adc971eeb175a7f6a6989b38df5e30abb81b7a753a6df5d"
+    },
+    {
+      "id": "kit_Window_Large1",
+      "path": "assets/kits/home/Window_Large1.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate House Interior Pack - June 2020 / OBJ/Window_Large1.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 12460,
+      "sha256": "c9a050f53ce6b3e2d341ce6b47be40ea1f918ea6471ff920706a8af305d88ce3"
+    },
+    {
+      "id": "kit_Desk",
+      "path": "assets/kits/home/Desk.glb",
+      "type": "3d_model_glb",
+      "source": "Furniture Pack - March 2019 / OBJ/Desk.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 108268,
+      "sha256": "42e94b11da382bbc9bb53c59faa5063e79a4fbd12ee2ea69fdb3ee00c6077630"
+    },
+    {
+      "id": "kit_Pot",
+      "path": "assets/kits/home/Pot.glb",
+      "type": "3d_model_glb",
+      "source": "Survival Pack - Sept 2020 / OBJ/Pot.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 18796,
+      "sha256": "63e629d0098ec82424c8e09bff4e84d3020ac447cf86d0635fe757e26a7b9593"
     }
   ]
 }

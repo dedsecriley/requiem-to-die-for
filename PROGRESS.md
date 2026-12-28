@@ -1,5 +1,15 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Chapter I playable draft
+
+The Chapter I launcher runs the existing prologue and five missions through the hospital and closing montage. The [play guide](OPENING_PLAN.md) describes the controls, save slot and differences from the earlier campaign. Added a gold objective marker for each interaction, a hallway route, clinic responses, the beach conversation, the garage test drive, a single $45 payment and persistent story flags. Space skips a cinematic and R replays the last cut on foot.
+
+The studio drive was available for asset work. Saved the Blender 5.3 recipe in `game-studio/projects/requiem/work/chapter_one_props.py` and refreshed the catalog. The registry now has 258 assets, including five additional Quaternius models and 66 new temporary Piper lines. All 70 script lines play in the chapter. The garage incident is scripted and awards no payment.
+
+The full walk and drive passed at fixed 60 and 24 FPS. The normal-timing 60 FPS run took 19,649 frames from title confirmation. Tested all four clinic responses, five cut replays, the return drive checkpoint and reloads before and after the incident. The prologue ran separately without skipping. All 235 existing assertions passed, along with navigation, airport, audio and resume checks. The validator checked 116 dialogue lines. Godot still reports audio resources in use on shutdown.
+
+Reviewed 1280×720 shots on RTX 3060. The 769-frame accelerated capture averaged 41.4 ms per frame including PNG readback, disk writes and concurrent movie recording. This measures capture overhead. The clinic and hospital shots use revised chair placement and a procedural seated pose. The current draft uses short district transitions and simplified repairs. The cast still needs detailed acting, vehicle occupants and full facial animation. Further production work includes business management, vehicle customization, NPC schedules and richer outdoor environments.
+
 ## Sonniss sound integration
 
 Cataloged 605 distinct WAVs and matched every filename to the supplied spreadsheet. Verified 490 duplicate recordings by SHA-256. The original files and duplicate batches are under art/inbox/sonniss_gdc and art/inbox/sonniss_gdc_batches. The game registry now contains 187 assets.

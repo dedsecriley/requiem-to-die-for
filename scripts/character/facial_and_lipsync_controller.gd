@@ -56,7 +56,7 @@ func bind_modular(skel: Skeleton3D, model: String) -> void:
 	_mouth = null
 	skeleton = skel
 	head_mesh = null
-	if model not in ["driver", "wilhelm"]:
+	if model not in ["driver", "wilhelm", "mateo", "elena", "attendant"]:
 		return
 	var anchor := BoneAttachment3D.new()
 	anchor.bone_name = "Head"

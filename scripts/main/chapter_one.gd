@@ -10,4 +10,4 @@ func _ready() -> void:
 
 
 func _enter_airport() -> void:
-	get_tree().change_scene_to_file("res://scenes/main/airport_preview.tscn")
+	get_tree().change_scene_to_file("res://scenes/main/chapter_play.tscn")

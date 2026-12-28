@@ -157,12 +157,16 @@ func _advance_beat() -> void:
 	beat_changed.emit(current_sequence_id, str(beat.get("id", str(current_beat_index))), beat)
 
 
+var _camera_end_focus: Vector3
+
+
 func _apply_camera_beat(cam_data: Dictionary) -> void:
 	if not _cinematic_camera or cam_data.is_empty():
 		return
 	_camera_start_pos = _vec3_from_array(cam_data.get("position", [0.0, 2.0, 5.0]))
 	_camera_end_pos = _vec3_from_array(cam_data.get("end_position", cam_data.get("position", [0.0, 2.0, 5.0])))
 	_camera_look_at = _vec3_from_array(cam_data.get("look_at", [0.0, 1.5, 0.0]))
+	_camera_end_focus = _vec3_from_array(cam_data.get("end_look_at", cam_data.get("look_at", [0,1.5,0])))
 	_cinematic_camera.fov = float(cam_data.get("fov", 45.0))
 	_cinematic_camera.global_position = _camera_start_pos
 	if _camera_start_pos.distance_to(_camera_look_at) > 0.01:
@@ -180,8 +184,9 @@ func _update_camera_motion() -> void:
 		pos.x += sin(_beat_elapsed * 2.1) * shake
 		pos.y += cos(_beat_elapsed * 1.7) * shake
 	_cinematic_camera.global_position = pos
-	if pos.distance_to(_camera_look_at) > 0.01:
-		_cinematic_camera.look_at(_camera_look_at, Vector3.UP)
+	var focus := _camera_look_at.lerp(_camera_end_focus, smooth_t)
+	if pos.distance_to(focus) > 0.01:
+		_cinematic_camera.look_at(focus, Vector3.UP)
 
 
 func _apply_actor_command(cmd: Dictionary) -> void:

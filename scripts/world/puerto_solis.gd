@@ -3,6 +3,7 @@ extends Node3D
 
 const DestructibleWallScript := preload("res://scripts/world/destructible_wall.gd")
 var details: Node3D
+var use_modular_cast := false
 var _memory_wall: Node3D = null
 var _memory_apc: Node3D = null
 
@@ -102,7 +103,7 @@ func _build_coastal_terminal() -> void:
 	_add_prop(root, "res://assets/kits/coast/PalmTree_4.glb", Vector3(8.5, 0.0, -3.0), 140.0, 2.2)
 	_add_prop(root, "res://assets/architecture/prop_streetlamp_1976.glb", Vector3(-5.8, 0.0, 3.8), -90.0)
 	_add_prop(root, "res://assets/architecture/prop_bench_1976.glb", Vector3(-3.8, 0.0, -3.6), 0.0)
-	_add_prop(root, "res://assets/vehicles/hector_taxi_1974.glb", Vector3(4.5, 0.0, 1.0), -110.0)
+	_add_prop(root, "res://assets/vehicles/hector_taxi_1974.glb", Vector3(4.5, 0.0, 1.0), -110.0).name = "ArrivalTaxi"
 
 
 func _build_wilhelm_house() -> void:
@@ -196,8 +197,8 @@ func _build_therapist_clinic() -> void:
 
 	_add_prop(root, "res://assets/kits/clinic/FirstAidKit.glb", Vector3(70.0, 1.15, -3.72), 0, 0.31)
 	_add_static_box(root, Vector3(70.0, 1.12, -3.75), Vector3(0.7, 0.06, 0.48), mat_wall)
-	_add_prop(root, "res://assets/props/therapy_armchair.glb", Vector3(69.0, 0.1, 0.6), -135.0)
-	_add_prop(root, "res://assets/props/therapy_armchair.glb", Vector3(71.4, 0.1, -0.6), 45.0)
+	_add_prop(root, "res://assets/props/therapy_armchair.glb", Vector3(69.0, 0.1, 0.6), 120.0 if use_modular_cast else -135.0)
+	_add_prop(root, "res://assets/props/therapy_armchair.glb", Vector3(71.4, 0.1, -0.6), -60.0 if use_modular_cast else 45.0)
 
 
 func _build_neighborhood_and_shops() -> void:

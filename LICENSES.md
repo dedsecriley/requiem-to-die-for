@@ -28,9 +28,13 @@ Every external, procedural, and generated asset in this repository is tracked in
 | `pbr_wood_planks` | [Poly Haven: Black Painted Planks](https://polyhaven.com/a/black_painted_planks) | Dimitrios Savva | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
 | `pbr_workshop_concrete` | [Poly Haven: Anti Slip Concrete](https://polyhaven.com/a/anti_slip_concrete) | Charlotte Baglioni | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
 
-## Chapter I airport preview
+## Chapter I dialogue and props
 
-The four new audio files in `assets/audio/voice/chapter_01/` are temporary Piper 1.9.2 syntheses of the supplied Chapter I script. The [Joe medium model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/joe/medium/MODEL_CARD) identifies CC0 source data for the taxi driver (01, 03). The [Bryce medium model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/bryce/medium/MODEL_CARD) identifies public domain data for Wilhelm (02, 04). No model weights are bundled. The Godot canvas bag and terminal geometry are original project code.
+The four airport audio files in `assets/audio/voice/chapter_01/` are temporary Piper 1.9.2 syntheses of the supplied Chapter I script. The [Joe medium model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/joe/medium/MODEL_CARD) identifies CC0 source data for the taxi driver (01, 03). The [Bryce medium model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/bryce/medium/MODEL_CARD) identifies public domain data for Wilhelm (02, 04). No model weights are bundled. The Godot canvas bag and terminal geometry are original project code.
+
+The remaining 66 lines use the same Piper version. Wilhelm uses Bryce, Mateo uses [John medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/john/medium/MODEL_CARD) with public domain source data and Dr. Ruiz uses [Kathleen medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/kathleen/medium/MODEL_CARD) with CC0 source data. The visitor and customer use Joe with different delivery rates. These are temporary performances of the supplied script.
+
+The Chapter I bed, chair, window, pot and desk are converted Quaternius assets from the Ultimate House Interior, Survival and Furniture packs under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The Blender conversion recipe is in the studio workspace at `projects/requiem/work/chapter_one_props.py`.
 
 Legacy voice audit remains open. The [Ryan medium card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ryan/medium/MODEL_CARD) identifies CC BY-NC-SA 4.0 training data. Do not infer commercial clearance for legacy audio from blanket MIT/CC0 registry labels. Identify the precise historical models and line assignments before distribution.
 

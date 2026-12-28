@@ -14,7 +14,6 @@ const MovablePropScript := preload("res://scripts/world/movable_prop.gd")
 const RestStationScript := preload("res://scripts/world/rest_station.gd")
 const InteractionAnchorScript := preload("res://scripts/world/interaction_anchor.gd")
 
-var use_modular_cast := false
 var player: CharacterBody3D = null
 var wilhelm_rig: Node3D = null
 var mateo_companion: Node3D = null
@@ -27,6 +26,7 @@ signal checkpoint_reached
 signal epilogue_requested
 const VIEWPOINT := Vector3(0.0, 0.0, 222.0)
 var arrival_target := Vector3.INF
+var chapter_goal := {}
 var _apc_rolling: bool = false
 
 
@@ -235,7 +235,7 @@ func _spawn_cast_and_vehicles() -> void:
 	var mateo_rig := Node3D.new()
 	mateo_rig.set_script(CharacterRigScript)
 	mateo_rig.set("character_id", "char_mateo")
-	mateo_rig.set("model_path", "res://assets/characters/char_mateo.glb")
+	mateo_rig.set("model_path", "res://assets/kits/cast/mateo.glb" if use_modular_cast else "res://assets/characters/char_mateo.glb")
 	mateo_companion.add_child(mateo_rig)
 	mateo_companion.set("rig", mateo_rig)
 	mateo_companion.set("follow_target", player)
@@ -293,6 +293,7 @@ func _spawn_cast_and_vehicles() -> void:
 
 	# 7. Interactive Hinged Doors, Movable RigidBody3D Props & Canonical Rest Station
 	var house_door := Node3D.new()
+	house_door.name = "WilhelmDoor"
 	house_door.set_script(HingedDoorScript)
 	house_door.position = Vector3(34.5, 0.05, 3.7)
 	add_child(house_door)
@@ -370,6 +371,8 @@ func _spawn_ambient_npc(npc_id: String, dname: String, pool_id: String, verb: St
 
 
 func navigation_goal() -> Dictionary:
+	if not chapter_goal.is_empty():
+		return chapter_goal
 	if arrival_target.is_finite():
 		return {"point": arrival_target, "label": "Taxi pickup"}
 	if MissionManager.current_phase != MissionManager.Phase.GAMEPLAY:

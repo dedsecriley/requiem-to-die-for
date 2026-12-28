@@ -7,6 +7,7 @@ const TAXI := "res://data/cinematics/mission_01/taxi.json"
 const ARRIVALS := "res://assets/audio/ambience/airport_arrivals.wav"
 const AIRCRAFT := "res://assets/audio/sfx/aircraft_pass.wav"
 var walking := false
+var saved_chapter := {}
 var aircraft: AudioStreamPlayer
 var finished := false
 
@@ -30,6 +31,9 @@ func _ready() -> void:
 	_mission_scene.wilhelm_rig.add_child(preload("res://scripts/character/duffel.gd").new())
 	if "--resume" in OS.get_cmdline_user_args() and SaveManager.has_save(save_slot):
 		var saved := SaveManager.load_game(save_slot)
+		saved_chapter = saved
+		if saved.has("stage"):
+			return
 		if saved.get("scene") == "taxi":
 			_start_taxi()
 			return

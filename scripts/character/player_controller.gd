@@ -138,12 +138,14 @@ func enter_interaction_anchor(anchor: Node3D) -> void:
 		if rig:
 			rig.call("play_animation", "Sleep", 0.25, 1.0)
 		if bool(anchor.get("heals_on_rest")):
-			HealthSystem.rest_full_recovery()
+			HealthSystem.rest_and_recover()
 		interaction_prompt_changed.emit("[E] Stand Up from Bed")
 	else:
 		locomotion_state = LocomotionState.SEATED
 		if rig:
 			rig.call("play_animation", "Sit", 0.22, 1.0)
+			if rig.has_method("set_seated"):
+				rig.set_seated(true)
 		interaction_prompt_changed.emit("[E] Stand Up")
 
 
@@ -157,6 +159,8 @@ func exit_interaction_anchor() -> void:
 	locomotion_state = LocomotionState.IDLE
 	if rig:
 		rig.call("play_animation", "SitExit", 0.15, 1.1)
+		if rig.has_method("set_seated"):
+			rig.set_seated(false)
 	interaction_prompt_changed.emit("")
 
 

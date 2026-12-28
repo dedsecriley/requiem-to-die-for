@@ -15,6 +15,7 @@ var _head_mesh: MeshInstance3D = null
 var _glasses_nodes: Array[Node3D] = []
 var _facial_ctrl: Node = null
 var _current_anim: String = ""
+var _seat: SkeletonModifier3D
 
 
 func _ready() -> void:
@@ -79,6 +80,16 @@ func _index_meshes(node: Node) -> void:
 			_glasses_nodes.append(m)
 	for child in node.get_children():
 		_index_meshes(child)
+
+
+func set_seated(seated: bool) -> void:
+	if not _skeleton or not model_path.begins_with("res://assets/kits/cast/"):
+		return
+	if not _seat:
+		_seat = preload("res://scripts/character/modular_seat.gd").new()
+		_skeleton.add_child(_seat)
+	_seat.active = seated
+	_model_root.position.y = -0.44 if seated else 0.0
 
 
 func play_animation(anim_name: String, blend_sec: float = 0.18, speed_scale: float = 1.0) -> void:

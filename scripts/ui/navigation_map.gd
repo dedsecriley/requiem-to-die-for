@@ -130,13 +130,20 @@ func _draw() -> void:
 		var landmarks := {"Terminal":Vector2(-7,-4), "Home":Vector2(42,0),
 				"Clinic":Vector2(42,13),
 				"Market":Vector2(37,36), "Garage":Vector2(24,145), "Viewpoint":Vector2(7,222)}
+		if MissionManager.active_mission_id.begins_with("CH01_"):
+			landmarks["Clinic"] = Vector2(70,5)
+			landmarks["Shop"] = Vector2(-13,71)
+			landmarks["Mateo’s"] = Vector2(12,117)
+			landmarks["Hospital"] = Vector2(46,163)
+			landmarks["Garage"] = Vector2(16,145)
 		for landmark in landmarks:
 			var spot: Vector2 = landmarks[landmark]
 			_label(_map(spot) + Vector2(-76 if landmark == "Terminal" else 6, 4), landmark, INK)
 	_label(area.position + Vector2(9,-9), "PUERTO SOLÍS   /   76" if expanded else "M   ·   Map")
 	_label(Vector2(area.end.x - 41, area.position.y - 9), "↑ N", GOLD)
 	_label(Vector2(area.position.x + 8, area.end.y + 19), caption, GOLD, 13)
-	if not driving and MissionManager.current_phase == MissionManager.Phase.GAMEPLAY and MissionManager.active_mission_id == "mission_02":
+	var show_parking := MissionManager.active_mission_id == "mission_02" or MissionManager.active_mission_id == "CH01_M04"
+	if not driving and MissionManager.current_phase == MissionManager.Phase.GAMEPLAY and show_parking:
 		var car: Vector3 = world.mateo_car.global_position
 		var parked := _map(Vector2(car.x, car.z))
 		if area.grow(-10).has_point(parked):
