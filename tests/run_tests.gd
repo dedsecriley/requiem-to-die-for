@@ -46,6 +46,8 @@ func _run_all() -> void:
 		_test_home_and_loading_ui()
 
 	print("Requiem to Die For Headless Tests: %d passed, %d failed." % [_passed, _failures.size()])
+	root.get_node("AudioManager").stop_all()
+	await create_timer(0.35).timeout
 	quit(0 if _failures.is_empty() else 1)
 
 

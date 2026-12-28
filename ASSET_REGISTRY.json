@@ -778,6 +778,156 @@
       "bytes": 2767616
     },
     {
+      "id": "Building_Medium_2_001",
+      "path": "assets/kits/downtown/Building_Medium_2_001.glb",
+      "type": "3d_model_glb",
+      "source": "Downtown City MegaKit Standard",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 2459520
+    },
+    {
+      "id": "Building_Small_1",
+      "path": "assets/kits/downtown/Building_Small_1.glb",
+      "type": "3d_model_glb",
+      "source": "Downtown City MegaKit Standard",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 1573420
+    },
+    {
+      "id": "Decal_Crosswalk_Wide_buffer",
+      "path": "assets/kits/downtown/Decal_Crosswalk_Wide.bin",
+      "type": "gltf_buffer",
+      "source": "Downtown City MegaKit Standard",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 280
+    },
+    {
+      "id": "Decal_Crosswalk_Wide",
+      "path": "assets/kits/downtown/Decal_Crosswalk_Wide.gltf",
+      "type": "3d_model_gltf",
+      "source": "Downtown City MegaKit Standard",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 2512
+    },
+    {
+      "id": "Decal_DoubleYellow_Straight_buffer",
+      "path": "assets/kits/downtown/Decal_DoubleYellow_Straight.bin",
+      "type": "gltf_buffer",
+      "source": "Downtown City MegaKit Standard",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 140
+    },
+    {
+      "id": "Decal_DoubleYellow_Straight",
+      "path": "assets/kits/downtown/Decal_DoubleYellow_Straight.gltf",
+      "type": "3d_model_gltf",
+      "source": "Downtown City MegaKit Standard",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 2420
+    },
+    {
+      "id": "Prop_Bollard",
+      "path": "assets/kits/downtown/Prop_Bollard.glb",
+      "type": "3d_model_glb",
+      "source": "Downtown City MegaKit Standard",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 11452
+    },
+    {
+      "id": "Prop_Drain",
+      "path": "assets/kits/downtown/Prop_Drain.glb",
+      "type": "3d_model_glb",
+      "source": "Downtown City MegaKit Standard",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 1844
+    },
+    {
+      "id": "Prop_ManholeCover",
+      "path": "assets/kits/downtown/Prop_ManholeCover.glb",
+      "type": "3d_model_glb",
+      "source": "Downtown City MegaKit Standard",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 5736
+    },
+    {
+      "id": "Prop_Planter_Single",
+      "path": "assets/kits/downtown/Prop_Planter_Single.glb",
+      "type": "3d_model_glb",
+      "source": "Downtown City MegaKit Standard",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 11648
+    },
+    {
+      "id": "T_Street_Decals",
+      "path": "assets/kits/downtown/T_Street_Decals.png",
+      "type": "texture_atlas",
+      "source": "Downtown City MegaKit Standard",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 2233893
+    },
+    {
+      "id": "Exterior_Lot_Props_Set",
+      "path": "assets/kits/garage/Exterior_Lot_Props_Set.glb",
+      "type": "3d_model_glb",
+      "source": "Auto Garage & Gas Station Kit Sampler",
+      "author": "Uncredited in supplied sampler",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 205044
+    },
+    {
+      "id": "Floor_Jack_Stands_Creeper",
+      "path": "assets/kits/garage/Floor_Jack_Stands_Creeper.glb",
+      "type": "3d_model_glb",
+      "source": "Auto Garage & Gas Station Kit Sampler",
+      "author": "Uncredited in supplied sampler",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 381068
+    },
+    {
+      "id": "Fuel_Pump_Dispenser",
+      "path": "assets/kits/garage/Fuel_Pump_Dispenser.glb",
+      "type": "3d_model_glb",
+      "source": "Auto Garage & Gas Station Kit Sampler",
+      "author": "Uncredited in supplied sampler",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 345076
+    },
+    {
+      "id": "Rolling_Tool_Chest",
+      "path": "assets/kits/garage/Rolling_Tool_Chest.glb",
+      "type": "3d_model_glb",
+      "source": "Auto Garage & Gas Station Kit Sampler",
+      "author": "Uncredited in supplied sampler",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 363784
+    },
+    {
       "id": "damaged_photograph_prop",
       "path": "assets/memory/damaged_photograph_prop.glb",
       "type": "3d_model_glb",

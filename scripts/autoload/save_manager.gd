@@ -20,11 +20,14 @@ func save_game(slot: String = DEFAULT_SLOT, extra_world_state: Dictionary = {}) 
 		"world_state": extra_world_state,
 	}
 	var path := get_slot_path(slot)
-	var file := FileAccess.open(path, FileAccess.WRITE)
+	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if not file:
 		return false
 	file.store_string(JSON.stringify(payload, "\t"))
-	return true
+	file.flush()
+	var ok := file.get_error() == OK
+	file.close()
+	return ok and DirAccess.rename_absolute(path + ".tmp", path) == OK
 
 
 func load_game(slot: String = DEFAULT_SLOT) -> Dictionary:
@@ -35,10 +38,18 @@ func load_game(slot: String = DEFAULT_SLOT) -> Dictionary:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return {}
 	var data: Dictionary = parsed
-	if data.has("game_state"):
-		GameState.deserialize(data["game_state"])
-	if data.has("mission_state"):
-		MissionManager.deserialize(data["mission_state"])
+	for key in ["game_state", "mission_state", "world_state"]:
+		if not data.get(key) is Dictionary:
+			return {}
+	if not data.get("health_state", {}) is Dictionary:
+		return {}
+	for key in ["relationships", "business_state", "story_flags", "npc_familiarity"]:
+		if not data.game_state.get(key, {}) is Dictionary:
+			return {}
+	if not data.mission_state.get("completed_missions", []) is Array:
+		return {}
+	GameState.deserialize(data.game_state)
+	MissionManager.deserialize(data.mission_state)
 	if data.has("health_state"):
 		HealthSystem.deserialize(data["health_state"])
 	return data.get("world_state", {})

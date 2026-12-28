@@ -129,3 +129,15 @@ func play_sfx(resource_path: String, is_sudden_sound: bool = false, base_db: flo
 	_sfx_player.stream = stream
 	_sfx_player.volume_db = minf(final_db, -1.5)
 	_sfx_player.play()
+
+
+func stop_all() -> void:
+	for channel in [_music_player, _ambience_player, _voice_player, _sfx_player]:
+		channel.stop()
+		channel.stream = null
+	current_music_cue = ""
+	current_ambience_cue = ""
+
+
+func _exit_tree() -> void:
+	stop_all()

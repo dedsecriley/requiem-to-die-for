@@ -30,7 +30,24 @@ func _load_campaign_manifest() -> void:
 		campaign_manifest = parsed
 
 
+func definition(id: String) -> Dictionary:
+	for item in campaign_manifest.get("missions", []):
+		if item.id == id:
+			return item
+	return {}
+
+
+func runtime() -> Dictionary:
+	return definition(active_mission_id).get("runtime", {})
+
+
+func sequence_path(part: String) -> String:
+	return "res://data/cinematics/%s/%s.json" % [active_mission_id, part]
+
+
 func start_mission(mission_id: String = "mission_01") -> void:
+	if not definition(mission_id).has("runtime"):
+		return
 	active_mission_id = mission_id
 	current_checkpoint = "prologue"
 	mission_started.emit(mission_id)
@@ -38,39 +55,35 @@ func start_mission(mission_id: String = "mission_01") -> void:
 
 
 func set_phase(new_phase: int) -> void:
+	var spec := runtime()
+	if spec.is_empty():
+		return
 	current_phase = new_phase
-	var is_m2 := active_mission_id == "mission_02"
 	match new_phase:
 		Phase.PROLOGUE:
-			current_checkpoint = "prologue"
-			set_objective("Watch Prologue: Rust and Daylight" if is_m2 else "Watch Prologue: Prelude Before Storm")
+			current_checkpoint = spec.get("opening", "prologue")
+			set_objective("Watch Prologue: " + str(definition(active_mission_id).title))
 		Phase.GAMEPLAY:
-			if is_m2:
-				current_checkpoint = "m02_inspect_truck"
-				set_objective("Inspect the stalled 1972 delivery truck inside Warsaw Motor Works [E]")
-			else:
-				current_checkpoint = "gameplay_neighborhood"
-				set_objective("Walk with Mateo to his sedan by the corner market")
+			current_checkpoint = spec.checkpoint
+			set_objective(spec.objective)
 		Phase.EPILOGUE:
-			current_checkpoint = "m02_epilogue" if is_m2 else "epilogue_viewpoint"
-			set_objective("Celebrate first repair with Mateo at Warsaw Motor Works" if is_m2 else "Speak with Mateo at the Scenic Viewpoint")
+			current_checkpoint = "epilogue"
+			set_objective(spec.ending)
 		Phase.COMPLETE:
 			current_checkpoint = "complete"
-			if not active_mission_id.is_empty() and not completed_missions.has(active_mission_id):
+			if not completed_missions.has(active_mission_id):
 				completed_missions.append(active_mission_id)
-			if is_m2:
-				GameState.set_flag("mission_02_completed", true)
-				GameState.business_state["founded"] = true
-				GameState.business_state["contracts_completed"] = int(GameState.business_state.get("contracts_completed", 0)) + 1
-				GameState.adjust_relationship("mateo", 8)
-				GameState.adjust_relationship("community", 6)
-				set_objective("Mission 02 Complete — Next: Mission 03: Harbor Timetable")
-			else:
-				GameState.set_flag("mission_01_completed", true)
-				GameState.set_flag("agreed_to_visit_workshop", true)
-				GameState.adjust_relationship("mateo", 10)
-				set_objective("Mission 01 Complete — Next: Mission 02: Rust and Daylight")
-			mission_completed.emit(active_mission_id, get_next_mission_id(active_mission_id))
+				GameState.set_flag(active_mission_id + "_completed", true)
+				for flag in spec.get("flags", []):
+					GameState.set_flag(flag, true)
+				for key in spec.relationships:
+					GameState.adjust_relationship(key, int(spec.relationships[key]))
+				if spec.get("contract", false):
+					GameState.business_state["founded"] = true
+					GameState.business_state["contracts_completed"] = int(GameState.business_state.get("contracts_completed", 0)) + 1
+			var next := get_next_mission_id(active_mission_id)
+			set_objective("Mission complete — Next: " + str(definition(next).get("title", "Credits")))
+			mission_completed.emit(active_mission_id, next)
 	phase_changed.emit(active_mission_id, new_phase)
 
 
@@ -113,3 +126,4 @@ func deserialize(data: Dictionary) -> void:
 	completed_missions.clear()
 	for m in data.get("completed_missions", []):
 		completed_missions.append(str(m))
+	objective_changed.emit(current_objective)

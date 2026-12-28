@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Content Warning, Accessibility Settings, Minimal Contextual HUD, and Subtitles.
 
 signal start_mission_requested
-signal start_mission_02_requested
+signal chapter_requested(id: String)
 signal continue_requested
 signal replay_prologue_requested
 signal replay_epilogue_requested
@@ -43,8 +43,7 @@ var _credits_panel: PanelContainer
 var _content_warning_panel: PanelContainer
 var _accessibility_panel: PanelContainer
 var _mission_complete_panel: PanelContainer
-var _mission_complete_title: Label
-var _mission_complete_desc: Label
+var _completion := preload("res://scripts/ui/completion_panel.gd").new()
 
 var _obj_panel: PanelContainer
 var _objective_label: Label
@@ -79,7 +78,7 @@ func _ready() -> void:
 	DialogueManager.subtitle_shown.connect(_on_subtitle_shown)
 	DialogueManager.subtitle_cleared.connect(_on_subtitle_cleared)
 	MissionManager.objective_changed.connect(_on_objective_changed)
-	MissionManager.mission_completed.connect(_on_mission_completed)
+	MissionManager.mission_completed.connect(show_completion)
 	CinematicDirector.sequence_started.connect(_on_cinematic_started)
 	CinematicDirector.sequence_finished.connect(_on_cinematic_finished)
 	CinematicDirector.title_card_requested.connect(show_title_card)
@@ -148,11 +147,10 @@ func _is_gameplay_mode() -> bool:
 
 
 func _on_player_mode_changed(_new_mode: int) -> void:
-	var in_menu := GameState.player_mode == GameState.PlayerMode.MENU
 	if _status_panel:
 		_status_panel.visible = _is_gameplay_mode() and not _hud_hidden
 	if _obj_panel:
-		_obj_panel.visible = not in_menu
+		_obj_panel.visible = _is_gameplay_mode() and not _hud_hidden
 
 
 func _process(delta: float) -> void:
@@ -240,6 +238,7 @@ func _build_ui() -> void:
 	obj_margin.add_theme_constant_override("margin_bottom", 6)
 	_obj_panel.add_child(obj_margin)
 	_objective_label = Label.new()
+	_objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_objective_label.text = "Requiem to Die For — 1976 Puerto Solís"
 	obj_margin.add_child(_objective_label)
@@ -664,24 +663,22 @@ func _build_loading_overlay() -> void:
 	_loading_overlay.add_child(_loading_curtain)
 
 
+func _select_chapter(chapter: Dictionary) -> void:
+	_chapter_panel.hide()
+	_launch_mission_with_loading(str(chapter.title).to_upper(), "Loading Puerto Solís...", func() -> void:
+		_home_screen.hide()
+		chapter_requested.emit(chapter.id)
+	)
+
+
 func _build_chapter_select() -> void:
 	_chapter_panel = _make_modal("Chapter Select — 16-Mission Campaign", Vector2(560, 360))
 	var vbox: VBoxContainer = _chapter_panel.get_node("Margin/Box")
 
-	_add_home_button(vbox, "Mission 01: Prelude Before Storm (Playable)", true, func() -> void:
-		_chapter_panel.visible = false
-		_launch_mission_with_loading("MISSION 01: PRELUDE BEFORE STORM", "Loading Coastal Terminal & Neighborhood...", func() -> void:
-			_home_screen.visible = false
-			start_mission_requested.emit()
-		)
-	)
-	_add_home_button(vbox, "Mission 02: Rust and Daylight (Playable)", false, func() -> void:
-		_chapter_panel.visible = false
-		_launch_mission_with_loading("MISSION 02: RUST AND DAYLIGHT", "Opening Warsaw Motor Works...", func() -> void:
-			_home_screen.visible = false
-			start_mission_02_requested.emit()
-		)
-	)
+	for chapter in MissionManager.campaign_manifest.missions:
+		if chapter.has("runtime"):
+			var caption := "Mission %02d: %s (Playable)" % [int(chapter.number), chapter.title]
+			_add_home_button(vbox, caption, int(chapter.number) == 1, _select_chapter.bind(chapter))
 
 	var upcoming := Label.new()
 	upcoming.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -836,47 +833,14 @@ func _build_accessibility_menu() -> void:
 
 func _build_mission_complete_panel() -> void:
 	_mission_complete_panel = _make_modal("MISSION COMPLETE", Vector2(560, 380))
-	var vbox: VBoxContainer = _mission_complete_panel.get_node("Margin/Box")
-	_mission_complete_title = vbox.get_child(0) as Label
+	_completion.bind(_mission_complete_panel, chapter_requested.emit, replay_prologue_requested.emit, replay_epilogue_requested.emit, show_home)
 
-	_mission_complete_desc = Label.new()
-	_mission_complete_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_mission_complete_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_mission_complete_desc.text = "Wilhelm has agreed to visit Warsaw Motor Works with Mateo tomorrow morning.\n\nNext Chapter Unlocked: Mission 02 — Rust and Daylight"
-	vbox.add_child(_mission_complete_desc)
 
-	var btn_next_m2 := Button.new()
-	btn_next_m2.text = "Play Mission 02: Rust and Daylight"
-	btn_next_m2.pressed.connect(func() -> void:
-		_mission_complete_panel.visible = false
-		start_mission_02_requested.emit()
-	)
-	vbox.add_child(btn_next_m2)
-
-	var btn_replay_pro := Button.new()
-	btn_replay_pro.text = "Replay Mission 01 Prologue"
-	btn_replay_pro.pressed.connect(func() -> void:
-		_mission_complete_panel.visible = false
-		replay_prologue_requested.emit()
-	)
-	vbox.add_child(btn_replay_pro)
-
-	var btn_replay_epi := Button.new()
-	btn_replay_epi.text = "Replay Mission 01 Epilogue"
-	btn_replay_epi.pressed.connect(func() -> void:
-		_mission_complete_panel.visible = false
-		replay_epilogue_requested.emit()
-	)
-	vbox.add_child(btn_replay_epi)
-
-	var btn_home := Button.new()
-	btn_home.text = "Return to Home Screen"
-	btn_home.pressed.connect(func() -> void:
-		_mission_complete_panel.visible = false
-		GameState.set_mode(GameState.PlayerMode.MENU)
-		_home_screen.visible = true
-	)
-	vbox.add_child(btn_home)
+func show_home() -> void:
+	_continue_btn.disabled = not SaveManager.has_save()
+	GameState.set_mode(GameState.PlayerMode.MENU)
+	_home_screen.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _add_check(parent: VBoxContainer, label_text: String, initial: bool, key: String) -> void:
@@ -1000,12 +964,5 @@ func set_vehicle_camera_hud(is_cockpit: bool, speed_kmh: float, gear: String, dm
 		_vehicle_hud_label.text = "%d km/h · Gear %s · Cond %d%%" % [int(speed_kmh), gear, int(100.0 - dmg)]
 
 
-func _on_mission_completed(mission_id: String, _next_id: String) -> void:
-	if mission_id == "mission_02":
-		_mission_complete_title.text = "MISSION 02 COMPLETE — RUST AND DAYLIGHT"
-		_mission_complete_desc.text = "Warsaw Motor Works is officially open for business!\n\nNext Chapter Unlocked: Mission 03 — Harbor Timetable"
-	else:
-		_mission_complete_title.text = "MISSION 01 COMPLETE — PRELUDE BEFORE STORM"
-		_mission_complete_desc.text = "Wilhelm has agreed to visit Warsaw Motor Works with Mateo tomorrow morning.\n\nNext Chapter Unlocked: Mission 02 — Rust and Daylight"
-	_mission_complete_panel.visible = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+func show_completion(mission_id: String, next_id: String) -> void:
+	_completion.show_result(mission_id, next_id)

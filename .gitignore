@@ -9,3 +9,11 @@ build/
 Thumbs.db
 *.tmp
 *.log
+
+# Local source drops, including non-game workspace exports
+/art/inbox/
+
+# Personal agent-tool config (machine paths, user names)
+_bmad/config.user.toml
+_bmad/custom/config.user.toml
+.codex/config.toml

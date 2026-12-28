@@ -24,11 +24,14 @@ func _run_all() -> void:
 	_test_health_regen_stamina_and_canon()
 	_test_frame_rate_independence()
 	_test_vehicle_body_damage_and_cockpit()
+	await _test_vehicle_drives_toward_model_front()
 	_test_doors_and_movable_props()
 	_test_save_load_health_persistence()
 	_test_reconstructed_characters_and_anchors()
 
 	print("Requiem to Die For Physics Tests: %d passed, %d failed." % [_passed, _failed.size()])
+	root.get_node("AudioManager").stop_all()
+	await create_timer(0.35).timeout
 	quit(0 if _failed.is_empty() else 1)
 
 
@@ -120,6 +123,54 @@ func _test_vehicle_body_damage_and_cockpit() -> void:
 	car.repair_vehicle()
 	_assert(is_equal_approx(car.damage_pct, 0.0), "Workshop repair must restore vehicle damage to 0%")
 	car.free()
+
+
+func _test_vehicle_drives_toward_model_front() -> void:
+	# Simulates W then S on flat ground: the sedan must accelerate toward its modelled
+	# front (local -Z), report a forward gear, then brake rather than reverse.
+	var arena := Node3D.new()
+	arena.position = Vector3(0.0, 500.0, 0.0)
+	root.add_child(arena)
+	var ground := StaticBody3D.new()
+	var gc := CollisionShape3D.new()
+	var gb := BoxShape3D.new()
+	gb.size = Vector3(400.0, 1.0, 400.0)
+	gc.shape = gb
+	gc.position = Vector3(0.0, -0.5, 0.0)
+	ground.add_child(gc)
+	arena.add_child(ground)
+	var car := VehicleBody3D.new()
+	car.set_script(load("res://scripts/vehicle/classic_vehicle.gd"))
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.86, 1.12, 4.55)
+	col.shape = box
+	col.position = Vector3(0.0, 0.88, 0.0)
+	car.add_child(col)
+	car.position = Vector3(0.0, 0.45, 0.0)
+	car.rotation_degrees.y = 180.0
+	arena.add_child(car)
+	var gs := root.get_node("GameState")
+	for i in 30:
+		await physics_frame
+	gs.set_mode(gs.PlayerMode.IN_VEHICLE)
+	car.is_occupied = true
+	Input.action_press("move_forward")
+	for i in 120:
+		await physics_frame
+	Input.action_release("move_forward")
+	var front := -car.global_transform.basis.z
+	var fwd_speed := car.linear_velocity.dot(front)
+	_assert(fwd_speed > 3.0, "W must drive the sedan toward its modelled front (got %.2f m/s)" % fwd_speed)
+	_assert(car.current_gear == "1" or car.current_gear == "2", "Gear readout must be forward while accelerating (got %s)" % car.current_gear)
+	Input.action_press("move_backward")
+	for i in 3:
+		await physics_frame
+	_assert(car.brake > 0.0 and is_zero_approx(car.engine_force), "S while rolling forward must brake, not apply reverse drive")
+	Input.action_release("move_backward")
+	car.is_occupied = false
+	gs.set_mode(gs.PlayerMode.ON_FOOT)
+	arena.free()
 
 
 func _test_doors_and_movable_props() -> void:

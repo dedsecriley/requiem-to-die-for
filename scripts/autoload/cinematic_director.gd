@@ -21,6 +21,8 @@ var _actor_registry: Dictionary = {}
 var _camera_start_pos: Vector3 = Vector3.ZERO
 var _camera_end_pos: Vector3 = Vector3.ZERO
 var _camera_look_at: Vector3 = Vector3.ZERO
+var _preview: Dictionary = {}
+var _lighting := "golden_hour_viewpoint"
 var _last_sequence_path: String = ""
 
 
@@ -51,7 +53,13 @@ func play_sequence_from_file(path: String) -> bool:
 func replay_last_sequence() -> bool:
 	if _last_sequence_path.is_empty():
 		return false
-	return play_sequence_from_file(_last_sequence_path)
+	if is_playing:
+		return false
+	begin_preview()
+	if play_sequence_from_file(_last_sequence_path):
+		return true
+	restore_preview()
+	return false
 
 
 func play_sequence(seq_data: Dictionary) -> bool:
@@ -100,7 +108,7 @@ func _advance_beat() -> void:
 	# Lighting, scripted events, title cards & audio cues
 	var lighting := str(beat.get("lighting_preset", ""))
 	if not lighting.is_empty():
-		lighting_preset_requested.emit(lighting)
+		_set_lighting(lighting)
 	var evt := str(beat.get("event_trigger", ""))
 	if not evt.is_empty():
 		cinematic_event_triggered.emit(evt)
@@ -203,12 +211,56 @@ func skip_sequence() -> void:
 	_finish_sequence(true)
 
 
+func _set_lighting(preset: String) -> void:
+	_lighting = preset
+	lighting_preset_requested.emit(preset)
+
+
+func begin_preview() -> void:
+	var actors := {}
+	for actor in _actor_registry.values():
+		if is_instance_valid(actor):
+			actors[actor] = {"transform": actor.transform, "visible": actor.visible}
+			if actor.has_method("capture_pose"):
+				actors[actor]["pose"] = actor.capture_pose()
+	_preview = {"actors": actors, "lighting": _lighting, "music": AudioManager.current_music_cue,
+		"ambience": AudioManager.current_ambience_cue, "mode": GameState.player_mode,
+		"health": HealthSystem.serialize(), "game": GameState.serialize(), "path": _last_sequence_path}
+
+
+func restore_preview() -> void:
+	if _preview.is_empty():
+		return
+	for actor in _preview.actors:
+		if is_instance_valid(actor):
+			var saved: Dictionary = _preview.actors[actor]
+			actor.transform = saved.transform
+			actor.visible = saved.visible
+			if saved.has("pose"):
+				actor.restore_pose(saved.pose)
+	_set_lighting(_preview.lighting)
+	_last_sequence_path = _preview.path
+	AudioManager.stop_voice()
+	AudioManager.play_music(_preview.music)
+	AudioManager.play_ambience(_preview.ambience)
+	GameState.deserialize(_preview.game)
+	HealthSystem.deserialize(_preview.health)
+	GameState.set_mode(_preview.mode)
+	_preview.clear()
+
+
 func _finish_sequence(skipped: bool) -> void:
 	is_playing = false
 	DialogueManager.clear_subtitle()
+	if not _preview.is_empty():
+		var preview_id := current_sequence_id
+		current_sequence_id = ""
+		restore_preview()
+		sequence_finished.emit(preview_id, skipped)
+		return
 	var end_state: Dictionary = current_sequence.get("end_state", {})
 	if end_state.has("lighting_preset"):
-		lighting_preset_requested.emit(str(end_state["lighting_preset"]))
+		_set_lighting(str(end_state["lighting_preset"]))
 	if end_state.has("music_cue"):
 		AudioManager.play_music(str(end_state["music_cue"]))
 	if end_state.has("ambience_cue"):

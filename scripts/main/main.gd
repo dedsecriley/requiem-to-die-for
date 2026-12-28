@@ -8,6 +8,9 @@ extends Node3D
 @onready var sun_light: DirectionalLight3D = $SunLight
 @onready var world_root: Node3D = $WorldRoot
 
+var save_slot := SaveManager.DEFAULT_SLOT
+var _replaying := false
+var _part := ""
 var _mission_scene: Node = null
 var _opening_scene: Node = null
 var _menu_cam_time: float = 0.0
@@ -18,15 +21,15 @@ func _ready() -> void:
 	CinematicDirector.lighting_preset_requested.connect(_apply_lighting_preset)
 	CinematicDirector.sequence_finished.connect(_on_cinematic_finished)
 
+	hud.chapter_requested.connect(_start)
 	hud.start_mission_requested.connect(_on_start_mission_01)
-	hud.start_mission_02_requested.connect(_on_start_mission_02)
 	hud.continue_requested.connect(_on_continue_saved)
 	hud.replay_prologue_requested.connect(_on_replay_prologue)
 	hud.replay_epilogue_requested.connect(_on_replay_epilogue)
 	hud.replay_opening_cinematic_requested.connect(_on_play_opening_cinematic)
 
 	_apply_lighting_preset("golden_hour_viewpoint")
-	_load_mission_01_world()
+	_load_world()
 	AudioManager.play_music("res://assets/audio/music/warsaw_main_theme.wav", -8.0)
 
 
@@ -42,7 +45,7 @@ func _process(delta: float) -> void:
 		cinematic_camera.look_at(Vector3(24.0, 1.8, 35.5), Vector3.UP)
 
 
-func _load_mission_01_world() -> void:
+func _load_world() -> void:
 	if _mission_scene and is_instance_valid(_mission_scene):
 		return
 	var scene_path := "res://scenes/missions/mission_01/mission_01_world.tscn"
@@ -53,44 +56,73 @@ func _load_mission_01_world() -> void:
 			world_root.add_child(_mission_scene)
 			if _mission_scene.has_method("bind_hud"):
 				_mission_scene.call("bind_hud", hud)
+			_mission_scene.checkpoint_reached.connect(_save_checkpoint)
+			_mission_scene.epilogue_requested.connect(_begin_epilogue)
 
 
 func _on_start_mission_01() -> void:
-	_load_mission_01_world()
-	MissionManager.start_mission("mission_01")
-	# Begin with the 7-shot Opening Wartime Memory & Bedroom Awakening framing sequence
-	CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_01/opening_memory.json")
+	_start("mission_01")
 
 
-func _on_start_mission_02() -> void:
-	_load_mission_01_world()
-	MissionManager.start_mission("mission_02")
-	CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_02/prologue.json")
+func _start(id: String) -> void:
+	if CinematicDirector.is_playing or not MissionManager.definition(id).has("runtime"):
+		return
+	MissionManager.start_mission(id)
+	_play(MissionManager.current_checkpoint)
+
+
+func _play(part: String) -> void:
+	_part = part
+	if not CinematicDirector.play_sequence_from_file(MissionManager.sequence_path(part)):
+		_part = ""
+		_replaying = false
+		CinematicDirector.restore_preview()
+		hud.show_home()
+
+
+func _begin_epilogue() -> void:
+	MissionManager.set_phase(MissionManager.Phase.EPILOGUE)
+	_play("epilogue")
+
+
+func _save_checkpoint() -> void:
+	if not SaveManager.save_game(save_slot, _mission_scene.checkpoint_state()):
+		push_error("Could not save campaign checkpoint")
 
 
 func _on_continue_saved() -> void:
-	_load_mission_01_world()
-	var world_data := SaveManager.load_game()
-	if _mission_scene and _mission_scene.has_method("restore_world_state"):
-		_mission_scene.call("restore_world_state", world_data)
-	if MissionManager.current_phase == MissionManager.Phase.PROLOGUE:
-		CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_01/prologue.json")
-	elif MissionManager.current_phase == MissionManager.Phase.EPILOGUE:
-		CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_01/epilogue.json")
-	else:
-		GameState.set_mode(GameState.PlayerMode.ON_FOOT)
-		if _mission_scene and _mission_scene.has_method("activate_gameplay_camera"):
-			_mission_scene.call("activate_gameplay_camera")
+	var world_data := SaveManager.load_game(save_slot)
+	if world_data.is_empty() or MissionManager.runtime().is_empty():
+		hud.show_home()
+		return
+	match MissionManager.current_phase:
+		MissionManager.Phase.PROLOGUE:
+			var opening: String = MissionManager.runtime().get("opening", "prologue")
+			_play(opening if MissionManager.current_checkpoint == opening else "prologue")
+		MissionManager.Phase.EPILOGUE:
+			_play("epilogue")
+		MissionManager.Phase.COMPLETE:
+			_show_completion()
+		MissionManager.Phase.GAMEPLAY:
+			GameState.set_mode(GameState.PlayerMode.ON_FOOT)
+			_mission_scene.restore_world_state(world_data)
+			_apply_lighting_preset("afternoon_coast")
+		_:
+			hud.show_home()
+
+
+func _show_completion() -> void:
+	GameState.set_mode(GameState.PlayerMode.MENU)
+	var id := MissionManager.active_mission_id
+	hud.show_completion(id, MissionManager.get_next_mission_id(id))
 
 
 func _on_replay_prologue() -> void:
-	MissionManager.set_phase(MissionManager.Phase.PROLOGUE)
-	CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_01/prologue.json")
+	_replay("prologue")
 
 
 func _on_replay_epilogue() -> void:
-	MissionManager.set_phase(MissionManager.Phase.EPILOGUE)
-	CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_01/epilogue.json")
+	_replay("epilogue")
 
 
 func _on_play_opening_cinematic() -> void:
@@ -107,31 +139,35 @@ func _on_play_opening_cinematic() -> void:
 		if _opening_scene and is_instance_valid(_opening_scene):
 			_opening_scene.queue_free()
 			_opening_scene = null
-		GameState.set_mode(GameState.PlayerMode.MENU)
-		hud.get("_home_screen").visible = true
+		hud.show_home()
 		AudioManager.play_music("res://assets/audio/music/warsaw_main_theme.wav", -8.0)
 	)
 
 
-func _on_cinematic_finished(sequence_id: String, _skipped: bool) -> void:
-	if sequence_id == "m01_opening_memory":
-		CinematicDirector.play_sequence_from_file("res://data/cinematics/mission_01/prologue.json")
-	elif sequence_id == "m01_prologue":
+func _replay(part: String) -> void:
+	if CinematicDirector.is_playing or MissionManager.current_phase != MissionManager.Phase.COMPLETE:
+		return
+	_replaying = true
+	CinematicDirector.begin_preview()
+	_play(part)
+
+
+func _on_cinematic_finished(_sequence_id: String, _skipped: bool) -> void:
+	var finished := _part
+	_part = ""
+	if _replaying:
+		_replaying = false
+		_show_completion()
+	elif finished == "prologue":
 		MissionManager.set_phase(MissionManager.Phase.GAMEPLAY)
-		if _mission_scene and _mission_scene.has_method("begin_interactive_gameplay"):
-			_mission_scene.call("begin_interactive_gameplay")
-		SaveManager.save_game("slot_01", {"checkpoint": "gameplay_neighborhood"})
-	elif sequence_id == "m01_epilogue":
+		_mission_scene.call(MissionManager.runtime().entry)
+		_save_checkpoint()
+	elif finished == "epilogue":
 		MissionManager.set_phase(MissionManager.Phase.COMPLETE)
-		SaveManager.save_game("slot_01", {"checkpoint": "complete"})
-	elif sequence_id == "m02_prologue":
-		MissionManager.set_phase(MissionManager.Phase.GAMEPLAY)
-		if _mission_scene and _mission_scene.has_method("begin_mission_02_gameplay"):
-			_mission_scene.call("begin_mission_02_gameplay")
-		SaveManager.save_game("slot_01", {"checkpoint": "m02_inspect_truck"})
-	elif sequence_id == "m02_epilogue":
-		MissionManager.set_phase(MissionManager.Phase.COMPLETE)
-		SaveManager.save_game("slot_01", {"checkpoint": "m02_complete"})
+		_save_checkpoint()
+	elif not finished.is_empty():
+		MissionManager.set_checkpoint("prologue")
+		_play("prologue")
 
 
 func _apply_lighting_preset(preset_name: String) -> void:
