@@ -1650,6 +1650,116 @@
       "status": "integrated",
       "bytes": 33605,
       "sha256": "5d69048193b246a73c996b892607fb36c75d0c60afcb2dab8aa12de3c0b2d9bd"
+    },
+    {
+      "id": "kit_Bookcase_Books",
+      "path": "assets/kits/home/Bookcase_Books.glb",
+      "type": "3d_model_glb",
+      "source": "Furniture Pack - March 2019 / OBJ/Bookcase_Books.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 531620,
+      "sha256": "0437c9b1810f1bc3c4898b810cc1834cfb189c01bf8a5eb85bbfc9dfbe0a19c6"
+    },
+    {
+      "id": "kit_Couch_Medium1",
+      "path": "assets/kits/home/Couch_Medium1.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate House Interior Pack - June 2020 / OBJ/Couch_Medium1.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 22072,
+      "sha256": "5df8852e5484e4f66b403b9723f0f8ca3015ec7d8efdf99ab961073185eac2e1"
+    },
+    {
+      "id": "kit_Light_Floor1",
+      "path": "assets/kits/home/Light_Floor1.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate House Interior Pack - June 2020 / OBJ/Light_Floor1.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 9012,
+      "sha256": "5aef675426e51b94c1ada8e3bacd44b7ba66694d7bd3737c758e4bbea84758c1"
+    },
+    {
+      "id": "kit_Houseplant_1",
+      "path": "assets/kits/home/Houseplant_1.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate House Interior Pack - June 2020 / OBJ/Houseplant_1.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 9588,
+      "sha256": "f37ec203114435ed04444575875d4c8bb8a5b7562902958b65d32988030cb1d2"
+    },
+    {
+      "id": "kit_Table_RoundSmall",
+      "path": "assets/kits/home/Table_RoundSmall.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate House Interior Pack - June 2020 / OBJ/Table_RoundSmall.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 18100,
+      "sha256": "aece2b25d7f3b880d51a4d21e6591686f07e6d034f02b52ddd2c08e5b404091b"
+    },
+    {
+      "id": "kit_Banana",
+      "path": "assets/kits/market/Banana.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Food Pack - Oct 2019 / OBJ/Banana.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 19784,
+      "sha256": "ed99e02812d222880d85584477765c390a0a1e6d755533c7346f2ba7e7159edc"
+    },
+    {
+      "id": "kit_Coconut",
+      "path": "assets/kits/market/Coconut.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Food Pack - Oct 2019 / OBJ/Coconut.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 7440,
+      "sha256": "e75a41c73d2e1067c349cacd7fa0f5d5acd0334b85cffd782e3a7dbbc968415f"
+    },
+    {
+      "id": "kit_Avocado",
+      "path": "assets/kits/market/Avocado.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Food Pack - Oct 2019 / OBJ/Avocado.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 16108,
+      "sha256": "b6272dc340364611ce20069ca780506f24790b71c44ad1e662f2f8fc4544cdc7"
+    },
+    {
+      "id": "kit_PalmTree_4",
+      "path": "assets/kits/coast/PalmTree_4.glb",
+      "type": "3d_model_glb",
+      "source": "Nature Crops Pack - Jan 2020 / OBJ/PalmTree_4.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 125816,
+      "sha256": "a48532b2112b785b82f0e791901ad1390304eb135646ab997552df34120a142f"
+    },
+    {
+      "id": "kit_FirstAidKit",
+      "path": "assets/kits/clinic/FirstAidKit.glb",
+      "type": "3d_model_glb",
+      "source": "Survival Pack - Sept 2020 / OBJ/FirstAidKit.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 34524,
+      "sha256": "0322508b749e621e2d531278a09c0291c19e71de8a6800e19097010bce80e074"
     }
   ]
 }

@@ -98,8 +98,8 @@ func _build_coastal_terminal() -> void:
 	_add_static_box(root, Vector3(0.0, 3.6, -2.5), Vector3(14.0, 0.35, 6.0), mat_wood)
 	for x in [-6.0, -2.0, 2.0, 6.0]:
 		_add_static_box(root, Vector3(x, 1.8, -4.8), Vector3(0.45, 3.6, 0.45), mat_stucco)
-	_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(-8.5, 0.0, 2.0), 25.0)
-	_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(8.5, 0.0, -3.0), 140.0)
+	_add_prop(root, "res://assets/kits/coast/PalmTree_4.glb", Vector3(-8.5, 0.0, 2.0), 25.0, 1.95)
+	_add_prop(root, "res://assets/kits/coast/PalmTree_4.glb", Vector3(8.5, 0.0, -3.0), 140.0, 2.2)
 	_add_prop(root, "res://assets/architecture/prop_streetlamp_1976.glb", Vector3(-5.8, 0.0, 3.8), -90.0)
 	_add_prop(root, "res://assets/architecture/prop_bench_1976.glb", Vector3(-3.8, 0.0, -3.6), 0.0)
 	_add_prop(root, "res://assets/vehicles/hector_taxi_1974.glb", Vector3(4.5, 0.0, 1.0), -110.0)
@@ -113,7 +113,6 @@ func _build_wilhelm_house() -> void:
 	var mat_floor := _make_mat(Color(0.68, 0.48, 0.34), 0.72, 0.0, "wood_planks", 0.45)
 	var mat_roof := _make_mat(Color(0.66, 0.30, 0.20), 0.82)
 	var mat_wood := _make_mat(Color(0.38, 0.24, 0.14), 0.65)
-	var mat_sofa := _make_mat(Color(0.32, 0.44, 0.38), 0.85)
 	var mat_counter := _make_mat(Color(0.84, 0.80, 0.72), 0.55)
 
 	# Expanded 3-room 1976 coastal bungalow: Bedroom (East) + Living Room (Center) + Kitchen (West)
@@ -134,10 +133,13 @@ func _build_wilhelm_house() -> void:
 	_add_prop(root, "res://assets/props/transistor_radio.glb", Vector3(35.6, 0.85, -3.2), -10.0)
 
 	# LIVING ROOM: 1970s sofa, coffee table, bookshelf, warm interior lamp
-	_add_static_box(root, Vector3(34.8, 0.42, 1.2), Vector3(2.2, 0.55, 0.88), mat_sofa)
-	_add_static_box(root, Vector3(34.8, 0.82, 1.56), Vector3(2.2, 0.55, 0.22), mat_sofa)
+	_add_prop(root, "res://assets/kits/home/Couch_Medium1.glb", Vector3(34.8, 0.1, 1.2), 180, 0.47)
+	_add_prop(root, "res://assets/kits/home/Bookcase_Books.glb", Vector3(37.2, 0.1, 2.2), -90, 0.59)
+	_add_prop(root, "res://assets/kits/home/Light_Floor1.glb", Vector3(36.4, 0.1, 1.1))
+	_add_prop(root, "res://assets/kits/home/Houseplant_1.glb", Vector3(33, 0.1, 1.4))
+	_add_static_box(root, Vector3(34.8, 0.42, 1.2), Vector3(2.2, 0.55, 0.88), mat_wood).hide()
+	_add_static_box(root, Vector3(37.2, 1.1, 2.2), Vector3(0.45, 2.0, 1.4), mat_wood).hide()
 	_add_static_box(root, Vector3(34.8, 0.28, -0.1), Vector3(1.3, 0.45, 0.65), mat_wood)
-	_add_static_box(root, Vector3(37.2, 1.1, 2.2), Vector3(0.45, 2.0, 1.4), mat_wood)
 
 	# KITCHEN: Countertop, sink, dining table & glass of water
 	_add_static_box(root, Vector3(29.8, 0.48, -2.8), Vector3(2.2, 0.9, 0.75), mat_counter)
@@ -192,6 +194,8 @@ func _build_therapist_clinic() -> void:
 	_add_static_box(root, Vector3(74.5, 1.7, 0.0), Vector3(0.25, 3.4, 8.0), mat_wall)
 	_add_static_box(root, Vector3(70.0, 3.5, 0.0), Vector3(9.4, 0.25, 8.4), mat_wall)
 
+	_add_prop(root, "res://assets/kits/clinic/FirstAidKit.glb", Vector3(70.0, 1.15, -3.72), 0, 0.31)
+	_add_static_box(root, Vector3(70.0, 1.12, -3.75), Vector3(0.7, 0.06, 0.48), mat_wall)
 	_add_prop(root, "res://assets/props/therapy_armchair.glb", Vector3(69.0, 0.1, 0.6), -135.0)
 	_add_prop(root, "res://assets/props/therapy_armchair.glb", Vector3(71.4, 0.1, -0.6), 45.0)
 
@@ -216,6 +220,13 @@ func _build_neighborhood_and_shops() -> void:
 
 	for x in [16.2, 17.05]:
 		_add_prop(root, "res://assets/props/market_crate_mangoes.glb", Vector3(x, 0.16, 32.95), -7.0)
+
+	_add_prop(root, "res://assets/kits/home/Table_RoundSmall.glb", Vector3(15.3, 0.16, 34.1), 0, 0.65)
+	_add_static_box(root, Vector3(15.3, 0.53, 34.1), Vector3(1.1, 0.74, 1.1), mat_sidewalk).hide()
+	for i in range(3):
+		_add_prop(root, "res://assets/kits/market/Coconut.glb", Vector3(15.1 + i * 0.19, 0.905, 34.1), i * 30, 0.22)
+		_add_prop(root, "res://assets/kits/market/Avocado.glb", Vector3(15.1 + i * 0.18, 0.905, 34.33), i * 60, 0.11)
+	_add_prop(root, "res://assets/kits/market/Banana.glb", Vector3(15.3, 0.905, 33.88), 45, 0.15)
 
 	# Reconstructed 1976 Corner Coastal Café (Café Solís — Tomás) + veranda seating
 	_add_prop(root, "res://assets/architecture/bldg_cafe_solis.glb", Vector3(31.5, 0.0, 38.0), 180.0)

@@ -1,5 +1,11 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Puerto Solís pack intake
+
+Indexed 14 packs with 2,591 files and verified their studio copies. The source catalogs in docs/asset-review cover the model packs, animation names and Sonniss audio credits. Licensed runtime models are grouped by location under assets/kits. The FPS pack lacks a license file and is held in the source archive.
+
+Ten new GLBs bring the game registry to 181 files. Added palms at the terminal, furniture at Wilhelm’s house, produce at the market and a first aid kit at the clinic. Reviewed the four locations at 1280×720 on RTX 3060. The 235 existing checks and airport, navigation and checkpoint tests passed. Godot still reports resources in use at shutdown. Rebuilt and launched the preview from a clean staging copy containing only registered assets while the audio collection was being copied.
+
 ## Quaternius cast and landscape
 
 The Chapter I airport preview uses the supplied modular men and women for Wilhelm, Héctor, the attendant and the arriving family. The neighborhood and market use the new background cast. The airport and market have trees, ferns, shrubs and grass from the nature kit. The military sequence and legacy campaign leads retain their original rigs for the authored animations. The modular models have nine civilian clips and a simple scripted mouth for the taxi speakers. They lack full facial morphs and the original seated and armed animation sets.

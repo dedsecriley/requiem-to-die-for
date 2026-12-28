@@ -52,3 +52,15 @@ The supplied Ultimate Modular Men (February 2022), Ultimate Modular Women (April
 - The character exports in `assets/kits/cast` retain nine civilian clips per rig. The game adjusts clothing and skin colors, reshapes the driver's cap and adds a simple animated mouth to the two taxi speakers.
 - The nature kit in `assets/kits/nature` includes CommonTree_1, Fern_1, Bush_Common and Grass_Common_Short. The bush uses the kit's green normal-tree foliage texture.
 - The original packs are in `art/inbox`. Individual sources and SHA-256 hashes are recorded in the registry.
+
+## Puerto Solís furnishings and market
+
+The supplied Quaternius packs use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The studio converted the selected OBJ meshes to GLB, centered them at ground level and adjusted material roughness.
+
+- Furniture Pack (March 2019) supplies the bookcase.
+- Ultimate House Interior Pack (June 2020) supplies the sofa, lamp, plant and table.
+- Ultimate Food Pack (October 2019) supplies the bananas, avocados and coconuts.
+- Nature Crops Pack (January 2020) supplies the palms.
+- Survival Pack (September 2020) supplies the first aid kit.
+
+The source catalog lists other packs for review. The Animated FPS Guns folder lacks a license file. The Sonniss Game Audio GDC Bundle 2024 Part 8 is archived with its supplied license and credit spreadsheet. Its sounds are outside the playable build.
