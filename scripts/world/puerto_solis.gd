@@ -48,17 +48,18 @@ func _add_static_box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Material, w
 	return mi
 
 
-func _add_prop(parent: Node3D, glb_path: String, pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> void:
+func _add_prop(parent: Node3D, glb_path: String, pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
 	if not ResourceLoader.exists(glb_path):
-		return
+		return null
 	var packed: PackedScene = load(glb_path)
 	if not packed:
-		return
+		return null
 	var inst: Node3D = packed.instantiate()
 	inst.position = pos
 	inst.rotation_degrees.y = rot_y_deg
 	inst.scale = Vector3.ONE * scale_f
 	parent.add_child(inst)
+	return inst
 
 
 func _build_terrain_and_ocean() -> void:
@@ -189,7 +190,7 @@ func _build_neighborhood_and_shops() -> void:
 	var root := Node3D.new()
 	root.name = "Neighborhood"
 	add_child(root)
-	var mat_sidewalk := _make_mat(Color(0.76, 0.72, 0.65), 0.90, 0.0, "workshop_concrete", 0.28)
+	var mat_sidewalk := _make_mat(Color(0.76, 0.72, 0.65), 0.90, 0.0, "painted_concrete", 0.28)
 
 	# Raised concrete sidewalks & curbs along Calle de las Palmas (clear pedestrian paths)
 	_add_static_box(root, Vector3(22.0, 0.08, 32.0), Vector3(46.0, 0.16, 3.2), mat_sidewalk, true, "concrete")
@@ -261,7 +262,7 @@ func _build_coastal_highway_and_warsaw() -> void:
 	_add_prop(root, "res://assets/props/hydraulic_lift.glb", Vector3(17.5, 0.12, 142.8), 90.0)
 	_add_prop(root, "res://assets/props/mechanic_workbench.glb", Vector3(21.6, 0.12, 145.0), -90.0)
 	_add_prop(root, "res://assets/vehicles/delivery_truck_1972.glb", Vector3(16.8, 0.12, 146.8), -90.0)
-	_add_prop(root, "res://assets/props/spare_parts_crate.glb", Vector3(19.6, 0.16, 31.8), 15.0)
+	_add_prop(root, "res://assets/props/wooden_crate_01.glb", Vector3(19.6, 0.16, 31.8), 15.0)
 
 	# 3D Signboard: WARSAW MOTOR WORKS
 	var sign_lbl := Label3D.new()
@@ -293,6 +294,10 @@ func _build_scenic_viewpoint() -> void:
 
 func dress_airport() -> void:
 	var terminal := get_node("CoastalTerminal")
+	var suitcase := _add_prop(terminal, "res://assets/props/vintage_suitcase.glb", Vector3(-0.1, 0.334, -1.4), 14.0)
+	if suitcase:
+		suitcase.rotation_degrees.x = 90.0
+	_add_static_box(terminal, Vector3(-0.1, 0.34, -1.4), Vector3(0.69, 0.57, 0.24), _make_mat(Color.BLACK)).hide()
 	_add_prop(terminal, "res://assets/props/arrivals_cart_1976.glb", Vector3(-1.1, 0.05, -1.55), -18.0)
 	_add_static_box(terminal, Vector3(-1.1, 0.54, -1.55), Vector3(1.3, 1.0, 0.78), _make_mat(Color.BLACK)).hide()
 	var teal := _make_mat(Color("15504e"))

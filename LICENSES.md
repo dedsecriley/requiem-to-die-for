@@ -22,8 +22,8 @@ Every external, procedural, and generated asset in this repository is tracked in
 | `monsoon_rain_cc` | [Wikimedia Commons Open API](https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg) | User:Caesar | Public domain | Audio field recording, peak-limited to -1.5 dBFS |
 | `door_latch_cc` | [Wikimedia Commons Open API](https://commons.wikimedia.org/wiki/File:E3-2000_door_open%26close.ogg) | Hitachi-Train (talk) | CC BY-SA 3.0 | Audio field recording, peak-limited to -1.5 dBFS |
 | `pbr_stucco_wall` | [Poly Haven: Anti Slip Concrete](https://polyhaven.com/a/anti_slip_concrete) | Charlotte Baglioni | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
-| `pbr_painted_concrete` | [Poly Haven: Concrete Wall 004](https://polyhaven.com/a/concrete_wall_004) | Charlotte Baglioni and Dario Barresi | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
-| `pbr_coastal_asphalt` | [Poly Haven: Aerial Asphalt 01](https://polyhaven.com/a/aerial_asphalt_01) | Rob Tuytel | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
+| `pbr_painted_concrete` | [Poly Haven: Concrete Wall 004](https://polyhaven.com/a/concrete_wall_004) | Charlotte Baglioni and Dario Barresi | CC0 1.0 Public Domain | 2K albedo and 1K normal and roughness from 4K sources |
+| `pbr_coastal_asphalt` | [Poly Haven: Aerial Asphalt 01](https://polyhaven.com/a/aerial_asphalt_01) | Rob Tuytel | CC0 1.0 Public Domain | 2K albedo and 1K normal and roughness from 4K sources |
 | `pbr_coastal_sand` | [Poly Haven: Aerial Beach 01](https://polyhaven.com/a/aerial_beach_01) | Rob Tuytel | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
 | `pbr_wood_planks` | [Poly Haven: Black Painted Planks](https://polyhaven.com/a/black_painted_planks) | Dimitrios Savva | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
 | `pbr_workshop_concrete` | [Poly Haven: Anti Slip Concrete](https://polyhaven.com/a/anti_slip_concrete) | Charlotte Baglioni | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
@@ -37,3 +37,10 @@ Legacy voice audit remains open. The [Ryan medium card](https://huggingface.co/r
 ## Arrivals cart
 
 `assets/props/arrivals_cart_1976.glb` is original studio geometry and materials created in Blender 5.3.0 for Requiem to Die For. The project may modify and ship it with the game. No external asset dependencies or third-party attribution. Editable source and generation recipe live in `game-studio/projects/requiem/work/airport_v2/`.
+
+## Poly Haven props
+
+- [Vintage Suitcase](https://polyhaven.com/a/vintage_suitcase) by Maximilian Schuster. CC0 1.0. Variant 01 is used at the airport.
+- [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01) by James Ray Cock. CC0 1.0. Used for the market parts pickup.
+
+The studio exported both props from the supplied Blender files with 2K color and 1K material maps.

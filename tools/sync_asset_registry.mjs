@@ -140,7 +140,7 @@ const seenPbr = new Set();
 for (const p of pbrMap.values()) {
   if (seenPbr.has(p.slot)) continue;
   seenPbr.add(p.slot);
-  externalRows.push(`| \`pbr_${p.slot}\` | [Poly Haven: ${p.name}](${p.source_url}) | ${p.authors} | ${p.license} | 1K PBR albedo, normal, roughness maps |`);
+  externalRows.push(`| \`pbr_${p.slot}\` | [Poly Haven: ${p.name}](${p.source_url}) | ${p.authors} | ${p.license} | ${p.resolution || "1K PBR albedo, normal, roughness maps"} |`);
 }
 
 const licensesMd = `# LICENSES.md — Requiem to Die For Asset & Dependency Provenance

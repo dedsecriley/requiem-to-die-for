@@ -21,13 +21,14 @@
       "name": "Aerial Asphalt 01",
       "authors": "Rob Tuytel",
       "license": "CC0 1.0 Public Domain",
-      "source": "Poly Haven Open API",
+      "source": "Poly Haven 4K Blender package",
       "source_url": "https://polyhaven.com/a/aerial_asphalt_01",
       "files": [
         "assets/textures/pbr/coastal_asphalt/albedo.jpg",
         "assets/textures/pbr/coastal_asphalt/normal.jpg",
         "assets/textures/pbr/coastal_asphalt/roughness.jpg"
-      ]
+      ],
+      "resolution": "2K albedo and 1K normal and roughness from 4K sources"
     },
     {
       "slot": "coastal_sand",
@@ -77,13 +78,14 @@
       "name": "Concrete Wall 004",
       "authors": "Charlotte Baglioni and Dario Barresi",
       "license": "CC0 1.0 Public Domain",
-      "source": "Poly Haven Open API",
+      "source": "Poly Haven 4K Blender package",
       "source_url": "https://polyhaven.com/a/concrete_wall_004",
       "files": [
         "assets/textures/pbr/painted_concrete/albedo.jpg",
         "assets/textures/pbr/painted_concrete/normal.jpg",
         "assets/textures/pbr/painted_concrete/roughness.jpg"
-      ]
+      ],
+      "resolution": "2K albedo and 1K normal and roughness from 4K sources"
     }
   ]
 }

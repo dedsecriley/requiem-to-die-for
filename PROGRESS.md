@@ -1,5 +1,11 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Poly Haven asset integration
+
+The supplied 4K Blender projects are archived in art/inbox/polyhaven and the external studio's work/polyhaven_4k folder. The airport uses the green suitcase and the market pickup uses the wooden crate. The roads use Aerial Asphalt 01. Concrete Wall 004 covers walls, the guardrail and sidewalks. The game uses 2K color and 1K material maps.
+
+Godot loaded both props with embedded textures. Reviewed the airport and market captures at 1280×720 on RTX 3060. The 115 general and campaign checks passed along with navigation and airport tests. Headless shutdown warnings remain. Rebuilt the local preview pack with 151 registered assets.
+
 ## Navigation and airport art • 2026-12-28
 
 - M expands the live map. H hides the map and objective. Gold diamonds follow the taxi, sedan, viewpoint and repair stations. Distances are straight-line metres. Dashed highway guidance uses a simplified street layout and does not calculate obstacle avoidance. Gameplay continues while the map is open.

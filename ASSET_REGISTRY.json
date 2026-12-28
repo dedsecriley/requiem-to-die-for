@@ -1093,34 +1093,34 @@
       "id": "coastal_asphalt_albedo",
       "path": "assets/textures/pbr/coastal_asphalt/albedo.jpg",
       "type": "texture_pbr",
-      "source": "Poly Haven Open API",
+      "source": "Poly Haven 4K Blender package",
       "source_url": "https://polyhaven.com/a/aerial_asphalt_01",
       "author": "Rob Tuytel",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 635143
+      "bytes": 2606092
     },
     {
       "id": "coastal_asphalt_normal",
       "path": "assets/textures/pbr/coastal_asphalt/normal.jpg",
       "type": "texture_pbr",
-      "source": "Poly Haven Open API",
+      "source": "Poly Haven 4K Blender package",
       "source_url": "https://polyhaven.com/a/aerial_asphalt_01",
       "author": "Rob Tuytel",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 560227
+      "bytes": 468749
     },
     {
       "id": "coastal_asphalt_roughness",
       "path": "assets/textures/pbr/coastal_asphalt/roughness.jpg",
       "type": "texture_pbr",
-      "source": "Poly Haven Open API",
+      "source": "Poly Haven 4K Blender package",
       "source_url": "https://polyhaven.com/a/aerial_asphalt_01",
       "author": "Rob Tuytel",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 312445
+      "bytes": 291961
     },
     {
       "id": "coastal_sand_albedo",
@@ -1377,34 +1377,58 @@
       "id": "painted_concrete_albedo",
       "path": "assets/textures/pbr/painted_concrete/albedo.jpg",
       "type": "texture_pbr",
-      "source": "Poly Haven Open API",
+      "source": "Poly Haven 4K Blender package",
       "source_url": "https://polyhaven.com/a/concrete_wall_004",
       "author": "Charlotte Baglioni and Dario Barresi",
       "license": "CC0 1.0 Public Domain",
       "status": "integrated",
-      "bytes": 531968
+      "bytes": 1100243
     },
     {
       "id": "painted_concrete_normal",
       "path": "assets/textures/pbr/painted_concrete/normal.jpg",
       "type": "texture_pbr",
-      "source": "Poly Haven Open API",
+      "source": "Poly Haven 4K Blender package",
       "source_url": "https://polyhaven.com/a/concrete_wall_004",
       "author": "Charlotte Baglioni and Dario Barresi",
       "license": "CC0 1.0 Public Domain",
       "status": "integrated",
-      "bytes": 993350
+      "bytes": 897404
     },
     {
       "id": "painted_concrete_roughness",
       "path": "assets/textures/pbr/painted_concrete/roughness.jpg",
       "type": "texture_pbr",
-      "source": "Poly Haven Open API",
+      "source": "Poly Haven 4K Blender package",
       "source_url": "https://polyhaven.com/a/concrete_wall_004",
       "author": "Charlotte Baglioni and Dario Barresi",
       "license": "CC0 1.0 Public Domain",
       "status": "integrated",
-      "bytes": 233170
+      "bytes": 58244
+    },
+    {
+      "id": "wooden_crate_01",
+      "path": "assets/props/wooden_crate_01.glb",
+      "type": "3d_model_glb",
+      "source": "Poly Haven 4K Blender source, optimized in Blender 5.3",
+      "source_url": "https://polyhaven.com/a/wooden_crate_01",
+      "author": "James Ray Cock",
+      "license": "CC0 1.0 Public Domain",
+      "status": "integrated",
+      "bytes": 10157532,
+      "sha256": "9ef818c9d904c3d4b90e179df5e49d1cb35d56efd0380d9f89320d33cbcca09f"
+    },
+    {
+      "id": "vintage_suitcase",
+      "path": "assets/props/vintage_suitcase.glb",
+      "type": "3d_model_glb",
+      "source": "Poly Haven 4K Blender source, optimized in Blender 5.3",
+      "source_url": "https://polyhaven.com/a/vintage_suitcase",
+      "author": "Maximilian Schuster",
+      "license": "CC0 1.0 Public Domain",
+      "status": "integrated",
+      "bytes": 11437492,
+      "sha256": "2f86d7f5669ed458f277696eed093d5b7807def36db67c8b92dabc66c9dd05fd"
     }
   ]
 }
