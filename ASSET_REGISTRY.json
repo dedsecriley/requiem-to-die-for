@@ -3,8 +3,8 @@
   "project": "Requiem to Die For",
   "last_updated": "2026-12-28",
   "voice_status": {
-    "offline_neural_ogg_count": 44,
-    "engine": "Rhasspy Piper Neural TTS (en_US ONNX: ryan, amy, joe)",
+    "offline_neural_ogg_count": 48,
+    "engine": "Rhasspy Piper Neural TTS (en_US ONNX: ryan, amy, joe); Chapter I preview: Joe and Bryce",
     "web_fallback": "Browser Web Speech API (window.speechSynthesis via JavaScriptBridge)"
   },
   "assets": [
@@ -1325,6 +1325,42 @@
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
       "bytes": 96080
+    },
+    {
+      "id": "ch01_arrival_01",
+      "path": "assets/audio/voice/chapter_01/ch01_arrival_01.ogg",
+      "type": "voice_ogg",
+      "source": "Piper en_US-joe-medium",
+      "license": "Original script; CC0 voice dataset (see LICENSES.md)",
+      "status": "temporary",
+      "bytes": 11705
+    },
+    {
+      "id": "ch01_arrival_02",
+      "path": "assets/audio/voice/chapter_01/ch01_arrival_02.ogg",
+      "type": "voice_ogg",
+      "source": "Piper en_US-bryce-medium",
+      "license": "Original script; public domain voice dataset (see LICENSES.md)",
+      "status": "temporary",
+      "bytes": 7868
+    },
+    {
+      "id": "ch01_arrival_03",
+      "path": "assets/audio/voice/chapter_01/ch01_arrival_03.ogg",
+      "type": "voice_ogg",
+      "source": "Piper en_US-joe-medium",
+      "license": "Original script; CC0 voice dataset (see LICENSES.md)",
+      "status": "temporary",
+      "bytes": 12973
+    },
+    {
+      "id": "ch01_arrival_04",
+      "path": "assets/audio/voice/chapter_01/ch01_arrival_04.ogg",
+      "type": "voice_ogg",
+      "source": "Piper en_US-bryce-medium",
+      "license": "Original script; public domain voice dataset (see LICENSES.md)",
+      "status": "temporary",
+      "bytes": 12841
     }
   ]
 }

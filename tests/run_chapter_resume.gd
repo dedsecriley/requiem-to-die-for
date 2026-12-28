@@ -1,0 +1,41 @@
+extends SceneTree
+## Run in a disposable XDG_DATA_HOME with -- --resume.
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var saves := root.get_node("SaveManager")
+	var director := root.get_node("CinematicDirector")
+	var missions := root.get_node("MissionManager")
+	var slot := "chapter_one_preview"
+	if "--resume" not in OS.get_cmdline_user_args() or saves.has_save(slot) or saves.has_save():
+		push_error("Resume tests require a clean test profile and -- --resume")
+		quit(1)
+		return
+	for stage in ["walk", "taxi"]:
+		if not saves.save_game(slot, {"scene": stage}):
+			quit(1)
+			return
+		change_scene_to_file("res://scenes/main/chapter_one.tscn")
+		await scene_changed
+		await scene_changed
+		await process_frame
+		if current_scene.walking != (stage == "walk") or missions.current_checkpoint != "CH01_M01/" + stage:
+			push_error("Incorrect checkpoint " + stage)
+			quit(1)
+			return
+		if stage == "taxi":
+			if director.current_sequence_id != "ch01_taxi":
+				quit(1)
+				return
+			director.skip_sequence()
+			if not current_scene.finished:
+				quit(1)
+				return
+		if saves.has_save() or not missions.completed_missions.is_empty():
+			quit(1)
+			return
+		print("Validated checkpoint ", stage)
+	quit(0)

@@ -26,3 +26,9 @@ Every external, procedural, and generated asset in this repository is tracked in
 | `pbr_coastal_sand` | [Poly Haven: Aerial Beach 01](https://polyhaven.com/a/aerial_beach_01) | Rob Tuytel | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
 | `pbr_wood_planks` | [Poly Haven: Black Painted Planks](https://polyhaven.com/a/black_painted_planks) | Dimitrios Savva | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
 | `pbr_workshop_concrete` | [Poly Haven: Anti Slip Concrete](https://polyhaven.com/a/anti_slip_concrete) | Charlotte Baglioni | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
+
+## Chapter I airport preview
+
+The four new audio files in `assets/audio/voice/chapter_01/` are temporary Piper 1.9.2 syntheses of the supplied Chapter I script. The [Joe medium model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/joe/medium/MODEL_CARD) identifies CC0 source data for the taxi driver (01, 03). The [Bryce medium model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/bryce/medium/MODEL_CARD) identifies public domain data for Wilhelm (02, 04). No model weights are bundled. The Godot canvas bag and terminal geometry are original project code.
+
+Legacy voice audit remains open. The [Ryan medium card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ryan/medium/MODEL_CARD) identifies CC BY-NC-SA 4.0 training data. Do not infer commercial clearance for legacy audio from blanket MIT/CC0 registry labels. Identify the precise historical models and line assignments before distribution.

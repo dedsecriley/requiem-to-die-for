@@ -1,0 +1,169 @@
+{
+  "sequence_id": "ch01_taxi",
+  "title": "A Stranger at Home",
+  "beats": [
+    {
+      "id": "taxi_1",
+      "lighting_preset": "afternoon_coast",
+      "duration": 2.3,
+      "dialogue_id": "ch01_arrival_01",
+      "camera": {
+        "position": [
+          0.4,
+          1.63,
+          2.3
+        ],
+        "look_at": [
+          1.8,
+          1.42,
+          0.2
+        ],
+        "fov": 36
+      },
+      "actors": [
+        {
+          "actor_id": "char_wilhelm",
+          "rotation_y_deg": -73,
+          "visible": true,
+          "animation": "Idle",
+          "expression": "reflective",
+          "glasses": true,
+          "gaze_at": "char_taxi_driver"
+        },
+        {
+          "actor_id": "char_taxi_driver",
+          "rotation_y_deg": 127,
+          "animation": "Converse",
+          "visible": true,
+          "gaze_at": "char_wilhelm"
+        }
+      ]
+    },
+    {
+      "id": "taxi_2",
+      "lighting_preset": "",
+      "duration": 2.3,
+      "dialogue_id": "ch01_arrival_02",
+      "camera": {
+        "position": [
+          2.3,
+          1.62,
+          2.3
+        ],
+        "look_at": [
+          0.65,
+          1.49,
+          1.1
+        ],
+        "fov": 36
+      },
+      "actors": [
+        {
+          "actor_id": "char_wilhelm",
+          "rotation_y_deg": -73,
+          "visible": true,
+          "animation": "Idle",
+          "expression": "reflective",
+          "glasses": true,
+          "gaze_at": "char_taxi_driver"
+        },
+        {
+          "actor_id": "char_taxi_driver",
+          "rotation_y_deg": 127,
+          "animation": "Idle",
+          "visible": true,
+          "gaze_at": "char_wilhelm"
+        }
+      ]
+    },
+    {
+      "id": "taxi_3",
+      "lighting_preset": "",
+      "duration": 2.3,
+      "dialogue_id": "ch01_arrival_03",
+      "camera": {
+        "position": [
+          0.3,
+          1.62,
+          1.9
+        ],
+        "look_at": [
+          1.8,
+          1.46,
+          0.2
+        ],
+        "fov": 36
+      },
+      "actors": [
+        {
+          "actor_id": "char_wilhelm",
+          "rotation_y_deg": -73,
+          "visible": true,
+          "animation": "Idle",
+          "expression": "reflective",
+          "glasses": true,
+          "gaze_at": "char_taxi_driver"
+        },
+        {
+          "actor_id": "char_taxi_driver",
+          "rotation_y_deg": 127,
+          "animation": "Converse",
+          "visible": true,
+          "gaze_at": "char_wilhelm"
+        }
+      ]
+    },
+    {
+      "id": "taxi_4",
+      "lighting_preset": "",
+      "duration": 2.3,
+      "dialogue_id": "ch01_arrival_04",
+      "camera": {
+        "position": [
+          2.15,
+          1.56,
+          2.3
+        ],
+        "look_at": [
+          0.65,
+          1.49,
+          1.1
+        ],
+        "fov": 36
+      },
+      "actors": [
+        {
+          "actor_id": "char_wilhelm",
+          "rotation_y_deg": -123,
+          "visible": true,
+          "animation": "Idle",
+          "expression": "reflective",
+          "glasses": true,
+          "gaze_at": ""
+        },
+        {
+          "actor_id": "char_taxi_driver",
+          "rotation_y_deg": 127,
+          "animation": "Idle",
+          "visible": true,
+          "gaze_at": "char_wilhelm"
+        }
+      ]
+    }
+  ],
+  "end_state": {
+    "player_mode": "ON_FOOT",
+    "actors": [
+      {
+        "actor_id": "char_wilhelm",
+        "gaze_at": "",
+        "animation": "Idle"
+      },
+      {
+        "actor_id": "char_taxi_driver",
+        "gaze_at": "",
+        "animation": "Idle"
+      }
+    ]
+  }
+}

@@ -289,3 +289,33 @@ func _build_scenic_viewpoint() -> void:
 	_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(-7.5, 0.0, 228.0), 40.0)
 	_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(7.5, 0.0, 228.0), -60.0)
 	_add_prop(root, "res://assets/architecture/prop_bench_1976.glb", Vector3(-3.6, 0.10, 229.6), 180.0)
+
+
+func dress_airport() -> void:
+	var terminal := get_node("CoastalTerminal")
+	var teal := _make_mat(Color("15504e"))
+	var amber := _make_mat(Color("eda843"))
+	var glass := _make_mat(Color("48656a"), 0.24, 0.35)
+	var cream := _make_mat(Color("eee2c5"))
+	_add_static_box(terminal, Vector3(0, 3.42, 0.56), Vector3(14, 0.84, 0.16), teal, false)
+	_add_static_box(terminal, Vector3(0, 2.97, 0.56), Vector3(14, 0.06, 0.18), amber, false)
+	_airport_label(terminal, "AEROPUERTO DE PUERTO SOLÍS", Vector3(-2, 3.42, 0.66), 0.006)
+	_airport_label(terminal, "LLEGADAS  /  ARRIVALS", Vector3(4.65, 3.42, 0.66), 0.004)
+	for i in range(-6, 7):
+		_add_static_box(terminal, Vector3(i, 1.7, -5), Vector3(0.95, 3.4, 0.1), glass)
+		_add_static_box(terminal, Vector3(i + 0.5, 1.7, -5), Vector3(0.06, 3.4, 0.14), cream)
+	for x in [-4, 4]:
+		_add_static_box(terminal, Vector3(x * 3, 1.8, -5), Vector3(11, 3.6, 0.3), cream)
+		_add_static_box(terminal, Vector3(x * 3, 3.5, -4.8), Vector3(11, 0.25, 0.25), teal)
+		_add_static_box(terminal, Vector3(x, 0.38, -4.87), Vector3(5, 0.76, 0.22), cream)
+		_add_static_box(terminal, Vector3(x, 1.2, -4.86), Vector3(5, 0.09, 0.1), amber)
+
+
+func _airport_label(parent: Node, caption: String, pos: Vector3, scale_per_pixel: float) -> void:
+	var label := Label3D.new()
+	label.text = caption
+	label.font_size = 72
+	label.pixel_size = scale_per_pixel
+	label.outline_size = 0
+	label.position = pos
+	parent.add_child(label)

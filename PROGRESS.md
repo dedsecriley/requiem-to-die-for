@@ -1,6 +1,16 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
-## Current Milestone
+## Chapter I review checkpoint • 2026-12-28
+
+[The War Within preview, asset inventory and outstanding work](OPENING_PLAN.md) follows the supplied Chapter I script. The playable cut ends after the airport taxi exchange. No Chapter I mission has been signed off. The legacy campaign remains separately accessible.
+
+- Verified 145 registry paths on disk. Project validator passed with 50 dialogue entries. The separate Chapter I script compiler extracted 70 lines across five missions.
+- Godot 4.8 headless checks passed (63 general, 52 campaign, 80 physics, 40 opening). Additional tests exercised title confirmation, skipping, walking, proximity dialogue, and reload at walk and taxi. Some headless runs reported resources still live at shutdown.
+- Reviewed sampled frames and corrected reversed airport staging, camera intersection and trap cover occlusion. Close-up mesh clipping and placeholder scenery remain.
+- Local capture at 1280×720, 30 FPS, 2,118 frames on RTX 3060 reported CPU render 1.59 ms/frame and GPU render 4.82 ms/frame. The packaged taxi resume reported 60 FPS across four one-second samples. These limited observations do not establish whole-chapter performance.
+- Local build and recording are ignored build outputs at `build/chapter01.pck` and `build/Chapter-I-preview.mp4`. No publication or deployment.
+
+## Historical v0.8 milestone
 - **Ready for Pre-Deployment Approval (`feat/opening-cinematic-v08`)**: **Requiem to Die For — v0.8 (Global 60 FPS Lock, 60-FPS 2-Bone Analytical IK Human Locomotion & Two-Handed 1968 M16A1 Rifle Carry, True 1:1 60.0-Second Vietnam War Flashback Opening Cutscene with 7 Active Squad Soldiers & Battlefield Destruction, and Unhurried Cinematic Loading Screen Direction)**
 - **Live Playable Link (v0.7 preserved until v0.8 approval)**: `https://dedsecriley.github.io/requiem-to-die-for/`
 - **Repository**: `https://github.com/dedsecriley/requiem-to-die-for`

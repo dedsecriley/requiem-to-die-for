@@ -1,0 +1,70 @@
+{
+  "mission_id": "CH01_M01",
+  "phase": "arrival",
+  "lines": [
+    {
+      "dialogue_id": "ch01_arrival_01",
+      "character_id": "char_taxi_driver",
+      "spoken_text": "Heading somewhere?",
+      "subtitle_text": "Taxi driver: Heading somewhere?",
+      "emotion": "warm",
+      "vocal_intensity": 0.45,
+      "delivery_speed": 0.95,
+      "pause_duration": 0.55,
+      "facial_expression": "smile_gentle",
+      "gesture": "none",
+      "camera_ref": "cam_terminal_medium_hector",
+      "audio_resource": "res://assets/audio/voice/chapter_01/ch01_arrival_01.ogg",
+      "localization_key": "CH01_ARRIVAL_01",
+      "cinematic_event_trigger": "none"
+    },
+    {
+      "dialogue_id": "ch01_arrival_02",
+      "character_id": "char_wilhelm",
+      "spoken_text": "Home.",
+      "subtitle_text": "Wilhelm: Home.",
+      "emotion": "reflective",
+      "vocal_intensity": 0.4,
+      "delivery_speed": 0.95,
+      "pause_duration": 1.15,
+      "facial_expression": "neutral",
+      "gesture": "none",
+      "camera_ref": "cam_terminal_closeup_wilhelm",
+      "audio_resource": "res://assets/audio/voice/chapter_01/ch01_arrival_02.ogg",
+      "localization_key": "CH01_ARRIVAL_02",
+      "cinematic_event_trigger": "none"
+    },
+    {
+      "dialogue_id": "ch01_arrival_03",
+      "character_id": "char_taxi_driver",
+      "spoken_text": "Been away long?",
+      "subtitle_text": "Taxi driver: Been away long?",
+      "emotion": "warm",
+      "vocal_intensity": 0.45,
+      "delivery_speed": 0.95,
+      "pause_duration": 0.9,
+      "facial_expression": "smile_gentle",
+      "gesture": "none",
+      "camera_ref": "cam_terminal_medium_hector",
+      "audio_resource": "res://assets/audio/voice/chapter_01/ch01_arrival_03.ogg",
+      "localization_key": "CH01_ARRIVAL_03",
+      "cinematic_event_trigger": "none"
+    },
+    {
+      "dialogue_id": "ch01_arrival_04",
+      "character_id": "char_wilhelm",
+      "spoken_text": "Long enough.",
+      "subtitle_text": "Wilhelm: Long enough.",
+      "emotion": "reflective",
+      "vocal_intensity": 0.4,
+      "delivery_speed": 0.95,
+      "pause_duration": 1.2,
+      "facial_expression": "neutral",
+      "gesture": "none",
+      "camera_ref": "cam_terminal_closeup_wilhelm",
+      "audio_resource": "res://assets/audio/voice/chapter_01/ch01_arrival_04.ogg",
+      "localization_key": "CH01_ARRIVAL_04",
+      "cinematic_event_trigger": "none"
+    }
+  ]
+}

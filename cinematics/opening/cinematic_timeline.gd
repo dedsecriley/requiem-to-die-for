@@ -86,6 +86,8 @@ func start_opening() -> void:
 	_set_lowpass_cutoff(320.0)
 	if _cam:
 		_cam.current = true
+	if _trap_node:
+		_trap_node.position.y = 0.0
 	if _ground_rifle:
 		_ground_rifle.visible = true
 	if _dropped_trap_rifle:
@@ -701,11 +703,11 @@ func _update_sequence_2(t: float) -> void:
 		_ground_rifle.visible = not armed_now
 
 	# Smooth FP -> Over-the-Shoulder Third-Person camera transition
-	var cam_fp := Vector3(0.05, 0.48, -0.28)
+	var cam_fp := Vector3(2.25, 0.82, 1.85)
 	var cam_ots := Vector3(1.05, 1.65, 2.75)
 	_cam.fov = lerpf(40.0, 46.0, sp)
 	_cam.global_position = cam_fp.lerp(cam_ots, sp)
-	_cam.look_at(Vector3(-0.4, 1.25, -14.0), Vector3.UP)
+	_cam.look_at(Vector3(0.0, 0.92, 0.0).lerp(Vector3(-0.4, 1.25, -14.0), sp), Vector3.UP)
 
 
 func _update_sequence_3(t: float) -> void:
@@ -822,13 +824,20 @@ func _update_sequence_5(t: float) -> void:
 			_wilhelm.call("play_animation", "FallIntoTrap", 0.10, 0.75)
 			_wilhelm.call("set_expression", "fear")
 			_wilhelm.call("begin_speech", "Aaaahhh!", 2.0)
+		if _trap_node:
+			_trap_node.position.y = -minf(fp * 8.0, 2.0)
 		var drop_y := -fp * fp * 2.6
 		_wilhelm.position = Vector3(0.0, drop_y, -82.5)
 		# Front-facing high-angle pit-rim camera looking directly at Wilhelm's face & outstretched hands as he plummets!
 		_cam.fov = 38.0
 		_cam.global_position = Vector3(0.32, 1.48 + drop_y * 0.42, -84.15)
 		_cam.look_at(Vector3(0.0, 1.32 + drop_y, -82.5), Vector3.UP)
-		if fp > 0.86:
+		if fp > 0.54:
+			for track in [_sfx_ambience, _sfx_huey, _sfx_climax]:
+				if track and track.playing:
+					track.stop()
+			if not _sfx_heartbeat.playing:
+				_play_stream(_sfx_heartbeat, "res://cinematics/opening/audio/heartbeat_tinnitus.wav", -14.0)
 			_title_ui.call("set_eyelid_state", 0.0, 1.0, 1.0)
 
 

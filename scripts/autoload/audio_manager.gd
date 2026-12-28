@@ -78,6 +78,10 @@ func play_voice(resource_path: String, volume_db: float = 0.0) -> bool:
 	return true
 
 
+func voice_length() -> float:
+	return _voice_player.stream.get_length() if _voice_player.stream else 0.0
+
+
 func stop_voice() -> void:
 	if _voice_player:
 		_voice_player.stop()

@@ -33,6 +33,8 @@ const ALL_SHAPES := [
 var head_mesh: MeshInstance3D = null
 var skeleton: Skeleton3D = null
 var gaze_target: Node3D = null
+var _gaze := Vector2.ZERO
+var _eyes := {}
 
 var _current_weights: Dictionary = {}
 var _target_expr: Dictionary = {}
@@ -49,6 +51,12 @@ var _viseme_track: Array[Dictionary] = []
 func bind(mesh: MeshInstance3D, skel: Skeleton3D = null) -> void:
 	head_mesh = mesh
 	skeleton = skel
+	_eyes.clear()
+	if skeleton:
+		for eye_name in ["Eye_L", "Eye_R"]:
+			var index := skeleton.find_bone(eye_name)
+			if index >= 0:
+				_eyes[index] = skeleton.get_bone_pose_rotation(index)
 	for s in ALL_SHAPES:
 		_current_weights[s] = 0.0
 	set_expression("neutral")
@@ -114,6 +122,7 @@ func _process(delta: float) -> void:
 	if not head_mesh or not is_instance_valid(head_mesh):
 		return
 
+	_track_eyes(delta)
 	# 1. Natural variable-interval blinking (2.6 - 5.8s)
 	_blink_timer -= delta
 	if _blink_timer <= 0.0 and not _blinking:
@@ -160,3 +169,19 @@ func _process(delta: float) -> void:
 		var bs_idx := head_mesh.find_blend_shape_by_name(shape_name)
 		if bs_idx != -1:
 			head_mesh.set_blend_shape_value(bs_idx, cur)
+
+
+func _track_eyes(delta: float) -> void:
+	if not skeleton or (not is_instance_valid(gaze_target) and _gaze.is_zero_approx()):
+		return
+	var desired := Vector2.ZERO
+	if is_instance_valid(gaze_target):
+		var focus := gaze_target.global_position + Vector3.UP * 1.55
+		var offset := skeleton.to_local(focus) - Vector3.UP * 1.55
+		if offset.z < -0.01:
+			desired.x = clampf(atan2(-offset.x, -offset.z), -0.32, 0.32)
+			desired.y = clampf(atan2(offset.y, Vector2(offset.x, offset.z).length()), -0.16, 0.16)
+	_gaze = _gaze.move_toward(desired, delta * 2.8)
+	for eye in _eyes:
+		var rotation := Quaternion(Vector3.UP, _gaze.x) * Quaternion(Vector3.RIGHT, _gaze.y)
+		skeleton.set_bone_pose_rotation(eye, rotation * _eyes[eye])

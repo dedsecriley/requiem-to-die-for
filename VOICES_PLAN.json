@@ -4,7 +4,7 @@
   "target_voice_engine": "chatterbox_tts",
   "alternative_voice_engine": "orpheus_3b",
   "total_characters": 5,
-  "total_lines": 44,
+  "total_lines": 48,
   "characters": [
     {
       "character_id": "char_taxi_driver",
@@ -26,6 +26,22 @@
           "source_emotion": "friendly",
           "exaggeration": 0.45,
           "output_path": "assets/audio/voice/mission_01/m01_pro_003.ogg"
+        },
+        {
+          "id": "ch01_arrival_01",
+          "text": "Heading somewhere?",
+          "emotion": "calm",
+          "source_emotion": "warm",
+          "exaggeration": 0.3,
+          "output_path": "assets/audio/voice/chapter_01/ch01_arrival_01.ogg"
+        },
+        {
+          "id": "ch01_arrival_03",
+          "text": "Been away long?",
+          "emotion": "calm",
+          "source_emotion": "warm",
+          "exaggeration": 0.3,
+          "output_path": "assets/audio/voice/chapter_01/ch01_arrival_03.ogg"
         }
       ]
     },
@@ -209,6 +225,22 @@
           "source_emotion": "resolved_calm",
           "exaggeration": 0.45,
           "output_path": "assets/audio/voice/mission_02/m02_epi_004.ogg"
+        },
+        {
+          "id": "ch01_arrival_02",
+          "text": "Home.",
+          "emotion": "calm",
+          "source_emotion": "reflective",
+          "exaggeration": 0.3,
+          "output_path": "assets/audio/voice/chapter_01/ch01_arrival_02.ogg"
+        },
+        {
+          "id": "ch01_arrival_04",
+          "text": "Long enough.",
+          "emotion": "calm",
+          "source_emotion": "reflective",
+          "exaggeration": 0.3,
+          "output_path": "assets/audio/voice/chapter_01/ch01_arrival_04.ogg"
         }
       ]
     },

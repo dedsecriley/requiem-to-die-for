@@ -966,3 +966,10 @@ func set_vehicle_camera_hud(is_cockpit: bool, speed_kmh: float, gear: String, dm
 
 func show_completion(mission_id: String, next_id: String) -> void:
 	_completion.show_result(mission_id, next_id)
+
+
+func dismiss_intro() -> void:
+	_launch_timer = 0.0
+	_loading_active = false
+	for panel in [_launch_overlay, _loading_overlay, _home_screen, _content_warning_panel]:
+		panel.hide()

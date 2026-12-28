@@ -13,6 +13,7 @@ var _default_ambient_cooldown: float = 18.0
 
 
 func _ready() -> void:
+	load_dialogue_file("res://data/dialogue/mission_01/airport_preview.json")
 	load_dialogue_file("res://data/dialogue/mission_01/opening_memory.json")
 	load_dialogue_file("res://data/dialogue/mission_01/prologue.json")
 	load_dialogue_file("res://data/dialogue/mission_01/epilogue.json")
@@ -79,7 +80,9 @@ func play_line(dialogue_id: String) -> float:
 		return 0.0
 	var duration := estimate_line_duration(line)
 	var audio_path := str(line.get("audio_resource", ""))
-	if not AudioManager.play_voice(audio_path):
+	if AudioManager.play_voice(audio_path):
+		duration = AudioManager.voice_length() + float(line.get("pause_duration", 0.4))
+	else:
 		AudioManager.speak_web_tts(
 			str(line.get("character_id", "")),
 			str(line.get("spoken_text", "")),

@@ -143,7 +143,7 @@ func _advance_beat() -> void:
 			var spk: Node3D = _actor_registry[speaker_id]
 			if is_instance_valid(spk):
 				if spk.has_method("begin_speech"):
-					spk.call("begin_speech", str(line.get("spoken_text", "")), est)
+					spk.call("begin_speech", str(line.get("spoken_text", "")), maxf(0.1, est - float(line.get("pause_duration", 0.4))))
 				elif spk.has_method("set_speaking"):
 					spk.call("set_speaking", true)
 				if spk.has_method("set_expression"):
@@ -201,6 +201,8 @@ func _apply_actor_command(cmd: Dictionary) -> void:
 		node.call("play_animation", str(cmd["animation"]))
 	if cmd.has("expression") and node.has_method("set_expression"):
 		node.call("set_expression", str(cmd["expression"]))
+	if cmd.has("gaze_at") and node.has_method("set_gaze_target"):
+		node.call("set_gaze_target", _actor_registry.get(str(cmd.gaze_at)))
 	if cmd.has("glasses") and node.has_method("set_glasses_visible"):
 		node.call("set_glasses_visible", bool(cmd["glasses"]))
 

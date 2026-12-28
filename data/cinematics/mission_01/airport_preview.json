@@ -1,0 +1,61 @@
+{
+  "sequence_id": "airport_preview",
+  "title": "Puerto Solís • 1976",
+  "beats": [
+    {
+      "id": "beat_1a_terminal_establishing",
+      "duration": 4,
+      "lighting_preset": "afternoon_coast",
+      "music_cue": "res://assets/audio/music/warsaw_main_theme.wav",
+      "camera": {
+        "type": "establishing",
+        "position": [
+          0,
+          2.3,
+          12
+        ],
+        "end_position": [
+          0,
+          2.1,
+          10.5
+        ],
+        "look_at": [
+          0,
+          1.95,
+          0
+        ],
+        "fov": 42
+      },
+      "actors": [
+        {
+          "actor_id": "char_wilhelm",
+          "position": [
+            -2.6,
+            0.05,
+            0.5
+          ],
+          "rotation_y_deg": -137,
+          "animation": "Idle",
+          "expression": "reflective",
+          "glasses": true,
+          "visible": true
+        },
+        {
+          "actor_id": "char_taxi_driver",
+          "position": [
+            1.8,
+            0.0,
+            0.2
+          ],
+          "rotation_y_deg": 127,
+          "animation": "Idle",
+          "expression": "smile_gentle",
+          "visible": true
+        }
+      ]
+    }
+  ],
+  "end_state": {
+    "player_mode": "ON_FOOT"
+  }
+}

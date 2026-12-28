@@ -1,0 +1,107 @@
+extends "res://scripts/main/main.gd"
+## Independent checkpoint namespace while the legacy campaign remains playable.
+
+const PICKUP := Vector3(0.65, 0.05, 1.1)
+const ARRIVAL := "res://data/cinematics/mission_01/airport_preview.json"
+const TAXI := "res://data/cinematics/mission_01/taxi.json"
+var walking := false
+var finished := false
+
+
+func _ready() -> void:
+	super()
+	save_slot = "chapter_one_preview"
+	hud.dismiss_intro()
+	_mission_scene.dress_airport()
+	_stage_reunion()
+	_mission_scene.get_node("char_security_01").rotation_degrees.y = 25
+	_mission_scene.player.global_position = Vector3(-2.6, 0.05, 0.5)
+	_mission_scene.player.visible = true
+	_mission_scene.get_node("char_taxi_driver").rotation_degrees.y = 127
+	_mission_scene.wilhelm_rig.set_glasses_visible(true)
+	_mission_scene.mateo_companion.visible = false
+	_mission_scene.wilhelm_rig.add_child(preload("res://scripts/character/duffel.gd").new())
+	if "--resume" in OS.get_cmdline_user_args() and SaveManager.has_save(save_slot):
+		var saved := SaveManager.load_game(save_slot)
+		if saved.get("scene") == "taxi":
+			_start_taxi()
+			return
+		if saved.get("scene") == "walk":
+			_begin_walk()
+			return
+	_show_sequence(ARRIVAL)
+
+
+func _show_sequence(path: String) -> void:
+	if not CinematicDirector.play_sequence_from_file(path):
+		push_error("Missing Chapter I sequence " + path)
+		get_tree().quit(1)
+	world_env.environment.tonemap_exposure = 0.54
+
+
+func _checkpoint(scene: String) -> void:
+	MissionManager.set_checkpoint("CH01_M01/" + scene)
+	if not SaveManager.save_game(save_slot, {"scene": scene}):
+		push_error("Could not save airport preview")
+
+
+func _on_cinematic_finished(sequence: String, _skipped: bool) -> void:
+	match sequence:
+		"airport_preview":
+			_begin_walk()
+		"ch01_taxi":
+			_mission_scene.wilhelm_rig.position = Vector3.ZERO
+			_mission_scene.player.face_destination(Vector3(3, 0, 1))
+			MissionManager.set_objective("End of arrival preview")
+			finished = true
+
+
+func _begin_walk() -> void:
+	_mission_scene.wilhelm_rig.set_expression("reflective")
+	_apply_lighting_preset("afternoon_coast")
+	world_env.environment.tonemap_exposure = 0.54
+	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
+	_mission_scene.wilhelm_rig.position = Vector3.ZERO
+	_mission_scene.player.face_destination(PICKUP)
+	MissionManager.set_objective("Walk to the taxi")
+	walking = true
+	_checkpoint("walk")
+
+
+func _start_taxi() -> void:
+	_mission_scene.player.restore_view([0.0, -0.12, false])
+	walking = false
+	_mission_scene.player.velocity = Vector3.ZERO
+	_mission_scene.player.global_position = PICKUP
+	_checkpoint("taxi")
+	_show_sequence(TAXI)
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if walking and GameState.player_mode == GameState.PlayerMode.ON_FOOT and _mission_scene.player.global_position.distance_to(PICKUP) < 0.65:
+		_start_taxi()
+
+
+func _stage_reunion() -> void:
+	var greeter := preload("res://scripts/character/character_rig.gd").new()
+	greeter.character_id = "airport_greeter"
+	greeter.model_path = "res://assets/characters/char_civilian_01.glb"
+	greeter.position = Vector3(-4.3, 0, -0.8)
+	greeter.rotation_degrees.y = -90
+	add_child(greeter)
+	greeter.play_animation("Wave")
+	var traveler := preload("res://scripts/character/character_rig.gd").new()
+	traveler.character_id = "airport_traveler"
+	traveler.model_path = "res://assets/characters/char_civilian_02.glb"
+	traveler.position = Vector3(-1.3, 0, -0.8)
+	traveler.rotation_degrees.y = 90
+	add_child(traveler)
+	traveler.play_animation("Walk")
+	var approach := create_tween()
+	approach.tween_property(traveler, "position:x", -3.7, 1.8)
+	for person in [greeter, traveler]:
+		approach.tween_callback(person.play_animation.bind("Hug"))
+	approach.tween_interval(2.1)
+	for person in [greeter, traveler]:
+		approach.tween_callback(person.play_animation.bind("Converse"))
