@@ -339,6 +339,7 @@ func _replay_cut() -> void:
 	stage = last_cut
 	if stage in ["incident","customer","returning","memory"]: _mission_scene.get_node("npc_fisherman").hide()
 	if last_cut in ["airport_preview","ch01_taxi"]:
+		exit_step = -1
 		_show_sequence(ARRIVAL if last_cut == "airport_preview" else TAXI)
 	elif last_cut in ["photo","radio"]:
 		_inspect(last_cut)
@@ -347,6 +348,7 @@ func _replay_cut() -> void:
 
 
 func _end_replay() -> void:
+	if stage == "airport_preview": actors[W].play_animation("Idle",0.1,1.0)
 	if trip and trip.is_valid():
 		trip.kill()
 	_reset_performances()

@@ -6,6 +6,7 @@ const ARRIVAL := "res://data/cinematics/mission_01/airport_preview.json"
 const TAXI := "res://data/cinematics/mission_01/taxi.json"
 const ARRIVALS := "res://assets/audio/ambience/airport_arrivals.wav"
 const AIRCRAFT := "res://assets/audio/sfx/aircraft_pass.wav"
+var exit_step := -1
 var walking := false
 var saved_chapter := {}
 var aircraft: AudioStreamPlayer
@@ -78,6 +79,10 @@ func _on_cinematic_finished(sequence: String, _skipped: bool) -> void:
 
 
 func _begin_walk() -> void:
+	exit_step = -1
+	_mission_scene.player.velocity = Vector3.ZERO
+	_mission_scene.wilhelm_rig.field_pose.nod = 0.0
+	_mission_scene.wilhelm_rig.play_animation("Idle",0.18,1.0)
 	_mission_scene.wilhelm_rig.set_expression("reflective")
 	_apply_lighting_preset("afternoon_coast")
 	world_env.environment.tonemap_exposure = 0.54
@@ -103,8 +108,34 @@ func _start_taxi() -> void:
 	_show_sequence(TAXI)
 
 
+# Deterministic entrance, including replay. Keep the collision body at the handoff.
+func _arrival_motion() -> void:
+	if CinematicDirector.current_sequence_id != "airport_preview" or not CinematicDirector.is_playing:
+		return
+	var rig = _mission_scene.wilhelm_rig
+	var t := CinematicDirector._beat_elapsed
+	if CinematicDirector.current_beat_index == 0:
+		var u := clampf(t/3.6,0,1)
+		# Short deceleration at the doors. Sample the walking cycle by distance.
+		var end := maxf(0,u-0.8)
+		var distance := 3.75*(u-2.5*end*end)/0.9
+		rig.global_position.z = -3.25+distance
+		var animation: AnimationPlayer = rig._anim_player
+		if animation and animation.current_animation_length > 0:
+			animation.speed_scale = 0
+			animation.seek(fposmod(distance/1.5,1.0)*animation.current_animation_length,true)
+		var heel := floori(distance/0.75)
+		if heel != exit_step and heel < 5:
+			exit_step = heel
+			AudioManager.play_sfx("res://assets/audio/sfx/footstep_walk.wav",false,-15)
+	else:
+		rig.rotation.y = PI+deg_to_rad(79.5)*smoothstep(0.65,2.35,t)
+		rig.field_pose.nod = 0.14*sin(PI*clampf(t/1.5,0,1))
+
+
 func _process(delta: float) -> void:
 	super(delta)
+	_arrival_motion()
 	if walking and GameState.player_mode == GameState.PlayerMode.ON_FOOT and _mission_scene.player.global_position.distance_to(PICKUP) < 0.65:
 		_start_taxi()
 
@@ -123,9 +154,9 @@ func _stage_reunion() -> void:
 	traveler.position = Vector3(-3.5, 0.05, -1.15)
 	traveler.rotation_degrees.y = 90
 	add_child(traveler)
-	traveler.play_animation("Walk")
+	traveler.play_animation("Walk",0.15,0.65)
 	var approach := create_tween()
-	approach.tween_property(traveler, "position:x", -4.25, 1.8)
+	approach.tween_property(traveler, "position:x", -4.25, 1.1)
 	for person in [greeter, traveler]:
 		approach.tween_callback(person.play_animation.bind("Interact"))
 	approach.tween_interval(2.1)

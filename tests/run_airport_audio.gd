@@ -22,6 +22,19 @@ func _run() -> void:
 		printerr("Airport ambience or aircraft missing")
 		quit(1)
 		return
+	var rig = preview._mission_scene.wilhelm_rig
+	director._process(1.8)
+	preview._arrival_motion()
+	if not (rig.global_position.z > -1.4 and rig.global_position.z < -0.9):
+		printerr("Terminal walk did not advance")
+		quit(1)
+		return
+	director._process(1.85)
+	preview._arrival_motion()
+	if not is_equal_approx(rig.global_position.z, 0.5) or rig._anim_player.speed_scale <= 0:
+		printerr("Terminal walk did not settle into idle")
+		quit(1)
+		return
 	director.skip_sequence()
 	if preview.aircraft.playing or not bed.playing or not preview.walking:
 		printerr("Arrival skip left a stale cue")
@@ -44,4 +57,9 @@ func _run() -> void:
 		quit(1)
 		return
 	print("Airport audio checks passed")
+	root.get_node("AudioManager").stop_tree_audio()
+	current_scene.queue_free()
+	for _step in 30:
+		OS.delay_msec(10)
+		await process_frame
 	quit(0)

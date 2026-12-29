@@ -128,12 +128,14 @@ func reset_swing() -> void:
 	swing = 0
 	world.player.rig.field_pose.gesture = ""
 	world.player.rig.field_pose.amount = 0
+	world.player.rig.field_pose.swing = 0.0
 
 
 func step_swing(delta: float) -> void:
 	var previous := swing
 	swing = maxf(0,swing-delta)
 	world.player.rig.field_pose.amount = sin(PI*swing/0.4)
+	world.player.rig.field_pose.swing = 1.0 - smoothstep(0.2, 0.4, swing)
 	# Resolve contact once, even if one physics tick spans the whole window.
 	if previous > 0.2 and swing <= 0.2 and is_instance_valid(pad):
 		var hand: Vector3 = world.player.global_position+Vector3.UP*0.6

@@ -321,3 +321,6 @@ Adapted selected repository animation, VFX, boot and combat foley work from 7e9e
 
 ### Chapter I continuity
 Four choices lead to four seated responses with individual camera holds. Dialogue metadata and subtitles included, native recorded lines pending. The fisherman is now on the coastal side and excluded from the closed workshop. Adapted the joint-driven collapses and hand release from 7e9e8b5. All four headless routes completed with 71 dialogue beats each.
+
+### Airport handoff
+3.6 second distance-sampled walk and taxi glance. Restored practice strike extension. Airport audio, walk, menu 27/27 and practice passed headless.

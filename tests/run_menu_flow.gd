@@ -114,4 +114,9 @@ func _run() -> void:
 	check(save.requested_resume_slot.is_empty(),"resume request consumed once")
 	root.get_node("AudioManager").stop_all()
 	print("Menu flow: ", checks-failures, "/",checks," checks passed")
+	root.get_node("AudioManager").stop_tree_audio()
+	current_scene.queue_free()
+	for _step in 30:
+		OS.delay_msec(10)
+		await process_frame
 	quit(1 if failures else 0)
