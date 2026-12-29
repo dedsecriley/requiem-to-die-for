@@ -90,6 +90,9 @@ func _run() -> void:
 		station.interact(world.player)
 	check(not current_scene.hud.navigation.visible, "hidden during ending")
 	root.get_node("AudioManager").stop_all()
-	await create_timer(0.35).timeout
+	# Fixed-FPS frames advance faster than the audio mixer. Let it release stopped streams.
+	for _step in 20:
+		OS.delay_msec(10)
+		await process_frame
 	print("Navigation failures: ", failures)
 	quit(1 if failures else 0)

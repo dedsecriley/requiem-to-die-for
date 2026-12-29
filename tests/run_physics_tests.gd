@@ -31,7 +31,10 @@ func _run_all() -> void:
 
 	print("Requiem to Die For Physics Tests: %d passed, %d failed." % [_passed, _failed.size()])
 	root.get_node("AudioManager").stop_all()
-	await create_timer(0.35).timeout
+	# Fixed-FPS frames advance faster than the audio mixer. Let it release stopped streams.
+	for _step in 20:
+		OS.delay_msec(10)
+		await process_frame
 	quit(0 if _failed.is_empty() else 1)
 
 

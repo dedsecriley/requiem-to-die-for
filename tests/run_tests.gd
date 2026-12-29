@@ -47,7 +47,10 @@ func _run_all() -> void:
 
 	print("Requiem to Die For Headless Tests: %d passed, %d failed." % [_passed, _failures.size()])
 	root.get_node("AudioManager").stop_all()
-	await create_timer(0.35).timeout
+	# Fixed-FPS frames advance faster than the audio mixer. Let it release stopped streams.
+	for _step in 20:
+		OS.delay_msec(10)
+		await process_frame
 	quit(0 if _failures.is_empty() else 1)
 
 
@@ -168,6 +171,8 @@ func _test_scene_instantiation() -> void:
 	if main_packed:
 		var inst := main_packed.instantiate()
 		_assert(inst != null, "main.tscn must instantiate cleanly")
+		# The map stays detached because this instance never binds a world.
+		inst.get_node("HUD").navigation.free()
 		inst.free()
 	var m01_packed: PackedScene = load("res://scenes/missions/mission_01/mission_01_world.tscn")
 	_assert(m01_packed != null, "mission_01_world.tscn must load cleanly")

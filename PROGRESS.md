@@ -204,3 +204,9 @@ The modular cast's foot controls are rooted independently. The seated modifier n
 Added a mechanical wall clock, fitted the door hardware and chart flush to their supports, and paired cooler daylight with warm room light. All changes use runtime geometry and materials. The conversation and ending retain their dialogue and timing.
 
 Validation, diff check and pack export passed. Both full routes reached CH01_COMPLETE with 70 lines. Mean loop times were 2.34 ms headless (20,330 iterations) and 52.10 ms with capture waits (1,377 iterations). X11 reported six mouse grab errors. The Vulkan recording in build/M05-Hospital-Final.mp4 covers the ten lines, shutter, Graviera and window at 1280×720, 24 fps with audio. A concurrent modular_seat.gd edit was present during recording. Repeated the scene with the committed seat script in isolation and inspected build/M05-Hospital-Stills/ for seat contact, headroom and unobstructed faces. That run reached completion in 796 iterations averaging 12.76 ms. Godot reported two leaked instances and one resource on shutdown.
+
+### Headless test shutdown
+
+The four test runners now allow 200 ms of wall-clock time for Godot's Dummy audio mixer to release stopped streams while the scene tree continues processing. A minimal project reproduced the audio leak with a fixed-FPS scene timer. The general suite also frees the detached HUD navigation map after its off-tree instantiation check.
+
+On Godot 4.8.stable with fresh user data and fixed 60 FPS, all four suites passed with zero exit leaks. Baseline ObjectDB/resource counts were up to 36/15 for navigation, 12/5 for chapter navigation, 2/0 plus one CanvasItem RID for the general suite, and 2/1 for physics. Project validation and the diff check passed.

@@ -216,6 +216,9 @@ func _run() -> void:
 	check(not game.hud._prompt_label.visible, "no stale prompt after reload")
 
 	root.get_node("AudioManager").stop_all()
-	await create_timer(0.2).timeout
+	# Fixed-FPS frames advance faster than the audio mixer. Let it release stopped streams.
+	for _step in 20:
+		OS.delay_msec(10)
+		await process_frame
 	print("Chapter navigation failures: ", failures, " captures: ", captures.size())
 	quit(1 if failures else 0)
