@@ -251,3 +251,7 @@ Integrated the portrait head on both modular Wilhelm variants with 14 expression
 ## Wilhelm airport lighting and wardrobe pass
 
 Adjusted both variants' skin and swept hair and added a procedural knit, ribbing and athletic chevron to the civilian hoodie. Inspected the rendered airport dialogue, field helmet and civilian walking pose. Both rig tests passed. The five-mission headless run completed 70 beats in 121 test frames (27.76 ms mean, 255.61 ms maximum including transitions).
+
+## Wilhelm facial refinement
+
+Both variants now share curved eye surfaces, sculpted ears, shared cheek vertices outside the mouth and revised facial proportions. Checked the taxi shot and neutral, blink and speech poses in Godot. The two rig tests passed. The accelerated headless chapter run completed 70 beats over 121 frames (16.52 ms mean and 24.65 ms peak). Godot reported one resource still in use at exit. Eye color and gaze remain texture-based.
