@@ -159,4 +159,3 @@ Godot loaded both props with embedded textures. Reviewed the airport and market 
 - Asset audit: 139 registry entries match 139 files. The only missing
   references are `m01_open_001.ogg` and `m01_open_002.ogg`. Piper is not
   installed locally, so they were not generated.
->>>>>>> origin/main
