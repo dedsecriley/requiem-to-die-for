@@ -297,3 +297,6 @@ One quiet chance per 24-second on-foot stop using AudioManager. Restores ambienc
 
 ### Living world — local routines
 Extended AmbientNPC with short work routes, proximity attention, morning jogging, weather returns and bounded danger reactions. Living world checks, overnight 25 and community 40 passed headless.
+
+### Living world — authorized blast effects
+Blast response uses existing injury, vehicle, masonry, awareness and audio systems. Transient particles, optional blood and reduced motion. Six impact and 27 menu checks passed.

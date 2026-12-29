@@ -20,6 +20,7 @@ func _ready() -> void:
 	check_row("Subtitles", "subtitles_enabled")
 	slider_row("Subtitle size", "subtitle_scale", 0.75, 1.75, 0.05)
 	check_row("Reduced motion", "reduced_motion")
+	check_row("Blood effects", "blood_effects")
 	check_row("Screen distortion", "screen_distortion_enabled")
 	slider_row("Camera shake", "camera_shake_scale", 0, 1, 0.05)
 	slider_row("Nightmare effects", "nightmare_intensity", 0, 1, 0.05)
