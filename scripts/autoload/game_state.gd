@@ -40,6 +40,16 @@ var story_flags: Dictionary = {
 
 var npc_familiarity: Dictionary = {}
 
+## The War Within — Persistent Humanity & Regression state (single source of truth).
+var humanity: int = 25
+var regression: int = 0
+var processed_morality_events: Dictionary = {}
+var npc_moral_memories: Dictionary = {}
+var pending_rewards: Array[String] = []
+var claimed_rewards: Array[String] = []
+var reward_ledger: Dictionary = {}
+var narrative_consequences: Array[String] = []
+
 
 func set_mode(new_mode: int) -> void:
 	if player_mode == new_mode:
@@ -87,6 +97,14 @@ func serialize() -> Dictionary:
 		"business_state": business_state.duplicate(true),
 		"story_flags": story_flags.duplicate(true),
 		"npc_familiarity": npc_familiarity.duplicate(true),
+		"humanity": humanity,
+		"regression": regression,
+		"processed_morality_events": processed_morality_events.duplicate(true),
+		"npc_moral_memories": npc_moral_memories.duplicate(true),
+		"pending_rewards": pending_rewards.duplicate(),
+		"claimed_rewards": claimed_rewards.duplicate(),
+		"reward_ledger": reward_ledger.duplicate(true),
+		"narrative_consequences": narrative_consequences.duplicate(),
 	}
 
 
@@ -102,3 +120,28 @@ func deserialize(data: Dictionary) -> void:
 		story_flags = data["story_flags"].duplicate(true)
 	if data.has("npc_familiarity"):
 		npc_familiarity = data["npc_familiarity"].duplicate(true)
+
+	# Backward-compatible morality deserialization (older 1.0/1.1 saves load safely with defaults)
+	humanity = clampi(int(data.get("humanity", 25)), 0, 100)
+	regression = clampi(int(data.get("regression", 0)), 0, 100)
+	var proc: Variant = data.get("processed_morality_events", {})
+	processed_morality_events = proc.duplicate(true) if proc is Dictionary else {}
+	var mems: Variant = data.get("npc_moral_memories", {})
+	npc_moral_memories = mems.duplicate(true) if mems is Dictionary else {}
+	pending_rewards.clear()
+	var pend: Variant = data.get("pending_rewards", [])
+	if pend is Array:
+		for r in pend:
+			pending_rewards.append(str(r))
+	claimed_rewards.clear()
+	var clm: Variant = data.get("claimed_rewards", [])
+	if clm is Array:
+		for r in clm:
+			claimed_rewards.append(str(r))
+	var ledg: Variant = data.get("reward_ledger", {})
+	reward_ledger = ledg.duplicate(true) if ledg is Dictionary else {}
+	narrative_consequences.clear()
+	var cons: Variant = data.get("narrative_consequences", [])
+	if cons is Array:
+		for c in cons:
+			narrative_consequences.append(str(c))

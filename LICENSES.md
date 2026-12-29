@@ -87,3 +87,6 @@ Quaternius supplied `LayToIdle` in Universal Animation Library 2 Standard under 
 The additional Sonniss cues use recordings by Pole Position Production, Justsoundeffects, Jake Fielding, UberDuo, David Dumais, Mechanical Wave and InMotionAudio. The registry records the individual files and excerpt times. The original supplied running, scream, heartbeat and title cues remain in the opening.
 
 The source archive and duplicate batches are in art/inbox. The game uses only the edited cues.
+
+## The War Within — 1976 Morality Reward Props
+- `assets/props/prop_fruit_basket_1976.glb`, `assets/props/prop_produce_crate_1976.glb`, `assets/props/prop_hibiscus_tea_1976.glb`, `assets/props/prop_homemade_meal_1976.glb`, and `assets/props/prop_thank_you_letter_1976.glb` are original studio procedural 3D assets generated in Blender 5.3 via `tools/blender/build_morality_reward_props.py` for Requiem to Die For.

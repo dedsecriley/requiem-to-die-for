@@ -2988,6 +2988,52 @@
       "status": "integrated",
       "bytes": 5160,
       "sha256": "bd66f329a1f792b95d79544966ed1e335749bf4a33da4654a6335a45321169cc"
+    },
+    {
+      "id": "prop_fruit_basket_1976",
+      "path": "assets/props/prop_fruit_basket_1976.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline (tools/blender/build_morality_reward_props.py)",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.9",
+      "bytes": 133220
+    },
+    {
+      "id": "prop_produce_crate_1976",
+      "path": "assets/props/prop_produce_crate_1976.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline (tools/blender/build_morality_reward_props.py)",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.9",
+      "bytes": 108196
+    },
+    {
+      "id": "prop_hibiscus_tea_1976",
+      "path": "assets/props/prop_hibiscus_tea_1976.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline (tools/blender/build_morality_reward_props.py)",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.9",
+      "bytes": 22780
+    },
+    {
+      "id": "prop_homemade_meal_1976",
+      "path": "assets/props/prop_homemade_meal_1976.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline (tools/blender/build_morality_reward_props.py)",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.9",
+      "bytes": 13356
+    },
+    {
+      "id": "prop_thank_you_letter_1976",
+      "path": "assets/props/prop_thank_you_letter_1976.glb",
+      "type": "3d_model_glb",
+      "source": "blender_5.3_procedural_pipeline (tools/blender/build_morality_reward_props.py)",
+      "license": "Original Studio Asset (Requiem to Die For)",
+      "status": "production_v0.9",
+      "bytes": 12056
     }
-  ]
+  ],
+  "total_assets": 285
 }

@@ -243,3 +243,11 @@ Validation, diff check and pack export passed. Both full routes reached CH01_COM
 The four test runners now allow 200 ms of wall-clock time for Godot's Dummy audio mixer to release stopped streams while the scene tree continues processing. A minimal project reproduced the audio leak with a fixed-FPS scene timer. The general suite also frees the detached HUD navigation map after its off-tree instantiation check.
 
 On Godot 4.8.stable with fresh user data and fixed 60 FPS, all four suites passed with zero exit leaks. Baseline ObjectDB/resource counts were up to 36/15 for navigation, 12/5 for chapter navigation, 2/0 plus one CanvasItem RID for the general suite, and 2/1 for physics. Project validation and the diff check passed.
+
+## 2026-12-29 — The War Within: Humanity and Regression
+
+- Implemented `MoralityManager` (`scripts/autoload/morality_manager.gd`) backed by `data/morality/war_within_config.json` and persistent `GameState` / `SaveManager` (`1.2.0`) serialization with safe fallback defaults for legacy saves.
+- Generated 5 period-accurate 1976 physical reward/favor props in Blender 5.3 (`prop_fruit_basket_1976.glb`, `prop_produce_crate_1976.glb`, `prop_hibiscus_tea_1976.glb`, `prop_homemade_meal_1976.glb`, `prop_thank_you_letter_1976.glb`) and registered them in `ASSET_REGISTRY.json` & `LICENSES.md`.
+- Implemented the first playable Puerto Solís vertical slice (`CommunityFavorInteractable` + `AmbientNPC` + `mission_01_world.gd` + `chapter_play.gd`): helping Doña Rosa unload her produce crate awards Humanity, spawns her physical wicker fruit basket on the counter, prevents save/load or repeat farming, and allows consumption through `HealthSystem.apply_nourishment()`.
+- Added restrained top-center notifications, optional `[J]` Journal page with reward consumption, and `F3` developer morality diagnostics.
+- Verified `72/72` morality tests (`tests/run_morality_tests.gd`), `63/63` core tests, `80/80` physics tests, `53/53` campaign tests, `56/56` opening cinematic tests, full Chapter I playthrough (`tests/run_chapter_one.gd`), `node tools/validate_project.mjs` (`116` dialogue lines), and in-engine Vulkan Forward+ visual inspection.

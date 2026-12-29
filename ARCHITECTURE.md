@@ -48,3 +48,9 @@ represent on-foot objective boundaries, including the player, companion, sedan,
 view, fuel, damage, weather and clock. Older checkpoint-only slots use chapter
 spawn defaults. Free-roaming physics objects and live vehicle motion are outside
 the snapshot. Cinematic previews bypass normal end-state rewards and saves.
+
+## The War Within Morality Architecture (`MoralityManager`)
+- **Autoload Registration**: `MoralityManager` (`scripts/autoload/morality_manager.gd`) is registered immediately after `GameState` in `project.godot`.
+- **Single Source of Truth**: Persistent state (`humanity`, `regression`, `processed_morality_events`, `npc_moral_memories`, `pending_rewards`, `claimed_rewards`, `reward_ledger`, `narrative_consequences`) lives on `GameState` and serializes atomically via `SaveManager` (schema `1.2.0` with backward compatibility for `1.0.0`/`1.1.0` saves).
+- **Data-Driven Configuration**: Action point tables, thresholds, reward definitions, exclusions, and rumour scopes are loaded from `data/morality/war_within_config.json`.
+- **World & UI Integration**: `CommunityFavorInteractable` (`scripts/world/community_favor_interactable.gd`) powers Doña Rosa's produce favor and physical reward handovers in `mission_01_world.gd` and `chapter_play.gd`; `AmbientNPC` queries witness-scoped stances; `HUD` (`scripts/ui/hud_controller.gd`) renders restrained notifications and the `[J]` Journal ledger; `Diagnostics` (`F3`) surfaces live telemetry.

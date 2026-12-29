@@ -78,9 +78,25 @@ func _process(_delta: float) -> void:
 			TimeWeatherManager.get_formatted_clock(),
 			TimeWeatherManager.get_weather_name(),
 		]
-		+ "Mission: %s | Phase: %d | Combat Authorized: %s" % [
+		+ "Mission: %s | Phase: %d | Combat Authorized: %s\n" % [
 			MissionManager.active_mission_id,
 			MissionManager.current_phase,
 			str(GameState.combat_authorized),
 		]
+		+ _format_morality_line()
 	)
+
+
+func _format_morality_line() -> String:
+	var mods := MoralityManager.get_combat_modifiers()
+	return "War Within | Humanity: %d (T%d) | Regression: %d (T%d) | Events: %d | Handling: +%.0f%% | Reload: +%.0f%% | Rewards: %d/%d" % [
+		MoralityManager.get_humanity(),
+		MoralityManager.get_humanity_tier(),
+		MoralityManager.get_regression(),
+		MoralityManager.get_regression_tier(),
+		MoralityManager.get_processed_event_count(),
+		float(mods.get("weapon_handling_speed_bonus", 0.0)) * 100.0,
+		float(mods.get("reload_speed_bonus", 0.0)) * 100.0,
+		GameState.claimed_rewards.size(),
+		GameState.pending_rewards.size() + GameState.claimed_rewards.size(),
+	]
