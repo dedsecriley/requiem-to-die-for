@@ -10,7 +10,7 @@ func run() -> void:
 	clock.set_weather(3)
 	change_scene_to_file("res://scenes/main/island_exploration.tscn")
 	await scene_changed
-	for i in 10: await physics_frame
+	for i in 45: await physics_frame
 	var w = current_scene
 	clock.time_of_day_hours = 23.8
 	clock.advance_time(0.5)
@@ -33,6 +33,24 @@ func run() -> void:
 	clock.set_weather(0)
 	clock.advance_time(0.4)
 	check(clock.wetness < 1,"drying")
+	var h = root.get_node("HealthSystem")
+	h.reset_condition()
+	h.live_hours(3,false,false)
+	var hungry = h.hunger
+	w.serve("bite")
+	w.serving._process(3.2)
+	check(h.hunger<hungry,"meal")
+	w.bench.interact(w.player)
+	w.serve("sip")
+	w.serving._process(3.2)
+	check(h.thirst==0 and h.warmth>0,"seated tea")
+	h.warmth = 0
+	clock.time_of_day_hours = 1
+	h.live_hours(2,false,false)
+	check(h.fever>0.7,"exposure")
+	h.live_hours(2,true,true)
+	check(h.fever==0,"recovery")
+	w.player.exit_interaction_anchor()
 	root.get_node("AudioManager").stop_tree_audio()
 	w.queue_free()
 	for i in 25:

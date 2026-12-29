@@ -330,3 +330,6 @@ Godot headless daily simulation and project validation passed. Native visual che
 
 ### Add wet station scenery, wind and weather-responsive strays and crows
 Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Link hunger, exposure and gradual recovery to standing and seated servings
+Godot headless daily simulation and project validation passed. Native visual check pending.

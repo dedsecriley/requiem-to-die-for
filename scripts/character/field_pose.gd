@@ -21,6 +21,7 @@ var fall := 0.0
 var landing := 0.0
 var gesture := ""
 var amount := 0.0
+var stoop := 0.0
 var nod := 0.0
 var hand_scale := 1.0
 var collapse := 0.0
@@ -91,7 +92,7 @@ func _process_modification() -> void:
 		pose.basis = Basis(Vector3.UP,0.09)
 		pose.origin.z = 0.02 + sin(breath_time * 2.2) * 0.006
 	pose.origin.y -= pickup * 0.435
-	pose.basis = Basis(Vector3.RIGHT, pickup * 1.21 - fall * 0.45 + landing * 0.14 + jump * 0.35) * pose.basis
+	pose.basis = Basis(Vector3.RIGHT, stoop + pickup * 1.21 - fall * 0.45 + landing * 0.14 + jump * 0.35) * pose.basis
 	rig.set_bone_global_pose(body,pose)
 	if sleeping:
 		var head_id := rig.find_bone("Head")
@@ -120,6 +121,7 @@ func _process_modification() -> void:
 			var hand := chest + Vector3(sign_x*0.18,-0.15,0.36)
 			match gesture:
 				"embrace": hand = chest + Vector3(sign_x*0.26,0.03,0.46)
+				"bite","sip","medicine","cough": hand = chest + Vector3(-0.2,-0.18,0.35).lerp(Vector3(-0.045,0.225 if gesture=="sip" else 0.19,0.185),swing) if side==".R" else wrist
 				"meal": hand = chest + Vector3(sign_x*0.15,-0.20,0.32)
 				"shock": hand = chest + Vector3(sign_x*0.22,-0.25,0.35)
 				"reach": hand = chest + Vector3(sign_x*0.25,0.23,0.34)

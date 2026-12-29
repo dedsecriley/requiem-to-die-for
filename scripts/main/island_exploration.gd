@@ -80,6 +80,7 @@ func _ready() -> void:
 	_station_life()
 	_build_lights()
 	add_child(preload("res://scripts/world/station_outdoors.gd").new())
+	_setup_needs()
 
 func _station_life() -> void:
 	for row in [
@@ -164,6 +165,7 @@ func _station_chat(delta: float) -> void:
 func _process(_delta: float) -> void:
 	if not is_instance_valid(player) or not is_instance_valid(mateo_car): return
 	_sky()
+	_needs(_delta)
 	_station_chat(_delta)
 	var driving: bool = mateo_car.is_occupied
 	var actor: Node3D = mateo_car if driving else player
@@ -257,6 +259,7 @@ func return_to_title() -> void:
 func _exit_tree() -> void:
 	if not _campaign_state.is_empty():
 		GameState.deserialize(_campaign_state)
+		HealthSystem.reset_condition()
 		MissionManager.deserialize(_campaign_mission)
 		HealthSystem.deserialize(_campaign_health)
 		TimeWeatherManager.time_of_day_hours = _campaign_hour
@@ -301,6 +304,82 @@ func _sky() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or event.echo or not $Practice.available(): return
+	match event.keycode:
+		KEY_5: serve("bite")
+		KEY_6: serve("sip")
+		KEY_7: serve("medicine")
+		KEY_8: if OS.is_debug_build(): HealthSystem.fever = 1.0
 	if event.keycode == KEY_Y:
 		TimeWeatherManager.set_weather((TimeWeatherManager.current_weather+1)%6)
 		TimeWeatherManager.forecast = 2
+
+var last_hour := 0.0
+var cough_in := 8.0
+var serving
+var condition := Label.new()
+var haze := ColorRect.new()
+var bench
+var supplies := {"bite":3,"sip":3,"medicine":1}
+
+func _setup_needs() -> void:
+	HealthSystem.reset_condition()
+	last_hour = TimeWeatherManager.time_of_day_hours
+	for actor in [player,$ines,$luz,$raul,$mario]:
+		var gestures = preload("res://scripts/character/daily_gestures.gd").new()
+		gestures.name = "Gestures"
+		actor.rig.add_child(gestures)
+		if actor==player: serving = gestures
+	bench = preload("res://scripts/world/interaction_anchor.gd").new()
+	bench.prompt_label = "covered bench"
+	bench.anchor_kind = 1
+	bench.position = _ground(Vector2(8,93))
+	add_child(bench)
+	bench.add_child(preload("res://assets/architecture/prop_bench_1976.glb").instantiate())
+	player.register_interactable(bench)
+	hud.add_child(condition)
+	condition.position = Vector2(24,190)
+	condition.add_theme_constant_override("outline_size",4)
+	hud.add_child(haze)
+	haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	haze.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shader := Shader.new()
+	shader.code = "shader_type canvas_item; uniform float heat; void fragment(){ COLOR=vec4(0.9,0.34,0.15,heat*smoothstep(0.28,0.72,length(UV-0.5))); }"
+	haze.material = ShaderMaterial.new()
+	haze.material.shader = shader
+
+func under_cover(pos: Vector3) -> bool:
+	return absf(pos.x-6)<3 and absf(pos.z-94)<1.8
+
+func serve(kind: String) -> void:
+	if serving.timer>0 or $Practice.active or player.velocity.length()>1.5: return
+	if supplies[kind]<=0:
+		hud.show_morality_notification("Return to the covered counter for supplies.")
+		return
+	supplies[kind] -= 1
+	serving.start(kind)
+
+func _needs(delta: float) -> void:
+	var h = HealthSystem
+	var clock = TimeWeatherManager
+	var seated: bool = bench.occupant==player
+	var cover: bool = under_cover(player.position) or mateo_car.is_occupied
+	var hours := fposmod(clock.time_of_day_hours-last_hour,24)
+	last_hour = clock.time_of_day_hours
+	h.live_hours(hours,cover,seated)
+	if under_cover(player.position) and not mateo_car.is_occupied:
+		supplies = {"bite":3,"sip":3,"medicine":1}
+	var cold: bool = not cover and (clock.daylight()<0.25 or clock.climate.y>0.65) and h.warmth<=0
+	player.rig.field_pose.stoop = h.fever*0.15+(0.024*sin(Time.get_ticks_msec()*0.033) if cold else 0.0)
+	haze.material.set_shader_parameter("heat",smoothstep(0.6,1,h.fever)*0.26)
+	condition.visible = $Practice.available() and not $Practice.active
+	haze.visible = condition.visible
+	condition.text = "%s   ·   Food %d%%   Water %d%%   %s" % [clock.phase_name(),roundi(100-h.hunger*100),roundi(100-h.thirst*100),"Fever" if h.fever>=0.7 else ("Chills" if cold or h.fever>0.35 else ("Warm" if h.warmth>0 else ""))]
+	if h.fever>0.48 and condition.visible and serving.timer<=0:
+		cough_in -= delta
+		if cough_in<=0:
+			serving.start("cough")
+			cough_in = 13
+			for npc in [$ines,$luz,$raul]:
+				if npc.position.distance_to(player.position)<4 and npc.alarm<=0:
+					hud.show_morality_notification(npc.display_name+" · Sit under the awning a while, Wilhelm.")
+					break
