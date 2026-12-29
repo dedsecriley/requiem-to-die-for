@@ -79,6 +79,7 @@ func _ready() -> void:
 	add_child(practice)
 	_station_life()
 	_build_lights()
+	add_child(preload("res://scripts/world/station_outdoors.gd").new())
 
 func _station_life() -> void:
 	for row in [
@@ -227,6 +228,7 @@ func _build_landmarks() -> void:
 		sign_text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		base.add_child(sign_text)
 		if p.category == "transport" or p.category == "service":
+			base.set_meta("shop",true)
 			_box(base,Vector3(4,1.4,0),Vector3(4,2.8,3),Color("#bfad88"))
 			_box(base,Vector3(4,2.95,0),Vector3(4.6,0.35,3.6),Color("#a06647"))
 		elif p.category == "landmark":

@@ -22,6 +22,14 @@ func run() -> void:
 	clock.set_weather(4)
 	clock.advance_time(0.4)
 	check(clock.wetness > 0.5,"rain")
+	await physics_frame
+	await physics_frame
+	for a in w.get_children():
+		if "roost" in a:
+			check(a.state=="shelter","animal rain")
+			a.hear_danger(w.player.position,20)
+			a._physics_process(0.1)
+			check(a.state=="scatter","animal alarm")
 	clock.set_weather(0)
 	clock.advance_time(0.4)
 	check(clock.wetness < 1,"drying")

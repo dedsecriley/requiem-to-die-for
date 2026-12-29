@@ -327,3 +327,6 @@ Four choices lead to four seated responses with individual camera holds. Dialogu
 
 ### Drive island lighting and forecasts from the shared clock with 24x time advance
 Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Add wet station scenery, wind and weather-responsive strays and crows
+Godot headless daily simulation and project validation passed. Native visual check pending.
