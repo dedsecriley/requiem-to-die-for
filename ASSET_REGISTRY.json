@@ -1461,8 +1461,8 @@
       "author": "Quaternius and Requiem to Die For studio",
       "license": "CC0 1.0 base and project additions (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 3195148,
-      "sha256": "058c939529d707cbc25eca012012f1768fc93bc57aa294e039e70e7351273321"
+      "bytes": 3807032,
+      "sha256": "b69abbc0598c830cd6f3a036fe2b7477165467293d2a845c5886b66b7487f68b"
     },
     {
       "id": "kit_driver",
@@ -2647,8 +2647,8 @@
       "author": "Quaternius and Requiem to Die For studio",
       "license": "CC0 1.0 base and project additions (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 3516120,
-      "sha256": "776ce73ba3c67790f2efa8cba9d301b9a89a0b602e411e5e95bf1e96e29d83ec"
+      "bytes": 3429928,
+      "sha256": "896d24595751e1095a9bc22e425064fbdb8f46cae9224f7a4ec1d87c03de777d"
     },
     {
       "id": "kit_squad_field",
