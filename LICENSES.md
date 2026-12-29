@@ -95,3 +95,5 @@ The bodies, wardrobe, skeletons and base actions in `assets/kits/cast/wilhelm.gl
 The embedded HarborKnit texture in the civilian Wilhelm revision is original procedural studio work generated in Blender under the project terms above.
 
 The fitted helmet mesh, retaining band and procedural leaf-pattern cloth inside `assets/kits/cast/wilhelm_field.glb` are original studio additions under the Wilhelm project terms above.
+
+The embedded Harbor knit and Jungle cotton fabric atlases, including pocket detailing and seams, are original procedural Game Studio work under the Wilhelm project terms above.

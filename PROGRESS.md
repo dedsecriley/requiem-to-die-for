@@ -267,3 +267,7 @@ Added close-range skin variation, lid coverage during blinks, directional hair s
 ## Fitted field helmet
 
 Replaced the oversized prop on Wilhelm with a head-weighted shell, rolled edge, camouflage cloth and retaining band. Checked the field rig in Godot from three angles and sampled walk and run. Both rig tests passed. Accelerated Chapter I completed 70 beats (121 frames, mean 16.52 ms, peak 26.96 ms).
+
+## Wilhelm clothing detail
+
+Added separate front and rear cloth panels for both outfits, hoodie pouch and shorts stitching, field jacket flaps, placket, back yoke, and trouser hems. Captured idle, reverse, walk and run poses and the airport taxi sequence. Both rigs passed and the five-mission run completed 70 dialogue beats over 121 accelerated frames (16.52 ms mean, 24.83 ms peak). Godot reported one resource at shutdown.
