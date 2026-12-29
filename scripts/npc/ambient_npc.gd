@@ -131,6 +131,7 @@ func attempt_offensive_combat() -> bool:
 
 
 # Local work routes stay close to mission contacts. Stop simulation in cutscenes.
+var chat_with: Node3D
 var pastime := ""
 var phase := 0.0
 var walker: Node3D
@@ -206,6 +207,11 @@ func _physics_process(delta: float) -> void:
 			hear_danger(walker.global_position,12.0)
 	alarm = maxf(0,alarm-delta)
 	var fleeing := alarm > 0
+	if not fleeing and is_instance_valid(chat_with) and _greeting <= 0:
+		var offset := chat_with.global_position - global_position
+		rig.rotation.y = atan2(-offset.x,-offset.z)
+		_act("Converse")
+		return
 	if not fleeing and (_greeting > 0 or near.length() < 3.2):
 		if rig and near.length() > 0.2:
 			rig.rotation.y = atan2(-near.x,-near.z)

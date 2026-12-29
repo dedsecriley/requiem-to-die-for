@@ -6,6 +6,7 @@ signal subtitle_cleared
 signal dialogue_event_triggered(event_name: String)
 
 var _lines: Dictionary = {}
+var station_lines: Array = []
 var quirks: Dictionary = {}
 var _recent_speaker := ""
 var _recent_count := 0
@@ -51,6 +52,7 @@ func load_ambient_file(path: String) -> int:
 	var parsed: Variant = JSON.parse_string(text)
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return 0
+	station_lines = parsed.get("station_lines",station_lines)
 	quirks = parsed.get("quirks", quirks)
 	_default_ambient_cooldown = float(parsed.get("default_cooldown_sec", 18.0))
 	var count := 0

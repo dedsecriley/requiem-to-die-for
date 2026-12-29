@@ -13,7 +13,11 @@ func run() -> void:
 	var state = root.get_node("GameState")
 	p.fire()
 	check(p.shots.is_empty(),"initial gate")
+	current_scene._station_chat(3.2)
+	check(current_scene.chat_active,"station conversation")
 	p.begin()
+	current_scene._station_chat(0.1)
+	check(not current_scene.chat_active,"interrupted by equipment")
 	for i in 20: await physics_frame
 	check(current_scene.get_node("luz").alarm > 0,"visible equipment alarm")
 	check(current_scene.get_node("mario").rig.field_pose.cycling,"rider pose")

@@ -76,7 +76,7 @@ func _station_life() -> void:
 	for row in [
 		["ines","Inés","market",Vector2(4,89),Vector3(0,0,4),"bench"],
 		["raul","Raúl","driver",Vector2(14,85),Vector3(0,0,-6),"exercise"],
-		["luz","Luz","traveler",Vector2(6,83),Vector3(-3,0,0),"walk"],
+		["luz","Luz","traveler",Vector2(5,86),Vector3(-2,0,0),"walk"],
 		["mario","Mario","attendant",Vector2(18,91),Vector3(0,0,-16),"cycle"]
 	]:
 		var npc := preload("res://scripts/npc/ambient_npc.gd").new()
@@ -111,8 +111,50 @@ func _ground(p: Vector2, offset := 0.0) -> Vector3:
 
 func _xz(p: Vector3) -> Vector2: return Vector2(p.x,p.z)
 
+var chat_timer := 3.0
+var chat_line := 0
+var chat_active := false
+
+func _station_chat(delta: float) -> void:
+	var a = $ines
+	var b = $luz
+	var close_enough: bool = a.position.distance_to(b.position) < 5 and player.position.distance_to(a.position) < 10
+	if not close_enough or a.alarm > 0 or b.alarm > 0 or player.get_meta("armed", false) or a._greeting > 0 or b._greeting > 0 or GameState.player_mode != GameState.PlayerMode.ON_FOOT:
+		if chat_active:
+			a.rig.set_speaking(false)
+			b.rig.set_speaking(false)
+			a.chat_with = null
+			b.chat_with = null
+			hud.end_overheard()
+			chat_active = false
+			chat_timer = 18
+			chat_line = 0
+		return
+	chat_timer -= delta
+	if chat_timer > 0: return
+	if chat_active and chat_line % 2 == 0:
+		a.chat_with = null
+		b.chat_with = null
+		chat_active = false
+		chat_timer = 38
+		return
+	if not hud._is_map_available() or hud._toast_timer > 0: return
+	var lines: Array = DialogueManager.station_lines
+	if lines.is_empty(): return
+	var speaker = a if chat_line % 2 == 0 else b
+	var line: Dictionary = lines[chat_line]
+	chat_active = true
+	a.chat_with = b
+	b.chat_with = a
+	speaker.rig.begin_speech(line.spoken_text,2.6)
+	hud.show_overheard(speaker.display_name + ": " + line.spoken_text)
+	chat_line = (chat_line+1)%lines.size()
+	chat_timer = 3.6
+
+
 func _process(_delta: float) -> void:
 	if not is_instance_valid(player) or not is_instance_valid(mateo_car): return
+	_station_chat(_delta)
 	var driving: bool = mateo_car.is_occupied
 	var actor: Node3D = mateo_car if driving else player
 	var p := _xz(actor.global_position)

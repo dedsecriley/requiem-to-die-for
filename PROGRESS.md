@@ -306,3 +306,6 @@ Optional U toggle in Isla Libre. Two projectile behaviors, ammo, reticle, physic
 
 ### Station life
 Four named residents use the existing ambient and rig systems with sitting, walking, exercise and a procedural bicycle. Fixed teardown during campaign restore. Practice, island, impacts, living-world and overnight checks passed.
+
+### Station conversations
+Inés and Luz exchange short subtitled lines with facial cues and interruptions for danger or direct interaction. 11 practice checks and 41 island checks passed.

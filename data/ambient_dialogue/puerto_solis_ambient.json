@@ -8,6 +8,12 @@
     "long_wait": true,
     "familiar_hour": true
   },
+  "station_lines": [
+    {"dialogue_id":"station_01","spoken_text":"They painted the bench again.","emotion":"weary","delivery_speed":0.91},
+    {"dialogue_id":"station_02","spoken_text":"One day they’ll send a bus to match.","emotion":"dry","delivery_speed":0.97},
+    {"dialogue_id":"station_03","spoken_text":"My sister used to meet me here.","emotion":"wistful","delivery_speed":0.86},
+    {"dialogue_id":"station_04","spoken_text":"I know. She always brought two oranges.","emotion":"gentle","delivery_speed":0.89}
+  ],
   "pools": [
     {
       "pool_id": "long_wait",

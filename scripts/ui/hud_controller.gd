@@ -1090,7 +1090,23 @@ func show_interaction_prompt(text: String) -> void:
 	_prompt_label.visible = true
 
 
+var overheard := false
+
+func show_overheard(line: String) -> void:
+	if not AccessibilityManager.subtitles_enabled or CinematicDirector.is_playing: return
+	overheard = true
+	_ambient_toast_label.text = line
+	_ambient_toast_panel.visible = true
+	_toast_timer = 3.2
+
+func end_overheard() -> void:
+	if overheard:
+		overheard = false
+		_toast_timer = 0
+		_ambient_toast_panel.hide()
+
 func show_ambient_exchange(npc_line: String, wilhelm_reply: String) -> void:
+	overheard = false
 	if not AccessibilityManager.subtitles_enabled or CinematicDirector.is_playing:
 		return
 	_ambient_toast_label.text = "%s\nWilhelm: %s" % [npc_line, wilhelm_reply]
