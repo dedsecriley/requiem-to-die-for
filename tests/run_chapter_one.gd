@@ -18,7 +18,7 @@ func _init() -> void:
 
 func _run() -> void:
 	director = root.get_node("CinematicDirector")
-	change_scene_to_file("res://scenes/main/chapter_one.tscn")
+	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await scene_changed
 	if "--resume" not in args:
 		if "--opening" in args:
@@ -144,7 +144,10 @@ func _run() -> void:
 	var paid: bool = state.business_state.cash == 45 and state.business_state.contracts_completed == 1
 	var ending: bool = state.get_flag("garage_incident") and state.get_flag("graviera_investigating")
 	root.get_node("AudioManager").stop_all()
-	await create_timer(0.35).timeout
+	root.get_node("AudioManager").stop_tree_audio()
+	for _step in 20:
+		OS.delay_msec(10)
+		await process_frame
 	quit(0 if all_lines and completed and paid and ending else 1)
 
 

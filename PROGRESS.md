@@ -1,5 +1,9 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Chapter I default launch
+
+Godot F5 and exports now start Chapter I. The chapter test uses the configured main scene and passed five missions and 70 dialogue beats. Project validation passed. Rebuilt the local PCK, inspected the rendered opening and observed 60 FPS during a short 960×540 RTX 3060 launch. Godot reported one resource still in use after the automated test and three on forced cinematic exit.
+
 ## Merged hospital and navigation branches, review fixes, and exit-leak cleanup
 
 Merged `chapter-hospital` (`7f7abbb`) and `chapter-navigation` (`40217fc`) into `main`. Resolved all three P1 and three P2 findings from the independent review:

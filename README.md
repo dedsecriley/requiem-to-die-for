@@ -10,10 +10,10 @@
 
 ### Chapter I local build
 
-Run `tools/chapter_one.sh build` and then `tools/chapter_one.sh play` for the five-mission draft of *The War Within*. Use `tools/chapter_one.sh resume` to continue. The [Chapter I guide](OPENING_PLAN.md) covers controls, testing and current limitations. The web link and campaign descriptions below refer to the earlier campaign.
+Open `project.godot` in Godot 4.8, let assets import, and press **F5** to play all five missions of *The War Within*. For a local pack, run `tools/chapter_one.sh build` followed by `tools/chapter_one.sh play`. Set `GODOT` to your Godot executable. See the [Chapter I guide](OPENING_PLAN.md) for controls and limitations. The campaign descriptions below cover the earlier game.
 
 ### 🎮 Play Online
-👉 **[Play *Requiem to Die For* — Mission 01: Prelude Before Storm (WebGL2)](https://dedsecriley.github.io/requiem-to-die-for/)**
+👉 **[Play *Requiem to Die For* — Chapter I (WebGL2)](https://dedsecriley.github.io/requiem-to-die-for/)**
 
 ---
 
