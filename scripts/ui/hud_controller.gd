@@ -150,6 +150,10 @@ func _refresh_navigation() -> void:
 	if not show_nav and _prompt_label:
 		_prompt_label.visible = false
 		_prompt_label.text = ""
+	elif show_nav and navigation.world and is_instance_valid(navigation.world):
+		var p: Variant = navigation.world.get("player")
+		if p and is_instance_valid(p) and p.has_method("refresh_interaction_prompt"):
+			p.refresh_interaction_prompt()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -164,8 +168,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_accessibility_panel.visible = not _accessibility_panel.visible
 		if _accessibility_panel.visible:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		elif not OS.has_feature("web") and _is_gameplay_mode():
+		elif not OS.has_feature("web") and _is_gameplay_mode() and DisplayServer.window_is_focused():
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		_refresh_navigation()
 
 
 func _is_gameplay_mode() -> bool:

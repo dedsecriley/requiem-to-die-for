@@ -47,6 +47,7 @@ var _was_on_floor: bool = true
 var _jump_takeoff_timer: float = 0.0
 var _land_recover_timer: float = 0.0
 var _col_shape: CollisionShape3D = null
+var _pending_mouse_capture: bool = false
 
 
 func _ready() -> void:
@@ -114,8 +115,24 @@ func activate_camera() -> void:
 		fp_camera.current = true
 	elif player_camera:
 		player_camera.current = true
-	if not OS.has_feature("web") and DisplayServer.window_is_focused():
+	if not OS.has_feature("web"):
+		if DisplayServer.window_is_focused():
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			_pending_mouse_capture = false
+		else:
+			_pending_mouse_capture = true
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_APPLICATION_FOCUS_IN and what != NOTIFICATION_WM_WINDOW_FOCUS_IN:
+		return
+	if not _pending_mouse_capture or OS.has_feature("web"):
+		return
+	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing:
+		return
+	if DisplayServer.window_is_focused():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		_pending_mouse_capture = false
 
 
 func register_interactable(node: Node) -> void:
@@ -396,7 +413,18 @@ func get_locomotion_state_name() -> String:
 	return LocomotionState.keys()[locomotion_state]
 
 
-func _update_nearest_interactable() -> void:
+func refresh_interaction_prompt() -> void:
+	if _active_anchor:
+		if not is_instance_valid(_active_anchor):
+			_active_anchor = null
+		else:
+			var bed := int(_active_anchor.get("anchor_kind")) == 3
+			interaction_prompt_changed.emit("[E] Stand Up from Bed" if bed else "[E] Stand Up")
+			return
+	_update_nearest_interactable(true)
+
+
+func _update_nearest_interactable(force_emit: bool = false) -> void:
 	var best: Node = null
 	var best_dist := 3.2
 	for obj in _interactables:
@@ -409,7 +437,7 @@ func _update_nearest_interactable() -> void:
 			best_dist = d
 			best = obj
 
-	if best != _nearest_interactable:
+	if force_emit or best != _nearest_interactable:
 		_nearest_interactable = best
 		if best and best.has_method("get_interaction_prompt"):
 			interaction_prompt_changed.emit(str(best.call("get_interaction_prompt")))

@@ -175,6 +175,8 @@ func _build_shop() -> void:
 # Place the bottom of a kit prop on its support, independent of its imported pivot.
 func _ward_prop(path: String, base: Vector3, yaw: float, height: float) -> void:
 	var prop: Node3D = world._add_prop(self,path,base,yaw)
+	if not prop:
+		return
 	var bounds := AABB()
 	for part in prop.find_children("*","MeshInstance3D",true,false):
 		var box: AABB = prop.global_transform.affine_inverse() * part.global_transform * part.get_aabb()
@@ -295,19 +297,32 @@ func _stage_ward(sequence: String) -> void:
 			beat.camera.fov = 43
 			beat.camera.look_at[1] = 1.23
 	for person in [world.wilhelm_rig,mateo]:
+		if not person or not ("_seat" in person) or not ("_skeleton" in person):
+			continue
 		var seat: SkeletonModifier3D = person._seat
-		var fit := _fit_ward_feet.bind(person._skeleton,0.54 if person == world.wilhelm_rig else 0.1)
+		var skel: Skeleton3D = person._skeleton
+		if not seat or not skel:
+			continue
+		var fit := _fit_ward_feet.bind(skel,0.54 if person == world.wilhelm_rig else 0.1)
 		seat.modification_processed.connect(fit)
 		CinematicDirector.sequence_finished.connect(
-			func(_id, _skipped): seat.modification_processed.disconnect(fit), CONNECT_ONE_SHOT)
+			func(_id, _skipped):
+				if is_instance_valid(seat) and seat.modification_processed.is_connected(fit):
+					seat.modification_processed.disconnect(fit),
+			CONNECT_ONE_SHOT)
 
 
 # Foot bones are children of Root, so bending the knees alone leaves the
 # shoes at the standing origin. Align each ankle to its seated knee.
 func _fit_ward_feet(rig: Skeleton3D, surface: float) -> void:
+	if not is_instance_valid(rig):
+		return
 	for side in [".L",".R"]:
-		var knee := rig.get_bone_global_pose(rig.find_bone("LowerLeg"+side)).origin
+		var knee_idx := rig.find_bone("LowerLeg"+side)
 		var foot := rig.find_bone("Foot"+side)
+		if knee_idx < 0 or foot < 0:
+			continue
+		var knee := rig.get_bone_global_pose(knee_idx).origin
 		var pose := rig.get_bone_global_pose(foot)
 		pose.origin = knee + Vector3(0,0,0.04)
 		pose.origin.y = rig.to_local(Vector3(0,surface,0)).y + 0.023
