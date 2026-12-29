@@ -154,6 +154,8 @@ func checkpoint_state() -> Dictionary:
 
 
 func restore_world_state(world_data: Dictionary) -> void:
+	if hud_ref and hud_ref.has_method("show_interaction_prompt"):
+		hud_ref.call("show_interaction_prompt", "")
 	call(MissionManager.runtime().entry)
 	for body in [player, mateo_companion, mateo_car]:
 		var pose: Variant = world_data.get(str(body.name), [])

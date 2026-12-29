@@ -89,5 +89,7 @@ func _run() -> void:
 		await capture(str(root.get_node("MissionManager").current_checkpoint))
 		station.interact(world.player)
 	check(not current_scene.hud.navigation.visible, "hidden during ending")
+	root.get_node("AudioManager").stop_all()
+	await create_timer(0.35).timeout
 	print("Navigation failures: ", failures)
 	quit(1 if failures else 0)

@@ -139,9 +139,17 @@ func bind_navigation(world: Node) -> void:
 
 
 func _refresh_navigation() -> void:
-	navigation.visible = _is_gameplay_mode() and not _hud_hidden and not _accessibility_panel.visible
+	var show_nav := _is_gameplay_mode() and not CinematicDirector.is_playing and not _hud_hidden and not _accessibility_panel.visible
+	navigation.visible = show_nav
 	if not navigation.visible:
 		navigation.expanded = false
+	if _obj_panel:
+		_obj_panel.visible = _is_gameplay_mode() and not CinematicDirector.is_playing and not _hud_hidden
+	if _status_panel:
+		_status_panel.visible = _is_gameplay_mode() and not CinematicDirector.is_playing and not _hud_hidden
+	if not show_nav and _prompt_label:
+		_prompt_label.visible = false
+		_prompt_label.text = ""
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -166,10 +174,13 @@ func _is_gameplay_mode() -> bool:
 
 func _on_player_mode_changed(_new_mode: int) -> void:
 	_refresh_navigation()
-	if _status_panel:
-		_status_panel.visible = _is_gameplay_mode() and not _hud_hidden
-	if _obj_panel:
-		_obj_panel.visible = _is_gameplay_mode() and not _hud_hidden
+	if not _is_gameplay_mode():
+		if _prompt_label:
+			_prompt_label.visible = false
+			_prompt_label.text = ""
+		if _ambient_toast_panel:
+			_ambient_toast_panel.visible = false
+		_toast_timer = 0.0
 
 
 func _process(delta: float) -> void:
@@ -907,12 +918,16 @@ func set_nightmare_overlay(active: bool) -> void:
 
 
 func show_interaction_prompt(text: String) -> void:
+	if text.is_empty() or not _is_gameplay_mode() or CinematicDirector.is_playing or _hud_hidden:
+		_prompt_label.text = ""
+		_prompt_label.visible = false
+		return
 	_prompt_label.text = text
-	_prompt_label.visible = not text.is_empty()
+	_prompt_label.visible = true
 
 
 func show_ambient_exchange(npc_line: String, wilhelm_reply: String) -> void:
-	if not AccessibilityManager.subtitles_enabled:
+	if not AccessibilityManager.subtitles_enabled or CinematicDirector.is_playing:
 		return
 	_ambient_toast_label.text = "%s\nWilhelm: %s" % [npc_line, wilhelm_reply]
 	_ambient_toast_panel.visible = true
@@ -934,20 +949,33 @@ func _on_subtitle_cleared() -> void:
 
 func _on_objective_changed(text: String) -> void:
 	_objective_label.text = text
+	if _prompt_label:
+		_prompt_label.visible = false
+		_prompt_label.text = ""
 
 
 func _on_cinematic_started(_seq_id: String) -> void:
 	_skip_hint_label.visible = true
 	_prompt_label.visible = false
-	if _status_panel:
-		_status_panel.visible = false
+	_prompt_label.text = ""
+	if _ambient_toast_panel:
+		_ambient_toast_panel.visible = false
+	_toast_timer = 0.0
+	_refresh_navigation()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _on_cinematic_finished(_seq_id: String, _skipped: bool) -> void:
+func _on_cinematic_finished(_seq_id: String, skipped: bool) -> void:
 	_skip_hint_label.visible = false
-	if _status_panel:
-		_status_panel.visible = _is_gameplay_mode() and not _hud_hidden
+	_prompt_label.visible = false
+	_prompt_label.text = ""
+	if _ambient_toast_panel:
+		_ambient_toast_panel.visible = false
+	_toast_timer = 0.0
+	if skipped and _subtitle_panel:
+		_subtitle_panel.visible = false
+		_subtitle_timer = 0.0
+	_refresh_navigation()
 	set_nightmare_overlay(false)
 
 
@@ -990,5 +1018,11 @@ func show_completion(mission_id: String, next_id: String) -> void:
 func dismiss_intro() -> void:
 	_launch_timer = 0.0
 	_loading_active = false
+	if _prompt_label:
+		_prompt_label.visible = false
+		_prompt_label.text = ""
+	if _ambient_toast_panel:
+		_ambient_toast_panel.visible = false
+	_toast_timer = 0.0
 	for panel in [_launch_overlay, _loading_overlay, _home_screen, _content_warning_panel]:
 		panel.hide()
