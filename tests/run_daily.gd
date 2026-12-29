@@ -41,6 +41,26 @@ func run() -> void:
 	clock.set_weather(0)
 	clock.advance_time(0.4)
 	check(clock.wetness < 1,"drying")
+	tap(KEY_Y)
+	await physics_frame
+	check(clock.current_weather==1,"weather key")
+	var before = clock.time_of_day_hours
+	press(KEY_N)
+	for i in 12: await physics_frame
+	press(KEY_N,false)
+	check(clock.time_of_day_hours-before>0.025 and Engine.time_scale==1.0,"24x")
+	tap(KEY_I)
+	await physics_frame
+	tap(KEY_1)
+	var phases := {}
+	for i in 925:
+		await physics_frame
+		phases[w.street.stage] = true
+	print("Observed ", phases)
+	check(phases.has("argument") and phases.has("push") and phases.has("brawl") and phases.has(""),"full dispute")
+	tap(KEY_I)
+	await physics_frame
+	check(not w.street.enabled,"toggle off")
 	var h = root.get_node("HealthSystem")
 	h.reset_condition()
 	h.live_hours(3,false,false)
@@ -99,3 +119,15 @@ func run() -> void:
 	check(clock.current_weather == 3,"campaign restore")
 	print("Daily failures: ",failed)
 	quit(1 if failed else 0)
+
+func press(code: Key, down := true) -> void:
+	var key := InputEventKey.new()
+	key.keycode = code
+	key.physical_keycode = code
+	key.pressed = down
+	Input.parse_input_event(key)
+	Input.flush_buffered_events()
+
+func tap(code: Key) -> void:
+	press(code)
+	press(code,false)

@@ -342,3 +342,6 @@ Godot headless daily simulation and project validation passed. Native visual che
 
 ### Weight street events by light and crowds and resolve demands, pickpockets and stall chases
 Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Verify real time and encounter inputs through a full bystander dispute
+Godot headless daily simulation and project validation passed. Native visual check pending.
