@@ -44,4 +44,11 @@ func _run() -> void:
 			quit(1)
 			return
 		print("Validated checkpoint ", stage)
+	# Release the scene before giving the real-time audio mixer a chance to drain.
+	root.get_node("AudioManager").stop_all()
+	if current_scene:
+		current_scene.queue_free()
+	for _step in 25:
+		OS.delay_msec(10)
+		await process_frame
 	quit(0)

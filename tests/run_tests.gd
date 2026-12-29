@@ -173,6 +173,7 @@ func _test_scene_instantiation() -> void:
 		_assert(inst != null, "main.tscn must instantiate cleanly")
 		# The map stays detached because this instance never binds a world.
 		inst.get_node("HUD").navigation.free()
+		inst.get_node("HUD").pause_menu.free()
 		inst.free()
 	var m01_packed: PackedScene = load("res://scenes/missions/mission_01/mission_01_world.tscn")
 	_assert(m01_packed != null, "mission_01_world.tscn must load cleanly")
