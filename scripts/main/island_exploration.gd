@@ -17,6 +17,7 @@ var _last_safe := START
 var _campaign_state: Dictionary
 var _campaign_mission: Dictionary
 var _campaign_health: Dictionary
+var previous_weather: Array
 var _campaign_hour: float
 var _campaign_mode: int
 @onready var hud: CanvasLayer = $HUD
@@ -29,6 +30,12 @@ func _ready() -> void:
 	_campaign_mission = MissionManager.serialize()
 	_campaign_health = HealthSystem.serialize()
 	_campaign_hour = TimeWeatherManager.time_of_day_hours
+	var clock = TimeWeatherManager
+	previous_weather = [clock.current_weather,clock.climate,clock.forecast,clock.wetness]
+	clock.set_weather(0)
+	clock.forecast = 2.0
+	clock.climate = Vector4.ZERO
+	clock.wetness = 0
 	_campaign_mode = GameState.player_mode
 	AudioManager.stop_all()
 	GameState.combat_authorized = false
@@ -71,6 +78,7 @@ func _ready() -> void:
 	practice.name = "Practice"
 	add_child(practice)
 	_station_life()
+	_build_lights()
 
 func _station_life() -> void:
 	for row in [
@@ -154,6 +162,7 @@ func _station_chat(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(player) or not is_instance_valid(mateo_car): return
+	_sky()
 	_station_chat(_delta)
 	var driving: bool = mateo_car.is_occupied
 	var actor: Node3D = mateo_car if driving else player
@@ -249,4 +258,47 @@ func _exit_tree() -> void:
 		MissionManager.deserialize(_campaign_mission)
 		HealthSystem.deserialize(_campaign_health)
 		TimeWeatherManager.time_of_day_hours = _campaign_hour
+		TimeWeatherManager.set_weather(previous_weather[0])
+		TimeWeatherManager.climate = previous_weather[1]
+		TimeWeatherManager.forecast = previous_weather[2]
+		TimeWeatherManager.wetness = previous_weather[3]
 		GameState.set_mode(_campaign_mode)
+
+var lamps: Array[OmniLight3D] = []
+
+func _build_lights() -> void:
+	for point in [Vector2(3,88),Vector2(13,90),Vector2(16,79)]:
+		var base := _ground(point)
+		_box(self,base+Vector3.UP*1.6,Vector3(0.1,3.2,0.1),Color("#453936"))
+		var lamp := OmniLight3D.new()
+		add_child(lamp)
+		lamp.position = base+Vector3.UP*3.3
+		lamp.light_color = Color("#ffbd74")
+		lamp.omni_range = 9
+		lamps.append(lamp)
+		_box(self,lamp.position+Vector3.UP*0.2,Vector3(0.37,0.25,0.37),Color("#ffdfac"))
+
+func _sky() -> void:
+	var clock = TimeWeatherManager
+	var day: float = clock.daylight()
+	var cloud: float = clock.climate.x
+	var env: Environment = $WorldEnvironment.environment
+	var sky: ProceduralSkyMaterial = env.sky.sky_material
+	var edge := Color("#111528").lerp(Color("#f89e63"),smoothstep(0,0.55,day)).lerp(Color("#c0dcee"),smoothstep(0.55,1,day))
+	sky.sky_horizon_color = edge.lerp(Color("#82919d")*maxf(day,0.15),cloud)
+	sky.sky_top_color = Color("#080e20").lerp(Color("#448ccc").lerp(Color("#6e7882"),cloud),day)
+	env.ambient_light_energy = 0.16 + day*0.43
+	env.fog_enabled = clock.climate.w > 0.01
+	env.fog_density = clock.climate.w*0.047
+	env.fog_light_color = sky.sky_horizon_color
+	$SunLight.rotation_degrees = Vector3(minf(-2,clock.get_sun_pitch_deg()),90-clock.time_of_day_hours*15,0)
+	$SunLight.light_energy = 1.4*day*(1-0.8*cloud)
+	$SunLight.light_color = Color("#ff985b").lerp(Color("#ffefcf"),day)
+	for i in lamps.size():
+		lamps[i].light_energy = 3.4*(1-smoothstep(0.1+i*0.13,0.45+i*0.13,day))
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event.pressed or event.echo or not $Practice.available(): return
+	if event.keycode == KEY_Y:
+		TimeWeatherManager.set_weather((TimeWeatherManager.current_weather+1)%6)
+		TimeWeatherManager.forecast = 2

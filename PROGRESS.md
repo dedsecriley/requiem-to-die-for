@@ -324,3 +324,6 @@ Four choices lead to four seated responses with individual camera holds. Dialogu
 
 ### Airport handoff
 3.6 second distance-sampled walk and taxi glance. Restored practice strike extension. Airport audio, walk, menu 27/27 and practice passed headless.
+
+### Drive island lighting and forecasts from the shared clock with 24x time advance
+Godot headless daily simulation and project validation passed. Native visual check pending.
