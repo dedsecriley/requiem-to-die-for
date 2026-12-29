@@ -1,7 +1,7 @@
 extends Node3D
 ## Deterministic 60-Second AAA Opening Cinematic Controller (Sequences 1–6, 60 FPS Locked).
 ## 0-7s:   Blackout POV + LowPass consciousness recovery + Eyelid Vignette opening amidst crossfire
-## 7-15s:  PushUpFromMud + Wilhelm grabs his 1968 M16A1 service rifle + FP-to-TPS smooth transition
+## 7-15s:  LayToIdle + Wilhelm grabs his 1968 M16A1 service rifle + FP-to-TPS smooth transition
 ## 15-25s: Full Vietnam valley battlefield chaos — 7 US infantry squad soldiers firing/advancing,
 ##         sandbag bunkers, blast craters, burning hut ruins, downed Huey wreckage, 3 airborne Hueys, mortar blasts
 ## 25-43s: Armed two-handed TacticalStaggerRifle -> TacticalSprintRifle down muddy trail + multi-cam tracking
@@ -14,6 +14,7 @@ const CharacterRigScript := preload("res://scripts/character/character_rig.gd")
 const QualityManagerScript := preload("res://cinematics/opening/quality_manager.gd")
 const TitleOverlayScript := preload("res://cinematics/opening/title/title_overlay.gd")
 
+const GET_UP := preload("res://assets/kits/cast/wilhelm_lay_to_idle.tres")
 const HUEY := "res://assets/kits/vehicles/valley_huey.glb"
 const HUTS := [Vector3(10.8, 0.0, -26.5), Vector3(-10.6, 0.0, -48.5)]
 const RUINS := [Vector3(-8.8, 0.0, -19.5), Vector3(9.2, 0.0, -38.5), Vector3(-8.6, 0.0, -61.5)]
@@ -26,6 +27,8 @@ var current_sequence: int = 1
 
 var _cam: Camera3D = null
 var _wilhelm: Node3D = null
+var _rise_player: AnimationPlayer
+var _rise_skeleton: Skeleton3D
 var _wilhelm_rifle: Node3D = null
 var _wilhelm_hand_attach: BoneAttachment3D = null
 var _ground_rifle: Node3D = null
@@ -329,7 +332,7 @@ func _build_vietnam_valley() -> void:
 		var shrub := _spawn_glb("res://assets/kits/nature/Bush_Common.gltf" if j % 3 == 0 else "res://assets/kits/nature/Fern_1.gltf",pos,j*28.0)
 		if shrub:
 			shrub.scale = Vector3.ONE * (0.85 + fmod(float(j), 4.0)*0.27)
-	_spawn_glb("res://cinematics/opening/environment/m1_helmet_1968.glb", Vector3(-0.62, 0.04, -0.55), 40.0)
+	_spawn_glb("res://cinematics/opening/environment/m1_helmet_1968.glb", Vector3(-1.35, 0.04, -1.6), 40.0)
 	_spawn_glb("res://cinematics/opening/environment/m1_helmet_1968.glb", Vector3(2.85, 0.04, -10.2), -65.0)
 
 
@@ -342,6 +345,11 @@ func _spawn_cast_and_helicopters() -> void:
 	_wilhelm.set("model_path", "res://assets/kits/cast/wilhelm_field.glb")
 	_wilhelm.position = Vector3(0.0, 0.0, 0.0)
 	add_child(_wilhelm)
+	_rise_player = _wilhelm.get("_anim_player")
+	_rise_skeleton = _find_skeleton(_wilhelm)
+	var library := AnimationLibrary.new()
+	library.add_animation("LayToIdle", GET_UP)
+	_rise_player.add_animation_library("opening", library)
 
 	var w_attach := _attach_rifle_to_actor(_wilhelm, "WilhelmM16A1")
 	_wilhelm_rifle = w_attach.get("rifle")
@@ -466,6 +474,10 @@ func _sync_two_hand_rifle(rifle: Node3D, skel: Skeleton3D) -> void:
 				up_v = chest_up
 		rifle.look_at(pos_l, up_v)
 		rifle.global_position += -rifle.global_basis.z * 0.095 - up_v * 0.055
+	if rifle == _wilhelm_rifle and _ground_rifle and current_sequence == 2:
+		var lift: float = _wilhelm.field_pose.lift
+		rifle.global_basis = _ground_rifle.global_basis.slerp(rifle.global_basis, lift)
+		rifle.global_position = pos_r + Vector3.DOWN * 0.08 * (1.0 - lift) + (rifle.global_position - pos_r) * lift
 
 
 func _create_mortar_event(trigger_t: float, pos: Vector3) -> void:
@@ -722,7 +734,9 @@ func advance_to_time(t: float) -> void:
 		_enter_sequence_6()
 	if current_sequence < 6:
 		_wilhelm.field_pose.armed = _wilhelm_rifle.visible
-		_wilhelm.field_pose.rise = smoothstep(7.0, 12.5, t)
+		if current_sequence != 2:
+			_wilhelm.field_pose.pickup = 0.0
+			_wilhelm.field_pose.brace = 0.0
 		_wilhelm.field_pose.jump = clampf(_wilhelm.position.y / 0.86, 0.0, 1.0)
 		_wilhelm.field_pose.landing = 1.0 - smoothstep(45.08,45.33,t) if t >= 45.08 else 0.0
 		_wilhelm.field_pose.fall = smoothstep(47.5, 48.4, t)
@@ -743,11 +757,15 @@ func _update_sequence_1(t: float) -> void:
 
 	_wilhelm.position = Vector3(0.0, 0.0, 0.0)
 	_wilhelm.visible = false
-	_wilhelm.call("play_animation", "PushUpFromMud", 0.1, 0.04)
+	if not _seq_entered.has(1):
+		_seq_entered[1] = true
+		_wilhelm.call("play_animation", "opening/LayToIdle", 0.0, 1.0)
+		_rise_player.seek(0.0, true)
+		_rise_player.pause()
 	_wilhelm.call("set_expression", "fatigue")
 	# First-person mud-level POV looking past his M16A1 in the mud toward squadmates firing behind sandbags
 	_cam.fov = 40.0
-	_cam.global_position = Vector3(0.05, 0.32 + open_p * 0.12, -0.32)
+	_cam.global_position = Vector3(0.05, 0.22 + open_p * 0.12, 0.78)
 	_cam.look_at(Vector3(-1.4, 0.95, -14.5), Vector3.UP)
 
 
@@ -755,29 +773,43 @@ func _update_sequence_2(t: float) -> void:
 	current_sequence = 2
 	_wilhelm.visible = true
 	var p := clampf((t - 7.0) / 8.0, 0.0, 1.0)
-	var sp := p * p * (3.0 - 2.0 * p)
 	_title_ui.call("set_eyelid_state", 1.0, 0.30, 0.0)
 	_set_lowpass_cutoff(lerpf(4200.0, 18000.0, p))
 	if not _seq_entered.has(2):
 		_seq_entered[2] = true
-		# The pose modifier controls the rise while the arms brace against the ground.
-		_wilhelm.call("play_animation", "PushUpFromMud", 0.2, 0.34)
+		if _rise_player.assigned_animation != "opening/LayToIdle":
+			_wilhelm.call("play_animation", "opening/LayToIdle", 0.0, 1.0)
+			_rise_player.pause()
 		_wilhelm.call("set_expression", "concern")
 		_play_stream(_sfx_climax, "res://assets/audio/sfx/startled_gasp.wav", 0.0)
 
-	# At t >= 11.2s, Wilhelm lifts his M16A1 service rifle out of the mud into two-handed tactical carry!
-	var armed_now := t >= 11.2
+	# Sample the recovery on the cinematic clock so skipping and replay match.
+	var rise := clampf((t - 7.25) / 3.0, 0.0, 1.0)
+	_rise_player.seek(GET_UP.length * rise, true)
+	var lift := smoothstep(10.55, 12.1, t)
+	var reach := smoothstep(9.43, 10.55, t) * (1.0 - lift)
+	_wilhelm.field_pose.brace = smoothstep(7.55, 8.0, t) * (1.0 - smoothstep(8.75, 9.3, t))
+	_wilhelm.field_pose.pickup = reach
+	_wilhelm.field_pose.lift = lift
+	if _ground_rifle:
+		var grip := _ground_rifle.global_position
+		_wilhelm.field_pose.grip_target = _rise_skeleton.to_local(grip + Vector3(0, 0.08, 0))
+		_wilhelm.field_pose.support_target = _rise_skeleton.to_local(grip + Vector3(-0.12, 0.08, -0.25))
+	var armed_now := t >= 10.55
 	if _wilhelm_rifle:
 		_wilhelm_rifle.visible = armed_now
 	if _ground_rifle:
 		_ground_rifle.visible = not armed_now
 
 	# Smooth FP -> Over-the-Shoulder Third-Person camera transition
-	var cam_fp := Vector3(2.25, 1.05, 1.85)
+	var cam_fp := Vector3(2.15, 0.82, 1.42)
 	var cam_ots := Vector3(1.05, 1.65, 2.75)
-	_cam.fov = lerpf(40.0, 46.0, sp)
-	_cam.global_position = cam_fp.lerp(cam_ots, sp)
-	_cam.look_at(Vector3(0.0, 0.75, -0.25).lerp(Vector3(-0.4, 1.25, -14.0), sp), Vector3.UP)
+	var follow := smoothstep(11.0, 15.0, t)
+	_cam.fov = lerpf(52.0, 46.0, follow)
+	_cam.global_position = cam_fp.lerp(cam_ots, follow)
+	_cam.global_position.y += smoothstep(8.0, 10.25, t) * (1.0 - follow) * 0.75
+	var focus := Vector3(0.0, 0.26 + 0.72 * smoothstep(8.0, 10.25, t) - reach * 0.52, 0.15)
+	_cam.look_at(focus.lerp(Vector3(-0.4, 1.25, -14.0), follow), Vector3.UP)
 
 
 func _update_sequence_3(t: float) -> void:

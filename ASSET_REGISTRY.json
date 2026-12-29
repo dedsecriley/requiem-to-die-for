@@ -9,6 +9,17 @@
   },
   "assets": [
     {
+      "id": "wilhelm_lay_to_idle",
+      "path": "assets/kits/cast/wilhelm_lay_to_idle.tres",
+      "type": "animation",
+      "source": "Universal Animation Library 2 [Standard] / UAL2_Standard.glb / LayToIdle, retargeted to wilhelm_field by tools/blender/retarget_lay_to_idle.py",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 57585,
+      "sha256": "555f132fef365fbb60273bd4862632b87c1044923d5b605034cff04ebdbf8314"
+    },
+    {
       "id": "valley_huey",
       "path": "assets/kits/vehicles/valley_huey.glb",
       "type": "3d_model_glb",

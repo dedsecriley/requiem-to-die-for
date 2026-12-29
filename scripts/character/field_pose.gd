@@ -3,7 +3,11 @@ extends SkeletonModifier3D
 ## The lower leg has no ankle child, so use the shin length for its end point.
 var armed := false
 var crouch := 0.0
-var rise := 1.0
+var pickup := 0.0
+var brace := 0.0
+var grip_target := Vector3.ZERO
+var support_target := Vector3.ZERO
+var lift := 0.0
 var jump := 0.0
 var fall := 0.0
 var landing := 0.0
@@ -25,7 +29,9 @@ func reset() -> void:
 	jump = 0.0
 	crouch = 0.0
 	fall = 0.0
-	rise = 1.0
+	pickup = 0.0
+	brace = 0.0
+	lift = 0.0
 
 
 func _process_modification() -> void:
@@ -37,8 +43,8 @@ func _process_modification() -> void:
 		pose.origin.y = 0.83
 		pose.basis = Basis.IDENTITY
 		pose.origin.z = 0.02 + sin(breath_time * 2.2) * 0.006
-	pose.origin.y -= (1.0 - rise) * 0.52
-	pose.basis = Basis(Vector3.RIGHT, (1.0 - rise) * 1.20 - fall * 0.45 + landing * 0.24 + jump * 0.1) * pose.basis
+	pose.origin.y -= pickup * 0.53
+	pose.basis = Basis(Vector3.RIGHT, pickup * 1.36 - fall * 0.45 + landing * 0.24 + jump * 0.1) * pose.basis
 	rig.set_bone_global_pose(body,pose)
 	var chest := rig.get_bone_global_pose(rig.find_bone("Chest")).origin
 	for side in [".L",".R"]:
@@ -56,24 +62,37 @@ func _process_modification() -> void:
 				"strike": hand = chest + Vector3(-0.28,0.17,0.34) if side == ".R" else wrist
 				"work": hand = chest + Vector3(sign_x*0.14,-0.24,0.41)
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,wrist.lerp(hand,amount),Vector3(sign_x,-1,-0.4))
+		elif brace > 0.0 and side == ".L":
+			var wrist := rig.get_bone_global_pose(rig.find_bone("Wrist.L")).origin
+			_bend(rig,"UpperArm.L","LowerArm.L","Wrist.L",wrist.lerp(Vector3(0.37,0.09,-0.47),brace),Vector3(1,0,-1))
+		elif pickup > 0.0:
+			var wrist := rig.get_bone_global_pose(rig.find_bone("Wrist"+side)).origin
+			var hand := grip_target if side == ".R" else support_target
+			var carry := chest + (Vector3(-0.075,-0.12,0.47) if side == ".L" else Vector3(-0.14,-0.11,0.19))
+			var target := wrist.lerp(hand, pickup).lerp(carry, lift)
+			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,target,Vector3(sign_x,0.55,-0.35))
+			var wrist_id := rig.find_bone("Wrist"+side)
+			var palm := rig.get_bone_global_pose(wrist_id)
+			var fingers := Vector3(-sign_x * 0.14,-1,0.28).normalized()
+			var grip_rotation := Quaternion(palm.basis.y.normalized(), fingers)
+			palm.basis = Basis(Quaternion.IDENTITY.slerp(grip_rotation, pickup)) * palm.basis
+			rig.set_bone_global_pose(wrist_id,palm)
 		elif armed:
 			var hand := chest + (Vector3(-0.075,-0.12,0.47) if side == ".L" else Vector3(-0.14,-0.11,0.19))
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-1,-0.45))
 		elif jump > 0.0 or landing > 0.0:
 			var hand := chest + Vector3(sign_x*0.34,-0.31+jump*0.27,0.02+sign_x*0.22)
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-0.6,-1))
-		elif rise < 1.0 or fall > 0.0:
-			var hand := chest + Vector3(0.26 * sign_x,-0.42,0.22)
-			if fall > 0.0:
-				hand = chest + Vector3(sign_x * 0.35,0.28,0.34)
+		elif fall > 0.0:
+			var hand := chest + Vector3(sign_x * 0.35,0.28,0.34)
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-0.5,-1))
-		if crouch > 0.0 or rise < 1.0 or jump > 0.0 or landing > 0.0 or sleeping:
+		if crouch > 0.0 or pickup > 0.0 or jump > 0.0 or landing > 0.0 or sleeping:
 			var hip := rig.get_bone_global_pose(rig.find_bone("UpperLeg"+side)).origin
 			var foot := Vector3(hip.x,0.07,0.09)
 			if sleeping:
 				foot = Vector3(hip.x,0.04,0.07)
-			if rise < 1.0:
-				foot.z -= (1.0-rise)*0.52
+			if pickup > 0.0:
+				foot = Vector3(sign_x * 0.2, 0.07, 0.06 if side == ".L" else -0.24)
 			if jump > 0.0:
 				foot.y += (0.34 if side==".L" else 0.21) * jump
 				foot.z += sign_x * 0.23 * jump

@@ -80,6 +80,10 @@ The Realistic Car Pack (November 2018) supplies the Taxi and NormalCar1 bodies u
 
 The studio created `assets/kits/vehicles/valley_huey.glb` in Blender 5.3 using original geometry and materials. Requiem to Die For may modify and distribute the model with the game. The source is in `game-studio/projects/requiem/work/valley_huey.blend` and the generator is in `tools/blender/build_valley_huey.py`.
 
+## Opening recovery animation
+
+Quaternius supplied `LayToIdle` in Universal Animation Library 2 Standard under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The project retargets the 47 samples from `UAL2_Standard.glb` to Wilhelm’s field rig in `assets/kits/cast/wilhelm_lay_to_idle.tres`. Run `python tools/blender/retarget_lay_to_idle.py` with NumPy and the original pack in `art/inbox/puerto_solis_packs` to rebuild it.
+
 The additional Sonniss cues use recordings by Pole Position Production, Justsoundeffects, Jake Fielding, UberDuo, David Dumais, Mechanical Wave and InMotionAudio. The registry records the individual files and excerpt times. The original supplied running, scream, heartbeat and title cues remain in the opening.
 
 The source archive and duplicate batches are in art/inbox. The game uses only the edited cues.

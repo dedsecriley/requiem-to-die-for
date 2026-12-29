@@ -61,7 +61,7 @@ func _run() -> void:
 	if wilhelm:
 		var anims: PackedStringArray = wilhelm.call("get_animation_names")
 		for req in [
-			"PushUpFromMud",
+			"opening/LayToIdle",
 			"TacticalStaggerRifle",
 			"TacticalSprintRifle",
 			"SquadAdvanceRifle",
@@ -72,6 +72,20 @@ func _run() -> void:
 			"Sprint",
 		]:
 			_assert(anims.has(req), "Opening Wilhelm must include 60-FPS IK animation: %s" % req)
+
+	# Sample the actual clip and the handoff on the cinematic clock.
+	var rise: AnimationPlayer = inst.get("_rise_player")
+	var ground: Node3D = inst.get("_ground_rifle")
+	var carried: Node3D = inst.get("_wilhelm_rifle")
+	inst.call("advance_to_time", 8.4)
+	_assert(rise.assigned_animation == "opening/LayToIdle" and rise.current_animation_position > 0.4,
+		"The library recovery plays during the hand brace")
+	inst.call("advance_to_time", 10.5)
+	_assert(ground.visible and not carried.visible, "The rifle stays on the ground until contact")
+	inst.call("advance_to_time", 10.6)
+	_assert(not ground.visible and carried.visible, "The rifle transfers to the hands")
+	_assert(is_equal_approx(rise.current_animation_position, rise.current_animation_length),
+		"The get-up clip holds its last frame during the lift")
 
 	# 4. Verify all 6 sequences advance deterministically across 0-60s and toggle rifle visibility accurately
 	var checks := [[3.0, 1], [12.5, 2], [19.0, 3], [33.0, 4], [45.0, 5], [55.0, 6]]

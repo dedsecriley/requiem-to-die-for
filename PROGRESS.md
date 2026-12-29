@@ -1,5 +1,11 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Chapter I ground recovery
+
+Wilhelm uses the supplied Quaternius `LayToIdle` motion from Universal Animation Library 2. The opening samples the retargeted animation on the cinematic clock. The left hand braces against the mud as he turns. He reaches for the rifle during the rise, takes hold at 10.55 seconds and brings it into a two-handed carry. The catalog contains 280 assets.
+
+Reviewed the movement and hand contact in `build/Chapter-I-Recovery.mp4`. The 380-frame Vulkan capture on RTX 3060 at 1280×720 and 24 FPS averaged 1.42 ms CPU and 8.36 ms GPU render time per frame. All 56 opening and 80 physics checks passed. The packaged run completed all five missions and 70 dialogue lines, including jump and taxi clearance checks. Godot reported four resources in use at shutdown.
+
 ## Chapter I flyover and title revision
 
 The three airborne Hueys now use the new Blender model with independent main and tail rotor animation. The descending aircraft meets the wreck at 27 seconds. Tree placement allows clearance for the huts, ruins, crowns and crash path. The playable coast uses trunk colliders on the individual trees and clustered groves. The title at 52 seconds plays the existing piano score with a surf fade. The studio catalog contains 279 assets.
