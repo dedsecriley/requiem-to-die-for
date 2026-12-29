@@ -51,7 +51,7 @@ var shutters := {}
 func box(p: Vector3, size: Vector3, mat: Material, solid := false) -> MeshInstance3D:
 	return world._add_static_box(root,p,size,mat,solid)
 
-func build(parent: Node3D, chapter: bool) -> void:
+func build(parent: Node3D, chapter: bool, plaster: Material = null) -> void:
 	world = parent
 	root = Node3D.new()
 	root.name = "MateoInterior" if chapter else "StoryInteriors"
@@ -69,7 +69,7 @@ func build(parent: Node3D, chapter: bool) -> void:
 		if w > 3 and (c.y == 4 or c.y == 112.5 or c.x == 43.25 and c.y > 4):
 			window(Vector3(c.x,0,c.y),w,h,depth)
 		else:
-			box(Vector3(c.x,h/2,c.y),Vector3(w,h,depth),cream,true)
+			box(Vector3(c.x,h/2,c.y),Vector3(w,h,depth),plaster if c.x == 41.5 else cream,true)
 			box(Vector3(c.x,0.2,c.y),Vector3(w+0.02,0.2,depth+0.02),oak)
 	for rect in (MATEO_FIXTURES if chapter else SOLID_FIXTURES):
 		var center: Vector2 = rect.get_center()
@@ -88,11 +88,9 @@ func build(parent: Node3D, chapter: bool) -> void:
 		lamp(Vector3(15,2.65,114))
 		lamp(Vector3(14,2.65,119))
 		return
-	stove(Vector3(29.35,0.94,-2.8))
 	box(Vector3(43.25,0.05,1.77),Vector3(3.5,0.1,4.75),jade,true)
 	box(Vector3(43.25,3.6,1.77),Vector3(3.9,0.3,5.05),oak,true)
-	box(Vector3(41.5,2.9,1.3),Vector3(0.22,1.2,1.5),cream,true)
-	bath(Vector3(44.35,0,0.8),Vector3(43.35,0,3.45),2.7)
+	box(Vector3(41.5,2.9,1.3),Vector3(0.22,1.2,1.5),plaster,true)
 	lamp(Vector3(43,2.8,1.8))
 	cabinet(Vector3(39.45,0,-3.65),2.9,2,oak)
 	ramp(Vector3(70,0,4.75),0.068)

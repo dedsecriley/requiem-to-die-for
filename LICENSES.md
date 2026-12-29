@@ -119,3 +119,7 @@ The studio generated `assets/audio/sfx/valley_impact.wav` and `assets/audio/sfx/
 ## Valley rain pond
 
 The studio made `cinematics/opening/environment/valley_pond.glb` in Blender from original geometry and materials. The editable source and build script are in the game-studio repository at `projects/requiem/work/valley_pond.blend` and `projects/requiem/work/valley_pond.py`. Project terms apply.
+
+### Wilhelm’s bungalow studio pass
+
+The fitted scene `assets/kits/home/wilhelm_home.glb` combines original project carpentry, lighting layout, trim, tilework and framed artwork with Quaternius Ultimate House Interior Pack (June 2020) components under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The source models are Kitchen_Oven, Kitchen_Sink, Kitchen_Cabinet1, Bathroom_Sink, Bathroom_Toilet, Bathroom_Mirror1, Bathroom_Bathtub, Bathroom_Towel, Light_Ceiling1, Light_Desk, Carpet_2, Houseplant_3 and Curtains_Double. They were resized, positioned and recolored using Blender 5.3. Editable source and conversion script live in the game-studio repository under `projects/requiem/work/wilhelm_home/`. Project-authored additions retain the project’s existing terms.

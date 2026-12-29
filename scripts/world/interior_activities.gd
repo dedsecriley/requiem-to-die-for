@@ -66,7 +66,7 @@ func install(chapter: Node) -> void:
 	anchor("Wilhelm’s bed",Vector3(39.4,0.1,-1.6),Vector3(0,0,1.57),true)
 	anchor("Guest bed",Vector3(14,0.1,119),Vector3(-1.35,0,0),true)
 	station("glasses",Vector3(38.85,1,-3.12),"")
-	station("wash_home",Vector3(43.8,1,0.8),"Wash hands")
+	station("wash_home",Vector3(43.8,1,0.38),"Wash hands")
 	station("wash_guest",Vector3(15.7,1,113.8),"Wash hands")
 	station("read",Vector3(67,1,2.7),"Read clinic hours")
 	station("book",Vector3(36.72,1,2.2),"Read a page")
@@ -156,7 +156,8 @@ func use(item: Station) -> void:
 		text = "Glasses on" if state.glasses else "Glasses put away"
 	elif key.begins_with("wash"):
 		text = "Washed hands"
-		var water: Node3D = world._add_static_box(world,item.position+Vector3(0.72,0.14,0),Vector3(0.03,0.24,0.03),world._make_mat(Color("79d3dc")),false)
+		var spout := Vector3(44.47,1.04,0.38) if key=="wash_home" else item.position+Vector3(0.72,0.14,0)
+		var water: Node3D = world._add_static_box(world,spout,Vector3(0.03,0.24,0.03),world._make_mat(Color("79d3dc")),false)
 		get_tree().create_timer(1.3).timeout.connect(water.queue_free)
 	elif key.begins_with("cook"):
 		state[key.replace("cook","eat")] = true

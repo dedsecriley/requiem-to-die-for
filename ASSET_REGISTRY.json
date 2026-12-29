@@ -3382,6 +3382,17 @@
       "status": "integrated",
       "bytes": 30164,
       "sha256": "2410954a6a19f408fc5ef05a843aa18fa111455917d4286cfc35ed0ef4dde353"
+    },
+    {
+      "id": "wilhelm_home_studio",
+      "path": "assets/kits/home/wilhelm_home.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/build.py and Quaternius Ultimate House Interior Pack (June 2020)",
+      "author": "Requiem to Die For project and Quaternius",
+      "license": "Project originals and CC0 1.0 Universal components (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 454160,
+      "sha256": "ca7fb55d8400f166709eefbf67f6cb5edda80956891de8dd062d6e79afb83338"
     }
   ]
 }

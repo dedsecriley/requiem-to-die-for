@@ -143,7 +143,10 @@ func _build_wilhelm_house() -> void:
 	var root := Node3D.new()
 	root.name = "WilhelmHouse"
 	add_child(root)
-	var mat_wall := _make_mat(Color(0.92, 0.85, 0.74), 0.85, 0.0, "painted_concrete", 0.35)
+	var mat_wall := ShaderMaterial.new()
+	mat_wall.shader = preload("res://scripts/world/bungalow_plaster.gdshader")
+	mat_wall.set_shader_parameter("grain",preload("res://assets/textures/pbr/stucco_wall/albedo.jpg"))
+	mat_wall.set_shader_parameter("relief",preload("res://assets/textures/pbr/stucco_wall/normal.jpg"))
 	var mat_floor := _make_mat(Color(0.68, 0.48, 0.34), 0.72, 0.0, "wood_planks", 0.45)
 	var mat_roof := _make_mat(Color(0.66, 0.30, 0.20), 0.82)
 	var mat_wood := _make_mat(Color(0.38, 0.24, 0.14), 0.65)
@@ -153,7 +156,7 @@ func _build_wilhelm_house() -> void:
 	_add_static_box(root, Vector3(35.0, 0.05, 0.0), Vector3(13.0, 0.1, 8.5), mat_floor, true, "concrete")
 	_add_static_box(root, Vector3(35.0, 1.75, -4.2), Vector3(13.0, 3.5, 0.25), mat_wall) # Back wall
 	_add_static_box(root, Vector3(28.5, 1.75, 0.0), Vector3(0.25, 3.5, 8.5), mat_wall) # West wall
-	story_rooms.build(self,false)
+	story_rooms.build(self,false,mat_wall)
 	_add_static_box(root, Vector3(35.0, 3.6, 0.0), Vector3(13.8, 0.3, 9.2), mat_roof)
 
 	if use_modular_cast:
@@ -178,7 +181,7 @@ func _build_wilhelm_house() -> void:
 		_add_prop(root, "res://assets/kits/home/Carpet_1.glb", Vector3(39.3,0.11,0.85),0,0.65)
 	else:
 		_add_prop(root, "res://assets/props/bed_iron_1976.glb", Vector3(39.4, 0.1, -1.6), 90.0)
-	_add_static_box(root, Vector3(35.2, 0.45, -3.2), Vector3(1.5, 0.8, 0.75), mat_wood)
+	_add_static_box(root, Vector3(35.2, 0.45, -3.2), Vector3(1.5, 0.8, 0.75), mat_wood).hide()
 	_add_prop(root, "res://assets/props/rotary_phone.glb", Vector3(34.8, 0.85, -3.2), 15.0)
 	_add_prop(root, "res://assets/props/transistor_radio.glb", Vector3(35.6, 0.85, -3.2), -10.0)
 
@@ -192,16 +195,27 @@ func _build_wilhelm_house() -> void:
 	_add_static_box(root, Vector3(34.8, 0.28, -0.1), Vector3(1.3, 0.45, 0.65), mat_wood)
 
 	# KITCHEN: Countertop, sink, dining table & glass of water
-	_add_static_box(root, Vector3(29.8, 0.48, -2.8), Vector3(2.2, 0.9, 0.75), mat_counter)
-	_add_static_box(root, Vector3(30.2, 0.42, 1.2), Vector3(1.3, 0.78, 0.9), mat_wood)
+	_add_static_box(root, Vector3(29.8, 0.48, -2.8), Vector3(2.2, 0.9, 0.75), mat_counter).hide()
+	_add_static_box(root, Vector3(30.2, 0.42, 1.2), Vector3(1.3, 0.78, 0.9), mat_wood).hide()
 
 	_add_static_box(root,Vector3(39.4,0.36,-1.55),Vector3(1.6,0.52,1.9),mat_wood).hide()
-	var warm_lamp := OmniLight3D.new()
-	warm_lamp.position = Vector3(35.0, 2.9, 0.0)
-	warm_lamp.light_color = Color(1.0, 0.86, 0.68)
-	warm_lamp.light_energy = 1.1
-	warm_lamp.omni_range = 10.0
-	root.add_child(warm_lamp)
+	_add_prop(root,"res://assets/kits/home/wilhelm_home.glb",Vector3(35,0,0))
+	# Pendant pools stay local to the house, independent of the cinematic sky preset.
+	for x in [30.2,35.0,39.65]:
+		var bulb := SpotLight3D.new()
+		bulb.rotation_degrees.x = -90
+		bulb.spot_angle = 72
+		bulb.spot_angle_attenuation = 0.55
+		bulb.shadow_enabled = x == 35.0
+		bulb.distance_fade_shadow = 9
+		bulb.position = Vector3(x,2.51,0)
+		bulb.light_color = Color("ffdcaa")
+		bulb.light_energy = 2.2
+		bulb.spot_range = 4.8
+		bulb.distance_fade_enabled = true
+		bulb.distance_fade_begin = 14
+		bulb.distance_fade_length = 7
+		root.add_child(bulb)
 
 
 func _build_memory_realm() -> void:
