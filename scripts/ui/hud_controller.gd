@@ -65,6 +65,13 @@ var _status_box: VBoxContainer
 var _health_bar: ProgressBar
 var _stamina_bar: ProgressBar
 var _clock_label: Label
+var _place_label: Label
+var _health_value: Label
+var _stamina_value: Label
+var _map_owns_pause := false
+var _map_previous_mouse: int
+var _map_previous_process: int
+var _map_refresh_time := 0.0
 var _vehicle_hud_label: Label
 
 var _subtitle_timer: float = 0.0
@@ -101,6 +108,9 @@ func _ready() -> void:
 	MoralityManager.reward_consumed.connect(_on_reward_consumed_ui)
 	_apply_accessibility_ui()
 	_on_player_mode_changed(GameState.player_mode)
+	_on_health_changed(HealthSystem.health, HealthSystem.max_health, HealthSystem.injury_state)
+	_on_stamina_changed(HealthSystem.stamina, HealthSystem.max_stamina)
+	_on_time_changed(TimeWeatherManager.time_of_day_hours, TimeWeatherManager.get_formatted_clock())
 
 	# Show Branded Launch Logo -> Unhurried Atmospheric Loading Screen -> Home Screen
 	_launch_overlay.visible = true
@@ -145,19 +155,24 @@ func bind_navigation(world: Node) -> void:
 	navigation.world = world
 	navigation.groves = world.details.get_node("Coast").grove_origins
 	add_child(navigation)
+	navigation.close_requested.connect(_close_map)
 	_refresh_navigation()
 
 
+func _is_map_available() -> bool:
+	return _is_gameplay_mode() and not CinematicDirector.is_playing and not _hud_hidden and not _accessibility_panel.visible and not _journal_panel.visible and is_instance_valid(navigation.world)
+
+
 func _refresh_navigation() -> void:
-	var show_nav := _is_gameplay_mode() and not CinematicDirector.is_playing and not _hud_hidden and not _accessibility_panel.visible
+	var show_nav := _is_map_available()
+	if not show_nav and navigation.expanded:
+		_close_map(false)
 	navigation.visible = show_nav
-	if not navigation.visible:
-		navigation.expanded = false
 	if _obj_panel:
-		_obj_panel.visible = _is_gameplay_mode() and not CinematicDirector.is_playing and not _hud_hidden
+		_obj_panel.visible = show_nav and not navigation.expanded
 	if _status_panel:
-		_status_panel.visible = _is_gameplay_mode() and not CinematicDirector.is_playing and not _hud_hidden
-	if not show_nav and _prompt_label:
+		_status_panel.visible = show_nav and not navigation.expanded
+	if (not show_nav or navigation.expanded) and _prompt_label:
 		_prompt_label.visible = false
 		_prompt_label.text = ""
 	elif show_nav and navigation.world and is_instance_valid(navigation.world):
@@ -166,9 +181,51 @@ func _refresh_navigation() -> void:
 			p.refresh_interaction_prompt()
 
 
+func _open_map() -> void:
+	if not _is_map_available() or navigation.expanded:
+		return
+	_map_previous_mouse = Input.mouse_mode
+	_map_previous_process = process_mode
+	_map_owns_pause = not get_tree().paused
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	navigation.set_expanded(true)
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_refresh_navigation()
+
+
+func _close_map(restore_mouse := true) -> void:
+	if not navigation.expanded:
+		return
+	navigation.set_expanded(false)
+	if _map_owns_pause:
+		get_tree().paused = false
+	_map_owns_pause = false
+	process_mode = _map_previous_process
+	if restore_mouse and not OS.has_feature("web") and DisplayServer.window_is_focused() and _is_gameplay_mode():
+		Input.mouse_mode = _map_previous_mouse
+	elif not restore_mouse or OS.has_feature("web"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_refresh_navigation()
+
+
+func _input(event: InputEvent) -> void:
+	if not navigation.expanded:
+		return
+	if event.is_action_pressed("map_toggle") or event.is_action_pressed("pause_menu"):
+		_close_map()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("hud_toggle"):
+		_hud_hidden = true
+		_close_map()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and navigation.handle_atlas_key(event):
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("map_toggle") and navigation.visible:
-		navigation.expanded = not navigation.expanded
+		_open_map()
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("hud_toggle") and GameState.player_mode != GameState.PlayerMode.MENU:
@@ -205,6 +262,14 @@ func _on_player_mode_changed(_new_mode: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_map_refresh_time += delta
+	if _map_refresh_time >= 0.3:
+		_map_refresh_time = 0.0
+		if _place_label and _is_gameplay_mode() and not navigation.expanded:
+			var here := navigation.live_position()
+			if here.is_finite():
+				var place := navigation.catalog.nearest(here, navigation.is_chapter_map())
+				_place_label.text = str(place.get("name", "Puerto Solís"))
 	if _launch_timer > 0.0:
 		_launch_timer -= delta
 		if _launch_timer <= 0.0 and _launch_overlay:
@@ -359,8 +424,8 @@ func _build_ui() -> void:
 	_status_panel = PanelContainer.new()
 	_status_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_status_panel.offset_left = 16
-	_status_panel.offset_right = 248
-	_status_panel.offset_top = -104
+	_status_panel.offset_right = 254
+	_status_panel.offset_top = -175
 	_status_panel.offset_bottom = -16
 	_status_panel.visible = false
 	_status_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.08, 0.11, 0.16, 0.82)))
@@ -377,27 +442,39 @@ func _build_ui() -> void:
 	_status_box.add_theme_constant_override("separation", 5)
 	st_margin.add_child(_status_box)
 
+	_place_label = Label.new()
+	_place_label.text = "Puerto Solís"
+	_place_label.add_theme_font_size_override("font_size", 15)
+	_place_label.modulate = Color("#f4c95d")
+	_status_box.add_child(_place_label)
+
 	_clock_label = Label.new()
 	_clock_label.add_theme_font_size_override("font_size", 13)
 	_clock_label.text = "02:30 PM · Clear"
 	_status_box.add_child(_clock_label)
 
+	_health_value = Label.new()
+	_health_value.add_theme_font_size_override("font_size", 13)
+	_status_box.add_child(_health_value)
 	_health_bar = ProgressBar.new()
 	_health_bar.min_value = 0.0
 	_health_bar.max_value = 100.0
 	_health_bar.value = 100.0
 	_health_bar.show_percentage = false
 	_health_bar.custom_minimum_size = Vector2(180, 10)
-	_health_bar.modulate = Color(0.88, 0.34, 0.28, 0.55)
+	_health_bar.modulate = Color("#d96b5f")
 	_status_box.add_child(_health_bar)
 
+	_stamina_value = Label.new()
+	_stamina_value.add_theme_font_size_override("font_size", 13)
+	_status_box.add_child(_stamina_value)
 	_stamina_bar = ProgressBar.new()
 	_stamina_bar.min_value = 0.0
 	_stamina_bar.max_value = 100.0
 	_stamina_bar.value = 100.0
 	_stamina_bar.show_percentage = false
 	_stamina_bar.custom_minimum_size = Vector2(180, 8)
-	_stamina_bar.visible = false
+	_stamina_bar.modulate = Color("#78b89a")
 	_status_box.add_child(_stamina_bar)
 
 	_vehicle_hud_label = Label.new()
@@ -762,7 +839,7 @@ func _build_controls_modal() -> void:
 		+ "CAMERA:   [Mouse] Orbit · [Q] Switch Shoulder · [V] First-Person / Cockpit View\n"
 		+ "WORLD:    [E] Interact / Talk / Open Door / Enter Car · [F] Exit Car\n"
 		+ "VEHICLE:  [Space] Handbrake · [R] 1976 AM Radio · [L] Headlights · [K] Wipers\n"
-		+ "SYSTEM:   [Space] Skip Cinematic · [M] Map · [H] Minimal HUD · [Esc] Accessibility · [F3] Diagnostics"
+		+ "SYSTEM:   [Space] Skip Cinematic · [M] Atlas · [J] Journal · [H] Minimal HUD · [Esc] Accessibility · [F3] Diagnostics"
 	)
 	vbox.add_child(txt)
 
@@ -948,7 +1025,7 @@ func set_nightmare_overlay(active: bool) -> void:
 
 
 func show_interaction_prompt(text: String) -> void:
-	if text.is_empty() or not _is_gameplay_mode() or CinematicDirector.is_playing or _hud_hidden:
+	if text.is_empty() or not _is_gameplay_mode() or CinematicDirector.is_playing or _hud_hidden or navigation.expanded or _journal_panel.visible or _accessibility_panel.visible:
 		_prompt_label.text = ""
 		_prompt_label.visible = false
 		return
@@ -1011,14 +1088,16 @@ func _on_cinematic_finished(_seq_id: String, skipped: bool) -> void:
 
 func _on_health_changed(current: float, _max_v: float, _injury: int) -> void:
 	if _health_bar:
+		_health_bar.max_value = maxf(_max_v, 1.0)
 		_health_bar.value = current
-		_health_bar.modulate.a = 0.95 if current < 99.0 else 0.45
+		_health_value.text = "Health  %d / %d" % [roundi(current), roundi(_max_v)]
 
 
 func _on_stamina_changed(current: float, _max_v: float) -> void:
 	if _stamina_bar:
+		_stamina_bar.max_value = maxf(_max_v, 1.0)
 		_stamina_bar.value = current
-		_stamina_bar.visible = current < 98.0
+		_stamina_value.text = "Stamina  %d / %d" % [roundi(current), roundi(_max_v)]
 
 
 func _on_time_changed(_h: float, formatted: String) -> void:
@@ -1059,6 +1138,9 @@ func dismiss_intro() -> void:
 
 
 func _exit_tree() -> void:
+	if _map_owns_pause:
+		get_tree().paused = false
+		_map_owns_pause = false
 	if MoralityManager.notification_requested.is_connected(show_morality_notification):
 		MoralityManager.notification_requested.disconnect(show_morality_notification)
 	if MoralityManager.morality_changed.is_connected(_on_morality_state_changed):
@@ -1134,6 +1216,8 @@ func _build_journal_panel() -> void:
 
 
 func toggle_journal() -> void:
+	if navigation.expanded:
+		_close_map()
 	if not _journal_panel:
 		return
 	_journal_panel.visible = not _journal_panel.visible

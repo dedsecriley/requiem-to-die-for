@@ -2,17 +2,43 @@ extends Control
 ## North is world -Z. Map dimensions use the same metre grid as Puerto Solís.
 
 const NavData := preload("res://scripts/ui/navigation_data.gd")
+const Catalog := preload("res://scripts/ui/atlas_catalog.gd")
+const MAX_WAYPOINTS := 5
+const CUSTOM_ROUTE_COLOR := Color("#276e79")
+signal close_requested
+var catalog := Catalog.new()
+var atlas_center := Vector2(22, 100)
+var atlas_height := 330.0
+var selected_region := "all"
+var selected_category := "all"
+var waypoint_ids: Array[String] = []
+var planned_legs: Array = []
+var planned_distance := 0.0
+var planned_missing := false
+var _plan_origin := Vector2.INF
+var _plan_chapter := false
+var _plan_dirty := true
+var _dragging := false
+var _drag_start := Vector2.ZERO
+var _atlas_panel: PanelContainer
+var _poi_list: VBoxContainer
+var _route_label: Label
+var _region_select: OptionButton
+var _category_select: OptionButton
+var _last_discovery := Vector2.INF
+var _redraw_elapsed := 0.0
 
-const INK := Color("122a30")
+
+const INK := Color("101d28")
 const INK_SOFT := Color(0.07, 0.16, 0.19, 0.88)
 const PAPER := Color("f3e8cb")
-const SAND := Color("c9be98")
+const SAND := Color("d4c39b")
 const FLOOR_INTERIOR := Color("e6dac0")
 const FLOOR_GARAGE := Color("b6bab3")
 const WALKWAY := Color("e0d4b7")
-const GOLD := Color("ffc557")
+const GOLD := Color("f4c95d")
 const GOLD_DIM := Color(1.0, 0.77, 0.34, 0.55)
-const WATER := Color("387c80")
+const WATER := Color("16445a")
 const TEAL := Color("8ff7e1")
 const WALL := Color("5f4b3b")
 const WALL_INTERIOR := Color("7d6652")
@@ -35,17 +61,306 @@ var last_pin_state: Dictionary = {}
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_atlas_controls()
 
 
-func _process(_delta: float) -> void:
-	if visible and not CinematicDirector.is_playing:
+func is_chapter_map() -> bool:
+	var scene := get_tree().current_scene
+	return scene != null and scene.scene_file_path == "res://scenes/main/chapter_play.tscn"
+
+
+func live_position() -> Vector2:
+	if not is_instance_valid(world):
+		return Vector2.INF
+	var actor: Node3D = world.mateo_car if GameState.player_mode == GameState.PlayerMode.IN_VEHICLE else world.player
+	if not is_instance_valid(actor):
+		return Vector2.INF
+	var p := actor.global_position
+	return Vector2(p.x, p.z)
+
+
+func _process(delta: float) -> void:
+	if not visible or CinematicDirector.is_playing:
+		return
+	var here := live_position()
+	if not here.is_finite():
+		return
+	var chapter := is_chapter_map()
+	if not expanded and not CinematicDirector.is_previewing() and (not _last_discovery.is_finite() or here.distance_to(_last_discovery) >= 2.0):
+		_last_discovery = here
+		for p in catalog.available(chapter):
+			if here.distance_to(catalog.point(p, chapter)) <= 20.0:
+				var key := "atlas_discovered_" + str(p.id)
+				if not GameState.get_flag(key):
+					GameState.set_flag(key, true)
+		if not waypoint_ids.is_empty():
+			var dest := catalog.find_poi(waypoint_ids[0], chapter)
+			if not dest.is_empty() and here.distance_to(catalog.point(dest, chapter)) <= 3.0:
+				waypoint_ids.pop_front()
+				_plan_dirty = true
+	_update_plan(here, chapter)
+	# Cartography is drawn at 20 Hz while moving, immediately on input.
+	_redraw_elapsed += delta
+	if _redraw_elapsed >= 0.05:
+		_redraw_elapsed = 0.0
 		queue_redraw()
-	else:
-		expanded = false
 
 
 func _map(point: Vector2) -> Vector2:
 	return area.get_center() + (point - focus) * zoom
+
+
+func screen_to_world(point: Vector2) -> Vector2:
+	return focus + (point - area.get_center()) / maxf(zoom, 0.0001)
+
+
+func set_expanded(value: bool) -> void:
+	expanded = value
+	_dragging = false
+	mouse_filter = MOUSE_FILTER_STOP if value else MOUSE_FILTER_IGNORE
+	if _atlas_panel:
+		_atlas_panel.visible = value
+		if value:
+			_refresh_poi_list()
+			_refresh_route_summary()
+	queue_redraw()
+
+
+func _build_atlas_controls() -> void:
+	_atlas_panel = PanelContainer.new()
+	_atlas_panel.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	_atlas_panel.offset_left = -298
+	_atlas_panel.offset_right = -20
+	_atlas_panel.offset_top = 77
+	_atlas_panel.offset_bottom = -67
+	var style := StyleBoxFlat.new()
+	style.bg_color = INK
+	style.border_color = GOLD_DIM
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(5)
+	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+		style.set_content_margin(side, 12)
+	_atlas_panel.add_theme_stylebox_override("panel", style)
+	add_child(_atlas_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 7)
+	_atlas_panel.add_child(box)
+	var title := Label.new()
+	title.text = "TOWN ATLAS"
+	title.add_theme_font_size_override("font_size", 18)
+	title.modulate = GOLD
+	box.add_child(title)
+	_region_select = OptionButton.new()
+	for r in catalog.regions:
+		_region_select.add_item(r.name)
+	_region_select.item_selected.connect(func(i: int) -> void: select_region(str(catalog.regions[i].id)))
+	box.add_child(_region_select)
+	_category_select = OptionButton.new()
+	_category_select.add_item("All places")
+	for category in catalog.categories:
+		_category_select.add_item(catalog.categories[category].label)
+	_category_select.item_selected.connect(func(i: int) -> void:
+		selected_category = "all" if i == 0 else str(catalog.categories.keys()[i - 1])
+		_refresh_poi_list()
+		queue_redraw()
+	)
+	box.add_child(_category_select)
+	var controls := HBoxContainer.new()
+	box.add_child(controls)
+	_add_button(controls, "−", func(): change_zoom(1.3))
+	_add_button(controls, "+", func(): change_zoom(1.0 / 1.3))
+	_add_button(controls, "Recenter", recenter)
+	var hint := Label.new()
+	hint.text = "Select a place to add a stop"
+	hint.tooltip_text = "Drag or use WASD to pan. Scroll or +/− to zoom. Home to recenter. Backspace removes the last stop."
+	hint.add_theme_font_size_override("font_size", 13)
+	box.add_child(hint)
+	var scroller := ScrollContainer.new()
+	scroller.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroller)
+	_poi_list = VBoxContainer.new()
+	_poi_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroller.add_child(_poi_list)
+	_route_label = Label.new()
+	_route_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_route_label.add_theme_font_size_override("font_size", 13)
+	box.add_child(_route_label)
+	_add_button(box, "Remove last stop", remove_last_waypoint)
+	_add_button(box, "Clear route", clear_waypoints)
+	_add_button(box, "Close map [M / Esc]", func(): close_requested.emit())
+	_atlas_panel.hide()
+
+
+func _add_button(parent: Container, caption: String, action: Callable) -> void:
+	var b := Button.new()
+	b.text = caption
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(action)
+	parent.add_child(b)
+
+
+func select_region(id: String) -> void:
+	for i in catalog.regions.size():
+		var r: Dictionary = catalog.regions[i]
+		if r.id == id:
+			selected_region = id
+			atlas_center = Vector2(r.center[0], r.center[1])
+			atlas_height = float(r.height)
+			if _region_select:
+				_region_select.select(i)
+			_refresh_poi_list()
+			queue_redraw()
+			return
+
+
+func recenter() -> void:
+	var here := live_position()
+	if here.is_finite():
+		atlas_center = here
+		atlas_height = 170.0
+	queue_redraw()
+
+
+func change_zoom(factor: float) -> void:
+	atlas_height = clampf(atlas_height * factor, 32.0, 480.0)
+	queue_redraw()
+
+
+func filtered_pois(chapter: bool) -> Array:
+	return catalog.available(chapter).filter(func(p: Dictionary) -> bool:
+		return (selected_region == "all" or p.region == selected_region) and (selected_category == "all" or p.category == selected_category))
+
+
+func _refresh_poi_list() -> void:
+	if not _poi_list:
+		return
+	for child in _poi_list.get_children():
+		_poi_list.remove_child(child)
+		child.queue_free()
+	for p in filtered_pois(is_chapter_map()):
+		var id := str(p.id)
+		var mark := "•" if GameState.get_flag("atlas_discovered_" + id) else "○"
+		var index := waypoint_ids.find(id)
+		var prefix := "%d." % (index + 1) if index >= 0 else mark
+		_add_button(_poi_list, "%s %s" % [prefix, p.name], add_waypoint.bind(id))
+
+
+func add_waypoint(id: String) -> bool:
+	if waypoint_ids.has(id) or waypoint_ids.size() >= MAX_WAYPOINTS or catalog.find_poi(id, is_chapter_map()).is_empty():
+		return false
+	waypoint_ids.append(id)
+	_plan_dirty = true
+	_update_plan(live_position(), is_chapter_map())
+	_refresh_poi_list()
+	_refresh_route_summary()
+	queue_redraw()
+	return true
+
+
+func remove_last_waypoint() -> void:
+	if not waypoint_ids.is_empty():
+		waypoint_ids.pop_back()
+		_plan_dirty = true
+		_update_plan(live_position(), is_chapter_map())
+		_refresh_poi_list()
+		_refresh_route_summary()
+		queue_redraw()
+
+
+func clear_waypoints() -> void:
+	waypoint_ids.clear()
+	_plan_dirty = true
+	_update_plan(live_position(), is_chapter_map())
+	_refresh_poi_list()
+	_refresh_route_summary()
+	queue_redraw()
+
+
+func _update_plan(here: Vector2, chapter: bool) -> void:
+	if not here.is_finite():
+		return
+	if not _plan_dirty and _plan_chapter == chapter and here.distance_to(_plan_origin) < 3.0:
+		return
+	_plan_dirty = false
+	_plan_origin = here
+	_plan_chapter = chapter
+	planned_legs.clear()
+	planned_distance = 0.0
+	planned_missing = false
+	var from := here
+	for id in waypoint_ids:
+		var p := catalog.find_poi(id, chapter)
+		if p.is_empty():
+			planned_missing = true
+			break
+		var destination := catalog.point(p, chapter)
+		var leg := NavData.compute_route(from, destination, chapter)
+		if leg.points.is_empty():
+			planned_missing = true
+			break
+		planned_legs.append(leg.points)
+		planned_distance += float(leg.distance)
+		from = leg.points.back()
+	_refresh_route_summary()
+
+
+func _refresh_route_summary() -> void:
+	if not _route_label:
+		return
+	if waypoint_ids.is_empty():
+		_route_label.text = "No planned route"
+		return
+	var names := PackedStringArray()
+	for id in waypoint_ids:
+		var p := catalog.find_poi(id, is_chapter_map())
+		names.append(str(p.get("name", id)))
+	_route_label.text = "%s\n%s" % [" → ".join(names), "Route incomplete" if planned_missing else "%d m walking estimate" % ceili(planned_distance)]
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not expanded:
+		return
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+			change_zoom(1.0 / 1.2)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+			change_zoom(1.2)
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				_dragging = area.has_point(event.position)
+				_drag_start = event.position
+			else:
+				if _dragging and _drag_start.distance_to(event.position) < 5.0:
+					for p in filtered_pois(is_chapter_map()):
+						if _map(catalog.point(p, is_chapter_map())).distance_to(event.position) <= 12.0:
+							add_waypoint(str(p.id))
+							break
+				_dragging = false
+		accept_event()
+	elif event is InputEventMouseMotion and _dragging:
+		atlas_center -= event.relative / maxf(zoom, 0.0001)
+		atlas_center = atlas_center.clamp(Vector2(-180, -100), Vector2(180, 310))
+		queue_redraw()
+		accept_event()
+
+
+func handle_atlas_key(event: InputEventKey) -> bool:
+	if not expanded or not event.pressed:
+		return false
+	match event.keycode:
+		KEY_EQUAL, KEY_KP_ADD: change_zoom(1.0 / 1.2)
+		KEY_MINUS, KEY_KP_SUBTRACT: change_zoom(1.2)
+		KEY_HOME: recenter()
+		KEY_BACKSPACE: remove_last_waypoint()
+		KEY_W: atlas_center.y -= atlas_height * 0.05
+		KEY_S: atlas_center.y += atlas_height * 0.05
+		KEY_A: atlas_center.x -= atlas_height * 0.05
+		KEY_D: atlas_center.x += atlas_height * 0.05
+		_: return false
+	atlas_center = atlas_center.clamp(Vector2(-180, -100), Vector2(180, 310))
+	queue_redraw()
+	return true
 
 
 func _patch(rect: Rect2, tint: Color) -> void:
@@ -95,7 +410,7 @@ func _avoid_hud_corners(pixel: Vector2, bounds: Rect2) -> Vector2:
 	if pixel.x > obj_guard_x and pixel.y < obj_guard_y:
 		pixel.y = minf(bounds.end.y, obj_guard_y)
 	var status_guard_x := 272.0 * ui_scale
-	var status_guard_y := size.y - 122.0 * ui_scale
+	var status_guard_y := size.y - 190.0 * ui_scale
 	if pixel.x < status_guard_x and pixel.y > status_guard_y:
 		pixel.x = minf(bounds.end.x, status_guard_x)
 	return pixel
@@ -341,8 +656,7 @@ func _draw() -> void:
 	var active_door := Vector2.INF
 	var caption := "Free exploration"
 	var sub_caption := "Press M to expand map"
-	var scene := get_tree().current_scene
-	var is_chapter_one := scene != null and scene.scene_file_path == "res://scenes/main/chapter_play.tscn"
+	var is_chapter_one := is_chapter_map()
 
 	if has_goal:
 		target = Vector2(goal.point.x, goal.point.z)
@@ -359,14 +673,17 @@ func _draw() -> void:
 	else:
 		last_route = {}
 		last_pin_state = {}
+		if not waypoint_ids.is_empty():
+			var next := catalog.find_poi(waypoint_ids[0], is_chapter_one)
+			caption = "Route: %s" % next.get("name", "Destination")
 
 	if expanded:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.06, 0.07, 0.80))
-		var map_w := clampf(size.x * 0.56, 600.0, 1120.0)
-		var map_h := size.y - 168.0 * ui_scale
-		area = Rect2((size.x - map_w) * 0.5, 76.0 * ui_scale, map_w, map_h)
-		focus = Vector2(22.0, 100.0)
-		zoom = area.size.y / 330.0
+		var map_w := maxf(200.0, size.x - 344.0)
+		var map_h := maxf(160.0, size.y - 145.0)
+		area = Rect2(22.0, 77.0, map_w, map_h)
+		focus = atlas_center
+		zoom = area.size.y / atlas_height
 	else:
 		var mini_w := 228.0 * ui_scale
 		var mini_h := 152.0 * ui_scale
@@ -395,43 +712,15 @@ func _draw() -> void:
 
 	if expanded:
 		for depth in [103.0, 120.0, 138.0]:
-			var ridge := PackedVector2Array()
-			for y in range(-55, 260, 5):
+			for y in range(-55, 255, 5):
 				var x: float = depth + sin(y * 0.04 + depth * 0.2) * 7.0 + cos(y * 0.08) * 4.0
-				ridge.append(_map(Vector2(x, y)))
-			draw_polyline(ridge, Color("afa681"), 1.4, true)
-		var landmarks := {
-			"Terminal": Vector2(-12.0, -5.0),
-			"Home": Vector2(35.0, -8.5),
-			"Clinic": Vector2(42.0, 13.0),
-			"Market": Vector2(37.0, 36.0),
-			"Garage": Vector2(24.0, 145.0),
-			"Viewpoint": Vector2(7.0, 222.0),
-		}
-		if is_chapter_one:
-			landmarks["Clinic"] = Vector2(70.0, 11.5)
-			landmarks["Shop"] = Vector2(-19.5, 71.0)
-			landmarks["Mateo’s"] = Vector2(12.0, 117.0)
-			landmarks["Hospital"] = Vector2(46.0, 163.0)
-			landmarks["Garage"] = Vector2(16.0, 145.0)
-		var lm_px := int(round(13.0 * ui_scale))
-		for landmark in landmarks:
-			var spot: Vector2 = landmarks[landmark]
-			var lp := _map(spot)
-			var lw := _label_width(landmark, lm_px)
-			var offset := Vector2(6.0, 4.0)
-			if landmark in ["Terminal", "Shop"]:
-				offset = Vector2(-lw - 10.0, 4.0)
-			elif landmark == "Home" or (is_chapter_one and landmark == "Clinic"):
-				offset = Vector2(-lw * 0.5, 4.0)
-			_label(lp + offset, landmark, INK, lm_px)
-		_label(_map(Vector2(-101.0, 94.0)), "CARIBBEAN", PAPER, int(round(12.0 * ui_scale)))
-		_label(_map(Vector2(-101.0, 94.0)) + Vector2(19.0 * ui_scale, 16.0 * ui_scale), "SEA", PAPER, int(round(12.0 * ui_scale)))
-		draw_line(_map(Vector2(0.0, 65.0)), _map(Vector2(0.0, 118.0)), Color("ceae69"), 2.0)
-		_label(_map(Vector2(8.0, 96.0)), "Coastal Hwy", INK, int(round(11.0 * ui_scale)))
-		var bar := Vector2(area.end.x - 20.0 * ui_scale, area.end.y - 16.0 * ui_scale)
-		draw_line(bar - Vector2(50.0 * zoom, 0.0), bar, INK, 3.0)
-		_label(bar - Vector2(46.0 * ui_scale, 6.0 * ui_scale), "50 m", INK, int(round(11.0 * ui_scale)))
+				var x2: float = depth + sin((y + 5) * 0.04 + depth * 0.2) * 7.0 + cos((y + 5) * 0.08) * 4.0
+				_draw_clipped_line(Vector2(x, y), Vector2(x2, y + 5), Color("afa681"), 1.2)
+		var bar := area.end - Vector2(20, 17)
+		var metres := 10.0 if zoom > 4.0 else 50.0
+		draw_line(bar - Vector2(metres * zoom, 0), bar, INK, 3.0)
+		_label(bar - Vector2(45, 6), "%d m" % int(metres), INK, 12)
+
 	else:
 		var room_px := int(round(10.0 * ui_scale))
 		for rm in NavData.ROOM_LABELS:
@@ -453,12 +742,63 @@ func _draw() -> void:
 	var clipped_caption := _ellipsize(caption, ftr_px, max_ftr_w if not expanded else max_ftr_w * 0.55)
 	_label(Vector2(area.position.x + 8.0 * ui_scale, area.end.y + 17.0 * ui_scale), clipped_caption, GOLD, ftr_px)
 	if expanded:
-		var legend := "M Close  ·  ▲ You  ·  ◆ Goal  ·  ━ Doorway"
+		var legend := "▲ You  ·  ◆ Goal  ·  ○ New  ·  ❶ Stop"
 		var lw := _label_width(legend, ftr_px)
 		_label(Vector2(area.end.x - lw - 8.0 * ui_scale, area.end.y + 17.0 * ui_scale), legend, PAPER, ftr_px)
 	elif has_goal:
 		var hint := _ellipsize(sub_caption, ftr_px, max_ftr_w)
 		_label(Vector2(area.position.x + 8.0 * ui_scale, area.end.y + 34.0 * ui_scale), hint, PAPER, ftr_px)
+
+	# Optional routes are distinct from the gold mission objective.
+	for leg in planned_legs:
+		for i in range(leg.size() - 1):
+			_draw_clipped_line(leg[i], leg[i + 1], CUSTOM_ROUTE_COLOR, 3.0)
+	var poi_entries := filtered_pois(is_chapter_one) if expanded else catalog.available(is_chapter_one)
+	var labels: Array[Rect2] = []
+	for p in poi_entries:
+		var spot := _map(catalog.point(p, is_chapter_one))
+		if not area.grow(-11.0).has_point(spot):
+			continue
+		var visited: bool = GameState.get_flag("atlas_discovered_" + str(p.id))
+		var color := catalog.category_color(p.category)
+		draw_circle(spot, 5.5, INK)
+		if visited:
+			match str(p.category):
+				"transport": draw_rect(Rect2(spot - Vector2(3, 3), Vector2(6, 6)), color)
+				"home": draw_colored_polygon(PackedVector2Array([spot + Vector2(0,-4), spot + Vector2(4,0), spot + Vector2(3,4), spot + Vector2(-3,4), spot + Vector2(-4,0)]), color)
+				"nature": draw_colored_polygon(PackedVector2Array([spot + Vector2(0,-4), spot + Vector2(4,4), spot + Vector2(-4,4)]), color)
+				_: draw_circle(spot, 3.2, color)
+		else:
+			draw_arc(spot, 3.5, 0, TAU, 16, PAPER, 1.3, true)
+		if expanded:
+			var label_text := str(p.name)
+			var label_w := _label_width(label_text, 13)
+			var origin := spot + Vector2(9, 4)
+			if origin.x + label_w > area.end.x - 8:
+				origin.x = spot.x - label_w - 9
+			var bounds := Rect2(origin - Vector2(2, 13), Vector2(label_w + 4, 17))
+			var overlaps := false
+			for other in labels:
+				if other.intersects(bounds):
+					overlaps = true
+					break
+			if area.encloses(bounds) and not overlaps:
+				draw_rect(bounds, Color(0.96, 0.91, 0.80, 0.90))
+				_label(origin, label_text, INK, 13)
+				labels.append(bounds)
+	for i in waypoint_ids.size():
+		var p := catalog.find_poi(waypoint_ids[i], is_chapter_one)
+		if p.is_empty():
+			continue
+		var pos_px := _map(catalog.point(p, is_chapter_one))
+		var pin_bounds := area.grow(-12.0)
+		if i == 0 and not expanded and not pin_bounds.has_point(pos_px):
+			pos_px = _edge(pin_bounds, pos_px - area.get_center())
+		if pin_bounds.grow(0.1).has_point(pos_px):
+			draw_circle(pos_px, 10.0, CUSTOM_ROUTE_COLOR)
+			draw_arc(pos_px, 10.0, 0, TAU, 32, PAPER, 1.5, true)
+			_label(pos_px + Vector2(-4, 5), str(i + 1), PAPER, 14)
+
 
 	# Parked sedan marker
 	var show_parking := MissionManager.active_mission_id == "mission_02" or MissionManager.active_mission_id == "CH01_M04"
@@ -472,7 +812,8 @@ func _draw() -> void:
 	# Player chevron
 	var center := _map(here)
 	if area.grow(-4.0).has_point(center):
-		var front := -camera.global_basis.z
+		var actor: Node3D = world.mateo_car if driving else world.player.rig
+		var front := -actor.global_basis.z if is_instance_valid(actor) else -camera.global_basis.z
 		var facing := Vector2(front.x, front.z).normalized()
 		var wing := facing.orthogonal() * (6.5 * ui_scale)
 		draw_circle(center, 10.0 * ui_scale, INK)

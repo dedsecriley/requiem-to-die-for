@@ -1,0 +1,189 @@
+{
+  "title": "Puerto Solís · 1976",
+  "coordinate_system": "X east, Z south; one unit = one game metre",
+  "regions": [
+    {
+      "id": "all",
+      "name": "All Puerto Solís",
+      "center": [
+        22,
+        100
+      ],
+      "height": 330
+    },
+    {
+      "id": "town",
+      "name": "Town & terminal",
+      "center": [
+        22,
+        16
+      ],
+      "height": 100
+    },
+    {
+      "id": "coast",
+      "name": "Coastal road",
+      "center": [
+        0,
+        93
+      ],
+      "height": 120
+    },
+    {
+      "id": "workshop",
+      "name": "Workshop district",
+      "center": [
+        23,
+        148
+      ],
+      "height": 95
+    },
+    {
+      "id": "viewpoint",
+      "name": "Southern overlook",
+      "center": [
+        7,
+        216
+      ],
+      "height": 70
+    }
+  ],
+  "categories": {
+    "transport": {
+      "label": "Transport",
+      "color": "#79b9d4"
+    },
+    "home": {
+      "label": "Residence",
+      "color": "#88b7a3"
+    },
+    "service": {
+      "label": "Shop / service",
+      "color": "#e7a86c"
+    },
+    "nature": {
+      "label": "Nature",
+      "color": "#78b89a"
+    }
+  },
+  "pois": [
+    {
+      "id": "terminal",
+      "name": "Coastal terminal",
+      "category": "transport",
+      "region": "town",
+      "position": [
+        0,
+        1.1
+      ]
+    },
+    {
+      "id": "home",
+      "name": "Wilhelm’s home",
+      "category": "home",
+      "region": "town",
+      "position": [
+        35,
+        5.4
+      ]
+    },
+    {
+      "id": "clinic",
+      "name": "Dr. Ruiz’s clinic",
+      "category": "service",
+      "region": "town",
+      "position": [
+        70,
+        5
+      ],
+      "legacy_position": [
+        42,
+        13
+      ]
+    },
+    {
+      "id": "market",
+      "name": "Market",
+      "category": "service",
+      "region": "town",
+      "position": [
+        18,
+        32
+      ]
+    },
+    {
+      "id": "cafe",
+      "name": "Café Solís",
+      "category": "service",
+      "region": "town",
+      "position": [
+        31,
+        31
+      ]
+    },
+    {
+      "id": "shop",
+      "name": "Colmado Navarro",
+      "category": "service",
+      "region": "coast",
+      "position": [
+        -9,
+        71
+      ],
+      "chapter_only": true
+    },
+    {
+      "id": "beach",
+      "name": "Beach walk",
+      "category": "nature",
+      "region": "coast",
+      "position": [
+        -11,
+        103
+      ],
+      "chapter_only": true
+    },
+    {
+      "id": "mateo",
+      "name": "Mateo’s spare room",
+      "category": "home",
+      "region": "coast",
+      "position": [
+        9,
+        115
+      ],
+      "chapter_only": true
+    },
+    {
+      "id": "garage",
+      "name": "Warsaw Motor Works",
+      "category": "service",
+      "region": "workshop",
+      "position": [
+        10,
+        143
+      ]
+    },
+    {
+      "id": "hospital",
+      "name": "Hospital exterior",
+      "category": "service",
+      "region": "workshop",
+      "position": [
+        46,
+        155.5
+      ],
+      "chapter_only": true
+    },
+    {
+      "id": "viewpoint",
+      "name": "Scenic viewpoint",
+      "category": "nature",
+      "region": "viewpoint",
+      "position": [
+        7,
+        222
+      ]
+    }
+  ]
+}
