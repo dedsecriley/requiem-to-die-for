@@ -67,6 +67,9 @@ func _ready() -> void:
 	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
 	MissionManager.set_objective("Survey Isla Libre · M opens the atlas")
 	player.face_destination(mateo_car.position)
+	var practice := preload("res://scripts/world/island_practice.gd").new()
+	practice.name = "Practice"
+	add_child(practice)
 
 func _collision(parent: Node3D, shape: Shape3D, offset: Vector3) -> void:
 	var col := CollisionShape3D.new()

@@ -1,0 +1,40 @@
+extends SceneTree
+var bad := 0
+func _init() -> void: call_deferred("run")
+func check(ok: bool, label: String) -> void:
+	if not ok:
+		bad += 1
+		printerr("FAIL ",label)
+func run() -> void:
+	change_scene_to_file("res://scenes/main/island_exploration.tscn")
+	await scene_changed
+	for i in 30: await physics_frame
+	var p = current_scene.get_node("Practice")
+	var state = root.get_node("GameState")
+	p.fire()
+	check(p.shots.is_empty(),"initial gate")
+	p.begin()
+	await physics_frame
+	p.fire()
+	p.fire()
+	check(p.shots.size() == 1 and p.rounds[1] == 5,"cooldown")
+	for i in 110: await physics_frame
+	check(p.shots.is_empty(),"fuse")
+	p.wall.reset_wall()
+	p.equip(2)
+	await physics_frame
+	p.fire()
+	for i in 55: await physics_frame
+	check(p.rounds[2] == 3 and p.shots.is_empty(),"rocket collision")
+	check(p.wall.is_collapsed,"wall collapse")
+	p.equip(0)
+	check(not current_scene.player.get_meta("armed"),"holster")
+	p.stop()
+	check(not state.combat_authorized,"end")
+	root.get_node("AudioManager").stop_all()
+	current_scene.queue_free()
+	await process_frame
+	var deadline := Time.get_ticks_msec()+250
+	while Time.get_ticks_msec() < deadline: await process_frame
+	print("Practice failures: ",bad)
+	quit(1 if bad else 0)

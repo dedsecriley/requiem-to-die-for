@@ -300,3 +300,6 @@ Extended AmbientNPC with short work routes, proximity attention, morning jogging
 
 ### Living world — authorized blast effects
 Blast response uses existing injury, vehicle, masonry, awareness and audio systems. Transient particles, optional blood and reduced motion. Six impact and 27 menu checks passed.
+
+### Island practice
+Optional U toggle in Isla Libre. Two projectile behaviors, ammo, reticle, physical masonry target and holster. Seven practice and 41 island atlas checks passed headless. Temporary equipment geometry needs art review.
