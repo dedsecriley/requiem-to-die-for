@@ -285,3 +285,9 @@ Removed the baked rim light from the jaw and softened ear shading in the portrai
 Built 15 civilian roles, a separate memory figure and seven squad variants for the modular Chapter I scenes. Used the character bible, four turnaround sheets and two original generated portrait atlases. The cast shares facial topology and 62-bone rig conventions with individual proportions, clothing, hair and accessories. The legacy campaign retains its original story rigs.
 
 Godot 4.8 verified 23 unique portraits with 14 facial targets, blink, speech and finite idle, walk and run poses. Both Wilhelm variants passed. Inspected the Godot face and body sheets, airport, therapy, reunion, visitor and customer shots. Rechecked the visitor after fixing crown clipping. The graphical accelerated run including visitor captures completed 70 lines and five missions over 121 frames (25.18 ms mean, 230.21 ms peak). The headless full-opening path completed 70 lines (121 accelerated chapter frames, 16.51 ms mean, 33.82 ms peak). Headless shutdown retained a metal_drop.wav playback and stream. The final graphical run exited cleanly. All chapter runs used disposable save directories.
+
+## Cast art direction revision
+
+Replaced both realistic portrait atlases with stylized paintings referenced directly to Wilhelm’s in-game render and source portrait. Reanchored eyes and lip seams, matched cheek color to the skin material, and shared the swept-hair shader. Adjusted Elena’s frames and the customer’s hairline and moustache. Compared Wilhelm and all 23 cast members with the same camera and lighting. The 23 cast rigs, both Wilhelm variants and all five missions passed. The headless accelerated chapter covered 70 lines in 121 frames (16.52 ms mean, 30.24 ms peak) using disposable saves.
+
+Graphical chapter capture completed 70 lines (57.30 ms mean, 228.68 ms peak including captures). The first accelerated clinic and customer frames were dark. Subsequent shots were lit.

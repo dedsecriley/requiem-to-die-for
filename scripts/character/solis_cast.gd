@@ -1,13 +1,13 @@
 extends RefCounted
 
-# Each row records the eye center, width between pupils, mouth Y and eye slope.
+# Front-facing atlas landmarks in pixels. Eye midpoint, pupil spacing, lip seam.
 const FEATURES := [
-	[170,104,58,159,0.15], [486,118,59,178,0.04], [780,105,58,159,-0.14], [1115,103,58,158,0.15],
-	[161,422,57,478,-0.19], [483,404,57,453,-0.20], [799,412,58,476,0.05], [1130,414,58,461,-0.09],
-	[153,727,58,786,-0.15], [468,710,58,761,-0.19], [804,725,59,779,-0.09], [1099,717,58,772,-0.18],
-	[168,1046,57,1115,0.08], [478,1010,56,1059,-0.13], [789,1048,58,1103,-0.2], [1557,609,95,710,0.0],
-	[223,170,95,266,0.0], [666,171,91,270,0.0], [1110,170,97,267,0.0], [1554,171,93,271,0.0],
-	[226,613,90,711,0.0], [666,609,88,715,0.0], [1111,608,96,709,0.0],
+	[165,124,59,186], [483,134,63,194], [785,120,62,182], [1108,125,61,185],
+	[166,439,60,498], [478,423,63,482], [787,426,60,488], [1114,431,59,489],
+	[165,744,62,809], [473,734,61,795], [797,745,62,804], [1106,735,61,797],
+	[165,1051,60,1117], [477,1033,61,1091], [789,1068,61,1124], [1557,614,92,711],
+	[224,176,92,269], [668,176,90,272], [1111,175,96,269], [1554,177,90,274],
+	[225,615,91,712], [667,615,89,716], [1112,612,97,709],
 ]
 
 const HEIGHTS := {
@@ -27,7 +27,8 @@ static func skin(material: StandardMaterial3D) -> ShaderMaterial:
 	result.set_shader_parameter("atlas", preload("res://assets/kits/cast/solis_field.png") if id >= 15 else preload("res://assets/kits/cast/solis.png"))
 	result.set_shader_parameter("complexion", material.albedo_color)
 	result.set_shader_parameter("landmarks", Vector4(data[0], data[1], data[2], data[3]))
-	result.set_shader_parameter("tilt", data[4])
+	result.set_shader_parameter("spectacles", id == 1)
+	result.set_shader_parameter("whisker_scale", {5: 0.48, 13: 0.95}.get(id, 0.0))
 	return result
 
 

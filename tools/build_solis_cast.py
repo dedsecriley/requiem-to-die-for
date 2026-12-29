@@ -128,7 +128,7 @@ roles = [
         "driver",
         "customer",
         "b27651",
-        "48291d",
+        "634739",
         "e2bf8a",
         "775944",
         1.13,
@@ -386,6 +386,10 @@ def build(index, row):
                 z[:] = np.minimum(z, 0.15)
             if index in [1, 4, 7, 10, 14]:
                 x *= 1.08
+            if index == 13:
+                # Recede the hairline over the crown while keeping sideburns.
+                crown = np.clip((y - 1.68) / 0.06, 0, 1)
+                z[:] -= 0.088 * crown * np.clip(1 - (x / 0.092) ** 2, 0, 1)
             if index in [1, 4, 9, 11, 12]:
                 x *= -1
                 arr(d, b, p["indices"]).reshape(-1, 3)[:, [0, 1]] = arr(
@@ -526,7 +530,7 @@ if __name__ == "__main__":
         atlas = path.suffix == ".png"
         entry.update(
             type="texture" if atlas else "character",
-            source="OpenAI image generation, original Puerto Solís cast sheet"
+            source="OpenAI image generation, stylized Puerto Solís cast sheet using the project Wilhelm portrait as art reference"
             if atlas
             else "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
             author="Requiem to Die For studio",

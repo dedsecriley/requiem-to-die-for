@@ -3140,8 +3140,8 @@
       "author": "Requiem to Die For studio",
       "license": "CC0 1.0 base, project additions (LICENSES.md)",
       "status": "integrated",
-      "bytes": 1597916,
-      "sha256": "3bc9d7969cf32949b0f2b5b22bc7f1610531ae89c915d31731959466981243e7"
+      "bytes": 1597912,
+      "sha256": "c85e2d9aa3173b8266db6556d053b61166479c7802a1f01b7af5e385c642c96c"
     },
     {
       "id": "cast_solis_assistant",
@@ -3169,12 +3169,12 @@
       "id": "cast_solis",
       "path": "assets/kits/cast/solis.png",
       "type": "texture",
-      "source": "OpenAI image generation, original Puerto Solís cast sheet",
+      "source": "OpenAI image generation, stylized Puerto Solís cast sheet using the project Wilhelm portrait as art reference",
       "author": "Requiem to Die For studio",
       "license": "Project asset",
       "status": "integrated",
-      "bytes": 2611735,
-      "sha256": "040b4379ecdc2556c5f7c5ece8b9a6ffb9cc622e87029f1a0201660ce96ff2e5"
+      "bytes": 2135597,
+      "sha256": "03314607d6f0a890ddc5b16be37f51438a1f5fb0a685a7e9434199d424792f44"
     },
     {
       "id": "cast_solis_squad_0_field",
@@ -3257,12 +3257,12 @@
       "id": "cast_solis_field",
       "path": "assets/kits/cast/solis_field.png",
       "type": "texture",
-      "source": "OpenAI image generation, original Puerto Solís cast sheet",
+      "source": "OpenAI image generation, stylized Puerto Solís cast sheet using the project Wilhelm portrait as art reference",
       "author": "Requiem to Die For studio",
       "license": "Project asset",
       "status": "integrated",
-      "bytes": 2284176,
-      "sha256": "045b2a09d294f26cf5e37af48df1c24a78e1b2c963c8edb0d9d07602c0e9dca7"
+      "bytes": 1886013,
+      "sha256": "e2a21ac08fc7d8fa16e1109724c0a81212c1567ef91c0ac90b7a7a392abce859"
     }
   ]
 }

@@ -140,9 +140,11 @@ func bind(mesh: MeshInstance3D, skel: Skeleton3D = null) -> void:
 			var interior := ShaderMaterial.new()
 			interior.shader = preload("res://scripts/character/portrait_mouth.gdshader")
 			mesh.set_surface_override_material(surface, interior)
-		elif material and material.resource_name == "SweptHair":
+		elif material and material.resource_name in ["SweptHair", "Locks"]:
 			var hair := ShaderMaterial.new()
 			hair.shader = preload("res://scripts/character/portrait_hair.gdshader")
+			if material.resource_name == "Locks":
+				hair.set_shader_parameter("hair_tint", material.albedo_color)
 			mesh.set_surface_override_material(surface, hair)
 	skeleton = skel
 	_eyes.clear()
