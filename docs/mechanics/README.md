@@ -7,7 +7,7 @@
 | No. | Mechanic | Status | Design / QA |
 |---|---|---|---|
 | 01 | The War Within — Humanity, Regression & Community Bonds | Implemented; 40/40 headless integration checks passed, native visual review pending | [Design and QA](01-community-bonds.md) · [test](../../tests/run_community_bonds.gd) |
-| 02 | Hand-to-hand combat: movement, defense, stamina and hit reactions | Planned next | To be designed before implementation |
+| 02 | Hand-to-hand combat: movement, defense, stamina and hit reactions | Timing drill only | [Design and QA](02-hand-to-hand-combat.md) |
 | 03 | NPC emotions, memories, schedules and relationships | Planned | — |
 | 04 | Authorized weapon gameplay, damage, injuries and recovery | Planned | — |
 | 05 | Vehicles, driving, pursuits and vehicle damage | Planned expansion of the existing foundation | — |

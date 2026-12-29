@@ -45,6 +45,9 @@ var _gravity: float = 9.81
 var _step_timer: float = 0.0
 var _fall_peak_y: float = 0.0
 var _was_on_floor: bool = true
+var _practice_partner: Node3D
+var _beat := 0
+var _window := 0.0
 var _jump_buffer := 0.0
 var _jump_takeoff_timer: float = 0.0
 var _land_recover_timer: float = 0.0
@@ -54,6 +57,8 @@ var _pending_mouse_capture: bool = false
 
 func _ready() -> void:
 	GameState.state_restored.connect(_clear_jump)
+	GameState.state_restored.connect(_stop_practice)
+	GameState.mode_changed.connect(_stop_practice)
 	GameState.mode_changed.connect(_clear_jump)
 	floor_max_angle = deg_to_rad(42.0)
 	floor_snap_length = 0.25
@@ -129,6 +134,7 @@ func activate_camera() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED:
+		_stop_practice()
 		_clear_jump()
 	if what != NOTIFICATION_APPLICATION_FOCUS_IN and what != NOTIFICATION_WM_WINDOW_FOCUS_IN:
 		return
@@ -187,10 +193,52 @@ func exit_interaction_anchor() -> void:
 	interaction_prompt_changed.emit("")
 
 
+func _stop_practice(_mode: int = -1) -> void:
+	if _window > 0.0:
+		_window = 0.0
+		_practice_partner = null
+		_beat = 0
+		interaction_prompt_changed.emit("")
+
+
+func _practice_step(key: int) -> void:
+	var partner = _nearest_interactable
+	if not is_instance_valid(partner) or not partner.has_method("offers_practice") or not partner.offers_practice() or community_carrying or _active_anchor:
+		return
+	if global_position.distance_to(partner.global_position) > 3.2:
+		return
+	if _window <= 0.0:
+		if key != KEY_B:
+			return
+		_practice_partner = partner
+	elif partner == _practice_partner:
+		if key != (KEY_T if _beat == 1 else KEY_B) or HealthSystem.stamina < 4.0:
+			_finish_practice("Rest and retry")
+			return
+		HealthSystem.consume_stamina(4.0)
+		_beat += 1
+		if _beat > int(GameState.get_flag("practice_best", 0)):
+			GameState.set_flag("practice_best", _beat)
+		if _beat == 3:
+			_finish_practice("Clean round")
+			return
+	else:
+		return
+	_window = 2.0
+	interaction_prompt_changed.emit("%d/3   %s" % [_beat + 1, "[T] Counter" if _beat == 1 else "[B] Guard"])
+
+
+func _finish_practice(result: String) -> void:
+	_stop_practice()
+	interaction_prompt_changed.emit("%s · Best %d/3   [B] Retry   [E] Greet" % [result, GameState.get_flag("practice_best", 0)])
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
-	if event is InputEventMouseMotion:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_B, KEY_T]:
+		_practice_step(event.keycode)
+	elif event is InputEventMouseMotion:
 		var can_orbit := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 		if OS.has_feature("web") and (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
 			can_orbit = true
@@ -199,6 +247,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -0.82, 0.55)
 			camera_pivot.rotation = Vector3(_pitch, _yaw, 0.0)
 	elif event.is_action_pressed("interact"):
+		if _window > 0.0:
+			_stop_practice()
+			refresh_interaction_prompt()
 		if _active_anchor:
 			exit_interaction_anchor()
 		elif _nearest_interactable and _nearest_interactable.has_method("interact"):
@@ -245,6 +296,15 @@ func _jump_ready(delta: float, pressed: bool, grounded: bool, blocked: bool) -> 
 func _physics_process(delta: float) -> void:
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
+
+	if _window > 0.0:
+		if not is_instance_valid(_practice_partner) or _practice_partner != _nearest_interactable or community_carrying or _active_anchor:
+			_stop_practice()
+			refresh_interaction_prompt()
+		elif delta >= _window:
+			_finish_practice("Time up")
+		else:
+			_window -= delta
 
 	# Smooth seated / sleeping state (press movement or E to stand cleanly)
 	if _active_anchor != null:

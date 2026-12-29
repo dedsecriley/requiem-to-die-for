@@ -23,7 +23,13 @@ func get_interaction_prompt() -> String:
 	var stance := MoralityManager.get_npc_stance(npc_id)
 	if stance == "avoidant" and not is_essential_mission_npc:
 		return "[E] Speak to %s (Guarded)" % display_name
+	if offers_practice():
+		return "[E] Greet   [B] Practice timing"
 	return "[E] %s %s" % [interaction_verb, display_name]
+
+
+func offers_practice() -> bool:
+	return npc_id == "npc_neighbor_01" and MoralityManager.get_npc_stance(npc_id) in ["neutral", "warm"]
 
 
 func interact(player: Node3D) -> void:

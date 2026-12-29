@@ -279,3 +279,6 @@ The mechanics work now lives on one cumulative development branch, `gameplay-mec
 
 ### Overnight — landing input
 Player controller retains a jump for 120 ms across ordinary landings. Blocked actions, pause, mode changes and restore clear it. Node validation and 85 headless physics checks passed.
+
+### Overnight — optional timing drill
+Neighbor B practice, B/T/B response, best streak checkpoint flag. No combat authorization. Five headless drill and 85 physics checks passed. Animation and live visual review pending.
