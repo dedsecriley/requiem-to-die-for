@@ -88,6 +88,16 @@ func _run() -> void:
 	rooms = game.interiors
 	check(not root.get_node("GameState").get_flag("wilhelm_glasses_equipped"),"fresh wardrobe")
 	check(not game.actors[game.W]._facial_ctrl._skin.get_shader_parameter("glasses"),"bare face on arrival")
+	game._enter("nightmare")
+	var sleeper = game.actors[game.W]
+	Input.action_press("move_forward")
+	await frames(20)
+	Input.action_release("move_forward")
+	check(director.is_playing and sleeper.field_pose.sleeping,"sleep requires cinematic control")
+	check(sleeper.global_position.distance_to(Vector3(39.4,0.69,-0.72))<0.01,"held movement cannot shift sleeping Wilhelm")
+	director.skip_sequence()
+	await frames(4)
+	check(not sleeper.field_pose.sleeping and not sleeper.field_pose.cover.visible,"nightmare skip clears blanket")
 	game._enter("beach")
 	var mateo = game._mission_scene.mateo_companion
 	await frames(8)

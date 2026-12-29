@@ -7,13 +7,22 @@ scene=res://scenes/main/chapter_one.tscn
 case "${1:-}" in
   build)
     mkdir -p build
-    "$engine" --headless --export-pack Web build/chapter01.pck
+    work=$(mktemp -d build/export.XXXXXXXX)
+    trap 'rm -f "$work/chapter01.pck"; rmdir "$work"' EXIT
+    "$engine" --headless --export-pack Web "$work/chapter01.pck"
+    test -s "$work/chapter01.pck"
+    mv -f "$work/chapter01.pck" build/chapter01.pck
     ;;
   play|resume)
     mode=$1
     shift
     if [ "$mode" = resume ]; then set -- --resume "$@"; fi
-    exec "$engine" --main-pack build/chapter01.pck "$scene" -- "$@"
+    # Godot reopens the pack by name for late loads. Keep the original inode
+    # reachable for this session even when a new export replaces the main pack.
+    work=$(mktemp -d build/play.XXXXXXXX)
+    trap 'rm -f "$work/chapter01.pck"; rmdir "$work"' EXIT
+    ln build/chapter01.pck "$work/chapter01.pck" || cp build/chapter01.pck "$work/chapter01.pck"
+    "$engine" --main-pack "$work/chapter01.pck" "$scene" -- "$@"
     ;;
   *) exec "$engine" "$scene" -- "$@" ;;
 esac

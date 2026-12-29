@@ -383,3 +383,7 @@ Added per-foot ground probes, leg IK, pelvis adjustment and slope alignment for 
 ## Opening valley footsteps
 
 Replaced the repeated opening footstep with four original damp-ground walking contacts and four running variants. Matched the advance clip and sound to the same distance clock, with heel contacts at 1/8 and 5/8 cycle. Lowered off-camera cues and retained airborne silence. The accelerated headless check reported resources in use on exit. An early pack launch overlapped export and failed to load resources. After export finished, all 86 opening checks passed cleanly on the RTX 3060 with dummy audio. Project validation passed. The isolated sound preview uses a regular cadence. Actual cadence varies with travel speed. No live speaker listening test.
+
+## Sleep scene and live rebuilds
+
+Session logs confirmed an invalid memory JSON read after a live pack overwrite. Export into a temporary directory and publish only on success. The launcher keeps a private hard link or copy per session for late reads. Start both sleep poses only on a director-controlled beat and omit unavailable memory inserts. Verified with a disposable copy of the affected nightmare checkpoint in the rebuilt pack on RTX 3060. Forward input held for 35 frames left Wilhelm at (39.4, 0.69, -0.72). Visually checked the mattress and blanket, then skipped to the clinic with sleep cleared. All 164 interior checks passed. Headless 60-frame sample took 120.673 ms.

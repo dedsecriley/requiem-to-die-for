@@ -532,6 +532,18 @@ func _play_cut(beats: Array) -> void:
 	CinematicDirector.play_sequence({"sequence_id":"chapter_"+stage,"beats":beats,"end_state":{"player_mode":"ON_FOOT"}})
 
 
+func _memory_beats() -> Array:
+	var data := JSON.new()
+	var path := "res://data/cinematics/mission_01/opening_memory.json"
+	if data.parse(FileAccess.get_file_as_string(path)) == OK and data.data is Dictionary:
+		var beats = data.data.get("beats")
+		if beats is Array and beats.size() >= 5:
+			if beats.slice(0,5).all(func(beat): return beat is Dictionary and beat.has("id")):
+				return beats
+	push_warning("Memory shots unavailable. Continuing with the surrounding scene.")
+	return []
+
+
 func _scene() -> void:
 	var beats := []
 	var garage := Vector3(11,0.08,144)
@@ -541,11 +553,10 @@ func _scene() -> void:
 		"ride":
 			_travel(sets.taxi,[Vector3(3.45,0.05,1),Vector3(2.4,0.05,23.8),Vector3(31,0.05,23.8),Vector3(40,0.05,23.8)],beats)
 		"nightmare":
-			_lie_down(Vector3(39.4,0.69,-0.72))
 			beats.append(_shot("sleep",Vector3(38.2,2.05,0.3),Vector3(39.4,0.78,-1.62),3.5,Vector3(38.3,1.8,-0.25)))
-			var memory: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/cinematics/mission_01/opening_memory.json"))
-			for i in [0,2,4]:
-				var fragment: Dictionary = memory.beats[i]
+			var memory := _memory_beats()
+			for i in [0,2,4] if not memory.is_empty() else []:
+				var fragment: Dictionary = memory[i]
 				fragment.duration = 1.8
 				fragment.ambience_cue = "res://assets/audio/ambience/valley_rain.wav"
 				beats.append(fragment)
@@ -578,7 +589,6 @@ func _scene() -> void:
 				beats.append(_shot("dinner",Vector3(9.8,1.52,115.55),Vector3(10,1.04,118),5,Vector3(9.3,1.65,115.95)))
 			else:
 				_apply_lighting_preset("predawn_bedroom")
-				_lie_down(Vector3(14,0.69,119.88))
 				_place(M,Vector3(11.63,0.1,118),90)
 				beats.append(_shot("clear_table",Vector3(9.5,1.7,115.5),Vector3(11,1.15,118),3))
 				beats.append(_shot("night",Vector3(12.1,1.85,119.4),Vector3(14,0.78,119),5,Vector3(12.65,1.55,119.8)))
@@ -589,6 +599,7 @@ func _scene() -> void:
 
 
 func _lie_down(feet: Vector3) -> void:
+	player.velocity = Vector3.ZERO
 	_place(W,feet,180)
 	actors[W].rotation.x = PI/2
 	actors[W].set_glasses_visible(false)
@@ -628,12 +639,13 @@ func _garage_scene(beats: Array, origin: Vector3) -> void:
 			AudioManager.play_ambience("res://assets/audio/ambience/monsoon_rain.wav")
 			AudioManager.play_sfx("res://assets/audio/sfx/metal_drop.wav",true,0)
 			beats.append(_shot("metal",Vector3(10,1.8,146),Vector3(11,1.5,144),1.5))
-			var memory: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/cinematics/mission_01/opening_memory.json"))
-			var flash: Dictionary = memory.beats[3]
-			flash.duration = 1.5
-			flash.ambience_cue = "res://assets/audio/ambience/valley_rain.wav"
-			flash.lighting_preset = "nightmare_monsoon"
-			beats.append(flash)
+			var memory := _memory_beats()
+			if not memory.is_empty():
+				var flash: Dictionary = memory[3]
+				flash.duration = 1.5
+				flash.ambience_cue = "res://assets/audio/ambience/valley_rain.wav"
+				flash.lighting_preset = "nightmare_monsoon"
+				beats.append(flash)
 			beats.append(_shot("recover",Vector3(10,1.7,146),Vector3(11,1.45,144),2.5))
 		"customer","incident":
 			_mission_scene.mateo_companion.hide()
@@ -743,6 +755,9 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 		trip = create_tween()
 		trip.tween_method(_drive_segment.bind(car,from,to),0.0,1.0,CinematicDirector._beat_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	match id:
+		# Enter the pose only once the director owns movement and the camera.
+		"sleep":
+			_lie_down(Vector3(39.4,0.69,-0.72))
 		"wake":
 			actors[W].field_pose.sleeping = false
 			_place(W,Vector3(39.0,0.55,-1.6),90)
@@ -771,6 +786,7 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 				person.set_expression("smile_warm")
 				_gesture(person,"meal",1.0)
 		"clear_table":
+			_lie_down(Vector3(14,0.69,119.88))
 			_gesture(actors[M],"meal",1.1)
 			trip = create_tween()
 			trip.tween_callback(actors[M].play_animation.bind("Walk")).set_delay(1.1)
