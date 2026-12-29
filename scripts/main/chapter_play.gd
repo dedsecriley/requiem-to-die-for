@@ -64,7 +64,7 @@ func _ready() -> void:
 	sets.door.position.z = 4.15
 	sets.door.open_angle_deg = -95
 	player._interactables.clear()
-	for node_name in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","npc_neighbor_01","npc_neighbor_02","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift","CafeRefreshmentPickup"]:
+	for node_name in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","npc_neighbor_01","npc_neighbor_02","npc_fisherman","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift","CafeRefreshmentPickup"]:
 		if _mission_scene.has_node(node_name):
 			player.register_interactable(_mission_scene.get_node(node_name))
 	for endpoint in [_mission_scene.community_delivery.pickup,_mission_scene.community_delivery.drop]:
@@ -126,6 +126,7 @@ func _reset_performances() -> void:
 	_mission_scene.get_node("char_wilhelm_memory").field_pose.reset()
 	for rig in actors.values():
 		rig.field_pose.reset()
+		rig.field_pose.nod = 0
 		rig.set_gaze_target(null)
 		rig.set_expression("neutral")
 		if rig == actors[W] or rig == actors[M] or rig == actors[E]:
@@ -154,6 +155,8 @@ func _enter(id: String, restoring := false) -> void:
 	_mission_scene.arrival_target = Vector3.INF
 	_mission_scene.mateo_companion.active_following = false
 	_mission_scene.mateo_companion.visible = false
+	# Keep the service bay private until Mateo returns. The fisherman is a separate ambient actor.
+	_mission_scene.get_node("npc_fisherman").visible = stage not in ["memory","customer","incident","returning"]
 	sets.visitor.hide()
 	sets.customer.hide()
 	sets.visitor_car.hide()
@@ -331,9 +334,10 @@ func _input(event: InputEvent) -> void:
 func _replay_cut() -> void:
 	CinematicDirector.begin_preview()
 	replay_state = {"stage":stage, "nodes":{}, "hour":TimeWeatherManager.time_of_day_hours}
-	for node in [player, _mission_scene.mateo_companion, sets.taxi, ride_car, sedan, sets.wrench, sets.visitor_car, sets.night_light, sets.supper]:
+	for node in [player, _mission_scene.mateo_companion, sets.taxi, ride_car, sedan, sets.wrench, sets.visitor_car, _mission_scene.get_node("npc_fisherman"), sets.night_light, sets.supper]:
 		replay_state.nodes[node] = [node.transform,node.visible]
 	stage = last_cut
+	if stage in ["incident","customer","returning","memory"]: _mission_scene.get_node("npc_fisherman").hide()
 	if last_cut in ["airport_preview","ch01_taxi"]:
 		_show_sequence(ARRIVAL if last_cut == "airport_preview" else TAXI)
 	elif last_cut in ["photo","radio"]:
@@ -437,12 +441,12 @@ func _show_choices() -> void:
 
 
 func _choose(index: int) -> void:
-	if stage != "choice":
+	if stage != "choice" or index < 0 or index > 3 or CinematicDirector.is_playing:
 		return
 	choice_panel.queue_free()
 	GameState.set_flag("clinic_response", index)
 	GameState.set_flag("treatment_plan", true)
-	_next()
+	_scene()
 
 
 func _place(id: String, pos: Vector3, yaw: float) -> void:
@@ -489,7 +493,7 @@ func _lines(mission: int, first: int, last: int, beats: Array) -> void:
 		if stage == "visitor" and line.character_id == A:
 			eye = point + Vector3(0.95,0.12,1.45)
 		if stage == "returning" and line.character_id == W:
-			point = Vector3(11.8,0.35,144)
+			point = Vector3(11.38,0.35,144)
 			eye = point + Vector3(-0.9,1.2,1.35)
 		var beat := _shot(line.dialogue_id,eye,point,2.0,eye.lerp(point,0.07))
 		beat.camera.fov = 38
@@ -532,6 +536,16 @@ func _scene() -> void:
 			waking.music_cue = "none"
 			waking.dialogue_id = "ch01_m01_05"
 			beats.append(waking)
+		"choice":
+			_seat_clinic()
+			var answer := clampi(int(GameState.get_flag("clinic_response", 3)),0,3)
+			var reply := "ch01_ruiz_" + str(answer)
+			var pause := [0.7,1.1,0.45,2.6]
+			beats.append(_shot("listen",Vector3(70,1.48,3.5),Vector3(70,1.14,0),pause[answer]))
+			var close := _shot(reply,Vector3(70.38,1.32,0.78),Vector3(71.4,1.16,-0.6),3.0)
+			close.dialogue_id = reply
+			close.actors = [{"actor_id":E,"animation":"Converse"}]
+			beats.append(close)
 		"therapy":
 			_seat_clinic()
 			_lines(2,1,9,beats)
@@ -611,22 +625,23 @@ func _garage_scene(beats: Array, origin: Vector3) -> void:
 			beats.append(_shot("recover",Vector3(10,1.7,146),Vector3(11,1.45,144),2.5))
 		"customer","incident":
 			_mission_scene.mateo_companion.hide()
-			_place(C,origin + Vector3(1.25,0,0),90)
+			_place(C,origin + Vector3(1.25,0.04,0),90)
 			AudioManager.play_ambience("res://assets/audio/ambience/monsoon_rain.wav")
 			if stage == "customer":
 				_lines(5,3,7,beats)
 			else:
-				beats.append(_shot("strike",Vector3(9,1.5,146),Vector3(11.5,1.35,144),1.6))
+				beats.append(_shot("strike",Vector3(10.15,1.56,146.95),Vector3(11.86,1.18,144),2.22,Vector3(10.48,1.14,146.87)))
+				beats[-1].camera.end_look_at = [12.15,0.73,144]
 				beats.append(_shot("wrench",Vector3(11.5,0.92,145.9),Vector3(11.85,0.16,144.85),2.0))
 				beats.append(_shot("shock",Vector3(12.6,1.58,146),Vector3(11,1.25,144),3.5,Vector3(12.2,1.25,146.8)))
 				beats[-1].camera.end_look_at = [10.2,0.45,143.1]
 		"returning":
 			_place(M,Vector3(8,0.05,144),-70)
-			_place(C,origin+Vector3(1.2,0,0),90)
-			actors[C].rotation_degrees.z = 90
-			actors[C].global_position = Vector3(12.8,0.24,144)
-			actors[W].rotation_degrees.z = -90
-			actors[W].global_position = Vector3(10.2,0.27,144)
+			_place(C,Vector3(12.25,0.12,144),90)
+			_place(W,Vector3(11.38,0.08,144),-90)
+			actors[C].field_pose.collapse = 1.0
+			actors[W].field_pose.faint = true
+			actors[W].field_pose.collapse = 1.0
 			_lines(5,8,10,beats)
 			beats.append(_shot("outside",Vector3(4,2,150),Vector3(13,1.5,145),4))
 		"hospital":
@@ -695,7 +710,8 @@ func _follow_hand() -> void:
 		return
 	var skeleton: Skeleton3D = actors[W]._skeleton
 	var wrist := skeleton.get_bone_global_pose(skeleton.find_bone("Wrist.R"))
-	sets.wrench.global_position = skeleton.to_global(wrist.origin + Vector3(0,0,0.055))
+	sets.wrench.global_position = skeleton.to_global(wrist.origin + wrist.basis.y.normalized()*0.065)
+	sets.wrench.rotation.z = lerpf(0.42,-1.36,actors[W].field_pose.swing)
 
 
 func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
@@ -714,6 +730,12 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 		trip = create_tween()
 		trip.tween_method(_drive_segment.bind(car,from,to),0.0,1.0,CinematicDirector._beat_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	match id:
+		"listen":
+			actors[E].set_expression("concern")
+			actors[W].field_pose.nod = 0.21 if GameState.get_flag("clinic_response") == 3 else 0.08
+		"ch01_ruiz_0","ch01_ruiz_1","ch01_ruiz_2","ch01_ruiz_3":
+			if id == "ch01_ruiz_2": _gesture(actors[E],"work",1.0)
+			if id == "ch01_ruiz_3": actors[E].field_pose.nod = 0.12
 		"wake":
 			actors[W].field_pose.sleeping = false
 			_place(W,Vector3(39.0,0.55,-1.6),90)
@@ -776,36 +798,42 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 			actors[W].set_expression("concern")
 		"strike":
 			sets.wrench.show()
-			sets.wrench.position = Vector3(11.25,1.2,144)
-			_gesture(actors[W],"strike",0.5)
-			sets.wrench.rotation.z = 0.6
+			sets.wrench.rotation = Vector3.ZERO
+			var pose = actors[W].field_pose
+			pose.gesture = "strike"
+			pose.amount = 0.0
+			pose.swing = 0.0
+			_follow_hand()
 			trip = create_tween()
-			trip.tween_property(sets.wrench,"rotation:z",-1.7,0.55)
-			trip.parallel().tween_property(actors[W],"rotation:y",deg_to_rad(-105),0.55)
-			trip.parallel().tween_property(actors[W],"global_position:x",11.24,0.55)
-			trip.tween_property(actors[C],"rotation:z",PI/2,0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			trip.parallel().tween_property(actors[C],"global_position:y",0.24,0.6)
-			trip.parallel().tween_property(actors[C],"global_position:x",12.8,0.6)
+			trip.tween_property(pose,"amount",1.0,0.52).set_trans(Tween.TRANS_SINE)
+			trip.parallel().tween_property(actors[W],"rotation:y",deg_to_rad(-74),0.52)
+			trip.tween_property(pose,"swing",1.0,0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			trip.parallel().tween_property(actors[W],"rotation:y",deg_to_rad(-98),0.26)
+			trip.parallel().tween_property(actors[W],"global_position:x",11.38,0.26)
+			trip.tween_property(actors[C].field_pose,"collapse",1.0,1.28)
+			trip.parallel().tween_property(pose,"amount",0.12,0.65)
 		"wrench":
-			actors[C].rotation.z = PI/2
 			actors[W].field_pose.gesture = ""
-			sets.wrench.position = Vector3(11.99,0.63,144.85)
-			sets.wrench.rotation.z = 0.4
+			actors[W].field_pose.amount = 0
+			# Release from the last sampled palm position. Lay the broad face flat.
+			var landing := Vector3(11.99,0.132,144.85)
 			trip = create_tween()
-			trip.tween_property(sets.wrench,"position:y",0.115,0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			trip.parallel().tween_property(sets.wrench,"rotation:z",PI/2,0.32)
+			trip.tween_property(sets.wrench,"position:y",landing.y,0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			trip.parallel().tween_property(sets.wrench,"position:x",landing.x,0.4)
+			trip.parallel().tween_property(sets.wrench,"position:z",landing.z,0.4)
+			trip.parallel().tween_property(sets.wrench,"rotation",Vector3(PI/2,0.28,-PI/2),0.4)
 			trip.tween_callback(AudioManager.play_sfx.bind("res://assets/audio/sfx/metal_drop.wav",false,0))
+			trip.tween_property(sets.wrench,"position:y",landing.y+0.026,0.065).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			trip.tween_property(sets.wrench,"position:y",landing.y,0.075).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		"shock":
 			actors[W].set_expression("distressed")
 			actors[W].play_animation("Idle")
 			_gesture(actors[W],"shock",1.8)
 			trip = create_tween()
-			trip.tween_property(actors[W],"rotation:x",-0.32,1.2)
-			trip.parallel().tween_property(actors[W].field_pose,"crouch",0.85,1.2)
-			trip.tween_interval(0.45)
-			trip.tween_property(actors[W],"rotation",Vector3(0,-PI/2,-PI/2),0.78).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			trip.parallel().tween_property(actors[W],"global_position",Vector3(10.2,0.27,144),0.78)
-			trip.parallel().tween_property(actors[W].field_pose,"crouch",0.0,0.78)
+			actors[W].field_pose.faint = true
+			trip.tween_property(actors[W],"rotation:y",-PI/2,0.8)
+			trip.tween_interval(0.48)
+			trip.tween_property(actors[W].field_pose,"collapse",1.0,1.82)
 			AudioManager.play_sfx("res://assets/audio/sfx/field_breathing.wav",false,-3)
 		"recover":
 			_gesture(actors[W],"shock",0.75)

@@ -284,7 +284,7 @@ func _spawn_cast_and_vehicles() -> void:
 	_spawn_ambient_npc("npc_tomas", "Tomás", "cafe_tomas", "Talk to", "res://assets/kits/cast/attendant.glb", Vector3(31.0, 0.0, 31.0), 180.0)
 	_spawn_ambient_npc("npc_neighbor_01", "Neighbor", "civilian_greetings", "Greet", "res://assets/kits/cast/mateo.glb", Vector3(13.0, 0.0, 20.5), 0.0)
 	_spawn_ambient_npc("npc_neighbor_02", "Puerto Solís Resident", "civilian_greetings", "Greet", "res://assets/kits/cast/traveler.glb", Vector3(25.5, 0.0, 21.0), 15.0)
-	_spawn_ambient_npc("npc_fisherman", "Harbor Fisherman", "civilian_greetings", "Talk to", "res://assets/kits/cast/driver.glb", Vector3(11.0, 0.0, 148.5), -65.0)
+	_spawn_ambient_npc("npc_fisherman", "Harbor Fisherman", "civilian_greetings", "Talk to", "res://assets/kits/cast/driver.glb", Vector3(-12.0, 0.0, 148.5), -65.0)
 
 	# 5b. The War Within — Doña Rosa Produce Assistance & Physical Fruit Basket Vertical Slice
 	dona_rosa_crate = Node3D.new()

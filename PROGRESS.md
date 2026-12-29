@@ -318,3 +318,6 @@ Godot 4.8 headless, 14 successful runners across the final pass with individual 
 
 ### Valley memory
 Adapted selected repository animation, VFX, boot and combat foley work from 7e9e8b5, retaining local cycling and delivery IK. Added a return to Wilhelm’s face, takeoff breath, landing and fall sounds, noise-scaled scream and gravity-driven fall. Godot opening checks 86/86. No real incident recreated.
+
+### Chapter I continuity
+Four choices lead to four seated responses with individual camera holds. Dialogue metadata and subtitles included, native recorded lines pending. The fisherman is now on the coastal side and excluded from the closed workshop. Adapted the joint-driven collapses and hand release from 7e9e8b5. All four headless routes completed with 71 dialogue beats each.
