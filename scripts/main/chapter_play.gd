@@ -200,6 +200,8 @@ func _enter(id: String, restoring := false) -> void:
 		GameState.set_mode(GameState.PlayerMode.MENU)
 		hud.show_title_card("CHAPTER I COMPLETE", "THE WAR WITHIN", 86400)
 	elif stage == "choice":
+		_apply_lighting_preset("afternoon_coast")
+		cinematic_camera.fov = 46.0
 		_seat_clinic()
 		var focus := Vector3(70,1.14,0)
 		cinematic_camera.global_position = Vector3(70,1.7,4)
@@ -405,13 +407,19 @@ func _show_choices() -> void:
 	choice_panel = VBoxContainer.new()
 	hud.add_child(choice_panel)
 	choice_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	choice_panel.position -= Vector2(160,240)
+	# Anchors alone preserve the old screen position. Set offsets relative
+	# to bottom center so the responses follow viewport changes.
+	choice_panel.offset_left = -160
+	choice_panel.offset_right = 160
+	choice_panel.offset_top = -240
+	choice_panel.offset_bottom = -60
 	for i in 4:
 		var button := Button.new()
 		button.text = ["1  Nightmares", "2  Isolation", "3  Ask about treatment", "4  Remain silent"][i]
 		button.custom_minimum_size = Vector2(320,42)
 		button.pressed.connect(_choose.bind(i))
 		choice_panel.add_child(button)
+	choice_panel.get_child(0).grab_focus()
 
 
 func _choose(index: int) -> void:

@@ -291,3 +291,7 @@ Godot 4.8 verified 23 unique portraits with 14 facial targets, blink, speech and
 Replaced both realistic portrait atlases with stylized paintings referenced directly to Wilhelm’s in-game render and source portrait. Reanchored eyes and lip seams, matched cheek color to the skin material, and shared the swept-hair shader. Adjusted Elena’s frames and the customer’s hairline and moustache. Compared Wilhelm and all 23 cast members with the same camera and lighting. The 23 cast rigs, both Wilhelm variants and all five missions passed. The headless accelerated chapter covered 70 lines in 121 frames (16.52 ms mean, 30.24 ms peak) using disposable saves.
 
 Graphical chapter capture completed 70 lines (57.30 ms mean, 228.68 ms peak including captures). The first accelerated clinic and customer frames were dark. Subsequent shots were lit.
+
+## Clinic response handoff
+
+Reproduced the invisible choice menu on a copy of the saved clinic checkpoint. At 1280×720 the panel started at (−160, −240). Explicit bottom-center offsets now place all four responses on screen. Added initial keyboard/controller focus and restored the therapy camera field of view and lighting on resume. The chapter test verifies the button bounds and clicks a response through the viewport. It completed all 70 lines in 121 accelerated frames (29.22 ms mean, 173.69 ms peak) alongside a graphical checkpoint test. The click advanced to the clinic exit.

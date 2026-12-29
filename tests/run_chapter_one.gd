@@ -100,7 +100,29 @@ func _run() -> void:
 			for i in 4:
 				if "--choice=%d" % i in args:
 					choice = i
-			game._choose(choice)
+			# Exercise the visible response menu instead of bypassing GUI input.
+			await process_frame
+			var menu: VBoxContainer = game.choice_panel
+			if not menu.is_visible_in_tree() or menu.get_child_count() != 4:
+				push_error("Missing clinic responses")
+				quit(1)
+				return
+			for button in menu.get_children():
+				if not root.get_visible_rect().encloses(button.get_global_rect()):
+					push_error("Clinic response outside viewport " + button.text)
+					quit(1)
+					return
+			var center: Vector2 = menu.get_child(choice).get_global_rect().get_center()
+			for down in [true, false]:
+				var click := InputEventMouseButton.new()
+				click.button_index = MOUSE_BUTTON_LEFT
+				click.position = center
+				click.pressed = down
+				root.push_input(click, true)
+			if game.stage != "exit" or root.get_node("GameState").get_flag("clinic_response") != choice:
+				push_error("Clinic response did not return control to the player")
+				quit(1)
+				return
 		elif stage in ["road","return"]:
 			if not game.sedan.global_position.is_finite():
 				quit(1)
