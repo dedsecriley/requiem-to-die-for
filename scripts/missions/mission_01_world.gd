@@ -14,6 +14,7 @@ const MovablePropScript := preload("res://scripts/world/movable_prop.gd")
 const RestStationScript := preload("res://scripts/world/rest_station.gd")
 const InteractionAnchorScript := preload("res://scripts/world/interaction_anchor.gd")
 const CommunityFavorScript := preload("res://scripts/world/community_favor_interactable.gd")
+const RegionalCoachStopScript := preload("res://scripts/world/regional_coach_stop.gd")
 
 var player: CharacterBody3D = null
 var wilhelm_rig: Node3D = null
@@ -397,6 +398,32 @@ func _spawn_cast_and_vehicles() -> void:
 		crate.set_script(MovablePropScript)
 		crate.position = p_pos
 		add_child(crate)
+
+	# 8. 1976 Regional Coach Stops (Puerto Solís <-> Isla Libre seamless campaign transit)
+	var coach_defs := [
+		{"name": "TerminalCoachStop", "pos": Vector3(-4.5, 0.0, 4.5), "stop": "island_station", "label": "Board 1976 Coach to Isla Libre"},
+		{"name": "ViewpointCoachStop", "pos": Vector3(10.5, 0.0, 219.0), "stop": "island_harbor", "label": "Board Coastal Coach to Isla Libre (West Harbor)"},
+	]
+	for cd in coach_defs:
+		var stop := Node3D.new()
+		stop.name = cd["name"]
+		stop.set_script(RegionalCoachStopScript)
+		stop.set("destination_region", "isla_libre")
+		stop.set("destination_stop", cd["stop"])
+		stop.set("prompt_label", cd["label"])
+		stop.position = cd["pos"]
+		add_child(stop)
+		_add_static_box(stop, Vector3(0, 1.35, 0), Vector3(0.16, 2.7, 0.16), _make_mat(Color("#e2d2ab"), 0.85))
+		_add_static_box(stop, Vector3(0, 2.45, 0), Vector3(2.2, 0.58, 0.12), _make_mat(Color("#376e7a"), 0.8))
+		var sign_lbl := Label3D.new()
+		sign_lbl.text = "COASTAL COACH · ISLA LIBRE"
+		sign_lbl.position = Vector3(0, 2.45, 0.08)
+		sign_lbl.font_size = 28
+		sign_lbl.pixel_size = 0.006
+		sign_lbl.modulate = Color("#f6eedb")
+		sign_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		stop.add_child(sign_lbl)
+		player.call("register_interactable", stop)
 
 
 func _spawn_story_actor(actor_id: String, glb: String, pos: Vector3, rot_y: float) -> void:

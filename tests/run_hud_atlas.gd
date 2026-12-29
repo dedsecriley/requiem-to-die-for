@@ -65,10 +65,18 @@ func _run() -> void:
 	check(game.player.global_position == position, "movement suspended while world map is open")
 	nav.select_region("town")
 	check(nav.filtered_pois(true).size() == 5, "town regional filter")
+	nav.select_region("flores")
+	check(nav.filtered_pois(true).size() == 2, "calle flores regional filter")
+	nav.select_region("town")
 	nav.selected_category = "service"
 	check(nav.filtered_pois(true).size() == 3, "category filter")
 	nav.selected_category = "all"
 	nav.select_region("all")
+	nav.set_atlas_scope("island")
+	check(nav._viewing_island() and nav._active_catalog().pois.size() == 16, "unified atlas switches to Isla Libre overview")
+	nav.set_atlas_scope("town")
+	check(not nav._viewing_island(), "unified atlas switches back to Puerto Solis")
+	check(game.can_travel_to_region("isla_libre"), "in-world regional coach travel available on foot")
 	var old_height: float = nav.atlas_height
 	await key(KEY_EQUAL)
 	check(nav.atlas_height < old_height, "keyboard zoom")

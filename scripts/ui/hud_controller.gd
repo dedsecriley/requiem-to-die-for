@@ -1159,7 +1159,8 @@ func _on_stamina_changed(current: float, _max_v: float) -> void:
 
 func _on_time_changed(_h: float, formatted: String) -> void:
 	if _clock_label:
-		_clock_label.text = "%s · %s" % [formatted, TimeWeatherManager.get_weather_name()]
+		var reg := "Isla Libre" if (is_instance_valid(navigation) and navigation._is_island()) else "Puerto Solís"
+		_clock_label.text = "%s · %s · %s" % [reg, formatted, TimeWeatherManager.get_weather_name()]
 
 
 func set_vehicle_camera_hud(is_cockpit: bool, speed_kmh: float, gear: String, dmg: float) -> void:

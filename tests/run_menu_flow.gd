@@ -40,6 +40,11 @@ func _run() -> void:
 	check(title.section == "title", "first launch is title")
 	await key(KEY_ENTER)
 	check(title.section == "main", "any key opens main menu")
+	var has_standalone_island := false
+	for child in title.body.get_children():
+		if child is Button and str(child.text).to_lower().contains("isla libre"):
+			has_standalone_island = true
+	check(not has_standalone_island, "main menu has no standalone Isla Libre mode")
 	check(title.continue_button.disabled, "continue disabled without save")
 	title.show_page("settings")
 	check(title.body.get_child_count() == 2,"settings and back controls")

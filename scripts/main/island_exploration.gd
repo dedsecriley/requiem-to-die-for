@@ -1,16 +1,18 @@
 extends Node3D
-## Optional 1976 fictional island survey, isolated from campaign saves.
+## 1976 Isla Libre coastal region — seamlessly integrated into the campaign (with isolated sandbox fallback for --island tests).
 const Terrain := preload("res://scripts/world/island_terrain.gd")
 const Geo := preload("res://scripts/world/island_geography.gd")
 const Catalog := preload("res://scripts/ui/atlas_catalog.gd")
 const Player := preload("res://scripts/character/player_controller.gd")
 const Rig := preload("res://scripts/character/character_rig.gd")
 const Sedan := preload("res://scripts/vehicle/classic_vehicle.gd")
+const RegionalCoachStopScript := preload("res://scripts/world/regional_coach_stop.gd")
 const START := Vector2(9,89)
 var player: CharacterBody3D
 var mateo_car: VehicleBody3D
 var terrain: Node3D
 var catalog := Catalog.new(Geo.PATH)
+var campaign_integrated := false
 var _last_player := Vector2.INF
 var _last_car := Vector2.INF
 var _last_safe := START
@@ -25,25 +27,51 @@ func atlas_profile() -> String: return "island"
 func navigation_goal() -> Dictionary: return {}
 
 func _ready() -> void:
-	_campaign_state = GameState.serialize()
-	_campaign_mission = MissionManager.serialize()
-	_campaign_health = HealthSystem.serialize()
-	_campaign_hour = TimeWeatherManager.time_of_day_hours
-	_campaign_mode = GameState.player_mode
+	var resume_slot := SaveManager.consume_resume_slot()
+	var saved_world := {}
+	if not resume_slot.is_empty() and SaveManager.valid_checkpoint(resume_slot):
+		var peek := SaveManager.read_payload(resume_slot)
+		if str(peek.world_state.get("region", "")) == "isla_libre":
+			saved_world = SaveManager.load_game(resume_slot)
+			campaign_integrated = true
+	if SaveManager.pending_island_campaign:
+		campaign_integrated = true
+		SaveManager.pending_island_campaign = false
+	if not campaign_integrated:
+		_campaign_state = GameState.serialize()
+		_campaign_mission = MissionManager.serialize()
+		_campaign_health = HealthSystem.serialize()
+		_campaign_hour = TimeWeatherManager.time_of_day_hours
+		_campaign_mode = GameState.player_mode
+	else:
+		GameState.active_region = "isla_libre"
 	AudioManager.stop_all()
 	GameState.combat_authorized = false
-	MissionManager.active_mission_id = "island_exploration"
-	MissionManager.current_phase = MissionManager.Phase.GAMEPLAY
+	if not campaign_integrated:
+		MissionManager.active_mission_id = "island_exploration"
+		MissionManager.current_phase = MissionManager.Phase.GAMEPLAY
+	var spawn_2d := START
+	var stop_poi := catalog.find_poi(SaveManager.pending_island_stop if not SaveManager.pending_island_stop.is_empty() else GameState.island_spawn_stop, true)
+	if not stop_poi.is_empty():
+		spawn_2d = catalog.point(stop_poi, true)
+	var car_2d := spawn_2d + Vector2(-8, -9)
+	if saved_world.has("position") and saved_world.position is Array and saved_world.position.size() == 3:
+		spawn_2d = Vector2(float(saved_world.position[0]), float(saved_world.position[2]))
+	if saved_world.has("car") and saved_world.car is Array and saved_world.car.size() == 3:
+		car_2d = Vector2(float(saved_world.car[0]), float(saved_world.car[2]))
+	if saved_world.has("hour"):
+		TimeWeatherManager.time_of_day_hours = float(saved_world.hour)
+	_last_safe = spawn_2d
 	terrain = Terrain.new()
 	add_child(terrain)
-	terrain.stream_at(START,START)
+	terrain.stream_at(spawn_2d, car_2d)
 	player = CharacterBody3D.new()
 	player.set_script(Player)
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.35
 	shape.height = 1.75
 	_collision(player,shape,Vector3(0,0.88,0))
-	player.position = _ground(START,0.2)
+	player.position = _ground(spawn_2d,0.2)
 	add_child(player)
 	var rig := Node3D.new()
 	rig.set_script(Rig)
@@ -55,18 +83,25 @@ func _ready() -> void:
 	var box := BoxShape3D.new()
 	box.size = Vector3(1.86,1.12,4.55)
 	_collision(mateo_car,box,Vector3(0,0.88,0))
-	mateo_car.position = _ground(Vector2(1,80),0.65)
-	mateo_car.rotation.y = PI/2
+	mateo_car.position = _ground(car_2d,0.65)
+	mateo_car.rotation.y = float(saved_world.get("yaw", PI / 2.0))
 	add_child(mateo_car)
 	mateo_car.attach_model("res://assets/vehicles/mateo_sedan_1974.glb")
+	if saved_world.has("damage"):
+		mateo_car.apply_vehicle_damage(float(saved_world.damage))
+	if saved_world.has("fuel"):
+		mateo_car.fuel_level = float(saved_world.fuel)
 	player.register_interactable(mateo_car)
 	player.interaction_prompt_changed.connect(hud.show_interaction_prompt)
 	_build_landmarks()
 	hud.bind_navigation(self)
 	hud.dismiss_intro()
 	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
-	MissionManager.set_objective("Survey Isla Libre · M opens the atlas")
+	if not campaign_integrated or MissionManager.current_objective.is_empty():
+		MissionManager.set_objective("Explore Isla Libre · [M] Atlas · Board Coach to return to Puerto Solís")
 	player.face_destination(mateo_car.position)
+	if campaign_integrated:
+		save_island_checkpoint()
 
 func _collision(parent: Node3D, shape: Shape3D, offset: Vector3) -> void:
 	var col := CollisionShape3D.new()
@@ -149,6 +184,16 @@ func _build_landmarks() -> void:
 		elif p.category == "landmark":
 			_box(base,Vector3(4,2,0),Vector3(2,4,2),Color("#d7c29a"))
 			_box(base,Vector3(4,4.3,0),Vector3(2.5,0.6,2.5),color)
+		if p.id in ["island_station", "island_harbor"]:
+			var coach := Node3D.new()
+			coach.name = "ReturnCoach_" + str(p.id)
+			coach.set_script(RegionalCoachStopScript)
+			coach.set("destination_region", "puerto_solis")
+			coach.set("destination_stop", "terminal")
+			coach.set("prompt_label", "Board 1976 Coach back to Puerto Solís")
+			coach.position = _ground(at + Vector2(2, 1.5))
+			add_child(coach)
+			player.register_interactable(coach)
 
 func _box(parent: Node3D, pos: Vector3, dimensions: Vector3, color: Color) -> void:
 	var body := StaticBody3D.new()
@@ -166,11 +211,55 @@ func _box(parent: Node3D, pos: Vector3, dimensions: Vector3, color: Color) -> vo
 	_collision(body,shape,Vector3.ZERO)
 	parent.add_child(body)
 
+func save_island_checkpoint() -> bool:
+	if not campaign_integrated or not is_instance_valid(player) or not is_instance_valid(mateo_car):
+		return false
+	GameState.active_region = "isla_libre"
+	var pos := player.global_position
+	var car := mateo_car.global_position
+	return SaveManager.save_game(SaveManager.CHAPTER_AUTOSAVE, {
+		"region": "isla_libre",
+		"position": [pos.x, pos.y, pos.z],
+		"car": [car.x, car.y, car.z],
+		"yaw": mateo_car.rotation.y,
+		"damage": mateo_car.damage_pct,
+		"fuel": mateo_car.fuel_level,
+		"hour": TimeWeatherManager.time_of_day_hours,
+	})
+
+
+func can_travel_to_region(region: String) -> bool:
+	if region != "puerto_solis":
+		return false
+	return GameState.player_mode == GameState.PlayerMode.ON_FOOT \
+		and not CinematicDirector.is_playing \
+		and not CinematicDirector.is_previewing() \
+		and not GameState.combat_authorized
+
+
+func travel_to_region(region: String, _stop_id: String = "terminal") -> bool:
+	if not can_travel_to_region(region):
+		return false
+	GameState.active_region = "puerto_solis"
+	TimeWeatherManager.advance_time(0.35)
+	if SaveManager.valid_checkpoint("puerto_solis_return"):
+		# Preserve live GameState (morality, rewards, atlas) while restoring Puerto Solís world stage
+		var ret := SaveManager.read_payload("puerto_solis_return")
+		if not ret.is_empty():
+			SaveManager.save_game(SaveManager.CHAPTER_AUTOSAVE, ret.world_state)
+			SaveManager.request_resume(SaveManager.CHAPTER_AUTOSAVE)
+	CinematicDirector.abort_for_scene_change()
+	AudioManager.stop_all()
+	get_tree().paused = false
+	get_tree().change_scene_to_file.call_deferred("res://scenes/main/chapter_play.tscn")
+	return true
+
+
 func return_to_title() -> void:
 	get_tree().change_scene_to_file("res://scenes/main/title_screen.tscn")
 
 func _exit_tree() -> void:
-	if not _campaign_state.is_empty():
+	if not campaign_integrated and not _campaign_state.is_empty():
 		GameState.deserialize(_campaign_state)
 		MissionManager.deserialize(_campaign_mission)
 		HealthSystem.deserialize(_campaign_health)

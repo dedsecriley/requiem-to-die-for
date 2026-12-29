@@ -50,7 +50,11 @@ func _ready() -> void:
 
 func checkpoint_available() -> bool:
 	var scene := get_tree().current_scene
-	return is_instance_valid(scene) and scene.scene_file_path.ends_with("chapter_play.tscn") and not CinematicDirector.is_playing and GameState.player_mode in [GameState.PlayerMode.ON_FOOT, GameState.PlayerMode.IN_VEHICLE] and SaveManager.valid_checkpoint(SaveManager.CHAPTER_AUTOSAVE)
+	if not is_instance_valid(scene) or CinematicDirector.is_playing or GameState.player_mode not in [GameState.PlayerMode.ON_FOOT, GameState.PlayerMode.IN_VEHICLE]:
+		return false
+	if scene.scene_file_path.ends_with("island_exploration.tscn") and bool(scene.get("campaign_integrated")):
+		return true
+	return scene.scene_file_path.ends_with("chapter_play.tscn") and SaveManager.valid_checkpoint(SaveManager.CHAPTER_AUTOSAVE)
 
 func add_action(caption: String, action: Callable, enabled := true) -> Button:
 	var b := T.button(caption,action,22)
@@ -67,7 +71,7 @@ func show_section(page := "main", message := "") -> void:
 	section = page
 	clear_body()
 	heading.text = "PAUSED" if page == "main" else page.to_upper().replace("_"," ")
-	status.text = message if not message.is_empty() else ("Isla Libre · Survey" if is_instance_valid(get_tree().current_scene) and get_tree().current_scene.scene_file_path.ends_with("island_exploration.tscn") else "1976 · Puerto Solís")
+	status.text = message if not message.is_empty() else ("1976 · Isla Libre" if is_instance_valid(get_tree().current_scene) and get_tree().current_scene.scene_file_path.ends_with("island_exploration.tscn") else "1976 · Puerto Solís")
 	match page:
 		"main":
 			add_action("Resume",func(): resume_requested.emit())
@@ -112,6 +116,9 @@ func show_section(page := "main", message := "") -> void:
 func confirm_copy(slot: String) -> void:
 	previous = "save"
 	confirmation("Save " + SaveManager.slot_name(slot) + "?", "This replaces that record with the last stable campaign checkpoint.",func():
+		var scene := get_tree().current_scene
+		if is_instance_valid(scene) and scene.has_method("save_island_checkpoint") and bool(scene.get("campaign_integrated")):
+			scene.call("save_island_checkpoint")
 		var ok := SaveManager.copy_checkpoint(slot) if checkpoint_available() else false
 		show_section("save","Checkpoint copied." if ok else "Save failed. The previous record has not been replaced."))
 
@@ -133,6 +140,9 @@ func confirm_leave(destination: String) -> void:
 	add_action("Exit without saving",func(): leave_requested.emit(destination))
 	if checkpoint_available():
 		add_action("Copy checkpoint & exit",func():
+			var scene := get_tree().current_scene
+			if is_instance_valid(scene) and scene.has_method("save_island_checkpoint") and bool(scene.get("campaign_integrated")):
+				scene.call("save_island_checkpoint")
 			if SaveManager.copy_checkpoint(SaveManager.EXIT_SLOT):
 				leave_requested.emit(destination)
 			else:
@@ -163,7 +173,9 @@ static func leave(tree: SceneTree, destination: String) -> void:
 	if destination == "quit":
 		tree.quit()
 	elif destination == "load":
-		tree.change_scene_to_file.call_deferred("res://scenes/main/chapter_play.tscn")
+		var target_scene := SaveManager.resume_scene_for_slot(SaveManager.requested_resume_slot)
+		SaveManager.pending_island_campaign = target_scene.ends_with("island_exploration.tscn")
+		tree.change_scene_to_file.call_deferred(target_scene)
 	else:
 		tree.change_scene_to_file.call_deferred("res://scenes/main/title_screen.tscn")
 

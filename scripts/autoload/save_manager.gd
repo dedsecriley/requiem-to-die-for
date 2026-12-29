@@ -77,12 +77,16 @@ const EXIT_SLOT := "chapter_exit_backup"
 var requested_resume_slot := ""
 var cli_resume_used := false
 var cli_island_used := false
+var pending_island_campaign := false
+var pending_island_stop := "island_station"
 
 func valid_checkpoint(slot: String) -> bool:
 	var data := read_payload(slot)
 	if data.is_empty():
 		return false
 	var world: Dictionary = data.world_state
+	if str(world.get("region", "")) == "isla_libre":
+		return _valid_vector(world.get("position")) and _valid_vector(world.get("car"))
 	if world.has("stage"):
 		return str(world.stage) in ["ride","street","enter","bag","rooms","hall","photo","radio","bedroom","rest","nightmare","clinic","therapy","choice","exit","shop","reunion","beach","drive","offer","spare","overnight","garage","clean","inspect","repair","oil","parts","test","road","return","payment","visitor","truth","day","work","memory","customer","incident","returning","hospital","ending","complete"] and _valid_vector(world.get("position")) and _valid_vector(world.get("car"))
 	return str(world.get("scene", "")) in ["taxi", "walk"]
@@ -101,7 +105,15 @@ func slot_description(slot: String) -> String:
 	if not valid_checkpoint(slot):
 		return "Unreadable record" if has_save(slot) else "Empty"
 	var data := read_payload(slot)
-	return "%s  ·  %s UTC" % [str(data.world_state.get("stage", data.world_state.get("scene", ""))).capitalize(), str(data.get("timestamp", "")).replace("T", " ")]
+	var label := "Isla Libre" if str(data.world_state.get("region", "")) == "isla_libre" else str(data.world_state.get("stage", data.world_state.get("scene", ""))).capitalize()
+	return "%s  ·  %s UTC" % [label, str(data.get("timestamp", "")).replace("T", " ")]
+
+
+func resume_scene_for_slot(slot: String) -> String:
+	var data := read_payload(slot)
+	if not data.is_empty() and str(data.world_state.get("region", "")) == "isla_libre":
+		return "res://scenes/main/island_exploration.tscn"
+	return "res://scenes/main/chapter_play.tscn"
 
 func latest_checkpoint() -> String:
 	var best := ""
@@ -147,7 +159,12 @@ func consume_resume_slot() -> String:
 func reset_campaign() -> void:
 	requested_resume_slot = ""
 	cli_resume_used = true
+	pending_island_campaign = false
+	pending_island_stop = "island_station"
 	GameState.deserialize({
+		"active_region": "puerto_solis",
+		"island_spawn_stop": "island_station",
+		"puerto_solis_return_pos": [4.0, 0.05, 6.0],
 		"relationships": {"mateo":70,"elena":50,"community":45,"syndicate_heat":0},
 		"business_state": {"name":"Warsaw Motor Works","founded":false,"reputation":0,"vehicles_owned":0,"contracts_completed":0,"ethics_score":50},
 		"story_flags": {"wilhelm_glasses_equipped":true,"talked_to_dona_rosa":false,"talked_to_tomas":false,"agreed_to_visit_workshop":false,"mission_01_completed":false},

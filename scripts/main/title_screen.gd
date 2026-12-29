@@ -174,7 +174,6 @@ func show_page(page: String, message := "") -> void:
 			continue_button = add_action("Continue",load_record.bind(latest),not latest.is_empty())
 			add_action("New game",new_game_confirmation)
 			add_action("Load game",show_page.bind("load"))
-			add_action("Explore Isla Libre",launch_island)
 			add_action("Settings",show_page.bind("settings"))
 			add_action("Credits",show_page.bind("credits"))
 			add_action("Quit game",func(): confirm("QUIT GAME?","Return to desktop?",func(): get_tree().quit()))
@@ -211,11 +210,14 @@ func launch_new_game() -> void:
 
 func load_record(slot: String) -> void:
 	if SaveManager.request_resume(slot):
-		go("res://scenes/main/chapter_play.tscn")
+		var target_scene := SaveManager.resume_scene_for_slot(slot)
+		SaveManager.pending_island_campaign = target_scene.ends_with("island_exploration.tscn")
+		go(target_scene)
 	else:
 		show_page("main","The selected checkpoint is unavailable.")
 
 func launch_island() -> void:
+	SaveManager.pending_island_campaign = false
 	go("res://scenes/main/island_exploration.tscn")
 
 func go(path: String) -> void:

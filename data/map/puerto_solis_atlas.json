@@ -30,6 +30,15 @@
       "height": 120
     },
     {
+      "id": "flores",
+      "name": "Calle Flores",
+      "center": [
+        56,
+        82
+      ],
+      "height": 85
+    },
+    {
       "id": "workshop",
       "name": "Workshop district",
       "center": [
@@ -72,6 +81,7 @@
       "name": "Coastal terminal",
       "category": "transport",
       "region": "town",
+      "transit": true,
       "position": [
         0,
         1.1
@@ -155,6 +165,28 @@
       "chapter_only": true
     },
     {
+      "id": "flores_101",
+      "name": "Calle Flores 101–103",
+      "category": "home",
+      "region": "flores",
+      "position": [
+        36,
+        78
+      ],
+      "chapter_only": true
+    },
+    {
+      "id": "flores_105",
+      "name": "Calle Flores 105–107",
+      "category": "home",
+      "region": "flores",
+      "position": [
+        76,
+        78
+      ],
+      "chapter_only": true
+    },
+    {
       "id": "garage",
       "name": "Warsaw Motor Works",
       "category": "service",
@@ -180,6 +212,7 @@
       "name": "Scenic viewpoint",
       "category": "nature",
       "region": "viewpoint",
+      "transit": true,
       "position": [
         7,
         222

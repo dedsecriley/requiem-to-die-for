@@ -66,7 +66,7 @@ func _ready() -> void:
 	sets.door.position.z = 4.15
 	sets.door.open_angle_deg = 90
 	player._interactables.clear()
-	for node_name in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift"]:
+	for node_name in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift","TerminalCoachStop","ViewpointCoachStop"]:
 		if _mission_scene.has_node(node_name):
 			player.register_interactable(_mission_scene.get_node(node_name))
 	sedan.can_sleep = false
@@ -211,14 +211,14 @@ func _enter(id: String, restoring := false) -> void:
 		GameState.set_mode(GameState.PlayerMode.MENU)
 		hud.show_title_card("CHAPTER I COMPLETE", "THE WAR WITHIN    ·    [E] Explore Puerto Solís", 86400)
 		var explore := Button.new()
-		explore.text = "Explore Isla Libre"
+		explore.text = "Board Coach to Isla Libre"
 		hud.add_child(explore)
 		explore.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-		explore.offset_left = -130
-		explore.offset_right = 130
+		explore.offset_left = -140
+		explore.offset_right = 140
 		explore.offset_top = -96
 		explore.offset_bottom = -48
-		explore.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main/island_exploration.tscn"))
+		explore.pressed.connect(func(): travel_to_region("isla_libre", "island_station"))
 		var home := Button.new()
 		home.text = "Return to title"
 		hud.add_child(home)
@@ -247,12 +247,53 @@ func _enter(id: String, restoring := false) -> void:
 
 
 func _save_stage() -> void:
+	GameState.active_region = "puerto_solis"
 	var pos: Vector3 = player._before_anchor if player._active_anchor else player.global_position
 	var car := sedan.global_position
-	var payload := {"exploring":stage=="complete" and GameState.player_mode==GameState.PlayerMode.ON_FOOT,"interiors":interiors.state,"stage":stage, "position":[pos.x,pos.y,pos.z], "car":[car.x,car.y,car.z],
+	var payload := {"region":"puerto_solis","exploring":stage=="complete" and GameState.player_mode==GameState.PlayerMode.ON_FOOT,"interiors":interiors.state,"stage":stage, "position":[pos.x,pos.y,pos.z], "car":[car.x,car.y,car.z],
 		"yaw":sedan.rotation.y, "damage":sedan.damage_pct, "fuel":sedan.fuel_level, "walk_line":walk_line, "hour":TimeWeatherManager.time_of_day_hours}
 	if not SaveManager.save_game(save_slot, payload):
 		push_error("Chapter checkpoint could not be saved")
+
+
+func can_travel_to_region(region: String) -> bool:
+	if region != "isla_libre":
+		return false
+	if CinematicDirector.is_playing or CinematicDirector.is_previewing() or GameState.combat_authorized:
+		return false
+	return GameState.player_mode == GameState.PlayerMode.ON_FOOT or stage == "complete"
+
+
+func travel_to_region(region: String, stop_id: String = "island_station") -> bool:
+	if not can_travel_to_region(region):
+		return false
+	var pos: Vector3 = player._before_anchor if player._active_anchor else player.global_position
+	GameState.puerto_solis_return_pos = [pos.x, pos.y, pos.z]
+	if not stage.is_empty():
+		_save_stage()
+		SaveManager.save_game("puerto_solis_return", {
+			"region": "puerto_solis",
+			"exploring": stage == "complete",
+			"interiors": interiors.state,
+			"stage": stage,
+			"position": [pos.x, pos.y, pos.z],
+			"car": [sedan.global_position.x, sedan.global_position.y, sedan.global_position.z],
+			"yaw": sedan.rotation.y,
+			"damage": sedan.damage_pct,
+			"fuel": sedan.fuel_level,
+			"walk_line": walk_line,
+			"hour": TimeWeatherManager.time_of_day_hours,
+		})
+	GameState.active_region = "isla_libre"
+	GameState.island_spawn_stop = stop_id
+	SaveManager.pending_island_campaign = true
+	SaveManager.pending_island_stop = stop_id
+	TimeWeatherManager.advance_time(0.35)
+	CinematicDirector.abort_for_scene_change()
+	AudioManager.stop_all()
+	get_tree().paused = false
+	get_tree().change_scene_to_file.call_deferred("res://scenes/main/island_exploration.tscn")
+	return true
 
 
 func _task(restoring: bool) -> void:

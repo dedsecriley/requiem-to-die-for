@@ -40,6 +40,9 @@ var story_flags: Dictionary = {
 
 var npc_familiarity: Dictionary = {}
 var atlas_state: Dictionary = {}
+var active_region: String = "puerto_solis"
+var island_spawn_stop: String = "island_station"
+var puerto_solis_return_pos: Array = [4.0, 0.05, 6.0]
 
 ## The War Within — Persistent Humanity & Regression state (single source of truth).
 var humanity: int = 25
@@ -99,6 +102,9 @@ func serialize() -> Dictionary:
 		"story_flags": story_flags.duplicate(true),
 		"npc_familiarity": npc_familiarity.duplicate(true),
 		"atlas_state": atlas_state.duplicate(true),
+		"active_region": active_region,
+		"island_spawn_stop": island_spawn_stop,
+		"puerto_solis_return_pos": puerto_solis_return_pos.duplicate(),
 		"humanity": humanity,
 		"regression": regression,
 		"processed_morality_events": processed_morality_events.duplicate(true),
@@ -125,6 +131,13 @@ func deserialize(data: Dictionary) -> void:
 
 	var maps: Variant = data.get("atlas_state", {})
 	atlas_state = maps.duplicate(true) if maps is Dictionary else {}
+	active_region = str(data.get("active_region", "puerto_solis"))
+	island_spawn_stop = str(data.get("island_spawn_stop", "island_station"))
+	var ret_pos: Variant = data.get("puerto_solis_return_pos", [4.0, 0.05, 6.0])
+	if ret_pos is Array and ret_pos.size() == 3:
+		puerto_solis_return_pos = ret_pos.duplicate()
+	else:
+		puerto_solis_return_pos = [4.0, 0.05, 6.0]
 
 	# Backward-compatible morality deserialization (older 1.0/1.1 saves load safely with defaults)
 	humanity = clampi(int(data.get("humanity", 25)), 0, 100)
