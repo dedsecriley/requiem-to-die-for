@@ -26,6 +26,9 @@ func _ready() -> void:
 	hero = world.player
 	rival = world.get_node("raul")
 	other = world.get_node("luz")
+	vendor = world.get_node("rosa_vendor")
+	loot = preload("res://scripts/world/station_outdoors.gd").part(rival.rig,Vector3(0.34,0.8,-0.18),Vector3(0.18,0.18,0.18),Color("#eea340"),true)
+	loot.hide()
 	world.hud.add_child(panel)
 	panel.position = Vector2(24,226)
 	panel.add_theme_constant_override("outline_size",4)
@@ -35,7 +38,7 @@ func _mode(mode: int) -> void:
 	if enabled and mode!=GameState.PlayerMode.ON_FOOT: enable(false)
 
 func enable(on: bool) -> void:
-	if on and (world.get_node("Practice").active or hero._active_anchor or not world.get_node("Practice").available()): return
+	if on and (world.serving.timer>0 or world.get_node("Practice").active or hero._active_anchor or not world.get_node("Practice").available()): return
 	if enabled: finish()
 	enabled = on
 	GameState.combat_authorized = on
@@ -74,8 +77,7 @@ func approach(npc, point: Vector3, delta: float, speed := 2.2) -> void:
 	var start: Vector3 = npc.position+Vector3.UP*0.8
 	if not npc._clear_path(start,start+step+v.normalized()*0.3): return
 	npc.position = world._ground(world._xz(npc.position+step))
-	npc.rig.play_animation("Jog" if speed>3 else "Walk") if npc.activity=="Idle" else null
-	npc.activity = "Walk"
+	npc._act("Jog" if speed>3 else "Walk")
 	npc.rig.rotation.y = atan2(-v.x,-v.z)
 
 func warn() -> void:
@@ -87,6 +89,7 @@ func warn() -> void:
 func fight() -> void:
 	if not enabled: return
 	take(rival)
+	other.rig.field_pose.collapse = 0
 	other.busy = false
 	other.rig.field_pose.gesture = ""
 	other.hear_danger(rival.position,15)
@@ -95,6 +98,12 @@ func fight() -> void:
 	set_stage("fight",1.25,"Raúl  ·  LMB light   RMB heavy   G shove   Z guard   X dodge")
 
 func finish() -> void:
+	stolen = 0
+	vendor.busy = false
+	vendor._returning = true
+	vendor._act("Idle")
+	loot.hide()
+	next_roll = randf_range(32,70)
 	for actor in [rival,other,hero]:
 		if actor!=hero and not actor.busy: continue
 		var pose = actor.rig.field_pose
@@ -146,6 +155,7 @@ func resolve() -> void:
 	preload("res://scripts/world/impact_effects.gd").burst(world,rival.position+Vector3.UP*1.28,action=="heavy")
 	if action=="shove": approach(rival,rival.position+hero.position.direction_to(rival.position),0.35)
 	if balance<=0:
+		return_goods()
 		set_stage("down",3.4,"Raúl is down. Step back.")
 		fatigue = 20
 
@@ -199,10 +209,14 @@ func _unhandled_input(e: InputEvent) -> void:
 		match e.keycode:
 			KEY_I: enable(not enabled)
 			KEY_1: if OS.is_debug_build(): argument()
+			KEY_2: if OS.is_debug_build(): incident("demand")
+			KEY_3: if OS.is_debug_build(): incident("pocket")
+			KEY_4: if OS.is_debug_build(): incident("stall")
+			KEY_P: comply()
 			KEY_G: attack("shove")
 			KEY_X: attack("dodge")
 	if enabled and e is InputEventMouseButton and e.pressed and e.button_index in [1,2]:
-		if stage in ["argument","push","brawl"] and hero.position.distance_to(rival.position)<3: fight()
+		if stage in ["argument","push","brawl","demand","chase"] and hero.position.distance_to(rival.position)<3: fight()
 		attack("light" if e.button_index==1 else "heavy")
 
 func _physics_process(delta: float) -> void:
@@ -214,9 +228,13 @@ func _physics_process(delta: float) -> void:
 		enable(false)
 		return
 	panel.visible = world.get_node("Practice").available()
-	panel.text = message
+	panel.text = "₡%d   ·   %s" % [wallet,message]
 	remaining -= delta
-	if stage=="fight":
+	if stage=="":
+		roll(delta)
+	elif stage in ["demand","pocket","stall","chase"]:
+		step_crime(delta)
+	elif stage=="fight":
 		step_fight(delta)
 	elif stage=="down":
 		hero.rig.field_pose.amount = 0
@@ -237,7 +255,104 @@ func _physics_process(delta: float) -> void:
 		else:
 			var attacker = rival if turns%2==0 else other
 			pose_hit(attacker,"push" if stage=="push" else "strike",1-remaining/1.1)
+			var target = other if attacker==rival else rival
+			target.rig.field_pose.collapse = 0.14*maxf(0,1-absf(remaining-0.43)*5)
+			if remaining<=0.55 and remaining+delta>0.55:
+				AudioManager.play_sfx("res://assets/audio/sfx/wood_door_close.wav",true,-15)
+				if stage=="push": approach(target,target.position+attacker.position.direction_to(target.position)*0.33,0.13)
 			if remaining<=0:
 				turns += 1
 				if turns>=5: finish()
 				else: set_stage("brawl",1.1,"Mar · Stop fighting!  ·  Approach and click to intervene")
+
+var vendor
+var wallet := 40
+var stolen := 0
+var loot: MeshInstance3D
+var next_roll := 12.0
+var escape := Vector3.ZERO
+
+func risk() -> float:
+	var busy := 0
+	for resident in [other,vendor,world.get_node("ines"),world.get_node("mario")]:
+		if resident.position.distance_to(hero.position)<6: busy += 1
+	var illumination := TimeWeatherManager.daylight()
+	for lamp in world.lamps:
+		var flat: float = world._xz(lamp.position).distance_to(world._xz(hero.position))
+		illumination = maxf(illumination,(1-smoothstep(2,8,flat))*lamp.light_energy/3.4)
+	return (1-illumination)*pow(0.56,busy)
+
+func roll(delta: float) -> void:
+	next_roll -= delta
+	if next_roll>0 or rival.position.distance_to(hero.position)>18: return
+	next_roll = randf_range(22,46)
+	if rival.alarm>0 or other.alarm>0: return
+	var chance := randf()
+	if TimeWeatherManager.daylight()<0.3:
+		if chance<risk()*0.72: incident("demand")
+	elif chance<0.09: incident("stall")
+	elif chance<0.32 and other.position.distance_to(hero.position)<7 and vendor.position.distance_to(hero.position)<8:
+		incident("pocket")
+	elif chance<0.5: argument()
+
+func incident(type: String) -> void:
+	if not enabled or stage!="" or hero.position.distance_to(rival.position)>25: return
+	if type!="stall" and wallet<=0: return
+	take(rival)
+	if type=="stall": take(vendor)
+	set_stage(type,14,"Raúl · Wait a second." if type=="demand" else "Street encounters on")
+
+func comply() -> void:
+	if stage!="demand" or not contact(): return
+	var amount := mini(8,wallet)
+	wallet -= amount
+	finish()
+	message = "Handed over ₡%d. Raúl leaves." % amount
+	rival.hear_danger(hero.position,5)
+
+func return_goods() -> void:
+	if stolen>0:
+		wallet += stolen
+		stolen = 0
+		world.hud.show_morality_notification("You recovered your wallet.")
+	if loot.visible:
+		loot.hide()
+		world.hud.show_morality_notification("Mar · Thank you for bringing it back!")
+
+func step_crime(delta: float) -> void:
+	var distance: float = rival.position.distance_to(hero.position)
+	if remaining<=0 or distance>26:
+		finish()
+		message = "The street quiets down."
+		return
+	if stage=="chase":
+		approach(rival,escape,delta,3.35)
+		if vendor.busy:
+			approach(vendor,rival.position,delta,2.75)
+			if vendor.position.distance_to(rival.position)<0.75:
+				return_goods()
+				finish()
+				return
+		if remaining<11.3 and contact():
+			return_goods()
+			finish()
+			message = "Caught up. Goods returned."
+		return
+	var mark = vendor if stage=="stall" else hero
+	var gap: float = rival.position.distance_to(mark.position)
+	if gap>(1.55 if stage=="demand" else 0.9):
+		approach(rival,mark.position,delta,2.65)
+		return
+	rival._act("Idle")
+	face(rival,mark)
+	if stage=="demand":
+		message = "Raúl · Hand it over.   P pay ₡8   ·   Run   ·   Click to fight"
+		return
+	if stage=="pocket":
+		stolen = mini(6,wallet)
+		wallet -= stolen
+	else:
+		loot.show()
+		world.hud.show_morality_notification("Mar · Hey! Those are for the morning bus!")
+	escape = world._ground(Vector2(15,68))
+	set_stage("chase",12,"Catch Raúl!  ·  Get close to recover the goods")

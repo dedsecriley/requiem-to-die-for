@@ -72,6 +72,23 @@ func run() -> void:
 	check(s.balance==58 and s.stagger>0,"heavy")
 	s.step_fight(0.1)
 	check(s.balance==58,"single hit")
+	s.finish()
+	s.incident("demand")
+	s.comply()
+	check(s.wallet==32,"pay")
+	s.rival.position = w.player.position+Vector3.FORWARD*0.7
+	s.incident("pocket")
+	s.step_crime(0.01)
+	check(s.wallet==26 and s.stage=="chase","bump")
+	s.remaining = 11
+	s.step_crime(0.01)
+	check(s.wallet==32 and s.stage=="","recover")
+	s.rival.position = s.vendor.position+Vector3.LEFT*0.65
+	s.incident("stall")
+	s.step_crime(0.01)
+	check(s.vendor.busy and s.loot.visible and s.stage=="chase","theft")
+	s.finish()
+	check(not s.vendor.busy and not s.loot.visible,"return vendor")
 	s.enable(false)
 	check(not s.rival.busy and w.player.street_lock==0,"release")
 	root.get_node("AudioManager").stop_tree_audio()

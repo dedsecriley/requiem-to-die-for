@@ -339,3 +339,6 @@ Godot headless daily simulation and project validation passed. Native visual che
 
 ### Add opt-in station disputes and stamina-based close combat with stagger and recovery
 Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Weight street events by light and crowds and resolve demands, pickpockets and stall chases
+Godot headless daily simulation and project validation passed. Native visual check pending.
