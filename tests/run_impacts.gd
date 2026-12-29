@@ -30,6 +30,7 @@ func run() -> void:
 	check(island.mateo_car.damage_pct > 0,"car damage")
 	await create_timer(1.6).timeout
 	check(island.get_child_count() == n,"cleanup")
+	root.get_node("AudioManager").stop_all()
 	island.queue_free()
 	await process_frame
 	check(not state.combat_authorized,"campaign restored")
