@@ -295,3 +295,9 @@ Graphical chapter capture completed 70 lines (57.30 ms mean, 228.68 ms peak incl
 ## Clinic response handoff
 
 Reproduced the invisible choice menu on a copy of the saved clinic checkpoint. At 1280×720 the panel started at (−160, −240). Explicit bottom-center offsets now place all four responses on screen. Added initial keyboard/controller focus and restored the therapy camera field of view and lighting on resume. The chapter test verifies the button bounds and clicks a response through the viewport. It completed all 70 lines in 121 accelerated frames (29.22 ms mean, 173.69 ms peak) alongside a graphical checkpoint test. The click advanced to the clinic exit.
+
+## Chapter I ElevenLabs cast and direction
+
+Run `python3 tools/generate_elevenlabs_voices.py chapter` to preview the six assigned roles. With ELEVENLABS_API_KEY configured, append `--generate` to synthesize into `.tools_cache/elevenlabs-expressive`. Use `--resume` only for the same cast and settings. The Graviera customer is the presumed assistant. The separate antagonist remains unassigned.
+
+Dry run verified 67 story lines and six market lines including Wilhelm’s replies. Mock synthesis passed OGG conversion and resume checks. No live synthesis, listening review or replacement of game audio occurred. Market exchanges still use text. Godot 4.8 launched headless and reported six leaked instances and three resources in use on forced exit. No runtime performance measurement for these offline tooling changes.
