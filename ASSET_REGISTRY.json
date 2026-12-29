@@ -1462,7 +1462,7 @@
       "license": "CC0 1.0 base and project additions (see LICENSES.md)",
       "status": "integrated",
       "bytes": 3898996,
-      "sha256": "7b8fa1c4a56bf4994046d23027e464b23debd7ec4986aa7b1728a44c4aa8cfec"
+      "sha256": "886baefa84be4463ebed1a70f5866a72c3f50b20840333b43ee7f9ef5e3aba98"
     },
     {
       "id": "kit_driver",
@@ -2648,7 +2648,7 @@
       "license": "CC0 1.0 base and project additions (see LICENSES.md)",
       "status": "integrated",
       "bytes": 3521928,
-      "sha256": "7ccde2ae8ddf148c4be2a53605a5c124c8ea02c5119e833a711240b8c6434804"
+      "sha256": "ed0f67dc4f21a3509b8f4207611dd4f605b923b2e52de6412511d94d351caf71"
     },
     {
       "id": "kit_squad_field",

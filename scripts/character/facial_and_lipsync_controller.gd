@@ -36,6 +36,7 @@ var gaze_target: Node3D = null
 var _gaze := Vector2.ZERO
 var _eyes := {}
 var _cornea: ShaderMaterial
+var _skin: ShaderMaterial
 
 var _current_weights: Dictionary = {}
 var _target_expr: Dictionary = {}
@@ -60,6 +61,7 @@ func bind_modular(skel: Skeleton3D, model: String) -> void:
 	skeleton = skel
 	head_mesh = null
 	_cornea = null
+	_skin = null
 	if model not in ["driver", "wilhelm", "wilhelm_field", "mateo", "elena", "attendant"]:
 		return
 	_features.clear()
@@ -118,13 +120,27 @@ func bind(mesh: MeshInstance3D, skel: Skeleton3D = null) -> void:
 	_mouth = null
 	head_mesh = mesh
 	_cornea = null
+	_skin = null
 	for surface in mesh.mesh.get_surface_count():
 		var material := mesh.mesh.surface_get_material(surface)
 		if material and material.resource_name == "Cornea":
 			_cornea = ShaderMaterial.new()
 			_cornea.shader = preload("res://scripts/character/portrait_eye.gdshader")
 			mesh.set_surface_override_material(surface, _cornea)
-			break
+		elif material is StandardMaterial3D and material.resource_name == "Portrait":
+			_skin = ShaderMaterial.new()
+			_skin.shader = preload("res://scripts/character/portrait_skin.gdshader")
+			_skin.set_shader_parameter("portrait", material.albedo_texture)
+			_skin.set_shader_parameter("tint", material.albedo_color)
+			mesh.set_surface_override_material(surface, _skin)
+		elif material and material.resource_name == "MouthInterior":
+			var interior := ShaderMaterial.new()
+			interior.shader = preload("res://scripts/character/portrait_mouth.gdshader")
+			mesh.set_surface_override_material(surface, interior)
+		elif material and material.resource_name == "SweptHair":
+			var hair := ShaderMaterial.new()
+			hair.shader = preload("res://scripts/character/portrait_hair.gdshader")
+			mesh.set_surface_override_material(surface, hair)
 	skeleton = skel
 	_eyes.clear()
 	if skeleton:
@@ -262,9 +278,14 @@ func _process(delta: float) -> void:
 			continue
 		var bs_idx := head_mesh.find_blend_shape_by_name(shape_name)
 		if bs_idx != -1:
-			head_mesh.set_blend_shape_value(bs_idx, cur)
+			# Keep a narrow lid surface visible when the cornea retracts.
+			var lid: bool = _skin != null and shape_name.begins_with("Blink")
+			head_mesh.set_blend_shape_value(bs_idx, cur * 0.81 if lid else cur)
+	var closure := Vector2(_current_weights.Blink_L, _current_weights.Blink_R)
 	if _cornea:
-		_cornea.set_shader_parameter("closure", Vector2(_current_weights.Blink_L, _current_weights.Blink_R))
+		_cornea.set_shader_parameter("closure", closure)
+	if _skin:
+		_skin.set_shader_parameter("closure", closure)
 
 
 func _track_eyes(delta: float) -> void:
