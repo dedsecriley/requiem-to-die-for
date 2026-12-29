@@ -111,3 +111,7 @@ Run `python tools/build_solis_cast.py` from the project root with NumPy installe
 ## Puerto Solís arrival sound
 
 The studio generated the aircraft cabin ambience (`assets/audio/ambience/solis_cabin.wav`) and runway pass (`assets/audio/sfx/solis_landing.wav`) using OpenAI Sound for this game. Project terms apply. No separate redistribution license is granted.
+
+## Valley opening effects
+
+The studio generated `assets/audio/sfx/valley_impact.wav` and `assets/audio/sfx/valley_burst.wav` with OpenAI Sound for this project. Project terms apply. No separate redistribution license is granted.

@@ -1,6 +1,10 @@
 extends SkeletonModifier3D
 ## The modular rig faces local +Z. Apply gestures and balance after locomotion.
 ## The lower leg has no ankle child, so use the shin length for its end point.
+var hurdle_reach := 0.0
+var stride_phase := -1.0
+var aiming := false
+var recoil := 0.0
 var armed := false
 var crouch := 0.0
 var pickup := 0.0
@@ -23,6 +27,10 @@ func _process(delta: float) -> void:
 
 
 func reset() -> void:
+	stride_phase = -1
+	hurdle_reach = 0
+	aiming = false
+	recoil = 0
 	gesture = ""
 	amount = 0.0
 	sleeping = false
@@ -85,6 +93,8 @@ func _process_modification() -> void:
 			rig.set_bone_global_pose(wrist_id,palm)
 		elif armed:
 			var hand := chest + (Vector3(-0.075,-0.12,0.47) if side == ".L" else Vector3(-0.14,-0.11,0.19))
+			if aiming:
+				hand = chest + Vector3(-0.12,0.035, (0.48 if side == ".L" else 0.19)-recoil*0.055)
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-1,-0.45))
 		elif jump > 0.0 or landing > 0.0:
 			# Counter-swing opposite the raised knee, fading with the tuck.
@@ -93,7 +103,9 @@ func _process_modification() -> void:
 		elif fall > 0.0:
 			var hand := chest + Vector3(sign_x * 0.35,0.28,0.34)
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-0.5,-1))
-		if jump > 0.0 or landing > 0.0:
+		if stride_phase >= 0:
+			_run_leg(rig,side)
+		elif jump > 0.0 or landing > 0.0:
 			var lead: bool = side == ".L"
 			_pitch(rig, "UpperLeg"+side, -(0.92 if lead else 0.32) * jump - landing * 0.56)
 			_pitch(rig, "LowerLeg"+side, (1.15 if lead else 1.02) * jump + landing * 0.84)
@@ -144,3 +156,29 @@ func _bend(rig: Skeleton3D, upper: String, lower: String, end: String, target: V
 	var curl := Quaternion((tip.origin-joint.origin).normalized(),(target-joint.origin).normalized())
 	joint.basis = Basis(curl) * joint.basis
 	rig.set_bone_global_pose(b,joint)
+
+
+func _run_leg(rig: Skeleton3D, side: String) -> void:
+	var left := side == ".L"
+	var phase := fposmod(stride_phase + (0.5 if left else 0.0),1.0)
+	var id := rig.find_bone("Foot"+side)
+	var shoe := rig.get_bone_global_pose(id)
+	# Contact moves backwards in rig space at exactly the actor's forward speed.
+	var contact := 1.0-smoothstep(0.16,0.27,phase)
+	if phase > 0.75:
+		contact = smoothstep(0.91,1.0,phase)
+	var cycle := phase-1.0 if phase > 0.75 else phase
+	var planted := Vector3(shoe.origin.x,0.052,0.215-cycle*2.56/0.954)
+	var target := shoe.origin.lerp(planted,contact)
+	var tucked := Vector3(shoe.origin.x,0.47 if left else 0.54,0.34 if left else -0.36)
+	target = target.lerp(tucked,smoothstep(0,0.82,jump))
+	if not left:
+		# Bring the trailing knee through before lowering the boot past the far edge.
+		target.z += 0.44*hurdle_reach
+		target.y += 0.1*hurdle_reach
+	_bend(rig,"UpperLeg"+side,"LowerLeg"+side,"",target,Vector3(0,0,1))
+	shoe.origin = target
+	shoe.basis = shoe.basis.slerp(rig.get_bone_global_rest(id).basis,contact*(1-jump))
+	var tuck_basis := Basis(Vector3.RIGHT,0.14 if left else 0.75)*rig.get_bone_global_rest(id).basis
+	shoe.basis = shoe.basis.slerp(tuck_basis,smoothstep(0.0,0.7,jump))
+	rig.set_bone_global_pose(id,shoe)

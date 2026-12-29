@@ -4,8 +4,8 @@ extends Node3D
 ## 7-15s:  LayToIdle + Wilhelm grabs his 1968 M16A1 service rifle + FP-to-TPS smooth transition
 ## 15-25s: Full Vietnam valley battlefield chaos — 7 US infantry squad soldiers firing/advancing,
 ##         sandbag bunkers, blast craters, burning hut ruins, downed Huey wreckage, 3 airborne Hueys, mortar blasts
-## 25-43s: Armed two-handed TacticalStaggerRifle -> TacticalSprintRifle down muddy trail + multi-cam tracking
-## 43-52s: JumpOverLogRifle hurdle leap -> concealed pit trap collapse + screaming FACS climax -> hard cut to black
+## 25-43s: Helicopter impact and distance-sampled armed sprint
+## 43-52s: Hurdle, concealed pit collapse and hard cut to black
 ## 52-60s: Silence -> piano and surf -> Interactive Distressed Title Screen
 
 signal opening_finished(skipped: bool)
@@ -50,6 +50,11 @@ var _title_ui: CanvasLayer = null
 var _quality_mgr: Node = null
 
 var _breathing: AudioStreamPlayer
+var _impact_audio: AudioStreamPlayer
+var _gun_audio: AudioStreamPlayer
+var _opponent: Node3D
+var _log_bounds: AABB
+var _flash: MeshInstance3D
 var _blast: AudioStreamPlayer
 var _sfx_ambience: AudioStreamPlayer = null
 var _sfx_heartbeat: AudioStreamPlayer = null
@@ -132,7 +137,7 @@ func _on_title_start_pressed() -> void:
 func _finish(skipped: bool) -> void:
 	is_running = false
 	_set_lowpass_cutoff(18000.0)
-	for p in [_breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax, _title_music]:
+	for p in [_impact_audio, _gun_audio, _breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax, _title_music]:
 		if p and is_instance_valid(p):
 			p.stop()
 	opening_finished.emit(skipped)
@@ -161,6 +166,12 @@ func _play_stream(player: AudioStreamPlayer, path: String, vol_db: float) -> voi
 	player.stream = load(path)
 	player.volume_db = vol_db
 	player.play()
+
+
+func _loud_cue(player: AudioStreamPlayer, cue: String, db: float) -> void:
+	var amount := AccessibilityManager.get_effective_sudden_noise()
+	if amount > 0.01:
+		_play_stream(player,"res://assets/audio/sfx/"+cue+".wav",db+linear_to_db(amount))
 
 
 func _play_blast(cue: String, volume: float) -> void:
@@ -234,6 +245,37 @@ func _stride(distance: float, length: float) -> void:
 	_last_stride = step
 	_sfx_steps.pitch_scale = 0.91 + 0.065 * sin(step * 4.3)
 	_play_stream(_sfx_steps, "res://assets/audio/sfx/footstep_walk.wav", -9.0 + sin(step * 2.4))
+
+
+func _build_log() -> void:
+	var trunk := _spawn_glb("res://cinematics/opening/environment/fallen_mossy_log.glb",Vector3(0,0,-76),6)
+	var bark := StandardMaterial3D.new()
+	bark.albedo_texture = preload("res://assets/kits/nature/Bark_NormalTree.png")
+	bark.normal_texture = preload("res://assets/kits/nature/Bark_NormalTree_Normal.png")
+	bark.normal_enabled = true
+	bark.uv1_triplanar = true
+	bark.uv1_scale = Vector3.ONE*1.2
+	bark.albedo_color = Color("826c51")
+	bark.roughness = 0.88
+	for part: MeshInstance3D in trunk.find_children("*","MeshInstance3D"):
+		if part.name.begins_with("MossCap"):
+			part.hide()
+			continue
+		part.material_override = bark
+		if part.name == "LogTrunk":
+			_log_bounds = part.global_transform * part.get_aabb()
+			part.create_trimesh_collision()
+	for i in 7:
+		var branch := MeshInstance3D.new()
+		var wood := CylinderMesh.new()
+		wood.top_radius = 0.025
+		wood.bottom_radius = 0.086
+		wood.height = 0.58
+		wood.material = bark
+		branch.mesh = wood
+		trunk.add_child(branch)
+		branch.position = Vector3((1.05+0.19*i)*(-1 if i%2 else 1),0.53,sin(i)*0.17)
+		branch.rotation = Vector3(sin(i)*1.1,0,cos(i)*0.9)
 
 
 func _build_vietnam_valley() -> void:
@@ -333,6 +375,7 @@ func _build_vietnam_valley() -> void:
 
 	# Timed Distant Mortar Blast Events (amber flash + mud-debris fountain)
 	for m_cfg in [
+		[IMPACT_TIME, WRECK],
 		[8.5, Vector3(5.8, 0.2, -16.0)],
 		[16.8, Vector3(-6.2, 0.2, -25.0)],
 		[22.4, Vector3(6.5, 0.2, -36.5)],
@@ -342,7 +385,7 @@ func _build_vietnam_valley() -> void:
 		_create_mortar_event(float(m_cfg[0]), m_cfg[1])
 
 	# Sequence 5 Obstacle: Fallen Mossy Log at Z = -76.0, Concealed Pit Trap at Z = -82.5
-	_spawn_glb("res://cinematics/opening/environment/fallen_mossy_log.glb", Vector3(0.0, 0.0, -76.0), 6.0)
+	_build_log()
 
 
 	# Ground M16A1 lying in the mud beside Wilhelm at t=0..11.2s before he grabs it, plus pit-rim dropped rifle
@@ -372,13 +415,26 @@ func _build_vietnam_valley() -> void:
 			var sc := 0.88 + fmod(absf(tz) * 0.07, 0.44)
 			t_inst.scale = Vector3.ONE * sc * (2.6 if i % 3 == 0 else 1.7)
 
+	# Continue the canopy behind the wreck and the side-on hurdle shot.
+	for flank in [-1,1]:
+		for i in 19:
+			var ridge := Vector3(flank*(34+5*sin(i*1.9)),0,-16-i*5)
+			var tree := _spawn_glb("res://assets/kits/nature/CommonTree_1.gltf",ridge,i*73)
+			tree.scale = Vector3.ONE*(2.1+0.45*cos(i))
+			for part in tree.find_children("*","MeshInstance3D"):
+				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 	# Foreground lush jungle ferns & scattered M1 helmets along trail shoulders
 	for tz in [-6.0, -16.0, -26.0, -36.0, -46.0, -56.0, -66.0, -76.0, -86.0]:
 		_spawn_glb("res://assets/kits/nature/Fern_1.gltf", Vector3(-4.4, 0.0, tz + 1.5), tz * 11.0)
+		if tz < -69:
+			continue
 		_spawn_glb("res://assets/kits/nature/Fern_1.gltf", Vector3(4.5, 0.0, tz - 1.5), tz * 9.0)
 	for j in 64:
 		var side := -1.0 if j % 2 == 0 else 1.0
 		var pos := Vector3(side * (2.5 + fmod(float(j)*1.73, 4.5)),0.01, -j*1.45)
+		if pos.z < -69 and pos.x > 0:
+			continue
 		var shrub := _spawn_glb("res://assets/kits/nature/Bush_Common.gltf" if j % 3 == 0 else "res://assets/kits/nature/Fern_1.gltf",pos,j*28.0)
 		if shrub:
 			shrub.scale = Vector3.ONE * (0.85 + fmod(float(j), 4.0)*0.27)
@@ -410,10 +466,10 @@ func _spawn_cast_and_helicopters() -> void:
 	# 7 Animated 3D US Infantry Squad Soldiers filling the flanks (kept outside |X| >= 4.0m camera track corridor so they never occlude the lens!)
 	var squad_specs := [
 		{"pos": Vector3(-4.1, 0.0, -13.4), "rot": 8.0, "role": "cover_fire", "speed": 0.0, "phase": 0.2},
-		{"pos": Vector3(-2.6, 0.0, -11.5), "rot": -12.0, "role": "rally_advance", "speed": 1.85, "phase": 0.0},
+		{"pos": Vector3(-1.85, 0.0, -10.6), "rot": 0.0, "role": "rifleman", "speed": 1.85, "phase": 0.0},
 		{"pos": Vector3(4.5, 0.0, -31.2), "rot": -10.0, "role": "cover_fire", "speed": 0.0, "phase": 1.4},
 		{"pos": Vector3(4.4, 0.0, -8.5), "rot": 0.0, "role": "flank_sprint", "speed": 3.35, "phase": 0.5},
-		{"pos": Vector3(-4.3, 0.0, -18.5), "rot": 0.0, "role": "squad_advance", "speed": 2.35, "phase": 1.1},
+		{"pos": Vector3(-1.42, 0.0, -28.5), "rot": 0.0, "role": "squad_advance", "speed": 2.35, "phase": 1.1},
 		{"pos": Vector3(-4.7, 0.0, -55.2), "rot": 12.0, "role": "cover_fire", "speed": 0.0, "phase": 2.3},
 		{"pos": Vector3(4.9, 0.0, -34.0), "rot": 0.0, "role": "flank_sprint", "speed": 3.15, "phase": 1.8},
 	]
@@ -430,13 +486,13 @@ func _spawn_cast_and_helicopters() -> void:
 
 		var r_info := _attach_rifle_to_actor(sol, "SoldierM16_%d" % i)
 		var muzzle: OmniLight3D = null
-		if sp["role"] in ["cover_fire", "squad_advance"]:
+		if sp["role"] in ["cover_fire", "squad_advance", "rifleman"]:
 			muzzle = OmniLight3D.new()
 			muzzle.light_color = Color(1.0, 0.72, 0.28)
 			muzzle.light_energy = 0.0
 			muzzle.omni_range = 6.5
-			sol.add_child(muzzle)
-			muzzle.position = Vector3(0.0, 1.15, -0.95)
+			r_info.rifle.add_child(muzzle)
+			muzzle.position = Vector3(0.0,0.07,-0.65)
 
 		_squad_soldiers.append({
 			"node": sol,
@@ -449,11 +505,32 @@ func _spawn_cast_and_helicopters() -> void:
 			"phase": float(sp["phase"]),
 		})
 
-	# Soft mud-spray mist trailing Wilhelm's boots during Sequence 4 sprint (no opaque dark balls!)
+	_flash = MeshInstance3D.new()
+	var spark := SphereMesh.new()
+	spark.radius = 0.055
+	spark.height = 0.24
+	var flame := StandardMaterial3D.new()
+	flame.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flame.albedo_color = Color(4.0,1.9,0.48)
+	spark.material = flame
+	_flash.mesh = spark
+	_flash.rotation.x = PI/2
+	_squad_soldiers[1].muzzle.add_child(_flash)
+	# Distant opposing rifleman stays behind cover, facing only the squad.
+	_opponent = CharacterRigScript.new()
+	_opponent.character_id = "memory_opponent"
+	_opponent.model_path = "res://assets/kits/cast/solis_memory_field.glb"
+	add_child(_opponent)
+	_opponent.position = Vector3(-1.85,0,-24)
+	_opponent.rotation.y = PI
+	_attach_rifle_to_actor(_opponent,"OpposingRifle")
+	_opponent.field_pose.armed = true
+	_opponent.play_animation("Idle_Gun_Pointing")
 	_mud_splash = _add_smoke_plume(Vector3.ZERO, 18, Color(0.28, 0.22, 0.16, 0.22))
 	var spray_qm := QuadMesh.new()
 	spray_qm.size = Vector2(0.28, 0.28)
 	var spray_mat := StandardMaterial3D.new()
+	spray_mat.albedo_texture = _mist_texture()
 	spray_mat.albedo_color = Color(0.28, 0.22, 0.16, 0.22)
 	spray_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	spray_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
@@ -538,28 +615,10 @@ func _create_mortar_event(trigger_t: float, pos: Vector3) -> void:
 	light.omni_range = 20.0
 	add_child(light)
 
-	var burst := CPUParticles3D.new()
-	burst.position = pos
-	burst.emitting = false
-	burst.one_shot = true
-	burst.explosiveness = 0.92
-	burst.amount = 34
-	burst.lifetime = 1.4
-	burst.direction = Vector3(0.0, 1.0, 0.0)
-	burst.spread = 38.0
-	burst.gravity = Vector3(0.0, -9.81, 0.0)
-	burst.initial_velocity_min = 5.5
-	burst.initial_velocity_max = 11.5
-	var dm := SphereMesh.new()
-	dm.radius = 0.11
-	dm.height = 0.22
-	var dmat := StandardMaterial3D.new()
-	dmat.albedo_color = Color(0.18, 0.14, 0.10)
-	dmat.roughness = 0.85
-	dm.material = dmat
-	burst.mesh = dm
+	var burst := preload("res://cinematics/opening/vfx/ground_blast.gd").new()
 	add_child(burst)
-
+	burst.position = Vector3(pos.x,0,pos.z)
+	burst.build(trigger_t == IMPACT_TIME, int(trigger_t*100))
 	_mortar_events.append({
 		"time": trigger_t,
 		"pos": pos,
@@ -595,6 +654,8 @@ func _add_ember_sparks(pos: Vector3, amt: int) -> CPUParticles3D:
 
 func _build_audio_players() -> void:
 	_breathing = _mk_audio("VocalPerformance")
+	_impact_audio = _mk_audio("BattlefieldAmbience")
+	_gun_audio = _mk_audio("BattlefieldAmbience")
 	_blast = _mk_audio("BattlefieldAmbience")
 	_sfx_ambience = _mk_audio("BattlefieldAmbience")
 	_sfx_heartbeat = _mk_audio("VocalPerformance")
@@ -636,6 +697,17 @@ func _spawn_glb(path: String, pos: Vector3, rot_y_deg: float) -> Node3D:
 	return inst
 
 
+func _mist_texture() -> GradientTexture2D:
+	var ramp := Gradient.new()
+	ramp.colors = PackedColorArray([Color.WHITE,Color(1,1,1,0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = ramp
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5,0.5)
+	texture.fill_to = Vector2(1,0.5)
+	return texture
+
+
 func _add_smoke_plume(pos: Vector3, amt: int, col: Color) -> CPUParticles3D:
 	var cp := CPUParticles3D.new()
 	cp.position = pos
@@ -650,6 +722,7 @@ func _add_smoke_plume(pos: Vector3, amt: int, col: Color) -> CPUParticles3D:
 	var qm := QuadMesh.new()
 	qm.size = Vector2(2.2, 2.2)
 	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = _mist_texture()
 	mat.albedo_color = Color(col.r, col.g, col.b, minf(col.a, 0.16))
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
@@ -683,17 +756,19 @@ func _update_battlefield_actors_and_fx(t: float) -> void:
 	for ev in _mortar_events:
 		var trig_t: float = float(ev["time"])
 		var light: OmniLight3D = ev["light"]
-		var burst: CPUParticles3D = ev["burst"]
-		if t >= trig_t and t < trig_t + 1.2:
-			if not bool(ev["triggered"]):
-				ev["triggered"] = true
-				_play_blast("distant_blast", 2.0)
-				burst.restart()
-				burst.emitting = true
-			var dt := t - trig_t
-			light.light_energy = 9.5 * exp(-dt * 4.8)
-		else:
-			light.light_energy = 0.0
+		var dt := t-trig_t
+		var crash := trig_t == IMPACT_TIME
+		var intensity := AccessibilityManager.get_effective_distortion()
+		ev.burst.sample_at(dt,intensity)
+		light.light_energy = 0
+		if dt >= 0 and dt < 1.2:
+			if not ev.triggered:
+				ev.triggered = true
+				if crash:
+					_loud_cue(_impact_audio,"valley_impact",-2)
+				else:
+					_play_blast("distant_blast", 2.0)
+			light.light_energy = intensity*(23.0 if crash else 9.5)*exp(-dt*4.8)
 
 	for aircraft in [_huey_a, _huey_b, _huey_crash]:
 		_spin_huey_rotors(aircraft, t)
@@ -712,11 +787,14 @@ func _update_battlefield_actors_and_fx(t: float) -> void:
 	if _huey_crash and _huey_crash.visible:
 		var cp := (t - 13.0) / (IMPACT_TIME - 13.0)
 		_huey_crash.position = Vector3(24.0, 17.5, -44.0).lerp(WRECK, cp)
-		_huey_crash.position.y = 17.5 - cp * cp * 17.0
+		_huey_crash.position.y = 17.5 - cp * cp * 15.7
 		_huey_crash.rotation_degrees.z = 10.0 + cp * 46.0
 		_huey_crash.rotation_degrees.x = -8.0 - cp * 22.0
 
-	# 4. 7 US Infantry Squad Soldiers advancing, sprinting, rallying, and firing behind sandbag cover
+	_opponent.visible = t < 25
+	_opponent.field_pose.crouch = smoothstep(17.25,17.65,t)
+	_opponent.position.x = -1.85 - 2.1*smoothstep(17.3,19.3,t)
+	# Keep runners in clear lanes inside the bunker and crater line.
 	for i in range(_squad_soldiers.size()):
 		var s: Dictionary = _squad_soldiers[i]
 		var sol: Node3D = s["node"]
@@ -726,7 +804,7 @@ func _update_battlefield_actors_and_fx(t: float) -> void:
 		var ph: float = float(s["phase"])
 		var muzzle: OmniLight3D = s["muzzle"]
 
-		sol.field_pose.armed = role != "rally_advance" or t >= 18.5
+		sol.field_pose.armed = true
 		s["rifle"].visible = sol.field_pose.armed
 		if role == "cover_fire":
 			sol.field_pose.crouch = 1.0
@@ -736,26 +814,37 @@ func _update_battlefield_actors_and_fx(t: float) -> void:
 				var pulse := sin(t * 18.0 + ph * 5.0)
 				var burst_gate := sin(t * 2.4 + ph * 3.0)
 				muzzle.light_energy = 4.2 if (burst_gate > 0.25 and pulse > 0.45 and t < 52.0) else 0.0
-		elif role == "rally_advance":
-			if t < 18.5:
-				sol.position = base_p
-				sol.rotation_degrees.y = 165.0 # Turned back waving/shouting for Wilhelm to get up & move!
-				sol.call("play_animation", "Wave", 0.25, 1.05)
-			else:
-				var adv_t := t - 18.5
-				sol.rotation_degrees.y = 0.0
-				sol.position = base_p + Vector3(sin(adv_t * 0.6) * 0.3, 0.0, -minf(68.0, adv_t * spd))
-				sol.call("play_animation", "SquadAdvanceRifle", 0.25, 1.0)
+		elif role == "rifleman":
+			sol.position = base_p
+			sol.play_animation("Idle_Gun_Pointing",0.16)
+			var kick := 0.0
+			for cue in [4.3,9.6,16.7]:
+				var dt: float = t-cue
+				if dt >= 0 and dt < 0.46:
+					if not _seq_entered.has(cue):
+						_seq_entered[cue] = true
+						_loud_cue(_gun_audio,"valley_burst",-9)
+					kick = exp(-fmod(dt,0.155)*33.0)
+			muzzle.light_energy = 7.0*kick*AccessibilityManager.get_effective_distortion()
+			_flash.visible = muzzle.light_energy > 0.8
+			sol.field_pose.recoil = kick
+			sol.field_pose.aiming = true
 		elif role == "flank_sprint":
 			var run_t := maxf(0.0, t - 5.0 - ph * 2.0)
-			var dz := fmod(run_t * spd, 76.0)
-			sol.position = Vector3(base_p.x + sin(run_t * 0.8 + ph) * 0.35, 0.0, base_p.z - dz)
-			sol.call("play_animation", "TacticalSprintRifle", 0.2, 0.94)
+			var dz := run_t * spd
+			sol.visible = base_p.z-dz > -71
+			sol.position = Vector3(1.48 + 0.12*sin(run_t + ph), 0.0, base_p.z - dz)
+			if run_t > 0:
+				_sample_stride(sol,dz)
+			else:
+				sol.field_pose.stride_phase = -1.0
+				sol.play_animation("Idle_Gun")
 		elif role == "squad_advance":
 			var adv_t2 := maxf(0.0, t - 2.0)
-			var dz2 := fmod(adv_t2 * spd, 66.0)
-			sol.position = Vector3(base_p.x + cos(adv_t2 * 0.5 + ph) * 0.25, 0.0, base_p.z - dz2)
-			sol.call("play_animation", "SquadAdvanceRifle", 0.2, 0.98)
+			var dz2 := adv_t2 * spd
+			sol.visible = base_p.z-dz2 > -71
+			sol.position = Vector3(-1.42 + 0.1*cos(adv_t2 + ph), 0.0, base_p.z - dz2)
+			_sample_stride(sol,dz2)
 			if muzzle:
 				muzzle.light_energy = 3.5 if (sin(t * 3.1 + ph) > 0.55 and sin(t * 21.0) > 0.5 and t < 52.0) else 0.0
 
@@ -769,6 +858,7 @@ func _process(delta: float) -> void:
 
 func advance_to_time(t: float) -> void:
 	elapsed = t
+	_wilhelm.visible = t >= 7.0
 	_update_battlefield_actors_and_fx(t)
 	if t < 7.0:
 		_update_sequence_1(t)
@@ -788,7 +878,10 @@ func advance_to_time(t: float) -> void:
 			_wilhelm.field_pose.pickup = 0.0
 			_wilhelm.field_pose.brace = 0.0
 		_wilhelm.field_pose.jump = clampf(_wilhelm.position.y / 0.86, 0.0, 1.0)
-		_wilhelm.field_pose.landing = 1.0 - smoothstep(45.08,45.33,t) if t >= 45.08 else 0.0
+		_wilhelm.field_pose.hurdle_reach = smoothstep(45.04,45.27,t)*(1.0-smoothstep(45.4,45.62,t))
+		_wilhelm.field_pose.landing = smoothstep(45.22,45.37,t)*(1.0-smoothstep(45.37,45.61,t))
+		if t < 25 or t >= 47.5:
+			_wilhelm.field_pose.stride_phase = -1.0
 		_wilhelm.field_pose.fall = smoothstep(47.5, 48.4, t)
 
 
@@ -881,10 +974,34 @@ func _update_sequence_3(t: float) -> void:
 	_wilhelm.position = Vector3(0.0, 0.0, wz)
 	_wilhelm.call("play_animation", "SquadAdvanceRifle", 0.30, 0.55)
 
+	if t >= 15.6 and t < 18.25:
+		_cam.fov = 38
+		_cam.global_position = Vector3(-1.06,1.55,-8.9-(t-15.6)*0.16)
+		_cam.look_at(Vector3(-2.2,1.24,-14),Vector3.UP)
+		return
 	# Sweeping establishing battlefield crane shot behind armed Wilhelm revealing Hueys, bunkers, soldiers & fire
 	_cam.fov = lerpf(46.0, 54.0, sp)
 	_cam.global_position = Vector3(1.1 + sp * 2.4, 1.65 + sp * 2.1, wz + 2.8 + sp * 1.8)
 	_cam.look_at(Vector3(-1.4, 1.8 + 5.3 * sin(p * PI), -36.0), Vector3.UP)
+
+
+# One 0.875 s source cycle contains two foot contacts. Sample by distance so
+# changes of speed, frame rate and camera cuts never reset the planted foot.
+func _sample_stride(actor: Node3D, distance: float) -> void:
+	var phase := fposmod(distance/2.56,1.0)
+	actor.play_animation("TacticalSprintRifle",0.0)
+	var player: AnimationPlayer = actor._anim_player
+	player.speed_scale = 0
+	player.seek(phase*player.current_animation_length,true)
+	actor.field_pose.stride_phase = phase
+
+
+func _run_pose(distance: float, airborne: bool) -> void:
+	# Align the left heel strike to the landing, 72.45 m along the run.
+	distance += 0.51
+	_sample_stride(_wilhelm,distance)
+	if not airborne:
+		_stride(distance,1.28)
 
 
 func _update_sequence_4(t: float) -> void:
@@ -899,36 +1016,26 @@ func _update_sequence_4(t: float) -> void:
 
 		_mud_splash.emitting = true
 
-	# Physically integrated position & instantaneous ground velocity v(t) from Z = -4.5m to Z = -72.5m (68.0m over 18.0s):
-	# 0..4s: smooth acceleration from 1.6 m/s to 4.15 m/s; 4..18s: steady athletic 4.15 m/s armed sprint!
-	var wz: float = -4.5
-	var inst_speed: float = 1.6
-	if local_t < 4.0:
-		var u := local_t / 4.0
-		inst_speed = lerpf(1.6, 4.15, u)
-		wz = -4.5 - (1.6 * local_t + 0.5 * (4.15 - 1.6) * local_t * u) # reaches -16.0m at local_t = 4.0s
-	else:
-		inst_speed = 4.04
-		wz = -16.0 - (local_t - 4.0) * 4.035 # reaches -72.5m at local_t = 18.0s
-
-	_stride(-wz - 4.5, 1.28)
-	var wx := sin(p * PI * 2.5) * 0.42
-	_wilhelm.position = Vector3(wx, 0.0, wz)
-	_wilhelm.rotation_degrees.y = -cos(p * PI * 2.5) * 4.5
-	_mud_splash.position = Vector3(wx, 0.10, wz + 0.32)
-
-	# Scale the clip to Wilhelm’s current ground speed.
-	if local_t < 3.6:
-		_wilhelm.call("play_animation", "TacticalStaggerRifle", 0.25, clampf(inst_speed / 3.1, 0.65, 1.08))
-	else:
-		_wilhelm.call("play_animation", "TacticalSprintRifle", 0.25, clampf(inst_speed / 4.25, 0.85, 1.04))
+	# Integrate the acceleration, cruise, then two seconds of braking before the log.
+	var accel := minf(local_t,4)
+	var brake := maxf(0,local_t-16)
+	var distance := accel*(1.6+0.3125*accel)+4.1*maxf(local_t-4,0)-0.43*brake*brake
+	var wz := -4.5-distance
+	var wx := 0.21*sin(p*TAU)
+	_wilhelm.position = Vector3(wx,0,wz)
+	_wilhelm.rotation.y = 0
+	_mud_splash.position = Vector3(wx,0.06,wz+0.18)
+	_run_pose(distance,false)
 	_wilhelm.call("set_expression", "distressed")
 
-	# 3-Shot Cinematic Tracking Coverage:
-	# Shot 4A (25-31s): Tight Over-the-Shoulder combat tracking behind armed Wilhelm
+	# Cut back to Wilhelm once the wreck is visible through the fire.
 	# Shot 4B (31-37.5s): Dynamic Front-Quarter Side Tracking showing Wilhelm's face & two-handed M16A1 carry!
 	# Shot 4C (37.5-43s): Wide High Tracking Shot revealing burning Huey wreckage & advancing squad behind him
-	if local_t < 6.0:
+	if t < 28.65:
+		_cam.fov = 48
+		_cam.global_position = WRECK + Vector3(-9,4.1,17-t+25)
+		_cam.look_at(WRECK+Vector3(1,5.3-3.1*smoothstep(25,27,t),0),Vector3.UP)
+	elif local_t < 6.0:
 		_cam.fov = 45.0
 		_cam.global_position = Vector3(wx + 1.05, 1.52, wz + 3.1)
 		_cam.look_at(Vector3(wx - 0.15, 1.28, wz - 6.5), Vector3.UP)
@@ -946,32 +1053,27 @@ func _update_sequence_5(t: float) -> void:
 	current_sequence = 5
 	var local_t := t - 43.0 # 0..9.0s
 	if local_t < 4.5:
-		# 43-47.5s: Athletic armed hurdle leap over fallen mossy log at Z = -76.0 (JumpOverLogRifle!)
+		# Maintain forward momentum through the hurdle and recovery.
 		if _wilhelm_rifle:
 			_wilhelm_rifle.visible = true
 		if _dropped_trap_rifle:
 			_dropped_trap_rifle.visible = false
 		_collapse_cover(0.0)
-		var jp := local_t / 4.5
-		var wz := lerpf(-72.5, -81.8, jp)
-		# A short ballistic arc centred on the log with a separate landing pose.
-		var airtime := clampf((local_t-1.24)/0.84,0.0,1.0)
-		var arc_y := 0.5 * 9.81 * 0.84 * 0.84 * airtime * (1.0-airtime)
-		_wilhelm.position = Vector3(0.42 * (1.0 - smoothstep(0.0,0.6,local_t)), arc_y, wz)
-		_mud_splash.position = _wilhelm.position + Vector3(0,0.1,0.25)
+		var wz := -71.58 - local_t*(10.22/4.5)
+		# Timed to put the apex directly above the trunk at -76 m.
+		var apex := (-_log_bounds.get_center().z-71.58)/(10.22/4.5)
+		var air := clampf(local_t-apex+0.42,0,0.84)
+		var arc_y := 4.905*air*(0.84-air)
+		_wilhelm.position = Vector3(0,arc_y,wz)
+		_mud_splash.position = Vector3(0,0.06,wz+0.18)
 		_mud_splash.emitting = arc_y <= 0
 		if arc_y > 0:
 			_sfx_steps.stop()
-		else:
-			_stride(68.0 + local_t * 2.07, 0.93)
-		_wilhelm.rotation_degrees.y = 0.0
-		if local_t > 1.15 and local_t < 2.19:
-			_wilhelm.call("play_animation", "JumpOverLogRifle", 0.14, 0.85)
-		else:
-			_wilhelm.call("play_animation", "TacticalSprintRifle", 0.16, 0.72)
+		_run_pose(-wz-4.5,arc_y>0)
+		_wilhelm.rotation.y = 0
 		_cam.fov = 46.0
-		_cam.global_position = Vector3(3.85, 1.3 + arc_y * 0.2, wz + 0.75)
-		_cam.look_at(Vector3(0.0, 1.12 + arc_y * 0.45, wz), Vector3.UP)
+		_cam.global_position = Vector3(3.18, 1.18 + arc_y * 0.18, wz + 1.55)
+		_cam.look_at(Vector3(0.0, 0.91 + arc_y * 0.43, wz), Vector3.UP)
 	else:
 		# 47.5-52.0s: Concealed jungle pit trap collapse! Rifle drops at rim as Wilhelm plummets screaming -> hard cut to black!
 		var falling := local_t - 4.5
@@ -998,7 +1100,7 @@ func _update_sequence_5(t: float) -> void:
 		_cam.global_position = Vector3(0.65, 3.65, -84.25)
 		_cam.look_at(Vector3(0.0, 0.66 + drop_y * 0.58, -82.5), Vector3.UP)
 		if falling > 1.44:
-			for track in [_breathing, _blast, _sfx_ambience, _sfx_huey, _sfx_climax]:
+			for track in [_impact_audio, _gun_audio, _breathing, _blast, _sfx_ambience, _sfx_huey, _sfx_climax]:
 				if track and track.playing:
 					track.stop()
 			if not _sfx_heartbeat.playing:
@@ -1011,7 +1113,7 @@ func _enter_sequence_6() -> void:
 	if _seq_entered.has(6):
 		return
 	_seq_entered[6] = true
-	for p in [_breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax]:
+	for p in [_impact_audio, _gun_audio, _breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax]:
 		if p:
 			p.stop()
 	_title_ui.call("set_eyelid_state", 0.0, 1.0, 1.0)

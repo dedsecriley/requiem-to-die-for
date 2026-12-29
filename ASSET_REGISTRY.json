@@ -9,6 +9,28 @@
   },
   "assets": [
     {
+      "id": "valley_burst",
+      "path": "assets/audio/sfx/valley_burst.wav",
+      "type": "audio_wav",
+      "source": "Generated for Chapter I using OpenAI Sound",
+      "author": "Requiem to Die For studio using OpenAI Sound",
+      "license": "Project audio, see LICENSES.md",
+      "status": "integrated",
+      "bytes": 384044,
+      "sha256": "cb1a165bbfa6adf269390a6619c74b7364ef23dfcdc8f4c1f1226475bdb77bb8"
+    },
+    {
+      "id": "valley_impact",
+      "path": "assets/audio/sfx/valley_impact.wav",
+      "type": "audio_wav",
+      "source": "Generated for Chapter I using OpenAI Sound",
+      "author": "Requiem to Die For studio using OpenAI Sound",
+      "license": "Project audio, see LICENSES.md",
+      "status": "integrated",
+      "bytes": 960044,
+      "sha256": "cb49008e8c6f8bcfe494f329b77b4687d2acd05c3f4c36f4b10da51cc1940cfa"
+    },
+    {
       "id": "solis_landing",
       "path": "assets/audio/sfx/solis_landing.wav",
       "type": "audio_wav",

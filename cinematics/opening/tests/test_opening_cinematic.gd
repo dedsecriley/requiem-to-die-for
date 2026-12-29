@@ -87,6 +87,44 @@ func _run() -> void:
 	_assert(is_equal_approx(rise.current_animation_position, rise.current_animation_length),
 		"The get-up clip holds its last frame during the lift")
 
+	inst.is_running = false
+	inst.advance_to_time(16.71)
+	var shooter: Dictionary = inst._squad_soldiers[1]
+	_assert(shooter.rifle.visible and shooter.node._current_anim == "Idle_Gun_Pointing", "Rifleman stays armed")
+	_assert(shooter.muzzle.light_energy > 0 and inst._gun_audio.playing, "Burst and muzzle flash coincide")
+	inst.advance_to_time(26.95)
+	_assert(inst._huey_crash.visible and not inst._wreck.visible, "Crash approach")
+	inst.advance_to_time(27.25)
+	var impact = inst._mortar_events[0]
+	_assert(impact.burst.visible and inst._impact_audio.playing and inst._wreck.visible, "Impact FX and sound")
+	inst.advance_to_time(30.7)
+	var grounded := true
+	for piece in impact.burst.fragments:
+		grounded = grounded and piece.position.y >= 0 and piece.position.y < 0.1
+	_assert(grounded,"Debris settles on the valley floor")
+	_assert(inst._log_bounds.size.y > 0.6,"Hurdle uses imported trunk bounds")
+	var feet := {}
+	var sk: Skeleton3D = inst._rise_skeleton
+	var sample := func():
+		for side in [".L",".R"]:
+			feet[side] = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Foot"+side)).origin
+	wilhelm.field_pose.modification_processed.connect(sample)
+	inst.advance_to_time(32.03)
+	await process_frame
+	var planted: Vector3 = feet[".L"]
+	inst.advance_to_time(32.1)
+	await process_frame
+	_assert(planted.distance_to(feet[".L"]) < 0.015,"Planted boot stays within 1.5 cm")
+	var clears := true
+	for frame in 61:
+		inst.advance_to_time(44.45+frame/60.0)
+		await process_frame
+		for ankle in feet.values():
+			if absf(ankle.z-inst._log_bounds.get_center().z) < 0.51:
+				clears = clears and ankle.y > inst._log_bounds.end.y+0.07
+	_assert(clears,"Both boots clear the trunk through takeoff and landing")
+	wilhelm.field_pose.modification_processed.disconnect(sample)
+
 	# 4. Verify all 6 sequences advance deterministically across 0-60s and toggle rifle visibility accurately
 	var checks := [[3.0, 1], [12.5, 2], [19.0, 3], [33.0, 4], [44.6, 5], [48.55, 5], [55.0, 6]]
 	for c in checks:
