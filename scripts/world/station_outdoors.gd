@@ -1,6 +1,8 @@
 extends Node3D
 ## Local scenery samples the same climate as the car, clock and pedestrians.
 var world
+var leaves: Array[Node3D] = []
+var wire: Array[Node3D] = []
 var rain := CPUParticles3D.new()
 var pools: Array[MeshInstance3D] = []
 var moths: Array[Node3D] = []
@@ -38,6 +40,10 @@ func _ready() -> void:
 	for i in 5:
 		line.append(part(self,base+Vector3(i-2,2.1,1.5),Vector3(0.7,0.48,0.03),Color("#dfba88") if i%2 else Color("#ba5642")))
 		part(self,base+Vector3(i*0.65-1.3,1.1,1.2),Vector3(0.22,0.21,0.22),Color("#ffad49"),true)
+	for i in 14:
+		leaves.append(part(self,base,Vector3(0.14,0.012,0.07),Color("#c8a04c") if i%2 else Color("#597335"),true))
+	for i in 10:
+		wire.append(part(self,base,Vector3(1.04,0.023,0.023),Color("#312a2a")))
 	for building in world.get_children():
 		if building.has_meta("shop"):
 			var window = part(building,Vector3(4,1.55,1.51),Vector3(2,0.9,0.03),Color("#414046"))
@@ -83,12 +89,28 @@ func _process(delta: float) -> void:
 	var c := TimeWeatherManager.climate
 	var p: Vector3 = world.mateo_car.position if world.mateo_car.is_occupied else world.player.position
 	rain.position = p+Vector3.UP*9
-	rain.emitting = c.y > 0.05
+	rain.emitting = c.y > 0.05 and not world.under_cover(p)
 	rain.color = Color(0.8,0.91,1,c.y*0.72)
 	rain.gravity = Vector3(c.z*5,-9,0)
 	world.terrain._tree_canopy.material.set_shader_parameter("wind",c.z)
 	world.terrain._road_material.roughness = 0.85-TimeWeatherManager.wetness*0.72
-	for i in line.size(): line[i].rotation.x = sin(elapsed*3+i)*0.6*c.z
+	var gust := c.z*(0.22 if AccessibilityManager.reduced_motion else 1.0)
+	for i in line.size(): line[i].rotation.x = sin(elapsed*3+i)*0.6*gust
+	for i in leaves.size():
+		var leaf := leaves[i]
+		leaf.visible = gust>0.16
+		if not leaf.visible: continue
+		var u := fposmod(elapsed*0.16+i*0.37,1)
+		leaf.position = Vector3(1+u*15,world.lamps[0].position.y-3.12+(1-u)*1.9,84+i%10+sin(u*8+i))
+		leaf.rotation = Vector3(elapsed*3+i,elapsed,elapsed*5)
+	for i in wire.size():
+		var a: Vector3 = world.lamps[0].position
+		var b: Vector3 = world.lamps[1].position
+		var start := cable(a,b,i*0.1,gust)
+		var end := cable(a,b,(i+1)*0.1,gust)
+		wire[i].position = (start+end)*0.5
+		wire[i].quaternion = Quaternion(Vector3.RIGHT,start.direction_to(end))
+		wire[i].scale.x = start.distance_to(end)
 	for i in windows.size():
 		windows[i].emission_enabled = TimeWeatherManager.daylight() < 0.3+0.1*(i%5)
 		windows[i].emission = Color("#ffc279")
@@ -105,3 +127,6 @@ func _process(delta: float) -> void:
 			ripple.position = Vector3(p.x,pool.position.y+0.025,p.z)
 	ripple.visible = wave < 1
 	ripple.scale = Vector3(maxf(wave,0.01),0.18,maxf(wave,0.01))
+
+func cable(a: Vector3,b: Vector3,t: float,gust: float) -> Vector3:
+	return a.lerp(b,t)+Vector3(0,-0.55,0.3*gust*sin(elapsed*2))*sin(t*PI)

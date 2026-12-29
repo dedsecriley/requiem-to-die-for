@@ -348,3 +348,6 @@ Godot headless daily simulation and project validation passed. Native visual che
 
 ### Prevent stacked stamina recovery and clear guard and dodge on interruption
 Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Animate sagging wires, leaves and wind postures and respect reduced motion during fever
+Godot headless daily simulation and project validation passed. Native visual check pending.

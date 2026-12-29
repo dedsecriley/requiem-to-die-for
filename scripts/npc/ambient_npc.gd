@@ -274,6 +274,7 @@ func _dress() -> void:
 func _plan_day() -> void:
 	var h := TimeWeatherManager.time_of_day_hours
 	var wet := TimeWeatherManager.climate.y
+	rig.field_pose.stoop = 0.07*TimeWeatherManager.climate.z if not get_parent().under_cover(position) else 0.0
 	umbrella.visible = wet>0.18 and alarm<=0 and not get_parent().under_cover(position)
 	bag.visible = pastime=="walk" and h>=9 and h<17 and wet<0.2 and alarm<=0
 	broom.visible = pastime=="stall" and h>=6 and h<9 and alarm<=0
@@ -289,6 +290,7 @@ func _plan_day() -> void:
 	elif h<6 or h>=20: schedule = "home"
 	elif pastime=="bench" and h>=15 and h<17: schedule = "lounge"
 	elif broom.visible: schedule = "sweep"
+	elif TimeWeatherManager.climate.z>0.72: schedule = "shelter"
 	if schedule=="" and rig.field_pose.gesture in ["collar","watch","wipe","yawn","work"]:
 		rig.field_pose.gesture = ""
 		rig.field_pose.amount = 0

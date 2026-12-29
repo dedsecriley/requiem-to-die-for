@@ -370,13 +370,13 @@ func _needs(delta: float) -> void:
 	var hours := fposmod(clock.time_of_day_hours-last_hour,24)
 	last_hour = clock.time_of_day_hours
 	h.live_hours(hours,cover,seated)
-	if under_cover(player.position) and not mateo_car.is_occupied:
+	if under_cover(player.position) and not mateo_car.is_occupied and supplies.values().min()==0:
 		supplies = {"bite":3,"sip":3,"medicine":1}
 	var cold: bool = not cover and (clock.daylight()<0.25 or clock.climate.y>0.65) and h.warmth<=0
 	player.rig.field_pose.stoop = h.fever*0.15+player.wear*0.16+(0.024*sin(Time.get_ticks_msec()*0.033) if cold else 0.0)
 	haze.material.set_shader_parameter("heat",smoothstep(0.6,1,h.fever)*0.26)
 	condition.visible = $Practice.available() and not $Practice.active
-	haze.visible = condition.visible
+	haze.visible = condition.visible and AccessibilityManager.screen_distortion_enabled and not AccessibilityManager.reduced_motion
 	condition.text = "%s   ·   Food %d%%   Water %d%%   %s" % [clock.phase_name(),roundi(100-h.hunger*100),roundi(100-h.thirst*100),"Fever" if h.fever>=0.7 else ("Chills" if cold or h.fever>0.35 else ("Warm" if h.warmth>0 else ""))]
 	if not street.enabled and h.fever>0.48 and condition.visible and serving.timer<=0:
 		cough_in -= delta

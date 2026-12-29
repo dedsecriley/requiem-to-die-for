@@ -2,6 +2,7 @@ extends Node3D
 const Decor = preload("res://scripts/world/station_outdoors.gd")
 var rig
 var kind := ""
+var puff_time := 0.0
 var timer := 0.0
 var cup: MeshInstance3D
 var steam: CPUParticles3D
@@ -50,7 +51,8 @@ func cancel() -> void:
 
 func _process(delta: float) -> void:
 	var clock = TimeWeatherManager
-	breath.emitting = (clock.climate.w>0.7 or clock.daylight()<0.18) and fmod(Time.get_ticks_msec()*0.001+rig.get_instance_id()%4,3.4)<0.6
+	puff_time += delta
+	breath.emitting = (clock.climate.w>0.7 or clock.daylight()<0.18) and fmod(puff_time+rig.get_instance_id()%4,3.4)<0.6
 	if timer<=0: return
 	timer = maxf(0,timer-delta)
 	var hero: bool = rig.get_parent() is CharacterBody3D
