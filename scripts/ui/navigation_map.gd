@@ -316,7 +316,7 @@ func _compute_minimap_zoom(here: Vector2, target: Vector2, driving: bool, has_go
 	var near_clinic := NavData.CLINIC_RECT.grow(9.0).has_point(here)
 	var near_garage := NavData.GARAGE_RECT.grow(9.0).has_point(here)
 	var near_airport := Rect2(-10.0, -7.0, 20.0, 14.0).has_point(here)
-	if near_bungalow or near_clinic or near_garage or near_airport:
+	if Rect2(18,71,76,15).has_point(here) or near_bungalow or near_clinic or near_garage or near_airport:
 		return 7.8 if not has_goal or here.distance_to(target) > 10.0 else 9.2
 	if has_goal and here.distance_to(target) < 12.0:
 		return 7.5
@@ -429,6 +429,7 @@ func _draw() -> void:
 		_label(_map(Vector2(-101.0, 94.0)) + Vector2(19.0 * ui_scale, 16.0 * ui_scale), "SEA", PAPER, int(round(12.0 * ui_scale)))
 		draw_line(_map(Vector2(0.0, 65.0)), _map(Vector2(0.0, 118.0)), Color("ceae69"), 2.0)
 		_label(_map(Vector2(8.0, 96.0)), "Coastal Hwy", INK, int(round(11.0 * ui_scale)))
+		_label(_map(Vector2(26, 102)), "Calle Flores", INK, int(round(11.0 * ui_scale)))
 		var bar := Vector2(area.end.x - 20.0 * ui_scale, area.end.y - 16.0 * ui_scale)
 		draw_line(bar - Vector2(50.0 * zoom, 0.0), bar, INK, 3.0)
 		_label(bar - Vector2(46.0 * ui_scale, 6.0 * ui_scale), "50 m", INK, int(round(11.0 * ui_scale)))

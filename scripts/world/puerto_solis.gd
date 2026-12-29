@@ -255,6 +255,7 @@ func _build_therapist_clinic() -> void:
 
 
 func _build_neighborhood_and_shops() -> void:
+	preload("res://scripts/world/las_flores.gd").new().build(self)
 	var root := Node3D.new()
 	root.name = "Neighborhood"
 	add_child(root)

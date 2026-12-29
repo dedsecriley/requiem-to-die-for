@@ -2,12 +2,17 @@ extends RefCounted
 ## Cartographic geometry, doorway thresholds, and grid-based A* obstacle-avoidance
 ## routing for 1976 Puerto Solís. World XZ metre grid: North is -Z, East is +X.
 
+const Flores := preload("res://scripts/world/las_flores.gd")
+static var district := Flores.layout()
+
 const STREETS := [
+	Flores.STREET,
 	Rect2(-5.5, -5.0, 11.0, 240.0), # Main Avenue & Coastal Highway
 	Rect2(-5.0, 21.0, 54.0, 10.0),  # Calle de las Palmas
 ]
 
 const SIDEWALKS := [
+	Flores.WALK,
 	Rect2(5.5, 18.4, 39.5, 3.2),    # North sidewalk along Calle de las Palmas
 	Rect2(5.5, 30.4, 39.5, 3.2),    # South sidewalk along Calle de las Palmas
 	Rect2(37.45, 7.75, 2.1, 11.5),  # Walkway from sidewalk to bungalow porch
@@ -31,7 +36,7 @@ const LEGACY_BLOCKS := [
 ]
 
 ## Detailed floor rects (drawn under walls so interiors read cleanly when zoomed)
-const FLOORS := [
+static var FLOORS: Array = district.floors + [
 	{"rect": Rect2(-7.0, -5.5, 14.0, 6.0), "kind": "airport"},
 	{"rect": Rect2(28.5, -4.25, 13.0, 8.5), "kind": "bungalow"},
 	{"rect": Rect2(65.5, -4.0, 9.0, 8.0), "kind": "clinic"},
@@ -45,7 +50,7 @@ const CHAPTER_EXTRA_FLOORS := [
 ]
 
 ## Wall segments [start_xz, end_xz, is_interior, thickness] from the world sets.
-const WALLS := [
+static var WALLS: Array = district.walls + [
 	# Airport terminal back glass wall & wings
 	[Vector2(-17.5, -5.0), Vector2(17.5, -5.0), false, 0.30],
 	# Wilhelm's Bungalow exterior walls (front wall has doorway gap X in [34.5, 35.5])
@@ -85,7 +90,7 @@ const CHAPTER_EXTRA_WALLS := [
 ]
 
 ## Key interior furniture / parked vehicle footprints for spatial orientation & collision
-const FIXTURES := [
+static var FIXTURES: Array = district.fixtures + [
 	{"rect": Rect2(2.55, -1.25, 1.8, 4.5), "kind": "vehicle"},   # Arrival taxi curb zone (Airport)
 	{"rect": Rect2(38.6, -2.5, 1.6, 1.9), "kind": "furniture"},  # Bungalow bed
 	{"rect": Rect2(34.45, -3.575, 1.5, 0.75), "kind": "furniture"}, # Bungalow desk (photo/radio)
@@ -96,7 +101,7 @@ const FIXTURES := [
 ]
 
 ## Named doorway thresholds used for both drawing and crossing detection
-const DOORWAYS := [
+static var DOORWAYS: Array = district.doors + [
 	{"id": "bungalow_front", "point": Vector2(35.0, 4.15), "normal": Vector2(0, 1), "width": 1.3, "label": "Front door"},
 	{"id": "bungalow_kitchen", "point": Vector2(32.0, 0.9), "normal": Vector2(1, 0), "width": 2.0, "label": "Kitchen opening"},
 	{"id": "bungalow_bedroom", "point": Vector2(37.6, 0.9), "normal": Vector2(-1, 0), "width": 2.0, "label": "Bedroom opening"},
@@ -105,7 +110,7 @@ const DOORWAYS := [
 	{"id": "garage_south_bay", "point": Vector2(13.5, 148.4), "normal": Vector2(-1, 0), "width": 4.2, "label": "South bay"},
 ]
 
-const ROOM_LABELS := [
+static var ROOM_LABELS: Array = district.labels + [
 	{"at": Vector2(30.2, -1.8), "text": "Kitchen", "min_zoom": 6.5},
 	{"at": Vector2(34.8, -1.1), "text": "Living", "min_zoom": 6.5},
 	{"at": Vector2(39.4, -0.3), "text": "Bedroom", "min_zoom": 6.5},

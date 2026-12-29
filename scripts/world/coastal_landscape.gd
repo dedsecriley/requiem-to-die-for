@@ -100,12 +100,13 @@ func _plant_verges() -> void:
 		var edge := 33.0 if near_shop else 16.0 + 2.4 * sin(z * 0.16)
 		for row in 2:
 			var x := edge + row * 22 + rng.randf_range(-2, 2)
-			if z < 69 and row == 1:
-				continue # Apartment footprint
+			if (z < 69 and row == 1) or (69 <= z and z <= 99):
+				continue # Apartments and Calle Flores
 			var scale_factor := rng.randf_range(0.78, 1.64)
 			var basis := Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled(Vector3.ONE * scale_factor)
 			trees.append(Transform3D(basis, Vector3(x, -0.07, z + rng.randf_range(-1.8, 1.8))))
-		_shrub_patch(scrub, Vector3(edge - 3, 0, z))
+		if z < 82 or z > 99:
+			_shrub_patch(scrub, Vector3(edge - 3, 0, z))
 		if z < 62 or z > 76:
 			_shrub_patch(scrub, Vector3(-9.5, 0, z))
 		var size := rng.randf_range(1.3, 3.8)

@@ -331,3 +331,9 @@ Godot 4.8 passed 69 opening checks, 80 physics checks and project validation. Th
 ## Valley pond and recovery rig
 
 Replaced the five berms with the game-studio pond (1115fd8), wet banks and animated water. Checked the foot, knee and wrist hierarchy of 32 modular GLBs. Fixed untracked root-level shoes during the imported rise, derived leg reach from bind offsets and revised the two-hand rifle transfer. Retimed the hurdle and recovery strides. Captured the Vulkan opening at 960×540 in 53.0 seconds to title (3,028 frames, 57.1 fps including capture). Fixed the camera losing Wilhelm after pickup and inspected six additional angles. Passed 82 opening checks, 80 physics checks, 23 cast rigs, both Wilhelm variants, project validation and the accelerated five-mission replay.
+
+## Calle Flores residential extension
+
+Added a 91 m side street east of Coastal Highway, sidewalk and four numbered homes on existing terrain. Shared geometry drives floor plans, room labels, routes and collision. The homes share a layout with open entries, separate bedrooms, bathrooms and kitchens, plus open living and dining areas. Reused project models and runtime geometry. No external ZIP assets imported.
+
+Godot 4.8 passed run_flores (20 route and physics ray checks), run_navigation, run_chapter_navigation and run_chapter_one (70 dialogue beats, 16.65 ms mean headless frame). Inspected three isolated district renders at 960 × 540 on RTX 3060. District construction took 470 ms in that standalone graphical test. Rebuilt local Chapter I pack. Route checks do not test full character or camera clearance.
