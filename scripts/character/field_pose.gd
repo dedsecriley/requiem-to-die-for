@@ -19,6 +19,7 @@ var landing := 0.0
 var gesture := ""
 var amount := 0.0
 var nod := 0.0
+var hand_scale := 1.0
 var collapse := 0.0
 var faint := false
 var swing := 0.0
@@ -61,6 +62,12 @@ func reset() -> void:
 
 func _process_modification() -> void:
 	var rig := get_skeleton()
+	# Apply once per evaluated pose, before IK. The wrist stays anchored and
+	# all finger chains inherit the same proportion in dialogue and action.
+	if hand_scale != 1.0:
+		for suffix in [".L",".R"]:
+			var wrist_id := rig.find_bone("Wrist"+suffix)
+			rig.set_bone_pose_scale(wrist_id,Vector3.ONE*hand_scale)
 	if collapse > 0:
 		_collapse_pose(rig)
 		return

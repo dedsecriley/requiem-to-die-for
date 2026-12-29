@@ -65,6 +65,10 @@ func check_wrists(pose: SkeletonModifier3D) -> void:
 	for side in [".L",".R"]:
 		var elbow := skeleton.get_bone_global_pose(skeleton.find_bone("LowerArm"+side))
 		var palm := skeleton.get_bone_global_pose(skeleton.find_bone("Wrist"+side))
+		if pose == game.actors[game.C].field_pose:
+			var tip := skeleton.get_bone_global_pose(skeleton.find_bone("Middle4"+side))
+			var ratio := palm.origin.distance_to(tip.origin)/palm.origin.distance_to(elbow.origin)
+			check(ratio > 0.53 and ratio < 0.82,"customer finger reach/forearm %s %.3f"%[side,ratio])
 		var bend := (palm.origin-elbow.origin).angle_to(palm.basis.y)
 		check(bend <= 0.701,"landing wrist %s bent %.2f degrees"%[side,rad_to_deg(bend)])
 

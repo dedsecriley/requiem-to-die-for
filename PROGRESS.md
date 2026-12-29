@@ -371,3 +371,7 @@ Replaced both whole-body tip-overs with articulated poses. The customer recoils,
 ## Workshop wrist alignment
 
 Removed the fixed hand direction and forced curl from both falls. The wrist follows the solved forearm with limited extension near the floor. Adjusted arm reach and elbow direction. Checked bracing and landing in the rebuilt 230-frame silent clip. All 157 interior checks passed including six wrist angle samples. Headless timing was 101.8 ms for 60 physics frames. Project validation passed. An early capture harness reported resources in use at shutdown. The final packaged recording exited cleanly.
+
+## Customer hand proportions
+
+The imported left wrist to last middle-finger joint spans about 97% of the forearm in the rest skeleton. Applied a customer-only 0.69 wrist scale before posing, including idle and collapse. Checked standing and landing captures from the rebuilt pack and recorded 230 silent frames. All 161 interior checks passed, including bilateral reach ratios during bracing and after skip. The 60-frame headless sample took 87.64 ms. Project validation passed.

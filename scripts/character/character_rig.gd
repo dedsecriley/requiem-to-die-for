@@ -69,6 +69,8 @@ func load_model(path: String) -> void:
 		_facial_ctrl.bind_modular(_skeleton, model_path.get_file().get_basename())
 		field_pose = preload("res://scripts/character/field_pose.gd").new()
 		_skeleton.add_child(field_pose)
+		if model_path.ends_with("/solis_customer.glb"):
+			field_pose.hand_scale = 0.69
 		if model_path.ends_with("_field.glb") and not _model_root.find_child("WilhelmHelmet", true, false):
 			var helmet := preload("res://cinematics/opening/environment/m1_helmet_1968.glb").instantiate() as Node3D
 			var attachment := BoneAttachment3D.new()
