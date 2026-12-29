@@ -143,12 +143,17 @@ func play_sfx(resource_path: String, is_sudden_sound: bool = false, base_db: flo
 	_sfx_player.play()
 
 
-func _stop_tree_audio(node: Node) -> void:
-	if node is AudioStreamPlayer or node is AudioStreamPlayer3D or node is AudioStreamPlayer2D:
-		node.stop()
-		node.stream = null
-	for child in node.get_children():
-		_stop_tree_audio(child)
+func stop_tree_audio(node: Node = null) -> void:
+	var target: Node = node
+	if target == null and get_tree():
+		target = get_tree().root
+	if target == null:
+		return
+	if target is AudioStreamPlayer or target is AudioStreamPlayer3D or target is AudioStreamPlayer2D:
+		target.stop()
+		target.stream = null
+	for child in target.get_children():
+		stop_tree_audio(child)
 
 
 func stop_all() -> void:
@@ -156,11 +161,10 @@ func stop_all() -> void:
 		if channel:
 			channel.stop()
 			channel.stream = null
-	if get_tree() and get_tree().root:
-		_stop_tree_audio(get_tree().root)
 	current_music_cue = ""
 	current_ambience_cue = ""
 
 
 func _exit_tree() -> void:
 	stop_all()
+	stop_tree_audio()

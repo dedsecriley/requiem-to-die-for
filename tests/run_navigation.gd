@@ -90,6 +90,7 @@ func _run() -> void:
 		station.interact(world.player)
 	check(not current_scene.hud.navigation.visible, "hidden during ending")
 	root.get_node("AudioManager").stop_all()
+	root.get_node("AudioManager").stop_tree_audio()
 	# Fixed-FPS frames advance faster than the audio mixer. Let it release stopped streams.
 	for _step in 20:
 		OS.delay_msec(10)
