@@ -39,6 +39,16 @@ func _run() -> void:
 	player._practice_step(KEY_B)
 	state.set_mode(state.PlayerMode.MENU)
 	check(player._window == 0, "mode exit")
+	var settings = root.get_node("AccessibilityManager")
+	player._impact_left = 0.18
+	player._step_impact(0.09)
+	check(player.player_camera.v_offset < 0, "impact dip")
+	settings.reduced_motion = true
+	player._step_impact(0.01)
+	check(player.fp_camera.v_offset == 0, "reduced motion")
+	settings.reduced_motion = false
+	player._step_impact(0.2)
+	check(player.player_camera.v_offset == 0, "camera reset")
 	player.free()
 	npc.free()
 	print("Overnight checks ", checks, ", failures ", failures)

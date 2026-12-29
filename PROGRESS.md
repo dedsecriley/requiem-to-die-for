@@ -282,3 +282,6 @@ Player controller retains a jump for 120 ms across ordinary landings. Blocked ac
 
 ### Overnight — optional timing drill
 Neighbor B practice, B/T/B response, best streak checkpoint flag. No combat authorization. Five headless drill and 85 physics checks passed. Animation and live visual review pending.
+
+### Overnight — landing feedback
+Successful hard landing damage triggers a brief accessibility-scaled camera dip and limited footstep cue. Eight overnight checks and 85 physics checks passed headless.

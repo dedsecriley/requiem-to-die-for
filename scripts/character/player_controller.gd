@@ -48,6 +48,7 @@ var _was_on_floor: bool = true
 var _practice_partner: Node3D
 var _beat := 0
 var _window := 0.0
+var _impact_left := 0.0
 var _jump_buffer := 0.0
 var _jump_takeoff_timer: float = 0.0
 var _land_recover_timer: float = 0.0
@@ -56,6 +57,8 @@ var _pending_mouse_capture: bool = false
 
 
 func _ready() -> void:
+	GameState.state_restored.connect(_reset_impact)
+	GameState.mode_changed.connect(_reset_impact)
 	GameState.state_restored.connect(_clear_jump)
 	GameState.state_restored.connect(_stop_practice)
 	GameState.mode_changed.connect(_stop_practice)
@@ -278,6 +281,19 @@ func _apply_crouch_collider() -> void:
 		camera_pivot.position.y = 1.15 if is_crouching else 1.58
 
 
+func _reset_impact(_mode: int = -1) -> void:
+	_impact_left = 0.0
+	player_camera.v_offset = 0.0
+	fp_camera.v_offset = 0.0
+
+
+func _step_impact(delta: float) -> void:
+	_impact_left = maxf(0.0, _impact_left - delta)
+	var offset := -0.06 * sin(PI * _impact_left / 0.18) * AccessibilityManager.get_effective_camera_shake()
+	player_camera.v_offset = offset
+	fp_camera.v_offset = offset * 0.5
+
+
 func _clear_jump(_mode: int = -1) -> void:
 	_jump_buffer = 0.0
 
@@ -354,7 +370,9 @@ func _physics_process(delta: float) -> void:
 			var fall_dist := _fall_peak_y - global_position.y
 			if fall_dist > 3.5:
 				var dmg := clampf((fall_dist - 3.0) * 14.0, 8.0, 55.0)
-				HealthSystem.apply_damage(dmg, "fall", Vector3.DOWN)
+				if HealthSystem.apply_damage(dmg, "fall", Vector3.DOWN):
+					_impact_left = 0.18
+					AudioManager.play_sfx("res://assets/audio/sfx/footstep_walk.wav", true, -6.0)
 				_land_recover_timer = 0.50
 				_record_collision("Hard landing (%.1fm fall, %.0f dmg)" % [fall_dist, dmg])
 			elif fall_dist > 0.65:
@@ -367,6 +385,8 @@ func _physics_process(delta: float) -> void:
 		_jump_takeoff_timer = 0.14
 		HealthSystem.consume_stamina(10.0)
 
+	if _impact_left > 0.0:
+		_step_impact(delta)
 	_was_on_floor = is_on_floor()
 
 	var wants_sprint := Input.is_action_pressed("sprint") and move_dir.length() > 0.1 and not is_crouching and not community_carrying and HealthSystem.can_sprint()
