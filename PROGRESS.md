@@ -312,3 +312,6 @@ Inés and Luz exchange short subtitled lines with facial cues and interruptions 
 
 ### Practice contact
 Unarmed click spends stamina and resolves a single forward contact against the practice crate. Uses existing strike gesture, movable props and audio. 13 practice and six impact checks passed.
+
+### Living world verification
+Godot 4.8 headless, 14 successful runners across the final pass with individual cleanup reruns. 439 prior checks plus 24 new checks. Chapter I skip/replay reached CH01_COMPLETE and resume verified walk and taxi. Four existing QA scripts and the impact runner were corrected for detached UI and asynchronous audio teardown. No shutdown errors in their final reruns. No native display or GPU, rendered performance and visuals pending.

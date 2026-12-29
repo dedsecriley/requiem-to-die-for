@@ -1,5 +1,18 @@
 # Requiem to Die For — development handover
 
+## Latest local build — island practice and daily life
+
+On `feat/overnight-mechanics-and-quirks` only. Launch **Explore Isla Libre** from the title or use `godot --path . -- --island`. Stay near Central Coach Stop for the practice targets. No push, merge or main edit.
+
+- Meet Inés, Luz, Raúl and Mario. Use E nearby. Watch the bench, exercise and cycling routines and let Inés and Luz converse. Spoken lines use subtitles and facial cues. Drawing equipment or approaching for direct interaction interrupts the exchange. Town contacts also use short work routes, approach responses, clock and weather. Civilians react to nearby visible equipment and blast events, then calm down. The island sandbox is the playable armed context.
+- Press **U** to start or end practice. **Z** selects six bouncing timed grenades and **X** selects four impact rockets. Left click uses the selected item. **0** holsters. Facing the reddish crate at the station, left click unarmed for a stamina-costed practice strike. The brick wall collapses, loose props move, the sedan takes damage and nearby blasts can injure Wilhelm. Starting practice again resets ammo and targets. Leaving the survey restores campaign state.
+- **Settings → Accessibility → Blood effects** toggles short blood particles on player blast injury. Reduced motion suppresses the flash and camera dip. The sudden noise limiter applies to impacts.
+- Reused AmbientNPC, GameState, existing cast and bench, modular poses, HUD toast, dialogue data, HealthSystem, vehicle damage, destructible masonry, movable prop and licensed project audio. New bicycle, equipment and particles are runtime geometry. No external asset files added.
+- QA passed 463 individual checks across 12 suites plus Chapter I skip/replay and walk/taxi resume, using Godot 4.8 headless. Node validated 116 dialogue lines. The earlier shutdown warnings in the core, morality, community, impact and resume runners cleared after cleanup changes and reruns. See TEST_PLAN.md for commands.
+- Remaining work includes rendered QA, weapon and hand alignment, polished equipment art, detailed civilian injury simulation, character combat AI, obstacle routing beyond short ray checks, traffic, ambient singing, larger schedules, relationships and the wider campaign. The bicycle is NPC-only. Short routes may clip geometry. Station exercises and pedaling are procedural. No graphical performance or production quality claims.
+
+## Earlier baseline
+
 **Baseline snapshot: 29 December 2026.** For the next developer, including a new ChatGPT/Codex/Antigravity session. This is an inspection of the repository, not a declaration that the entire intended game has shipped. Read [AGENTS.md](AGENTS.md) before modifying anything.
 
 This baseline predates the local overnight work. See OVERNIGHT_LOG.md for the local branch, added controls, feature toggles and verification. The overnight session is local only.

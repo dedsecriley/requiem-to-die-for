@@ -43,3 +43,14 @@ Run on a disposable save profile: `XDG_DATA_HOME=$(mktemp -d) godot --headless -
 
 ### Community Bonds — Mechanic 01
 `XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --fixed-fps 60 --script tests/run_community_bonds.gd`. Verify optional request, paused choice/cancel, peaceful and coercive branches, G return and pickup, carry pose/movement, checkpoint restore, earned/forfeited refreshments, one-time consumption, direct/nearby/blocked/unaware witnesses, sourced report, authorization-safe future combat stats, no side quest override of the main objective. See docs/mechanics/01-community-bonds.md.
+
+## Living world and island practice
+Use Godot 4.8 on a disposable profile. Run from the project root.
+
+```sh
+for suite in run_living_world run_practice run_impacts run_island_atlas run_community_bonds; do
+  XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script "res://tests/$suite.gd" || exit 1
+done
+```
+
+Near Central Coach Stop check sitting, jogging, exercise, conversation, bicycle ground contact and response to E. Start U practice, check immediate cancellation of ambient speech and individual retreat. Confirm 0 holsters, the crate responds to one close strike and a distant swing misses, shots consume ammo, a rocket breaks masonry and a grenade bounces and expires. Test reduced motion, blood option, sudden sound limiter, turning off practice, getting in a car, travel, pause and returning to title. Inspect overlay placement, camera aim, rig poses, clipping and obstacle avoidance in a rendered build. Check the campaign remains peaceful and unchanged after exit.

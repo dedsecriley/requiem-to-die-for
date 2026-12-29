@@ -27,3 +27,6 @@ The order after 02 is provisional. Each feature must preserve the protagonist's 
 - `TEST_PLAN.md` — project-level regression instructions.
 
 Before each new increment: inspect the project, write the next numbered plan, implement a playable slice, validate that mechanic and regressions, state any graphical/performance limitations, and commit to the shared branch.
+
+### Local overnight extension
+The overnight branch includes partial 02 (timing drill and crate contact), 03 (local activity, conversations, visual and audible danger), 04 (optional island projectile practice, injuries and effects) and 05 (NPC bicycle prototype). See [review route](../../OVERNIGHT_LOG.md) and [regressions](../../TEST_PLAN.md). These slices do not complete the broader roadmap.
