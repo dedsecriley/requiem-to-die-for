@@ -46,6 +46,7 @@ var _fall_peak_y: float = 0.0
 var _was_on_floor: bool = true
 var _jump_takeoff_timer: float = 0.0
 var _land_recover_timer: float = 0.0
+var _landing_blend := 0.0
 var _col_shape: CollisionShape3D = null
 var _pending_mouse_capture: bool = false
 
@@ -321,7 +322,9 @@ func _physics_process(delta: float) -> void:
 		if is_on_floor() and not _was_on_floor and _fall_peak_y - global_position.y > 0.35:
 			_land_recover_timer = maxf(_land_recover_timer,0.18)
 		var tuck := 0.0 if is_on_floor() else clampf(1.0-absf(velocity.y)/jump_velocity,0.0,1.0)
-		rig.set_air_pose(tuck,clampf(_land_recover_timer/0.18,0.0,1.0))
+		var impact := clampf(_land_recover_timer / 0.14, 0.0, 1.0) if is_on_floor() else 0.0
+		_landing_blend = move_toward(_landing_blend, impact, delta * 15.0)
+		rig.set_air_pose(smoothstep(0.0, 1.0, tuck), _landing_blend)
 	_update_locomotion_state_and_rig(delta, horiz_vel, in_water)
 	_update_nearest_interactable()
 

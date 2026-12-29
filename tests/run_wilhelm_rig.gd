@@ -28,6 +28,23 @@ func _run() -> void:
 				if not skeleton.get_bone_global_pose(bone).is_finite():
 					quit(1)
 					return
+		for phase in [Vector2(0.01, 0), Vector2(0.5, 0), Vector2(1, 0), Vector2(0, 1)]:
+			actor.play_animation("JumpAir" if phase.x > 0 else "Land", 0)
+			player.advance(0.0)
+			actor.set_air_pose(phase.x, phase.y)
+			actor.field_pose._process_modification()
+			for side in [".L", ".R"]:
+				var shin := skeleton.find_bone("LowerLeg" + side)
+				var foot := skeleton.find_bone("Foot" + side)
+				var offset := skeleton.get_bone_global_rest(shin).affine_inverse() * skeleton.get_bone_global_rest(foot).origin
+				var expected_foot := skeleton.get_bone_global_pose(shin) * offset
+				var actual := skeleton.get_bone_global_pose(foot)
+				if not actual.is_finite() or actual.origin.distance_to(expected_foot) > 0.001:
+					push_error("Shoe detached from shin during jump " + side)
+					quit(1)
+					return
+			skeleton.reset_bone_poses()
+		actor.set_air_pose(0, 0)
 		actor.set_expression("smile_warm")
 		actor.begin_speech("aaa", 1.0)
 		actor._facial_ctrl._process(0.08)

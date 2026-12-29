@@ -38,13 +38,13 @@ func _process_modification() -> void:
 	var rig := get_skeleton()
 	var body := rig.find_bone("Body")
 	var pose := rig.get_bone_global_pose(body)
-	pose.origin.y -= crouch * 0.34 + landing * 0.16
+	pose.origin.y -= crouch * 0.34 + landing * 0.075
 	if sleeping:
 		pose.origin.y = 0.83
 		pose.basis = Basis.IDENTITY
 		pose.origin.z = 0.02 + sin(breath_time * 2.2) * 0.006
 	pose.origin.y -= pickup * 0.53
-	pose.basis = Basis(Vector3.RIGHT, pickup * 1.36 - fall * 0.45 + landing * 0.24 + jump * 0.1) * pose.basis
+	pose.basis = Basis(Vector3.RIGHT, pickup * 1.36 - fall * 0.45 + landing * 0.14 + jump * 0.1) * pose.basis
 	rig.set_bone_global_pose(body,pose)
 	var chest := rig.get_bone_global_pose(rig.find_bone("Chest")).origin
 	for side in [".L",".R"]:
@@ -81,22 +81,39 @@ func _process_modification() -> void:
 			var hand := chest + (Vector3(-0.075,-0.12,0.47) if side == ".L" else Vector3(-0.14,-0.11,0.19))
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-1,-0.45))
 		elif jump > 0.0 or landing > 0.0:
-			var hand := chest + Vector3(sign_x*0.34,-0.31+jump*0.27,0.02+sign_x*0.22)
-			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-0.6,-1))
+			# Counter-swing opposite the raised knee, fading with the tuck.
+			_pitch(rig, "UpperArm"+side, sign_x * jump * 0.48 - landing * 0.22)
+			_pitch(rig, "LowerArm"+side, -jump * 0.62 - landing * 0.25)
 		elif fall > 0.0:
 			var hand := chest + Vector3(sign_x * 0.35,0.28,0.34)
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-0.5,-1))
-		if crouch > 0.0 or pickup > 0.0 or jump > 0.0 or landing > 0.0 or sleeping:
+		if jump > 0.0 or landing > 0.0:
+			var lead: bool = side == ".L"
+			_pitch(rig, "UpperLeg"+side, -(0.92 if lead else 0.32) * jump - landing * 0.56)
+			_pitch(rig, "LowerLeg"+side, (1.15 if lead else 1.02) * jump + landing * 0.84)
+			# Foot bones are root children. Follow the shin without twisting the shoe.
+			var shin := rig.find_bone("LowerLeg"+side)
+			var foot_id := rig.find_bone("Foot"+side)
+			var ankle := rig.get_bone_global_rest(foot_id)
+			var offset := rig.get_bone_global_rest(shin).affine_inverse() * ankle.origin
+			ankle.origin = rig.get_bone_global_pose(shin) * offset
+			ankle.basis = Basis(Vector3.RIGHT, jump * (0.18 if lead else 0.48)) * ankle.basis
+			rig.set_bone_global_pose(foot_id, ankle)
+		elif crouch > 0.0 or pickup > 0.0 or sleeping:
 			var hip := rig.get_bone_global_pose(rig.find_bone("UpperLeg"+side)).origin
 			var foot := Vector3(hip.x,0.07,0.09)
 			if sleeping:
 				foot = Vector3(hip.x,0.04,0.07)
 			if pickup > 0.0:
 				foot = Vector3(sign_x * 0.2, 0.07, 0.06 if side == ".L" else -0.24)
-			if jump > 0.0:
-				foot.y += (0.34 if side==".L" else 0.21) * jump
-				foot.z += sign_x * 0.23 * jump
 			_bend(rig,"UpperLeg"+side,"LowerLeg"+side,"",foot,Vector3(0,0,1))
+
+
+func _pitch(rig: Skeleton3D, bone: String, angle: float) -> void:
+	var index := rig.find_bone(bone)
+	var pose := rig.get_bone_global_pose(index)
+	pose.basis = Basis(Vector3.RIGHT, angle) * pose.basis
+	rig.set_bone_global_pose(index, pose)
 
 
 func _bend(rig: Skeleton3D, upper: String, lower: String, end: String, target: Vector3, pole: Vector3) -> void:

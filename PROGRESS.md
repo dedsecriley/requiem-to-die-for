@@ -275,3 +275,7 @@ Added separate front and rear cloth panels for both outfits, hoodie pouch and sh
 ## Wilhelm proportions
 
 Reshaped civilian and field bind meshes and matched the helmet and finger pivots. Wilhelm uses the neutral stance for idle. Inspected front, profile, walk and run in Godot. Both rig checks passed. The accelerated chapter run reached all 70 dialogue beats over 121 frames at 16.52 ms mean and 25.96 ms peak.
+
+## Wilhelm gameplay face and jump
+
+Removed the baked rim light from the jaw and softened ear shading in the portrait shader. Both outfits now jump from neutral with controlled joint rotations, shin-following shoes and blended landing compression. Inspected both profiles and jump and landing poses in Godot 4.8. Both rig checks passed including shoe alignment through four pose samples. Headless Chapter I completed 70 lines over 121 accelerated frames (16.70 ms mean, 46.94 ms peak). This run wrote the default chapter preview save.
