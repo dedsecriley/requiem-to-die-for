@@ -35,6 +35,7 @@ var skeleton: Skeleton3D = null
 var gaze_target: Node3D = null
 var _gaze := Vector2.ZERO
 var _eyes := {}
+var _cornea: ShaderMaterial
 
 var _current_weights: Dictionary = {}
 var _target_expr: Dictionary = {}
@@ -58,6 +59,7 @@ func bind_modular(skel: Skeleton3D, model: String) -> void:
 	_mouth = null
 	skeleton = skel
 	head_mesh = null
+	_cornea = null
 	if model not in ["driver", "wilhelm", "wilhelm_field", "mateo", "elena", "attendant"]:
 		return
 	_features.clear()
@@ -115,6 +117,14 @@ func bind_modular(skel: Skeleton3D, model: String) -> void:
 func bind(mesh: MeshInstance3D, skel: Skeleton3D = null) -> void:
 	_mouth = null
 	head_mesh = mesh
+	_cornea = null
+	for surface in mesh.mesh.get_surface_count():
+		var material := mesh.mesh.surface_get_material(surface)
+		if material and material.resource_name == "Cornea":
+			_cornea = ShaderMaterial.new()
+			_cornea.shader = preload("res://scripts/character/portrait_eye.gdshader")
+			mesh.set_surface_override_material(surface, _cornea)
+			break
 	skeleton = skel
 	_eyes.clear()
 	if skeleton:
@@ -199,6 +209,8 @@ func _process(delta: float) -> void:
 	if _blinking:
 		_blink_phase += delta * 11.0
 		blink_val = sin(clampf(_blink_phase, 0.0, PI))
+		if _cornea:
+			blink_val = minf(1.0, blink_val * 1.12)
 		if _blink_phase >= PI:
 			_blinking = false
 			blink_val = 0.0
@@ -236,6 +248,8 @@ func _process(delta: float) -> void:
 		elif vis_targets.has(shape_name):
 			target = maxf(target, float(vis_targets[shape_name]))
 		var blend_rate := 16.0 if vis_targets.has(shape_name) else 5.5
+		if _cornea and shape_name.begins_with("Blink"):
+			blend_rate = 36.0
 		var cur := float(_current_weights.get(shape_name, 0.0))
 		cur = lerpf(cur, target, clampf(blend_rate * delta, 0.0, 1.0))
 		_current_weights[shape_name] = cur
@@ -249,6 +263,8 @@ func _process(delta: float) -> void:
 		var bs_idx := head_mesh.find_blend_shape_by_name(shape_name)
 		if bs_idx != -1:
 			head_mesh.set_blend_shape_value(bs_idx, cur)
+	if _cornea:
+		_cornea.set_shader_parameter("closure", Vector2(_current_weights.Blink_L, _current_weights.Blink_R))
 
 
 func _track_eyes(delta: float) -> void:
@@ -258,13 +274,18 @@ func _track_eyes(delta: float) -> void:
 	if is_instance_valid(gaze_target):
 		var focus := gaze_target.global_position + Vector3.UP * 1.55
 		var offset := skeleton.to_local(focus) - Vector3.UP * 1.55
-		if not _features.is_empty() and offset.z > 0.01:
+		if _cornea:
+			var head := skeleton.get_bone_global_pose(skeleton.find_bone("Head"))
+			offset = head.affine_inverse() * skeleton.to_local(focus) - Vector3(0, 0.107, 0.10)
+		if (_cornea or not _features.is_empty()) and offset.z > 0.01:
 			desired.x = clampf(atan2(offset.x,offset.z),-0.32,0.32)
 			desired.y = clampf(atan2(offset.y,Vector2(offset.x,offset.z).length()),-0.16,0.16)
-		elif offset.z < -0.01:
+		elif not _cornea and offset.z < -0.01:
 			desired.x = clampf(atan2(-offset.x, -offset.z), -0.32, 0.32)
 			desired.y = clampf(atan2(offset.y, Vector2(offset.x, offset.z).length()), -0.16, 0.16)
 	_gaze = _gaze.move_toward(desired, delta * 2.8)
+	if _cornea:
+		_cornea.set_shader_parameter("gaze", Vector2(_gaze.x * 34.0, -_gaze.y * 31.0))
 	for eye in _eyes:
 		var rotation := Quaternion(Vector3.UP, _gaze.x) * Quaternion(Vector3.RIGHT, _gaze.y)
 		skeleton.set_bone_pose_rotation(eye, rotation * _eyes[eye])

@@ -255,3 +255,7 @@ Adjusted both variants' skin and swept hair and added a procedural knit, ribbing
 ## Wilhelm facial refinement
 
 Both variants now share curved eye surfaces, sculpted ears, shared cheek vertices outside the mouth and revised facial proportions. Checked the taxi shot and neutral, blink and speech poses in Godot. The two rig tests passed. The accelerated headless chapter run completed 70 beats over 121 frames (16.52 ms mean and 24.65 ms peak). Godot reported one resource still in use at exit. Eye color and gaze remain texture-based.
+
+## Wilhelm dialogue gaze
+
+Added a per-actor cornea shader to both portrait rigs. Gaze follows targets in head space and resets when a target disappears. Verified left, right and blink captures in Godot and ran both rig checks and project validation. The accelerated chapter test reached all 70 dialogue beats (121 frames, 16.66 ms mean, 51.40 ms maximum). One resource remained at shutdown. A fine light seam is visible on the closed lid at close range.

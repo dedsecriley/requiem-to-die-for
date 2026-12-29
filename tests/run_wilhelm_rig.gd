@@ -37,6 +37,26 @@ func _run() -> void:
 				push_error("Inactive facial control " + target)
 				quit(1)
 				return
+		var controller = actor._facial_ctrl
+		var target := Node3D.new()
+		root.add_child(target)
+		actor.set_gaze_target(target)
+		var head := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("Head"))
+		for side in [-1, 1]:
+			target.global_position = head * Vector3(side, 0.1, 2.0) - Vector3.UP * 1.55
+			controller._process(0.4)
+			if not controller._cornea or controller._cornea.get_shader_parameter("gaze").x * side <= 0:
+				push_error("Portrait gaze did not follow target")
+				quit(1)
+				return
+		target.free()
+		controller._blink_timer = 0.0
+		controller._process(PI / 22.0)
+		var closure: Vector2 = controller._cornea.get_shader_parameter("closure")
+		if closure.x < 0.95 or closure.y < 0.95 or not controller._gaze.is_zero_approx():
+			push_error("Expected a full blink and centered gaze")
+			quit(1)
+			return
 		print(variant, " passed with ", player.get_animation_list().size(), " clips")
 		actor.free()
 	quit()
