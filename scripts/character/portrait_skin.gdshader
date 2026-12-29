@@ -3,6 +3,7 @@ render_mode cull_disabled;
 uniform sampler2D portrait : source_color, filter_linear_mipmap;
 uniform vec3 tint : source_color;
 uniform vec2 closure = vec2(0.0);
+uniform bool glasses = false;
 
 void fragment() {
     vec2 px = UV * 1254.0;
@@ -25,6 +26,12 @@ void fragment() {
     // Fade fine skin variation before it aliases at gameplay distance.
     float detail = 1.0 - smoothstep(1.0, 5.0, length(fwidth(px)));
     float grain = fract(52.982 * fract(dot(floor(px), vec2(0.06711, 0.00584)))) - 0.5;
+    if (glasses) {
+        float ring = abs(length(eye / vec2(71.0, 46.0)) - 1.0);
+        float frame = 1.0 - smoothstep(0.045, 0.105, ring);
+        float bridge = (1.0 - smoothstep(18.0, 23.0, lateral)) * (1.0 - smoothstep(2.0, 5.0, abs(eye.y + 6.0)));
+        skin = mix(skin, vec3(0.06,0.032,0.016), max(frame, bridge));
+    }
     ALBEDO = skin * tint * (1.0 + grain * detail * 0.045);
     ROUGHNESS = 0.63 + grain * detail * 0.12;
     SPECULAR = 0.23;

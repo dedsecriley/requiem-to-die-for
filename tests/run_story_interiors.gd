@@ -1,0 +1,196 @@
+extends SceneTree
+## Run in a fresh XDG_DATA_HOME. --capture writes review images under /tmp.
+var game
+var p
+var rooms
+var failed := 0
+var checks := 0
+
+func _init() -> void:
+	call_deferred("_run")
+
+func check(ok: bool, info: String) -> void:
+	checks += 1
+	if not ok:
+		failed += 1
+		printerr("FAIL ",info)
+
+func frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+func warp(x: float,z: float) -> void:
+	p.global_position = Vector3(x,0.12,z)
+	p.velocity = Vector3.ZERO
+	await frames(5)
+
+func press() -> void:
+	for down in [true,false]:
+		var event := InputEventAction.new()
+		event.action = "interact"
+		event.pressed = down
+		Input.parse_input_event(event)
+		await process_frame
+	await frames(2)
+
+func walk(x: float,z: float) -> void:
+	var goal := Vector3(x,0.1,z)
+	p.face_destination(goal)
+	Input.action_press("move_forward")
+	for i in 180:
+		if i%6==0:
+			p.face_destination(goal)
+		if p.global_position.distance_to(goal)<0.31:
+			break
+		await physics_frame
+	Input.action_release("move_forward")
+	await frames(8)
+	check(p.global_position.distance_to(goal)<0.55,"walking to %s ended at %s"%[goal,p.global_position])
+
+func capture(label: String) -> void:
+	if "--capture" in OS.get_cmdline_user_args():
+		await frames(4)
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("/tmp/story-"+label+".png")
+
+func sweep() -> void:
+	for i in 8:
+		p.restore_view([i*PI/4,-0.18,false])
+		await frames(3)
+		var ray := PhysicsRayQueryParameters3D.create(p.camera_pivot.global_position,p.player_camera.global_position,17)
+		check(p.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(),"camera through wall at "+str(p.global_position))
+
+func _run() -> void:
+	if root.get_node("SaveManager").has_save("chapter_one_preview"):
+		printerr("Use a disposable save directory")
+		quit(1)
+		return
+	change_scene_to_file("res://scenes/main/chapter_play.tscn")
+	await scene_changed
+	game = current_scene
+	var director := root.get_node("CinematicDirector")
+	await frames(4)
+	director.skip_sequence()
+	await frames(4)
+	p = game.player
+	rooms = game.interiors
+	game._enter("enter")
+	await warp(35,5)
+	check(p._nearest_interactable==null,"mission takes priority")
+	await press()
+	await frames(32)
+	check(game.stage=="bag" and game.sets.door.is_open,"one press advances one stage")
+	game._enter("oil")
+	await warp(35,6)
+	await walk(35,3.55)
+	await walk(39.7,3.55)
+	await walk(39.7,1.28)
+	await walk(43,1.28)
+	await sweep()
+	await capture("bath")
+	await walk(39.6,1.28)
+	await walk(39.6,3.55)
+	await walk(35,3.55)
+	await walk(35,6)
+	await warp(70,6)
+	await walk(70,2.8)
+	await walk(70,-1.8)
+	await sweep()
+	await capture("clinic")
+	await walk(70,6)
+	await warp(12,111)
+	await walk(12,116.5)
+	await walk(15.2,116.6)
+	await walk(15.2,114.5)
+	await walk(15.2,116.6)
+	await walk(13,116.6)
+	await walk(12.72,119)
+	await sweep()
+	await capture("guest")
+	await walk(13,116.65)
+	await walk(12,116.5)
+	await walk(12,111)
+	var door = rooms.doors.MateoDoor
+	await warp(12,112.5)
+	door.interact(p)
+	await frames(40)
+	check(absf(door._pivot.rotation.y)>0.1,"door stops for player")
+	door.interact(p)
+	await frames(40)
+	check(absf(door._pivot.rotation.y)>1.5,"blocked door can reopen")
+	await warp(41.85,-3.1)
+	check(p._nearest_interactable==null or p._nearest_interactable.name!="glasses","wardrobe through side wall")
+	for repeat in 2:
+		for point in [["glasses",38.1,-2.72],["wash_home",43.35,0.8],["wash_guest",15.3,113.95],["read",67,3.15],["book",36.4,2.2],["cook_home",29.8,-1.8],["eat_home",30.2,0.1],["cook_guest",9,114.2],["eat_guest",10,116.95]]:
+			await warp(point[1],point[2])
+			var item = p._nearest_interactable
+			check(item!=null and item.name==point[0],"%s selected %s"%[point[0],item])
+			if item!=null and item.name==point[0]:
+				await press()
+				check(game.stage=="oil" and rooms.message_time>0,"activity "+point[0])
+		for point in [[73,2.1],[14,120.7],[39.35,0.05],[9.7,119.65]]:
+			await warp(point[0],point[1])
+			await press()
+			check(p._active_anchor!=null,"sit or sleep "+str(point))
+			if p._active_anchor:
+				await capture("anchor-"+str(point[0]))
+				if point[0]==73 and repeat==0:
+					var blocker = game._mission_scene._add_static_box(game,Vector3(73,0.8,3),Vector3(4,1.5,4),StandardMaterial3D.new())
+					await frames(3)
+					await press()
+					check(p._active_anchor!=null,"blocked stand retains seat")
+					blocker.queue_free()
+					await frames(3)
+					game._save_stage()
+					var seated = root.get_node("SaveManager").load_game(game.save_slot)
+					check(game._vector(seated.position).distance_to(p._before_anchor)<0.01,"safe standing save")
+				await press()
+				check(p._active_anchor==null,"stand "+str(point))
+	for key in rooms.shutters:
+		var shutter = rooms.shutters[key]
+		await warp(shutter.position.x+0.55,shutter.position.z+(-0.75 if shutter.position.z>100 else 0.75))
+		var item = game._mission_scene.get_node(key)
+		for opened in [true,false]:
+			check(p._nearest_interactable==item,"reachable "+key)
+			await press()
+			check(rooms.state.get(key,null)==opened,"louvers "+key)
+	var saved = root.get_node("SaveManager").load_game(game.save_slot)
+	check(JSON.stringify(saved.interiors)==JSON.stringify(rooms.state),"checkpoint contains room state")
+	game._enter("spare")
+	rooms.doors.GuestDoor.restore(false)
+	await warp(13,117)
+	check(not game._near(2.1),"no rest through closed guest door")
+	await press()
+	check(game.stage=="spare" and rooms.doors.GuestDoor.is_open,"guest door before rest")
+	await frames(52)
+	game._enter("clinic")
+	await frames(5)
+	await capture("arrive")
+	game._enter("therapy")
+	await frames(8)
+	await capture("therapy")
+	director.skip_sequence()
+	await frames(5)
+	game._choose(2)
+	await frames(5)
+	check(game.stage=="exit" and rooms.routine_step>=0,"clinic routine resumes")
+	game._enter("overnight")
+	await frames(8)
+	await capture("night")
+	director.skip_sequence()
+	await frames(4)
+	game._enter("complete")
+	await press()
+	check(p.visible and p.player_camera.current,"free exploration")
+	var start := Time.get_ticks_usec()
+	await frames(60)
+	print("60 physics frames in ms ",(Time.get_ticks_usec()-start)/1000.0)
+	print("Story interiors ",checks," checks, ",failed," failures")
+	root.get_node("AudioManager").stop_all()
+	root.get_node("AudioManager").stop_tree_audio()
+	for i in 15:
+		OS.delay_msec(10)
+		await process_frame
+	current_scene.queue_free()
+	await frames(4)
+	quit(int(failed>0))

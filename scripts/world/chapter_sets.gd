@@ -23,6 +23,8 @@ var shopkeeper: Node3D
 var night_light: OmniLight3D
 
 
+var rooms := preload("res://scripts/world/story_rooms.gd").new()
+
 func build(level: Node) -> void:
 	world = level
 	mateo = world.mateo_companion.rig
@@ -33,6 +35,7 @@ func build(level: Node) -> void:
 	bag = world.wilhelm_rig.get_node("CanvasDuffel")
 	photo = _photograph()
 	_build_coast()
+	rooms.build(world,true)
 	_build_hospital()
 	visitor_car = world.street_car(self, Cars.SEDAN, Vector3(3, 0.05, 137), 180)
 	customer_car = world.street_car(self, Cars.SEDAN, Vector3(8, 0.05, 149), 90)
@@ -108,7 +111,7 @@ func _build_coast() -> void:
 	_box(Vector3(12,1.6,121.4),Vector3(10,3.2,0.2),Color("e1c99e"),true)
 	_box(Vector3(16.9,1.6,117),Vector3(0.2,3.2,9),Color("e1c99e"),true)
 	_box(Vector3(7.1,1.6,117),Vector3(0.2,3.2,9),Color("e1c99e"),true)
-	_box(Vector3(12,3.25,117),Vector3(10.5,0.2,9.5),Color("ae5737"))
+	_box(Vector3(12,3.25,117),Vector3(10.5,0.2,9.5),Color("ae5737"),true)
 	world._add_prop(self,HOME+"Bed_Single.glb",Vector3(14,0.1,119),0,0.56)
 	world._add_prop(self,HOME+"Table_RoundSmall.glb",Vector3(10,0.1,118),0,0.64)
 	world._add_prop(self,HOME+"Pot.glb",Vector3(10,0.84,118),0,0.16)

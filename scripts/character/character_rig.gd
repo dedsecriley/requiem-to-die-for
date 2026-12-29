@@ -197,6 +197,8 @@ func set_gaze_target(target_node: Node3D) -> void:
 
 
 func set_glasses_visible(vis: bool) -> void:
+	if model_path.ends_with("/wilhelm.glb") and _facial_ctrl._skin and _facial_ctrl._skin.shader == preload("res://scripts/character/portrait_skin.gdshader"):
+		_facial_ctrl._skin.set_shader_parameter("glasses", vis)
 	for g in _glasses_nodes:
 		if is_instance_valid(g):
 			g.visible = vis

@@ -24,7 +24,7 @@ const TASKS := {
 	"exit": [Vector3(70,0.1,5), "Leave the clinic",Vector3(69,0.1,1.7)],
 	"shop": [Vector3(-9,0.05,71), "Greet Mateo at the shop",Vector3(-7,0.05,62)],
 	"beach": [Vector3(-11,0.05,103), "Walk along the beach with Mateo",Vector3(-10,0.05,73)],
-	"spare": [Vector3(13,0.1,118), "Rest in the spare room",Vector3(9,0.1,115)],
+	"spare": [Vector3(13,0.1,119), "Rest in the spare room",Vector3(11.85,0.1,115)],
 	"clean": [Vector3(11.5,0.1,142), "Organize the workshop",Vector3(10,0.05,143)],
 	"inspect": [Vector3(12.4,0.1,146.8), "Inspect the customer’s vehicle"],
 	"repair": [Vector3(12.4,0.1,143), "Repair the belt and hose"],
@@ -35,6 +35,7 @@ const TASKS := {
 	"return": [Vector3(0,0.1,142), "Return to the garage"],
 	"payment": [Vector3(12,0.05,146), "Collect $45 for the repair",Vector3(10,0.05,143)],
 	"work": [Vector3(15,0.1,142), "Check the tools for today’s work",Vector3(10,0.05,143)]}
+var interiors := preload("res://scripts/world/interior_activities.gd").new()
 var sets: Node3D
 var stage := ""
 var chapter: Array
@@ -62,7 +63,7 @@ func _ready() -> void:
 	_mission_scene.add_child(sets)
 	sets.build(_mission_scene)
 	sets.door.position.z = 4.15
-	sets.door.open_angle_deg = -95
+	sets.door.open_angle_deg = 90
 	player._interactables.clear()
 	for seat in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa"]:
 		player.register_interactable(_mission_scene.get_node(seat))
@@ -71,6 +72,8 @@ func _ready() -> void:
 	ride_car.hide()
 	actors = {W: _mission_scene.wilhelm_rig, M: sets.mateo, E: _mission_scene.get_node(E),
 		A: sets.visitor, C: sets.customer}
+	add_child(interiors)
+	interiors.install(self)
 	chapter = JSON.parse_string(FileAccess.get_file_as_string("res://data/campaign/chapter_one.json"))
 	CinematicDirector.beat_changed.connect(_stage_shot)
 	actors[W].field_pose.modification_processed.connect(_follow_hand)
@@ -135,6 +138,7 @@ func _next() -> void:
 
 func _enter(id: String, restoring := false) -> void:
 	stage = id
+	interiors.routine_step = -1
 	var index := STEPS.find(id)
 	var mission := 1
 	for boundary in ["clinic","shop","garage","day"]:
@@ -179,8 +183,11 @@ func _enter(id: String, restoring := false) -> void:
 		sets.bag.set_process(false)
 		sets.bag.reparent(sets, false)
 		sets.bag.transform = Transform3D(Basis.IDENTITY, Vector3(33.4,-0.66,2.5))
-	if index > STEPS.find("enter") and not sets.door.is_open:
-		sets.door.interact(player)
+	if restoring:
+		sets.door.restore(interiors.state.get("home",index > STEPS.find("enter")))
+	if stage in ["therapy","choice","exit"] and not restoring:
+		interiors.doors.ClinicDoor.restore(true)
+		interiors.state.ClinicDoor = true
 	if index >= STEPS.find("shop"):
 		GameState.set_flag("clinic_followup", true)
 	if index >= STEPS.find("garage"):
@@ -198,7 +205,7 @@ func _enter(id: String, restoring := false) -> void:
 		MissionManager.current_phase = MissionManager.Phase.COMPLETE
 		MissionManager.set_objective("Chapter I complete")
 		GameState.set_mode(GameState.PlayerMode.MENU)
-		hud.show_title_card("CHAPTER I COMPLETE", "THE WAR WITHIN", 86400)
+		hud.show_title_card("CHAPTER I COMPLETE", "THE WAR WITHIN    ·    [E] Explore Puerto Solís", 86400)
 	elif stage == "choice":
 		_apply_lighting_preset("afternoon_coast")
 		cinematic_camera.fov = 46.0
@@ -212,13 +219,14 @@ func _enter(id: String, restoring := false) -> void:
 		_task(restoring)
 	else:
 		_scene()
-	_save_stage()
+	if not (restoring and stage == "complete"):
+		_save_stage()
 
 
 func _save_stage() -> void:
-	var pos := player.global_position
+	var pos: Vector3 = player._before_anchor if player._active_anchor else player.global_position
 	var car := sedan.global_position
-	var payload := {"stage":stage, "position":[pos.x,pos.y,pos.z], "car":[car.x,car.y,car.z],
+	var payload := {"exploring":stage=="complete" and GameState.player_mode==GameState.PlayerMode.ON_FOOT,"interiors":interiors.state,"stage":stage, "position":[pos.x,pos.y,pos.z], "car":[car.x,car.y,car.z],
 		"yaw":sedan.rotation.y, "damage":sedan.damage_pct, "fuel":sedan.fuel_level, "walk_line":walk_line, "hour":TimeWeatherManager.time_of_day_hours}
 	if not SaveManager.save_game(save_slot, payload):
 		push_error("Chapter checkpoint could not be saved")
@@ -288,8 +296,24 @@ func _vector(values: Array) -> Vector3:
 
 
 func _input(event: InputEvent) -> void:
+	if stage == "complete" and GameState.player_mode == GameState.PlayerMode.MENU and event.is_action_pressed("interact"):
+		hud._title_card_overlay.hide()
+		hud._title_card_timer = 0
+		GameState.set_mode(GameState.PlayerMode.ON_FOOT)
+		player.global_position = _vector(saved_chapter.position) if saved_chapter.get("exploring",false) else Vector3(35,0.12,6.5)
+		player.velocity = Vector3.ZERO
+		player.show()
+		actors[W].transform = Transform3D.IDENTITY
+		player.face_destination(Vector3(35,0,4))
+		player.activate_camera()
+		_apply_lighting_preset("afternoon_coast")
+		MissionManager.set_objective("Explore Puerto Solís")
+		AudioManager.stop_music()
+		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav",-15)
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
-		if not last_cut.is_empty() and not CinematicDirector.is_playing and GameState.player_mode == GameState.PlayerMode.ON_FOOT:
+		if not player._active_anchor and not last_cut.is_empty() and not CinematicDirector.is_playing and GameState.player_mode == GameState.PlayerMode.ON_FOOT:
 			_replay_cut()
 			get_viewport().set_input_as_handled()
 			return
@@ -311,7 +335,7 @@ func _input(event: InputEvent) -> void:
 func _replay_cut() -> void:
 	CinematicDirector.begin_preview()
 	replay_state = {"stage":stage, "nodes":{}, "hour":TimeWeatherManager.time_of_day_hours}
-	for node in [player, _mission_scene.mateo_companion, sets.taxi, ride_car, sedan, sets.wrench, sets.visitor_car, sets.night_light, sets.supper]:
+	for node in [player, actors[W], actors[M], actors[E], actors[A], actors[C], _mission_scene.mateo_companion, sets.taxi, ride_car, sedan, sets.wrench, sets.visitor_car, sets.night_light, sets.supper]:
 		replay_state.nodes[node] = [node.transform,node.visible]
 	stage = last_cut
 	if last_cut in ["airport_preview","ch01_taxi"]:
@@ -327,6 +351,9 @@ func _end_replay() -> void:
 		trip.kill()
 	_reset_performances()
 	stage = replay_state.stage
+	if stage == "complete":
+		AudioManager.stop_music()
+		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav",-15)
 	TimeWeatherManager.time_of_day_hours = replay_state.hour
 	for node in replay_state.nodes:
 		var saved: Array = replay_state.nodes[node]
@@ -339,13 +366,20 @@ func _end_replay() -> void:
 
 
 func _near(radius: float) -> bool:
+	if stage == "spare" and player.global_position.x < 12.0:
+		return false
+	if stage == "spare" and player.global_position.z < 117.5:
+		return false
 	var pos := sedan.global_position if sedan.is_occupied else player.global_position
 	return Vector2(pos.x, pos.z).distance_to(Vector2(target.x,target.z)) <= radius
 
 
 func _interact() -> void:
 	match stage:
-		"enter": sets.door.interact(player)
+		"enter":
+			interiors.state.home = true
+			if not sets.door.is_open:
+				sets.door.interact(player)
 		"photo", "radio":
 			_inspect(stage)
 			return
@@ -541,7 +575,7 @@ func _scene() -> void:
 			else:
 				_apply_lighting_preset("predawn_bedroom")
 				_lie_down(Vector3(14,0.74,119.88))
-				_place(M,Vector3(11,0.1,118),90)
+				_place(M,Vector3(11.63,0.1,118),90)
 				beats.append(_shot("clear_table",Vector3(9.5,1.7,115.5),Vector3(11,1.15,118),3))
 				beats.append(_shot("night",Vector3(12.1,1.85,119.4),Vector3(14,0.78,119),5,Vector3(12.65,1.55,119.8)))
 

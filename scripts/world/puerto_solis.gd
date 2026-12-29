@@ -3,6 +3,7 @@ extends Node3D
 
 const DestructibleWallScript := preload("res://scripts/world/destructible_wall.gd")
 const PeriodCar := preload("res://scripts/vehicle/period_car.gd")
+var story_rooms := preload("res://scripts/world/story_rooms.gd").new()
 var details: Node3D
 var use_modular_cast := false
 var _memory_wall: Node3D = null
@@ -152,7 +153,7 @@ func _build_wilhelm_house() -> void:
 	_add_static_box(root, Vector3(35.0, 0.05, 0.0), Vector3(13.0, 0.1, 8.5), mat_floor, true, "concrete")
 	_add_static_box(root, Vector3(35.0, 1.75, -4.2), Vector3(13.0, 3.5, 0.25), mat_wall) # Back wall
 	_add_static_box(root, Vector3(28.5, 1.75, 0.0), Vector3(0.25, 3.5, 8.5), mat_wall) # West wall
-	_add_static_box(root, Vector3(41.5, 1.75, 0.0), Vector3(0.25, 3.5, 8.5), mat_wall) # East wall
+	story_rooms.build(self,false)
 	_add_static_box(root, Vector3(35.0, 3.6, 0.0), Vector3(13.8, 0.3, 9.2), mat_roof)
 
 	if use_modular_cast:
@@ -194,6 +195,7 @@ func _build_wilhelm_house() -> void:
 	_add_static_box(root, Vector3(29.8, 0.48, -2.8), Vector3(2.2, 0.9, 0.75), mat_counter)
 	_add_static_box(root, Vector3(30.2, 0.42, 1.2), Vector3(1.3, 0.78, 0.9), mat_wood)
 
+	_add_static_box(root,Vector3(39.4,0.36,-1.55),Vector3(1.6,0.52,1.9),mat_wood).hide()
 	var warm_lamp := OmniLight3D.new()
 	warm_lamp.position = Vector3(35.0, 2.9, 0.0)
 	warm_lamp.light_color = Color(1.0, 0.86, 0.68)

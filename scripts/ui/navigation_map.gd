@@ -280,7 +280,7 @@ func _draw_floorplans(is_chapter_one: bool, active_door: Vector2) -> void:
 				_patch(block, Color("94785d"))
 
 	if not expanded and zoom >= 3.2:
-		for fix in NavData.FIXTURES:
+		for fix in NavData.fixtures(is_chapter_one):
 			_patch(fix.rect, VEHICLE_PARKED if fix.kind == "vehicle" else FIXTURE)
 
 	var ext_w := clampf(zoom * 0.32, 1.8, 3.6) * ui_scale * 0.85
@@ -316,7 +316,7 @@ func _compute_minimap_zoom(here: Vector2, target: Vector2, driving: bool, has_go
 	var near_clinic := NavData.CLINIC_RECT.grow(9.0).has_point(here)
 	var near_garage := NavData.GARAGE_RECT.grow(9.0).has_point(here)
 	var near_airport := Rect2(-10.0, -7.0, 20.0, 14.0).has_point(here)
-	if Rect2(18,71,76,15).has_point(here) or near_bungalow or near_clinic or near_garage or near_airport:
+	if Rect2(6,111,12,12).has_point(here) or Rect2(18,71,76,15).has_point(here) or near_bungalow or near_clinic or near_garage or near_airport:
 		return 7.8 if not has_goal or here.distance_to(target) > 10.0 else 9.2
 	if has_goal and here.distance_to(target) < 12.0:
 		return 7.5

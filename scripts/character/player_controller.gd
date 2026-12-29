@@ -37,6 +37,9 @@ var collision_history: Array[String] = []
 
 var _yaw: float = 0.0
 var _pitch: float = -0.22
+var story_priority := Callable()
+var _anchor_view := []
+var _before_anchor := Vector3.ZERO
 var _interactables: Array[Node] = []
 var _nearest_interactable: Node = null
 var _active_anchor: Node3D = null
@@ -55,7 +58,7 @@ func _ready() -> void:
 	floor_max_angle = deg_to_rad(42.0)
 	floor_snap_length = 0.25
 	collision_layer = 2
-	collision_mask = 1 | 2 | 3 | 4 | 5
+	collision_mask = 1 | 2 | 4 | 16
 	_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.81))
 	_build_camera_rig()
 	for child in get_children():
@@ -72,7 +75,9 @@ func _build_camera_rig() -> void:
 	spring_arm = SpringArm3D.new()
 	spring_arm.spring_length = 3.35
 	spring_arm.margin = 0.25
-	spring_arm.collision_mask = 1 | 5
+	spring_arm.collision_mask = 1 | 4 | 16
+	spring_arm.shape = SphereShape3D.new()
+	spring_arm.shape.radius = 0.12
 	spring_arm.position = Vector3(0.42, 0.0, 0.0)
 	camera_pivot.add_child(spring_arm)
 
@@ -142,6 +147,13 @@ func register_interactable(node: Node) -> void:
 
 
 func enter_interaction_anchor(anchor: Node3D) -> void:
+	_anchor_view = view_state()
+	if anchor.has_meta("indoor"):
+		var sleeping: bool = anchor.anchor_kind == 3
+		restore_view([-PI/2 if sleeping else PI, -0.42 if sleeping else -0.16, false])
+		camera_pivot.position.y = 0.35 if sleeping else 1.04
+		spring_arm.position.x = 0
+	_before_anchor = global_position
 	_active_anchor = anchor
 	velocity = Vector3.ZERO
 	var seat_xf: Transform3D = anchor.call("get_seat_world_transform")
@@ -154,6 +166,9 @@ func enter_interaction_anchor(anchor: Node3D) -> void:
 	if int(anchor.get("anchor_kind")) == 3: # BED
 		locomotion_state = LocomotionState.SLEEPING
 		if rig:
+			rig.rotation.x = PI/2
+			if rig.get("field_pose"):
+				rig.field_pose.sleeping = true
 			rig.call("play_animation", "Sleep", 0.25, 1.0)
 		if bool(anchor.get("heals_on_rest")):
 			HealthSystem.rest_and_recover()
@@ -170,12 +185,20 @@ func enter_interaction_anchor(anchor: Node3D) -> void:
 func exit_interaction_anchor() -> void:
 	if not _active_anchor:
 		return
-	var exit_pos: Vector3 = _active_anchor.call("get_exit_world_position")
+	var exit_pos: Vector3 = _active_anchor.safe_exit(self,_col_shape,_before_anchor)
+	if not exit_pos.is_finite():
+		interaction_prompt_changed.emit("[E] Exit blocked · Try again")
+		return
 	_active_anchor.call("release", self)
 	_active_anchor = null
 	global_position = exit_pos
+	restore_view(_anchor_view)
+	_apply_crouch_collider()
 	locomotion_state = LocomotionState.IDLE
 	if rig:
+		rig.rotation.x = 0
+		if rig.get("field_pose"):
+			rig.field_pose.sleeping = false
 		rig.call("play_animation", "SitExit", 0.15, 1.1)
 		if rig.has_method("set_seated"):
 			rig.set_seated(false)
@@ -196,8 +219,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact"):
 		if _active_anchor:
 			exit_interaction_anchor()
-		elif _nearest_interactable and _nearest_interactable.has_method("interact"):
-			_nearest_interactable.call("interact", self)
+		else:
+			_update_nearest_interactable()
+			if _nearest_interactable and _nearest_interactable.has_method("interact"):
+				_nearest_interactable.call("interact", self)
+				refresh_interaction_prompt()
 	elif event.is_action_pressed("crouch") and _active_anchor == null:
 		is_crouching = not is_crouching
 		_apply_crouch_collider()
@@ -240,7 +266,12 @@ func _physics_process(delta: float) -> void:
 		_land_recover_timer = maxf(0.0, _land_recover_timer - delta)
 
 	if spring_arm:
-		spring_arm.position.x = lerpf(spring_arm.position.x, 0.42 * shoulder_side, 8.0 * delta)
+		var side := 0.42 * shoulder_side
+		var pivot := camera_pivot.global_position
+		var ray := PhysicsRayQueryParameters3D.create(pivot,pivot+camera_pivot.global_basis.x*side*1.45,17)
+		if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			side = 0.0
+		spring_arm.position.x = side
 	if player_camera:
 		var target_fov := 61.0 if locomotion_state == LocomotionState.SPRINT else 55.0
 		player_camera.fov = lerpf(player_camera.fov, target_fov, 5.0 * delta)
@@ -430,12 +461,29 @@ func refresh_interaction_prompt() -> void:
 func _update_nearest_interactable(force_emit: bool = false) -> void:
 	var best: Node = null
 	var best_dist := 3.2
+	var reserved := story_priority.is_valid() and bool(story_priority.call())
 	for obj in _interactables:
+		if reserved:
+			break
 		if not is_instance_valid(obj) or not (obj is Node3D):
 			continue
 		if obj.has_method("can_interact") and not obj.call("can_interact"):
 			continue
 		var d := global_position.distance_to(obj.global_position)
+		if obj.has_meta("indoor"):
+			var end: Vector3 = obj.global_position
+			if obj.has_method("restore") and obj.get("panel"):
+				end = obj.panel.global_position
+			end.y = 1.35
+			var start := global_position+Vector3.UP*1.25
+			if start.distance_to(end)>1.85:
+				continue
+			var ray := PhysicsRayQueryParameters3D.create(start,end,17)
+			if obj.has_method("restore") and obj.get("panel"):
+				ray.exclude = [obj.panel.get_rid()]
+			if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+				continue
+			d = start.distance_to(end)
 		if d < best_dist:
 			best_dist = d
 			best = obj
