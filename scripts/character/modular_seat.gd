@@ -14,5 +14,13 @@ func _process_modification() -> void:
 		var bend := Quaternion(direction, Vector3.BACK)
 		upper.basis = Basis(bend) * upper.basis
 		skeleton.set_bone_global_pose(thigh, upper)
-		lower.origin = skeleton.get_bone_global_pose(shin).origin
+		# The cast uses independent foot controls. Translate each with its knee
+		# so the ankle retains the animated offset and shoe orientation.
+		var foot := skeleton.find_bone("Foot" + side)
+		var knee := skeleton.get_bone_global_pose(shin).origin
+		if foot >= 0 and skeleton.get_bone_parent(foot) != shin:
+			var shoe := skeleton.get_bone_global_pose(foot)
+			shoe.origin += knee - lower.origin
+			skeleton.set_bone_global_pose(foot, shoe)
+		lower.origin = knee
 		skeleton.set_bone_global_pose(shin, lower)

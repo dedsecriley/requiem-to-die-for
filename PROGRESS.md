@@ -159,3 +159,27 @@ Godot loaded both props with embedded textures. Reviewed the airport and market 
 - Asset audit: 139 registry entries match 139 files. The only missing
   references are `m01_open_001.ogg` and `m01_open_002.ogg`. Piper is not
   installed locally, so they were not generated.
+
+## Mission 05 hospital room
+
+Fitted a high enamel-frame bed, linen, bedside drawers, first aid kit, gathered curtain, two-tone walls, visitor chair and louvred daylight window to the existing blocking. Reused the licensed home and clinic props with runtime geometry. No dialogue, timing or camera changes.
+
+The full headless motion route completed 64 dialogue beats plus six beach lines in 20,330 frames (1.30 ms mean loop time). Skip reached CH01_COMPLETE. A Vulkan hospital checkpoint run played ten lines and all three ending shots in 796 frames (12.67 ms mean loop time). Reviewed the speaker reverses, seat contact from both sides and the window composition. Local review files include build/Hospital.mp4 and build/chapter-ending-window.png. Wilhelm's feet hang from the high mattress, Mateo's hair grazes the upper crop and the frosted window has no exterior view. Headless shutdown reported two leaked instances and one resource.
+
+### Mission 05 hospital follow-up
+
+Added a paper chart on the footboard and an enamel cup on the locker using runtime geometry. Reviewed the ten hospital lines, shutter, Graviera and window shots in Godot 4.8 Vulkan. The silent build/M05-Ward-Review.mp4 contains 861 frames at 24 fps, including the transition to completion. The temporary recording script bypassed its line counter while saving frames and exited 1. Both unmodified route tests passed with all 70 lines and CH01_COMPLETE. Headless motion averaged 2.33 ms over 20,330 loop iterations with four resources still in use at shutdown. The graphical walk and drive averaged 40.50 ms over 1,377 iterations including capture waits and logged mouse grab errors. Validation, diff check and pack export passed. Wide inspection reveals distorted seated lower legs outside the conversation crop. Mateo's hair remains tight against the top edge. No rig, camera or timing edits.
+
+### Mission 05 hospital seating and sightlines
+
+The first line now opens on both men. Mateo's reverse gives him headroom. A rubber-topped step supports Wilhelm's shoes, and a hospital-only pose adjustment aligns the independent foot bones with the knee positions until the sequence finishes. Replaced the luminous panel with tinted glass, a courtyard parapet and licensed coastal palms. Inspected both seats from opposite sides and floor level. A Vulkan checkpoint run completed ten lines and all ending shots in 796 iterations at 12.95 ms mean including capture waits. The verbose shutdown trace identified market_square.wav outside the ward. Review footage is in build/Hospital-Final.mp4.
+
+### Shared seated leg correction
+
+The modular cast's foot controls are rooted independently. The seated modifier now carries them with each knee before any ward-specific floor adjustment. A Godot pose check preserved both knee-to-foot offsets for Wilhelm, Mateo and Elena. Reviewed the clinic, hospital two-shot, Mateo's headroom and closing window. The 960×540 silent Vulkan recording build/M05-Seated-Conversation.mp4 covers ten lines and the ending in 860 frames at 24 fps. It includes concurrent ward dressing changes. Both full routes passed with 70 lines. Headless motion averaged 1.75 ms per loop and the graphical capture averaged 36.24 ms including capture waits. Mouse grab and resource shutdown warnings remain. Validation and pack export passed.
+
+### Mission 05 hospital lighting and fixtures
+
+Added a mechanical wall clock, fitted the door hardware and chart flush to their supports, and paired cooler daylight with warm room light. All changes use runtime geometry and materials. The conversation and ending retain their dialogue and timing.
+
+Validation, diff check and pack export passed. Both full routes reached CH01_COMPLETE with 70 lines. Mean loop times were 2.34 ms headless (20,330 iterations) and 52.10 ms with capture waits (1,377 iterations). X11 reported six mouse grab errors. The Vulkan recording in build/M05-Hospital-Final.mp4 covers the ten lines, shutter, Graviera and window at 1280×720, 24 fps with audio. A concurrent modular_seat.gd edit was present during recording. Repeated the scene with the committed seat script in isolation and inspected build/M05-Hospital-Stills/ for seat contact, headroom and unobstructed faces. That run reached completion in 796 iterations averaging 12.76 ms. Godot reported two leaked instances and one resource on shutdown.
