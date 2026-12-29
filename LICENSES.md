@@ -88,12 +88,5 @@ The additional Sonniss cues use recordings by Pole Position Production, Justsoun
 
 The source archive and duplicate batches are in art/inbox. The game uses only the edited cues.
 
-## Wilhelm portrait revision
-
-The bodies, wardrobe, skeletons and base actions in `assets/kits/cast/wilhelm.glb` and `assets/kits/cast/wilhelm_field.glb` derive from Quaternius Ultimate Modular Men (CC0 1.0). The studio added custom Blender geometry, facial shape keys, and a texture from the approved AI-generated short-haired portrait (local SDXL concept refined with OpenAI image generation). These additions are project assets. The CC0 dedication for the original kit applies to the underlying kit. No separate redistribution license is granted here for the additions.
-
-The embedded HarborKnit texture in the civilian Wilhelm revision is original procedural studio work generated in Blender under the project terms above.
-
-The fitted helmet mesh, retaining band and procedural leaf-pattern cloth inside `assets/kits/cast/wilhelm_field.glb` are original studio additions under the Wilhelm project terms above.
-
-The embedded Harbor knit and Jungle cotton fabric atlases, including pocket detailing and seams, are original procedural Game Studio work under the Wilhelm project terms above.
+## The War Within — 1976 Morality Reward Props
+- `assets/props/prop_fruit_basket_1976.glb`, `assets/props/prop_produce_crate_1976.glb`, `assets/props/prop_hibiscus_tea_1976.glb`, `assets/props/prop_homemade_meal_1976.glb`, and `assets/props/prop_thank_you_letter_1976.glb` are original studio procedural 3D assets generated in Blender 5.3 via `tools/blender/build_morality_reward_props.py` for Requiem to Die For.

@@ -244,34 +244,10 @@ The four test runners now allow 200 ms of wall-clock time for Godot's Dummy audi
 
 On Godot 4.8.stable with fresh user data and fixed 60 FPS, all four suites passed with zero exit leaks. Baseline ObjectDB/resource counts were up to 36/15 for navigation, 12/5 for chapter navigation, 2/0 plus one CanvasItem RID for the general suite, and 2/1 for physics. Project validation and the diff check passed.
 
-## Wilhelm portrait and facial rig, 2026-12-29
+## 2026-12-29 — The War Within: Humanity and Regression
 
-Integrated the portrait head on both modular Wilhelm variants with 14 expression and speech targets. Checked the airport taxi shots, idle, walk, run, and field helmet fit in Godot 4.8. The rig test sampled all 9 civilian and 21 field clips and checked live expression and speech weights. Project validation passed. The accelerated headless Chapter I test completed 70 dialogue beats over 121 frames (18.15 ms mean, 237.09 ms maximum, including scene transitions). These timings measure the test harness. Gaze is painted and speech uses the existing text timing approximation.
-
-## Wilhelm airport lighting and wardrobe pass
-
-Adjusted both variants' skin and swept hair and added a procedural knit, ribbing and athletic chevron to the civilian hoodie. Inspected the rendered airport dialogue, field helmet and civilian walking pose. Both rig tests passed. The five-mission headless run completed 70 beats in 121 test frames (27.76 ms mean, 255.61 ms maximum including transitions).
-
-## Wilhelm facial refinement
-
-Both variants now share curved eye surfaces, sculpted ears, shared cheek vertices outside the mouth and revised facial proportions. Checked the taxi shot and neutral, blink and speech poses in Godot. The two rig tests passed. The accelerated headless chapter run completed 70 beats over 121 frames (16.52 ms mean and 24.65 ms peak). Godot reported one resource still in use at exit. Eye color and gaze remain texture-based.
-
-## Wilhelm dialogue gaze
-
-Added a per-actor cornea shader to both portrait rigs. Gaze follows targets in head space and resets when a target disappears. Verified left, right and blink captures in Godot and ran both rig checks and project validation. The accelerated chapter test reached all 70 dialogue beats (121 frames, 16.66 ms mean, 51.40 ms maximum). One resource remained at shutdown. A fine light seam is visible on the closed lid at close range.
-
-## Wilhelm facial shading
-
-Added close-range skin variation, lid coverage during blinks, directional hair shading and a separate UV layout for shaded teeth and tongue inside the existing lip opening. Checked rendered gaze, speech and full closure. Both rig tests and all 70 dialogue beats passed. Accelerated headless run averaged 16.52 ms over 121 frames with a 23.08 ms peak.
-
-## Fitted field helmet
-
-Replaced the oversized prop on Wilhelm with a head-weighted shell, rolled edge, camouflage cloth and retaining band. Checked the field rig in Godot from three angles and sampled walk and run. Both rig tests passed. Accelerated Chapter I completed 70 beats (121 frames, mean 16.52 ms, peak 26.96 ms).
-
-## Wilhelm clothing detail
-
-Added separate front and rear cloth panels for both outfits, hoodie pouch and shorts stitching, field jacket flaps, placket, back yoke, and trouser hems. Captured idle, reverse, walk and run poses and the airport taxi sequence. Both rigs passed and the five-mission run completed 70 dialogue beats over 121 accelerated frames (16.52 ms mean, 24.83 ms peak). Godot reported one resource at shutdown.
-
-## Wilhelm proportions
-
-Reshaped civilian and field bind meshes and matched the helmet and finger pivots. Wilhelm uses the neutral stance for idle. Inspected front, profile, walk and run in Godot. Both rig checks passed. The accelerated chapter run reached all 70 dialogue beats over 121 frames at 16.52 ms mean and 25.96 ms peak.
+- Implemented `MoralityManager` (`scripts/autoload/morality_manager.gd`) backed by `data/morality/war_within_config.json` and persistent `GameState` / `SaveManager` (`1.2.0`) serialization with safe fallback defaults for legacy saves.
+- Generated 5 period-accurate 1976 physical reward/favor props in Blender 5.3 (`prop_fruit_basket_1976.glb`, `prop_produce_crate_1976.glb`, `prop_hibiscus_tea_1976.glb`, `prop_homemade_meal_1976.glb`, `prop_thank_you_letter_1976.glb`) and registered them in `ASSET_REGISTRY.json` & `LICENSES.md`.
+- Implemented the first playable Puerto Solís vertical slice (`CommunityFavorInteractable` + `AmbientNPC` + `mission_01_world.gd` + `chapter_play.gd`): helping Doña Rosa unload her produce crate awards Humanity, spawns her physical wicker fruit basket on the counter, prevents save/load or repeat farming, and allows consumption through `HealthSystem.apply_nourishment()`.
+- Added restrained top-center notifications, optional `[J]` Journal page with reward consumption, and `F3` developer morality diagnostics.
+- Verified `72/72` morality tests (`tests/run_morality_tests.gd`), `63/63` core tests, `80/80` physics tests, `53/53` campaign tests, `56/56` opening cinematic tests, full Chapter I playthrough (`tests/run_chapter_one.gd`), `node tools/validate_project.mjs` (`116` dialogue lines), and in-engine Vulkan Forward+ visual inspection.

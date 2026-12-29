@@ -83,6 +83,32 @@ func rest_and_recover(method: String = "home_rest") -> void:
 	recovered_full.emit(method)
 
 
+func apply_nourishment(health_gain: float, stamina_gain: float, source_id: String = "fruit") -> Dictionary:
+	# Grounded civilian nourishment (fruit, homemade meals, hibiscus tea, juice).
+	# Enforces Wilhelm's canonical lifestyle rule: zero alcohol, coffee, tobacco, drugs, or stimulants.
+	var lower := source_id.to_lower()
+	for banned in ["alcohol", "beer", "cerveza", "rum", "wine", "whiskey", "coffee", "espresso", "cigarette", "tobacco", "cigar", "drug", "stimulant"]:
+		if lower.contains(banned):
+			return {"applied": false, "reason": "prohibited_substance", "health_gained": 0.0, "stamina_gained": 0.0}
+	var prev_h := health
+	var prev_s := stamina
+	if health_gain > 0.0:
+		health = clampf(health + health_gain, 1.0, max_health)
+		if health >= major_injury_passive_cap:
+			_has_major_injury = false
+	if stamina_gain > 0.0:
+		stamina = clampf(stamina + stamina_gain, 0.0, max_stamina)
+		fatigue = maxf(0.0, fatigue - stamina_gain * 0.25)
+	_update_injury_state()
+	health_changed.emit(health, max_health, injury_state)
+	stamina_changed.emit(stamina, max_stamina)
+	return {
+		"applied": true,
+		"health_gained": health - prev_h,
+		"stamina_gained": stamina - prev_s,
+	}
+
+
 func consume_stamina(amount: float) -> bool:
 	if amount <= 0.0:
 		return true

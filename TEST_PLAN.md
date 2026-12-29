@@ -31,3 +31,6 @@ completion button, legacy workshop spawn, objective and vehicle restoration,
 natural and skipped replay, unchanged slot bytes and one-time rewards.
 For manual verification, quit and resume at each station, then drive the route
 and confirm the workshop objective stays visible while driving.
+
+## The War Within Morality Automated Suite (`tests/run_morality_tests.gd`)
+- Verifies Humanity & Regression `0–100` bounds, duplicate `event_id` rejection, self-defence/wartime/scripted/nightmare exclusions, witness-scoped vs. unwitnessed NPC reactions, all 5 Regression combat threshold tiers, non-stacking base-value calculation, unchanged projectile damage, `combat_authorized` enforcement, prohibited-substance rejection, cinematic preview isolation, full Doña Rosa produce-crate-to-fruit-basket vertical slice, Save/Load round trip, legacy `1.1.0` save compatibility, and essential mission NPC softlock prevention (`72/72` assertions).
