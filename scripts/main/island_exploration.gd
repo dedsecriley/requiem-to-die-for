@@ -70,6 +70,35 @@ func _ready() -> void:
 	var practice := preload("res://scripts/world/island_practice.gd").new()
 	practice.name = "Practice"
 	add_child(practice)
+	_station_life()
+
+func _station_life() -> void:
+	for row in [
+		["ines","Inés","market",Vector2(4,89),Vector3(0,0,4),"bench"],
+		["raul","Raúl","driver",Vector2(14,85),Vector3(0,0,-6),"exercise"],
+		["luz","Luz","traveler",Vector2(6,83),Vector3(-3,0,0),"walk"],
+		["mario","Mario","attendant",Vector2(18,91),Vector3(0,0,-16),"cycle"]
+	]:
+		var npc := preload("res://scripts/npc/ambient_npc.gd").new()
+		npc.name = row[0]
+		npc.npc_id = "station_" + row[0]
+		npc.display_name = row[1]
+		npc.position = _ground(row[3])
+		add_child(npc)
+		var actor := Rig.new()
+		actor.character_id = npc.npc_id
+		actor.model_path = "res://assets/kits/cast/%s.glb" % row[2]
+		npc.add_child(actor)
+		npc.rig = actor
+		npc.pastime = row[5]
+		npc.start_day(player,row[4])
+		player.register_interactable(npc)
+		if npc.pastime == "bench":
+			var bench := preload("res://assets/architecture/prop_bench_1976.glb").instantiate()
+			bench.position = npc.position
+			add_child(bench)
+		if npc.pastime == "cycle":
+			actor.add_child(preload("res://scripts/world/station_bicycle.gd").new())
 
 func _collision(parent: Node3D, shape: Shape3D, offset: Vector3) -> void:
 	var col := CollisionShape3D.new()

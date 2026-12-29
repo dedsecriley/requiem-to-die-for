@@ -14,6 +14,9 @@ func run() -> void:
 	p.fire()
 	check(p.shots.is_empty(),"initial gate")
 	p.begin()
+	for i in 20: await physics_frame
+	check(current_scene.get_node("luz").alarm > 0,"visible equipment alarm")
+	check(current_scene.get_node("mario").rig.field_pose.cycling,"rider pose")
 	await physics_frame
 	p.fire()
 	p.fire()

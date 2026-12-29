@@ -113,6 +113,7 @@ func interact(player: Node3D) -> void:
 	if ex.is_empty():
 		ex = DialogueManager.pick_ambient_exchange(ambient_pool_id, npc_id)
 	if not ex.is_empty() and hud and hud.has_method("show_ambient_exchange"):
+		if rig and rig.has_method("begin_speech"): rig.begin_speech(str(ex["npc_line"]),2.5)
 		hud.call("show_ambient_exchange", "%s: %s" % [display_name, str(ex["npc_line"])], str(ex["wilhelm_reply"]))
 		if npc_id == "npc_tomas" and not GameState.get_flag("talked_to_tomas",false):
 			GameState.set_flag("talked_to_tomas", true)
@@ -130,6 +131,8 @@ func attempt_offensive_combat() -> bool:
 
 
 # Local work routes stay close to mission contacts. Stop simulation in cutscenes.
+var pastime := ""
+var phase := 0.0
 var walker: Node3D
 var home: Vector3
 var route := Vector3.ZERO
@@ -150,6 +153,7 @@ func start_day(actor: Node3D, offset: Vector3) -> void:
 	GameState.state_restored.connect(_reset_day)
 
 func _reset_day() -> void:
+	if not is_inside_tree(): return
 	global_position = home
 	alarm = 0.0
 	_greeting = 0
@@ -158,6 +162,19 @@ func _reset_day() -> void:
 	_act("Idle")
 
 func _act(next: String) -> void:
+	if rig and not pastime.is_empty():
+		var seated := pastime == "bench" and global_position.distance_to(home) < 0.25 and next in ["Idle","OpenPalmExplain","Converse"] and alarm <= 0
+		rig.set_seated(seated)
+		if seated: rig.rotation.y = 0
+		if rig.field_pose:
+			var stretch := pastime == "exercise" and next == "Idle" and alarm <= 0 and not TimeWeatherManager.is_wet_weather()
+			rig.field_pose.crouch = (0.5+0.5*sin(phase*3.1)) if stretch else 0.0
+			rig.field_pose.gesture = "reach" if stretch else ""
+			rig.field_pose.amount = 1.0-rig.field_pose.crouch if stretch else 0.0
+			if pastime == "cycle":
+				rig.field_pose.cycling = true
+				rig.field_pose.pedal = phase
+				next = "Idle"
 	if activity != next:
 		activity = next
 		if rig:
@@ -177,6 +194,7 @@ func _clear_path(a: Vector3, b: Vector3) -> bool:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(walker) or not is_visible_in_tree() or GameState.player_mode not in [GameState.PlayerMode.ON_FOOT,GameState.PlayerMode.IN_VEHICLE]:
 		return
+	if pastime != "cycle": phase += delta
 	var near := walker.global_position - global_position
 	if near.length_squared() > 6400 and alarm <= 0:
 		return
@@ -216,6 +234,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if rig:
 		rig.rotation.y = atan2(-direction.x,-direction.z)
-	var jog := fleeing or (hour < 9 and route.length() > 2)
+	var jog := pastime == "cycle" or fleeing or (hour < 9 and route.length() > 2)
 	_act("Jog" if jog else "Walk")
 	global_position = global_position.move_toward(goal,delta*(3.0 if jog else 1.15))
+	if pastime == "cycle": phase += delta*6
+	if not pastime.is_empty() and get_parent().has_method("_ground"):
+		global_position.y = get_parent()._ground(Vector2(global_position.x,global_position.z)).y

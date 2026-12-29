@@ -303,3 +303,6 @@ Blast response uses existing injury, vehicle, masonry, awareness and audio syste
 
 ### Island practice
 Optional U toggle in Isla Libre. Two projectile behaviors, ammo, reticle, physical masonry target and holster. Seven practice and 41 island atlas checks passed headless. Temporary equipment geometry needs art review.
+
+### Station life
+Four named residents use the existing ambient and rig systems with sitting, walking, exercise and a procedural bicycle. Fixed teardown during campaign restore. Practice, island, impacts, living-world and overnight checks passed.

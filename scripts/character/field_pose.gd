@@ -1,6 +1,8 @@
 extends SkeletonModifier3D
 ## The modular rig faces local +Z. Apply gestures and balance after locomotion.
 ## The lower leg has no ankle child, so use the shin length for its end point.
+var cycling := false
+var pedal := 0.0
 var armed := false
 var community_carry := false
 var crouch := 0.0
@@ -52,6 +54,8 @@ func _process_modification() -> void:
 		var sign_x := 1.0 if side == ".L" else -1.0
 		if sleeping:
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest+Vector3(0.23*sign_x,-0.42,0.07),Vector3(sign_x,-0.1,-1))
+		elif cycling:
+			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest+Vector3(sign_x*0.26,-0.33,0.47),Vector3(sign_x,-1,0))
 		elif community_carry:
 			# Support a small wooden crate with both wrists; locomotion still animates the legs.
 			var hand := chest + Vector3(sign_x * 0.28,-0.22,0.42)
@@ -91,7 +95,15 @@ func _process_modification() -> void:
 		elif fall > 0.0:
 			var hand := chest + Vector3(sign_x * 0.35,0.28,0.34)
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-0.5,-1))
-		if crouch > 0.0 or pickup > 0.0 or jump > 0.0 or landing > 0.0 or sleeping:
+		if cycling:
+			var shoe := Vector3(sign_x*0.15,0.38+sign_x*cos(pedal)*0.14,0.12+sign_x*sin(pedal)*0.14)
+			_bend(rig,"UpperLeg"+side,"LowerLeg"+side,"",shoe,Vector3(0,0,1))
+			var foot_id := rig.find_bone("Foot"+side)
+			if foot_id >= 0:
+				var control := rig.get_bone_global_pose(foot_id)
+				control.origin = shoe
+				rig.set_bone_global_pose(foot_id,control)
+		elif crouch > 0.0 or pickup > 0.0 or jump > 0.0 or landing > 0.0 or sleeping:
 			var hip := rig.get_bone_global_pose(rig.find_bone("UpperLeg"+side)).origin
 			var foot := Vector3(hip.x,0.07,0.09)
 			if sleeping:
