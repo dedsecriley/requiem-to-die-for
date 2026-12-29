@@ -14,7 +14,24 @@ var last_stance: String = "neutral"
 var last_service_refused: bool = false
 
 
+func _ready() -> void:
+	# Keep greetings reachable while people occupy their own space.
+	var body := StaticBody3D.new()
+	body.collision_layer = 2
+	body.collision_mask = 0
+	var collider := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.26
+	capsule.height = 1.65
+	collider.shape = capsule
+	collider.position.y = 0.84
+	body.add_child(collider)
+	add_child(body)
+
+
 func can_interact() -> bool:
+	if npc_id == "npc_dona_rosa" and AudioManager.is_voice_playing():
+		return false
 	return GameState.player_mode == GameState.PlayerMode.ON_FOOT
 
 

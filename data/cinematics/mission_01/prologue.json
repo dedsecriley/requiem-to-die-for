@@ -10,7 +10,7 @@
       "ambience_cue": "res://assets/audio/ambience/coastal_waves.wav",
       "camera": { "type": "establishing", "position": [-6.0, 3.2, 8.5], "end_position": [-3.0, 2.2, 6.0], "look_at": [0.0, 1.5, 0.0], "fov": 42.0 },
       "actors": [
-        { "actor_id": "char_wilhelm", "position": [-1.2, 0.0, 0.5], "rotation_y_deg": 25.0, "animation": "Idle", "expression": "calm_polite", "glasses": true, "visible": true },
+        { "actor_id": "char_wilhelm", "position": [-1.2, 0.0, 0.5], "rotation_y_deg": 25.0, "animation": "Idle", "expression": "calm_polite", "glasses": false, "visible": true },
         { "actor_id": "char_taxi_driver", "position": [1.8, 0.0, 0.2], "rotation_y_deg": -45.0, "animation": "Wave", "expression": "smile_gentle", "visible": true }
       ]
     },
@@ -29,7 +29,7 @@
       "dialogue_id": "m01_pro_002",
       "camera": { "type": "closeup", "position": [0.2, 1.68, 2.4], "look_at": [-1.2, 1.60, 0.5], "fov": 38.0 },
       "actors": [
-        { "actor_id": "char_wilhelm", "animation": "AdjustGlasses", "expression": "calm_polite" }
+        { "actor_id": "char_wilhelm", "animation": "Idle", "expression": "calm_polite" }
       ]
     },
     {

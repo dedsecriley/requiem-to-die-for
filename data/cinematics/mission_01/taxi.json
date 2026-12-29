@@ -27,7 +27,7 @@
           "visible": true,
           "animation": "Idle",
           "expression": "reflective",
-          "glasses": true,
+          "glasses": false,
           "gaze_at": "char_taxi_driver"
         },
         {
@@ -64,7 +64,7 @@
           "visible": true,
           "animation": "Idle",
           "expression": "reflective",
-          "glasses": true,
+          "glasses": false,
           "gaze_at": "char_taxi_driver"
         },
         {
@@ -101,7 +101,7 @@
           "visible": true,
           "animation": "Idle",
           "expression": "reflective",
-          "glasses": true,
+          "glasses": false,
           "gaze_at": "char_taxi_driver"
         },
         {
@@ -138,7 +138,7 @@
           "visible": true,
           "animation": "Idle",
           "expression": "reflective",
-          "glasses": true,
+          "glasses": false,
           "gaze_at": ""
         },
         {

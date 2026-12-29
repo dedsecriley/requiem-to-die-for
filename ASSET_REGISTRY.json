@@ -3,11 +3,66 @@
   "project": "Requiem to Die For",
   "last_updated": "2026-12-29",
   "voice_status": {
-    "offline_neural_ogg_count": 114,
-    "engine": "Rhasspy Piper Neural TTS (en_US ONNX: ryan, amy, joe); Chapter I preview: Joe and Bryce; chapter voices John and Kathleen",
+    "offline_neural_ogg_count": 120,
+    "engine": "ElevenLabs eleven_v3 (73 Chapter I takes), Piper (visitor and legacy dialogue)",
     "web_fallback": "Browser Web Speech API (window.speechSynthesis via JavaScriptBridge)"
   },
   "assets": [
+    {
+      "id": "valley_burst",
+      "path": "assets/audio/sfx/valley_burst.wav",
+      "type": "audio_wav",
+      "source": "Generated for Chapter I using OpenAI Sound",
+      "author": "Requiem to Die For studio using OpenAI Sound",
+      "license": "Project audio, see LICENSES.md",
+      "status": "integrated",
+      "bytes": 384044,
+      "sha256": "cb1a165bbfa6adf269390a6619c74b7364ef23dfcdc8f4c1f1226475bdb77bb8"
+    },
+    {
+      "id": "valley_impact",
+      "path": "assets/audio/sfx/valley_impact.wav",
+      "type": "audio_wav",
+      "source": "Generated for Chapter I using OpenAI Sound",
+      "author": "Requiem to Die For studio using OpenAI Sound",
+      "license": "Project audio, see LICENSES.md",
+      "status": "integrated",
+      "bytes": 960044,
+      "sha256": "cb49008e8c6f8bcfe494f329b77b4687d2acd05c3f4c36f4b10da51cc1940cfa"
+    },
+    {
+      "id": "solis_landing",
+      "path": "assets/audio/sfx/solis_landing.wav",
+      "type": "audio_wav",
+      "source": "Generated for Chapter I using OpenAI Sound",
+      "author": "Requiem to Die For studio using OpenAI Sound",
+      "license": "Project audio, see LICENSES.md",
+      "status": "integrated",
+      "bytes": 1728044,
+      "sha256": "4c335919c3fcc2642c367f3593c5aaa91c4d10879534cfb5e948abfd4fb2ff51"
+    },
+    {
+      "id": "solis_cabin",
+      "path": "assets/audio/ambience/solis_cabin.wav",
+      "type": "audio_wav",
+      "source": "Generated for Chapter I using OpenAI Sound",
+      "author": "Requiem to Die For studio using OpenAI Sound",
+      "license": "Project audio, see LICENSES.md",
+      "status": "integrated",
+      "bytes": 3456044,
+      "sha256": "c424e2decaae14a4fc482273a292ebe851ac9a75dc2e0e19492139d976e6f6c1"
+    },
+    {
+      "id": "solis_jet",
+      "path": "assets/kits/vehicles/solis_jet.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/solis_jet.py and solis_jet.blend",
+      "author": "Requiem to Die For studio",
+      "license": "Original project asset",
+      "status": "integrated",
+      "bytes": 1032244,
+      "sha256": "ad9a5d8f5e79f226084006ef1c9a1564d6e8ba823c59d4534f2ad0498ad68993"
+    },
     {
       "id": "wilhelm_lay_to_idle",
       "path": "assets/kits/cast/wilhelm_lay_to_idle.tres",
@@ -608,7 +663,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4504288
+      "bytes": 4079280,
+      "sha256": "7c73c49503340bdada38da3cd0b97da90029823deac02d64fafd0c6616ac6f98"
     },
     {
       "id": "char_elena_char_elena_albedo",
@@ -635,7 +691,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4041716
+      "bytes": 3986036,
+      "sha256": "430e91cd0dc197248d16781e088fbf1c069e281b208d65373de88985e81fd518"
     },
     {
       "id": "char_mateo_char_mateo_albedo",
@@ -689,7 +746,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4006124
+      "bytes": 3987288,
+      "sha256": "21f2f6ca74caab5bafa178758d38527d687ea6112ac43227ccd080940d4ce960"
     },
     {
       "id": "char_shopkeeper_market_char_shopkeeper_market_albedo",
@@ -707,7 +765,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4545096
+      "bytes": 4171044,
+      "sha256": "1cd2c18c5fe3a4d47920a963c62dc8a40c3372ca3e74f074177895f846597c69"
     },
     {
       "id": "char_taxi_driver",
@@ -716,7 +775,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4045452
+      "bytes": 4021472,
+      "sha256": "ba8ad1e047afed50d55933263cd4f72dc60e4860e7b017eeb1e5a2cc9739379c"
     },
     {
       "id": "char_taxi_driver_char_taxi_driver_albedo",
@@ -753,7 +813,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4498796
+      "bytes": 4126420,
+      "sha256": "29266c1d15f1d4729627f3b99364807ebfd96bf94b296c1aad5d423ee76ecf9b"
     },
     {
       "id": "char_elena_albedo",
@@ -1353,37 +1414,41 @@
       "id": "ch01_arrival_01",
       "path": "assets/audio/voice/chapter_01/ch01_arrival_01.ogg",
       "type": "voice_ogg",
-      "source": "Piper en_US-joe-medium",
-      "license": "Original script; CC0 voice dataset (see LICENSES.md)",
-      "status": "temporary",
-      "bytes": 11705
+      "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 9323,
+      "sha256": "88e43aba7a91ae7813df829c3a397fb2e2ddf3c156d9a30671aeba87a4f2db4e"
     },
     {
       "id": "ch01_arrival_02",
       "path": "assets/audio/voice/chapter_01/ch01_arrival_02.ogg",
       "type": "voice_ogg",
-      "source": "Piper en_US-bryce-medium",
-      "license": "Original script; public domain voice dataset (see LICENSES.md)",
-      "status": "temporary",
-      "bytes": 7868
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 15368,
+      "sha256": "10955d71f6484b79a922392b7d3cf4bf0d60c6e9f2b2856dff5127af532d5d01"
     },
     {
       "id": "ch01_arrival_03",
       "path": "assets/audio/voice/chapter_01/ch01_arrival_03.ogg",
       "type": "voice_ogg",
-      "source": "Piper en_US-joe-medium",
-      "license": "Original script; CC0 voice dataset (see LICENSES.md)",
-      "status": "temporary",
-      "bytes": 12973
+      "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 11551,
+      "sha256": "53acce0549c80803a5f7b53120ff19eb474c977bd684f4c93ab36046e165e753"
     },
     {
       "id": "ch01_arrival_04",
       "path": "assets/audio/voice/chapter_01/ch01_arrival_04.ogg",
       "type": "voice_ogg",
-      "source": "Piper en_US-bryce-medium",
-      "license": "Original script; public domain voice dataset (see LICENSES.md)",
-      "status": "temporary",
-      "bytes": 12841
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 11046,
+      "sha256": "45dc4fbe0533833930176c2d51985d0f3c04c2621fd0a835004431409b4c7f15"
     },
     {
       "id": "arrivals_cart_1976",
@@ -1928,341 +1993,341 @@
       "id": "ch01_m01_05",
       "path": "assets/audio/voice/chapter_01/ch01_m01_05.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 15287,
-      "sha256": "530971855573ed342ef919a0c680339ea221e53257883a62a21288f490c95ae8"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 24072,
+      "sha256": "d99613f599c1cbb7056495a7817eef390f2c9c6e1ed701594a142a6a1225acbd"
     },
     {
       "id": "ch01_m02_01",
       "path": "assets/audio/voice/chapter_01/ch01_m02_01.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-kathleen-medium",
-      "license": "Original script, CC0 training data",
-      "status": "temporary",
-      "bytes": 14238,
-      "sha256": "2d557359f51b453d65ca53fb634e3fb9fa467b1fb0dcda237beca2f4b4e403a4"
+      "source": "ElevenLabs eleven_v3 / nTkjq09AuYgsNR8E4sDe",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 17033,
+      "sha256": "9d3a61a07a504982263c2801e3eaec1ca31a8d9eb3b05d91e31c05a1a5940ee3"
     },
     {
       "id": "ch01_m02_02",
       "path": "assets/audio/voice/chapter_01/ch01_m02_02.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 28889,
-      "sha256": "f7905d52ea77c116a153f16479e744c779e8993d3668680615ec3cba7dc686dd"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 31065,
+      "sha256": "de568063632c7f4a7233fa68a6716cf0936d4b7030fe038c14c6e31061828b9f"
     },
     {
       "id": "ch01_m02_03",
       "path": "assets/audio/voice/chapter_01/ch01_m02_03.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-kathleen-medium",
-      "license": "Original script, CC0 training data",
-      "status": "temporary",
-      "bytes": 10869,
-      "sha256": "c6cb8b332706972e7c32262ee1d94091182f43514c77a1d58660103f474cda13"
+      "source": "ElevenLabs eleven_v3 / nTkjq09AuYgsNR8E4sDe",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 21490,
+      "sha256": "1ee45ebab71a57d28d7f4186b21470a291329d6b4db0636c629da1d59a182cab"
     },
     {
       "id": "ch01_m02_04",
       "path": "assets/audio/voice/chapter_01/ch01_m02_04.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 26105,
-      "sha256": "01f7bad31d77aecd65d072682765c60c05d77671c1f8ee29df277621c988f9de"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 20225,
+      "sha256": "f9e34ffd4b70898f4ebb4d3cb99e899aeab365664d9d767dd545ea4db4a7a0a6"
     },
     {
       "id": "ch01_m02_05",
       "path": "assets/audio/voice/chapter_01/ch01_m02_05.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-kathleen-medium",
-      "license": "Original script, CC0 training data",
-      "status": "temporary",
-      "bytes": 31041,
-      "sha256": "4cd472ec4b44aab7d3e21ccae188fa4a6ed7963d708fed18e847b7f413865140"
+      "source": "ElevenLabs eleven_v3 / nTkjq09AuYgsNR8E4sDe",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 46289,
+      "sha256": "6e9b09d74fbd27a25087fd4adc2f5cc9881d9e8832e55c1e91f74a17eccbb849"
     },
     {
       "id": "ch01_m02_06",
       "path": "assets/audio/voice/chapter_01/ch01_m02_06.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 27470,
-      "sha256": "5dea946d45b2dc85c8509c41a4baf705c49606015cbd82146c075c6066a2ab5d"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 21534,
+      "sha256": "a48bc68f55acead6c6c27085bcb83b1a6ab144145f62e50f333fd783984f9d97"
     },
     {
       "id": "ch01_m02_07",
       "path": "assets/audio/voice/chapter_01/ch01_m02_07.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-kathleen-medium",
-      "license": "Original script, CC0 training data",
-      "status": "temporary",
-      "bytes": 34572,
-      "sha256": "f3053713fa21074513da2dfa0dc5d36c4ccd1917bf87b9adc3b7cbbc4dee4d8c"
+      "source": "ElevenLabs eleven_v3 / nTkjq09AuYgsNR8E4sDe",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 47307,
+      "sha256": "73f56822c6b8d2ccaf8bc4ca51b7113cff5c3141e40b1b53c6b14a321a25592e"
     },
     {
       "id": "ch01_m02_08",
       "path": "assets/audio/voice/chapter_01/ch01_m02_08.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 24393,
-      "sha256": "f52a4ce4d6bb263252c4e68ee309c88c48df77e010241b1fa6851f96fae77180"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 24181,
+      "sha256": "1b018c731fd969309926db68d7c6553ba498139129d94538749a346e8bd48b3e"
     },
     {
       "id": "ch01_m02_09",
       "path": "assets/audio/voice/chapter_01/ch01_m02_09.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-kathleen-medium",
-      "license": "Original script, CC0 training data",
-      "status": "temporary",
-      "bytes": 17196,
-      "sha256": "cad54f2270e2fe4d5df11b6c0b20f42d0e08818dd7716575c03c731a387d3506"
+      "source": "ElevenLabs eleven_v3 / nTkjq09AuYgsNR8E4sDe",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 19509,
+      "sha256": "c8dfa0f88e432a395017d034e3863a248c2e7867f044934e14af076f344312b7"
     },
     {
       "id": "ch01_m03_01",
       "path": "assets/audio/voice/chapter_01/ch01_m03_01.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 30481,
-      "sha256": "91dd2fe020c6e87e4444ba14a76254c0d77616c53d32ce0cb2830732e45463e2"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 29418,
+      "sha256": "c0ed6fafadbb53b22688b3a7431745155433a048f85209f989db23411a6891ae"
     },
     {
       "id": "ch01_m03_02",
       "path": "assets/audio/voice/chapter_01/ch01_m03_02.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 14525,
-      "sha256": "1c753d74512f7e883a13a62c5aaca9b3260e60247cb6701d7919357a5f8ec073"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 12181,
+      "sha256": "2c1674d11361123243c55f9ae40f0edb653ddb10889d78f92cf3ec999a5a3827"
     },
     {
       "id": "ch01_m03_03",
       "path": "assets/audio/voice/chapter_01/ch01_m03_03.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 28901,
-      "sha256": "c0ed2de9beddf06ac1656af6451cd8e89d25b20022a77ef436f0bc512d91b687"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 28742,
+      "sha256": "ee3125830d4370f410d4faaeb241294a91ed876845a47d7aaf9bfbb4ab804c51"
     },
     {
       "id": "ch01_m03_04",
       "path": "assets/audio/voice/chapter_01/ch01_m03_04.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 24506,
-      "sha256": "069ea71a06e646093620bbfe5f4fcfe4c6b1834eb3aa2ef6686d53f0030009a2"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 19596,
+      "sha256": "3b6fd7af35706153b8e7e00919870e36954fe8e97bbf98569e17ed834bc1ce7e"
     },
     {
       "id": "ch01_m03_05",
       "path": "assets/audio/voice/chapter_01/ch01_m03_05.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 27710,
-      "sha256": "d896ca1b67f2bedef9a0b667c856791e01fd4a6bf141364bae4711acf009d9a3"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 28028,
+      "sha256": "d4b041eee5441df14d4c0a033b5310c8910743ad90042092304e701df7f3a347"
     },
     {
       "id": "ch01_m03_06",
       "path": "assets/audio/voice/chapter_01/ch01_m03_06.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 33883,
-      "sha256": "7fcf8f845dfc9a17c72c07efe87ec5687fdbe46bf6b8e339121817631676c0fe"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 37327,
+      "sha256": "af6b224ff7b85c666102aad6f6e0f95f14db8268cc57a5d16ea9e80a9e353809"
     },
     {
       "id": "ch01_m03_07",
       "path": "assets/audio/voice/chapter_01/ch01_m03_07.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 37270,
-      "sha256": "8be4133a06df9307eea11083569ce88b8bd583817c117ebff281e031a5ccff1b"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 28886,
+      "sha256": "88f0f753b7aca429e149feee90079e1961e0aa18d58b7100e5284c14c89de419"
     },
     {
       "id": "ch01_m03_08",
       "path": "assets/audio/voice/chapter_01/ch01_m03_08.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 26234,
-      "sha256": "44c2c502e6932a5005dc3f5528fa68add353437ef0e1e9a5b07c6e0187b6a246"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 25632,
+      "sha256": "9fd191aa10309782f150438ff5b09d049f6bd091c18584d8e430a1f077ceb2ae"
     },
     {
       "id": "ch01_m03_09",
       "path": "assets/audio/voice/chapter_01/ch01_m03_09.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 18309,
-      "sha256": "4938f31409a2ee07f57fa8f25ae07f1682ee827422d304d8366612d96147ce71"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 13657,
+      "sha256": "d8c38d07d9ea28db07703a9ef5d0a70245cf35d3fbc06a0ef3d319c3b7024a86"
     },
     {
       "id": "ch01_m03_10",
       "path": "assets/audio/voice/chapter_01/ch01_m03_10.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 12639,
-      "sha256": "68d6ec87eabf6e52f852998fc3a619040a3a6a7721fc218e33f81c68817d0f05"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 20723,
+      "sha256": "8206d1fd5af9eb28da8225e202d49a9a920c1ffb3153d85e39a6d06737b66755"
     },
     {
       "id": "ch01_m03_11",
       "path": "assets/audio/voice/chapter_01/ch01_m03_11.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 14654,
-      "sha256": "5b0d76bb4a788459dab681e2c8ade743ad90262b9eef1befeb3121a1f6df59a6"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 17376,
+      "sha256": "e2b7b1f1033dc2d531affd5eeb18c1195fbe6c22bbdb5fad37e4f089e5596f31"
     },
     {
       "id": "ch01_m03_12",
       "path": "assets/audio/voice/chapter_01/ch01_m03_12.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 45863,
-      "sha256": "d0ba5d67b2b0f84db3d2aaae7bd6b97f5f266a538d2a0844b9c1d616cf0fb11d"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 51656,
+      "sha256": "de722b63de42a95fc92588e9367f7bddad28783520a49b60152122843a2ed6bc"
     },
     {
       "id": "ch01_m03_13",
       "path": "assets/audio/voice/chapter_01/ch01_m03_13.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 11086,
-      "sha256": "8cd19bda0b1957608788114f28a90972545c2d1e3d0fe67e82f9e85f864400c8"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 12746,
+      "sha256": "3c2d8805a885963502800844ea4692a91ef9be8634690f5dfc84649a857ce520"
     },
     {
       "id": "ch01_m03_14",
       "path": "assets/audio/voice/chapter_01/ch01_m03_14.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 49644,
-      "sha256": "d32e3c164b83fa5a7b5ed761c81c61a58f2441b935f568393aaad7d8c0f45640"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 43287,
+      "sha256": "96e1a2a31c062f50ea23001fbf8a521cb1596eb4d14edfb95656db377a60daef"
     },
     {
       "id": "ch01_m03_15",
       "path": "assets/audio/voice/chapter_01/ch01_m03_15.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 29515,
-      "sha256": "e14a8bf9cccae0dc16a284b57b5bf3426bfa2b0150e1516468840cd282dbab5c"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 27602,
+      "sha256": "963df008511d0d5a881db814fa0e9b9dcfa66e01f8cce4bfb0144742400b7f67"
     },
     {
       "id": "ch01_m03_16",
       "path": "assets/audio/voice/chapter_01/ch01_m03_16.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 27920,
-      "sha256": "fc5b30b3c801000797037c7cfbf126259d0250b74c0c9282cc352db633b90f39"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 33460,
+      "sha256": "6ad79a846f691a97e37855701013cc6a34df772e4b886acc4255a999d1dda48d"
     },
     {
       "id": "ch01_m03_17",
       "path": "assets/audio/voice/chapter_01/ch01_m03_17.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 16499,
-      "sha256": "7b0cf075bce5231f8988edf2c1a842faf47eafcb2313072e3b2bb3dd2ed6f90c"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 15077,
+      "sha256": "7abf97305a688444552fc500bd43020e557d349082a6367e86fe0646575aba9c"
     },
     {
       "id": "ch01_m03_18",
       "path": "assets/audio/voice/chapter_01/ch01_m03_18.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 19280,
-      "sha256": "dd2de90dff3188e879c75eaa3722c63b12afc8f9edfc30092cac55820f3fa752"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 18017,
+      "sha256": "ee5c9576c8910852397af80a2b123bf8f91623411d242bc960869b4dabb4b5ac"
     },
     {
       "id": "ch01_m03_19",
       "path": "assets/audio/voice/chapter_01/ch01_m03_19.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 21783,
-      "sha256": "3f9ee88e8b975ff16c58e200a8144e4970ca3824d1f1916544369be761ad2981"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 23945,
+      "sha256": "b9b4ec486482e60a10df2ecce5024f0d870105c6527589f1da141ff38cf656de"
     },
     {
       "id": "ch01_m04_01",
       "path": "assets/audio/voice/chapter_01/ch01_m04_01.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 15866,
-      "sha256": "808b7ffae84f571df095cedc68a6f86c883ae5d73bc8a758741140412a8b377f"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 20859,
+      "sha256": "85a7dc05774ddad47c6fd30a7c89b73608c0c03a8f388deddce372f2f7a812ae"
     },
     {
       "id": "ch01_m04_02",
       "path": "assets/audio/voice/chapter_01/ch01_m04_02.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 14813,
-      "sha256": "e3c23b0a8b2b6bd4627832941c7797c22897901d6f13f4143c7066183bf302c0"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 16598,
+      "sha256": "61655f03cfa5fd5d3a0295ce63bcf92e4ea559026fa97704afda6035040ad997"
     },
     {
       "id": "ch01_m04_03",
       "path": "assets/audio/voice/chapter_01/ch01_m04_03.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 12315,
-      "sha256": "bf506c08f4e8b9b0e69d7bd80089ab411487b2b8a423c717ccbd3bbddf5c9686"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 21753,
+      "sha256": "4e28e8f9dee27a9b2b7e811341a67109eaa68c1d59a25a3bda560f31bd4a07d3"
     },
     {
       "id": "ch01_m04_04",
       "path": "assets/audio/voice/chapter_01/ch01_m04_04.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 20540,
-      "sha256": "233860159d933dbd4dca325ed4fa42b7982051422b0f49ef51e276ad5ec5fce4"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 20755,
+      "sha256": "1cd1976a20ab73fefd5a83b22c81e0e7f72c72cdc207388e2736b61d2a19029d"
     },
     {
       "id": "ch01_m04_05",
       "path": "assets/audio/voice/chapter_01/ch01_m04_05.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 12702,
-      "sha256": "775aa1813d35b4fe5dd4909cb31bacaf4902d6e82376dd7b52746d70f2ae1e37"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 16347,
+      "sha256": "6f8eb4141a35835ce8bea09bc76dbae37d0a3d138117dbd215d63f31c155a906"
     },
     {
       "id": "ch01_m04_06",
@@ -2278,11 +2343,11 @@
       "id": "ch01_m04_07",
       "path": "assets/audio/voice/chapter_01/ch01_m04_07.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 13744,
-      "sha256": "7bd1bdcdd5393fd493e69634ab6fb6955f00585d89382e2159121a93bcafe4d8"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 17054,
+      "sha256": "1e4a9f15a0c3d6ba204055f854a894477d4297324e64e9355c01d5147681a827"
     },
     {
       "id": "ch01_m04_08",
@@ -2298,11 +2363,11 @@
       "id": "ch01_m04_09",
       "path": "assets/audio/voice/chapter_01/ch01_m04_09.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 38644,
-      "sha256": "4bf8b871ad26216a1ea8f94e5a07300f494438d3eee7d2d31fa4ed3fdc20fb70"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 15279,
+      "sha256": "2a74d76c524d13465907f858e4d7df019a7dc3d69d0ad461e21acdfe9733bf89"
     },
     {
       "id": "ch01_m04_10",
@@ -2318,271 +2383,271 @@
       "id": "ch01_m04_11",
       "path": "assets/audio/voice/chapter_01/ch01_m04_11.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 12479,
-      "sha256": "f3e4e4e2efcf2019e226aaf1c632659bbd909784bbca78567617d2e243bb5ca8"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 16453,
+      "sha256": "d2d8ff681d4a8a82943e475b95e9f25ee88411ee0368a4c6e0b111d97d7ec841"
     },
     {
       "id": "ch01_m04_12",
       "path": "assets/audio/voice/chapter_01/ch01_m04_12.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 16854,
-      "sha256": "58f4b70886b332bf597f17bec65c747d5c8493c51fd39f0f80ea78cce27c8eb5"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 16920,
+      "sha256": "84fafe400a70f033482d63c4f59ed6e8f005bbab436adc7ccb121bd7853b52a7"
     },
     {
       "id": "ch01_m04_13",
       "path": "assets/audio/voice/chapter_01/ch01_m04_13.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 21952,
-      "sha256": "2395fd7e5138cb7d420c261f3ccb49d048df14123dcbea47d1a500cab0815795"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 23496,
+      "sha256": "04beef5d0b6a0776f4022a4ea77f39a41b1425489ff977afa53dfb98240d02a9"
     },
     {
       "id": "ch01_m04_14",
       "path": "assets/audio/voice/chapter_01/ch01_m04_14.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 29693,
-      "sha256": "7a4fd760ccc1db879b9ba7038befaf1fc6993991b95aafd08f839a2931b7e06f"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 23864,
+      "sha256": "d8e73969aed690faadafa2294e2a2bb8d6a2583f04a9227c6e2a609a6fc6bf01"
     },
     {
       "id": "ch01_m04_15",
       "path": "assets/audio/voice/chapter_01/ch01_m04_15.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 34652,
-      "sha256": "ef7d6904cb3f6d1391c3c2c1fe3a1b3089175fc1e6e434d3cc19f3078cdfe7bb"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 49492,
+      "sha256": "a72708b1a7c59f91c6f197111ef124aeeb51cf289dd42c3cd6435f974da838be"
     },
     {
       "id": "ch01_m04_16",
       "path": "assets/audio/voice/chapter_01/ch01_m04_16.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 22262,
-      "sha256": "ecba23f1a26314c3510fa8a4ef6749b369937d7bc2e9b5260feab49f9721126c"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 17550,
+      "sha256": "59c015fcc492617cab0b900f5bd9b1f9d8ebbb78c6818598fb513929986f3e70"
     },
     {
       "id": "ch01_m04_17",
       "path": "assets/audio/voice/chapter_01/ch01_m04_17.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 10338,
-      "sha256": "c9a47d215ffda54d5899f6d5519612d4d7e2a05550f5a57453d6a231db16d2b9"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 12048,
+      "sha256": "86238f4caee5d73108441fdf325b4a612b300b01b1e5f35339eda8dc16ac2b54"
     },
     {
       "id": "ch01_m05_01",
       "path": "assets/audio/voice/chapter_01/ch01_m05_01.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 34351,
-      "sha256": "3a2b89cd8b77fc7e13a090f44f49b0b961ff9b787709bb8ae999fa78bb189a24"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 38581,
+      "sha256": "87ae16b6c486990276ba935881791ce99850ebde9c105db4584c4e9f398ba716"
     },
     {
       "id": "ch01_m05_02",
       "path": "assets/audio/voice/chapter_01/ch01_m05_02.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 17031,
-      "sha256": "53604d39063f7954be4371821defc765d2f935ee7bd2f0ec3a195d0243e1236a"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 19185,
+      "sha256": "0b1f7ff0333eee2440288bddaad3c81e171cda52ba1e4f6725651063747995ca"
     },
     {
       "id": "ch01_m05_03",
       "path": "assets/audio/voice/chapter_01/ch01_m05_03.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-joe-medium",
-      "license": "Original script, CC0 training data",
-      "status": "temporary",
-      "bytes": 16325,
-      "sha256": "fbda6197c3d19f541a8523e5fcd2e29422ad23f480275e0a64d939ec638680f9"
+      "source": "ElevenLabs eleven_v3 / 0l6EZBgVj5gBcvxdAQTR",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 26339,
+      "sha256": "a0e208bce16f555e5153960c5f49500d2df9410a3280cec6f7b6511d5e2777b9"
     },
     {
       "id": "ch01_m05_04",
       "path": "assets/audio/voice/chapter_01/ch01_m05_04.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 23652,
-      "sha256": "70d2caeaa228004e0fb0c4105b1d18c0b4e903dbaa4d6095c8a0a61ecb735b56"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 22270,
+      "sha256": "72df731c55950c77a8b5ed4759f2a079ffc496935418b9381d2b258735401ac4"
     },
     {
       "id": "ch01_m05_05",
       "path": "assets/audio/voice/chapter_01/ch01_m05_05.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-joe-medium",
-      "license": "Original script, CC0 training data",
-      "status": "temporary",
-      "bytes": 26045,
-      "sha256": "83f51b0d768ef731a2979b7b91364514d4385f8a4ff1b53985321815550b7394"
+      "source": "ElevenLabs eleven_v3 / 0l6EZBgVj5gBcvxdAQTR",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 32009,
+      "sha256": "412970fa979f72a1929b09e32a5db19756001b7b7b7807ced47a87423109c9dd"
     },
     {
       "id": "ch01_m05_06",
       "path": "assets/audio/voice/chapter_01/ch01_m05_06.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 12566,
-      "sha256": "5bab82ff7d29e142abb17cda8bd88c8c45a5826f29977413c1166964abf99644"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 22302,
+      "sha256": "3b7da57622fbb7fd98c5d3501bfcf40379c5b3768fa359e8fa106e92852c2d92"
     },
     {
       "id": "ch01_m05_07",
       "path": "assets/audio/voice/chapter_01/ch01_m05_07.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-joe-medium",
-      "license": "Original script, CC0 training data",
-      "status": "temporary",
-      "bytes": 16649,
-      "sha256": "29826b1283a8b090133bf2dfd264f6f6464bc65a9d371d94ab08bbbe34a3a4e6"
+      "source": "ElevenLabs eleven_v3 / 0l6EZBgVj5gBcvxdAQTR",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 22218,
+      "sha256": "64b8ed34fceed8b1a5e24de6d3e8bd2e84f50b62e7535a0d700d0513e41d8d86"
     },
     {
       "id": "ch01_m05_08",
       "path": "assets/audio/voice/chapter_01/ch01_m05_08.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 7911,
-      "sha256": "b7a3167409d25b0e67502aff4734098c0720ea09ffab7644fc63458af714f365"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 13346,
+      "sha256": "d96a33ff1c8ff4609d11111efa92f6894443727cc092f9869544f6a940657b1c"
     },
     {
       "id": "ch01_m05_09",
       "path": "assets/audio/voice/chapter_01/ch01_m05_09.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 9751,
-      "sha256": "0dc9b734cb5d24a55688ba771bb54d14cad3e3e5899e6d4a4b88a0ef95d49e4b"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 14751,
+      "sha256": "0ef441c3bed294938bc0e1fe8b13b97903ca27ed9d42c528aeb4d58d5b9e37d0"
     },
     {
       "id": "ch01_m05_10",
       "path": "assets/audio/voice/chapter_01/ch01_m05_10.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 17331,
-      "sha256": "600f5b77f6b415d22a9bbf938eda56d660f3c4675199ddc475a0836f5960ee93"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 16066,
+      "sha256": "8b947722a1c556bda23194cc1c5b49de6e9ee94b54566fb1dd97aeeb72a97a12"
     },
     {
       "id": "ch01_m05_11",
       "path": "assets/audio/voice/chapter_01/ch01_m05_11.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 11807,
-      "sha256": "c1756632080b7e4dfc9cc14ba7e530c1b8d759c3ee15e5a415a0a9f1286d44a7"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 19998,
+      "sha256": "14a3537426cfff005eba8c63bf28314f8a4015a72129061a81561010b9b451c8"
     },
     {
       "id": "ch01_m05_12",
       "path": "assets/audio/voice/chapter_01/ch01_m05_12.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 10497,
-      "sha256": "96c9548557c9128ef3c03b0730feec20f7d8db393975fddd9cfbff9d6ad831aa"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 19454,
+      "sha256": "b40ec87ee4bc9e0f832201630c58bf564cbbbc7208e89320081be14dbaa98f11"
     },
     {
       "id": "ch01_m05_13",
       "path": "assets/audio/voice/chapter_01/ch01_m05_13.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 17561,
-      "sha256": "518b08a2c4c3b170bd8a61bc5c0f316d4b02ac59ba09187616186fd833a81ee2"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 21074,
+      "sha256": "4a646c9d5793ff902431571be563eeeb0e0aeadcd4c6b34775e8ff3b220fed42"
     },
     {
       "id": "ch01_m05_14",
       "path": "assets/audio/voice/chapter_01/ch01_m05_14.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 15976,
-      "sha256": "46e010ae7b80f7ffb42aa80815c737304d231458bd3dc6f0fff140a39a4c4e72"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 19163,
+      "sha256": "af64321a0eb95dad850f10453abd959b213b368836b24c4730ebce73f087e7bd"
     },
     {
       "id": "ch01_m05_15",
       "path": "assets/audio/voice/chapter_01/ch01_m05_15.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 11450,
-      "sha256": "755d7c099bd3e7fe8fa387b5ff9ef1bddc0b6c4d26b2693e4814be92dff42663"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 18541,
+      "sha256": "3ddc09d3764388588135bbb19f148989a9fe65f913ad687c7ba0388342f94d8f"
     },
     {
       "id": "ch01_m05_16",
       "path": "assets/audio/voice/chapter_01/ch01_m05_16.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 13378,
-      "sha256": "17af95e7256283ca4515f6bfd13b2f636cdc72ddedee69184e91896d8d8a0e1a"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 13899,
+      "sha256": "652de2b79d12bfda3c7da0b8ab6110222ba2d2783dc599901ed957820b0e0b91"
     },
     {
       "id": "ch01_m05_17",
       "path": "assets/audio/voice/chapter_01/ch01_m05_17.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 31864,
-      "sha256": "c8d9dacc642e21721268d2876a2ae1c5e67931752086b451fecee74de2b05403"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 29261,
+      "sha256": "1183929fbac20d84bcc8193eaf4cb2708b5477fc691b77a0fc7396bcc5d2add1"
     },
     {
       "id": "ch01_m05_18",
       "path": "assets/audio/voice/chapter_01/ch01_m05_18.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-bryce-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 22651,
-      "sha256": "525d7af30c0e1ca6790efdc28fb568b4aa79b99e2675f0139c4681ab6e793889"
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 18540,
+      "sha256": "b3e92f31e83881fc93f22f53897c766f8fdcdd21b79d404125ecb333da773112"
     },
     {
       "id": "ch01_m05_19",
       "path": "assets/audio/voice/chapter_01/ch01_m05_19.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 11799,
-      "sha256": "dbd1f0b0d70f556314402a3c1ba016fac47dd9b09fd26acc3c1e1cd6e9ce87fc"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 15686,
+      "sha256": "a807c0d92581f54e6f81d36fc6d6779e3e93ed7f32a50d69594153c76fcec912"
     },
     {
       "id": "ch01_m05_20",
       "path": "assets/audio/voice/chapter_01/ch01_m05_20.ogg",
       "type": "voice_ogg",
-      "source": "Piper 1.9.2 en_US-john-medium",
-      "license": "Original script, public domain training data",
-      "status": "temporary",
-      "bytes": 14797,
-      "sha256": "46edc151f5e179377fd0a274e1411d0189d346ba731575e1a73e435066b14545"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 18473,
+      "sha256": "783a82b503f01f3510140594eb3ab921622a99fecf01f7560e4c4ca3c5510f85"
     },
     {
       "id": "kit_Bed_Single",
@@ -2990,6 +3055,570 @@
       "sha256": "bd66f329a1f792b95d79544966ed1e335749bf4a33da4654a6335a45321169cc"
     },
     {
+      "id": "cast_solis_mateo",
+      "path": "assets/kits/cast/solis_mateo.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1862556,
+      "sha256": "c989e59b1676a36c7d9dfcb7b31592a082e59b33e71bc41be27d18ef5bf1c864"
+    },
+    {
+      "id": "cast_solis_elena",
+      "path": "assets/kits/cast/solis_elena.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1809828,
+      "sha256": "5d88d0ffbe050f8936959ab17c05ec11cbbb9987276820991d5a9b35a332383a"
+    },
+    {
+      "id": "cast_solis_hector",
+      "path": "assets/kits/cast/solis_hector.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1618340,
+      "sha256": "562a16a15e803bb4e7c404c18e7c28e0ecbd3beb6608d19e77061e12851e2521"
+    },
+    {
+      "id": "cast_solis_rosa",
+      "path": "assets/kits/cast/solis_rosa.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1728824,
+      "sha256": "917c8c31c87e16b65a4ad7f137dcaa7c7c8b5ce15e8297ea5696b5f39bd84834"
+    },
+    {
+      "id": "cast_solis_carmen",
+      "path": "assets/kits/cast/solis_carmen.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1905356,
+      "sha256": "cf7a46ac0e3f4f81b2d4d237d9e0dcd83007ac2368b30c47aa001c0c88a5028e"
+    },
+    {
+      "id": "cast_solis_tomas",
+      "path": "assets/kits/cast/solis_tomas.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1715008,
+      "sha256": "cdf02be5395d12768bc68879a6049041a195c7ae4ce16133a9b1c3c0a6c2b1f9"
+    },
+    {
+      "id": "cast_solis_security",
+      "path": "assets/kits/cast/solis_security.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1878712,
+      "sha256": "f7cf2091280402b0029f6cf1fdf27b2af539ce15f6e32e25cd03c9af3b1158f5"
+    },
+    {
+      "id": "cast_solis_traveler",
+      "path": "assets/kits/cast/solis_traveler.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1941648,
+      "sha256": "51c2264d187f533f3ed80fe815cfa863748b4e255585486a4796c28406d2d066"
+    },
+    {
+      "id": "cast_solis_fisherman",
+      "path": "assets/kits/cast/solis_fisherman.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1618364,
+      "sha256": "4f7c2d53b536e7ef25484a6d94198923c32be52922e9959e19eac8fcfe5da81d"
+    },
+    {
+      "id": "cast_solis_neighbor",
+      "path": "assets/kits/cast/solis_neighbor.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1862568,
+      "sha256": "c8df4b5bec3b77b0313b5eda3a1acbb377670d6b2338f74befafdb7b32c32e8d"
+    },
+    {
+      "id": "cast_solis_resident",
+      "path": "assets/kits/cast/solis_resident.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1980320,
+      "sha256": "4dac598a6eb5ec1d5d658b1efeb03e1ace8a53b263d88b5574a25c7babccd364"
+    },
+    {
+      "id": "cast_solis_greeter",
+      "path": "assets/kits/cast/solis_greeter.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1975356,
+      "sha256": "45d789bd77d1a50ac7aaccb9d87738c81fe92d5fa8a32e4acf7104ba06a993c1"
+    },
+    {
+      "id": "cast_solis_visitor",
+      "path": "assets/kits/cast/solis_visitor.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1858268,
+      "sha256": "41c53349b06bbfb8ae3e984f4d034a35a9b0a7ad6936a91abab936f12a1c5001"
+    },
+    {
+      "id": "cast_solis_customer",
+      "path": "assets/kits/cast/solis_customer.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1597912,
+      "sha256": "c85e2d9aa3173b8266db6556d053b61166479c7802a1f01b7af5e385c642c96c"
+    },
+    {
+      "id": "cast_solis_assistant",
+      "path": "assets/kits/cast/solis_assistant.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1806152,
+      "sha256": "07e11866fb3a46ec5a2631bafcd5143bb181a4be5622d20b225261e3da32aaac"
+    },
+    {
+      "id": "cast_solis_memory_field",
+      "path": "assets/kits/cast/solis_memory_field.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 2043896,
+      "sha256": "f39408b84ae2b553076c6124faa4e516300e248fdba9bd1234b1ccacb5336028"
+    },
+    {
+      "id": "cast_solis",
+      "path": "assets/kits/cast/solis.png",
+      "type": "texture",
+      "source": "OpenAI image generation, stylized Puerto Solís cast sheet using the project Wilhelm portrait as art reference",
+      "author": "Requiem to Die For studio",
+      "license": "Project asset",
+      "status": "integrated",
+      "bytes": 2135597,
+      "sha256": "03314607d6f0a890ddc5b16be37f51438a1f5fb0a685a7e9434199d424792f44"
+    },
+    {
+      "id": "cast_solis_squad_0_field",
+      "path": "assets/kits/cast/solis_squad_0_field.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 2043904,
+      "sha256": "c8f5f2255077728fa0dfb65a8f3d4ea988f4c391e14d9e02d75bd4020fec3870"
+    },
+    {
+      "id": "cast_solis_squad_1_field",
+      "path": "assets/kits/cast/solis_squad_1_field.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 2043884,
+      "sha256": "0c690a41e24e3a39f11415e8e7b49c0b915d13f2263a7dea8341ec9e4aa84f75"
+    },
+    {
+      "id": "cast_solis_squad_2_field",
+      "path": "assets/kits/cast/solis_squad_2_field.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 2043908,
+      "sha256": "09c57ef607fc879203b0eeb6020d8f3429c2d75c6beee89f16d69c74c90d3c92"
+    },
+    {
+      "id": "cast_solis_squad_3_field",
+      "path": "assets/kits/cast/solis_squad_3_field.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 2043900,
+      "sha256": "8a3a356fdd51fabf32639cdf1293fb7f97d5ffc95cbdba4bd9dfb167e13ad0cc"
+    },
+    {
+      "id": "cast_solis_squad_4_field",
+      "path": "assets/kits/cast/solis_squad_4_field.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 2043896,
+      "sha256": "6f9668e1140649638054cff11c2fbbbf7ea37e600b2465103647eed9b9ca0a05"
+    },
+    {
+      "id": "cast_solis_squad_5_field",
+      "path": "assets/kits/cast/solis_squad_5_field.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 2043900,
+      "sha256": "be4b1d703e3cd80cd2deda8f5d4f108a1a41c6b54582696ca42d8c33b77337ea"
+    },
+    {
+      "id": "cast_solis_squad_6_field",
+      "path": "assets/kits/cast/solis_squad_6_field.glb",
+      "type": "character",
+      "source": "tools/build_solis_cast.py, Quaternius modular rig and project facial topology",
+      "author": "Requiem to Die For studio",
+      "license": "CC0 1.0 base, project additions (LICENSES.md)",
+      "status": "integrated",
+      "bytes": 2043904,
+      "sha256": "d4912f2c92ec24280d13e863127dab9928d10d1ef68d11e110c88225a3a35d77"
+    },
+    {
+      "id": "cast_solis_field",
+      "path": "assets/kits/cast/solis_field.png",
+      "type": "texture",
+      "source": "OpenAI image generation, stylized Puerto Solís cast sheet using the project Wilhelm portrait as art reference",
+      "author": "Requiem to Die For studio",
+      "license": "Project asset",
+      "status": "integrated",
+      "bytes": 1886013,
+      "sha256": "e2a21ac08fc7d8fa16e1109724c0a81212c1567ef91c0ac90b7a7a392abce859"
+    },
+    {
+      "id": "amb_rosa_001",
+      "path": "assets/audio/voice/chapter_01/amb_rosa_001.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / eZxqQzb5CuYo3Kl6EXfZ",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 52240,
+      "sha256": "93744dab461d70e07bcc012df7d137ab997b3de677f3304c8dbca9cda6f13156"
+    },
+    {
+      "id": "amb_rosa_001_reply",
+      "path": "assets/audio/voice/chapter_01/amb_rosa_001_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 40936,
+      "sha256": "a5e4e8d3200284f57918c9187152e655a5c168b4239ed332a9703d9692404499"
+    },
+    {
+      "id": "amb_rosa_002",
+      "path": "assets/audio/voice/chapter_01/amb_rosa_002.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / eZxqQzb5CuYo3Kl6EXfZ",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 48884,
+      "sha256": "18d3ff8a094da8f70839c74e135171f8b948fd289e93dd96d0df430aade53c71"
+    },
+    {
+      "id": "amb_rosa_002_reply",
+      "path": "assets/audio/voice/chapter_01/amb_rosa_002_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 33147,
+      "sha256": "8727eaeb60212415ca5d099252c6d6a63ff04772cbd922d397b6c4ad63ecb0d6"
+    },
+    {
+      "id": "amb_rosa_003",
+      "path": "assets/audio/voice/chapter_01/amb_rosa_003.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / eZxqQzb5CuYo3Kl6EXfZ",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 57461,
+      "sha256": "b6cafcf3d37018cbe1cd7629ebd201934d0f4e1f2bd8f279cbda474ec5b49474"
+    },
+    {
+      "id": "amb_rosa_003_reply",
+      "path": "assets/audio/voice/chapter_01/amb_rosa_003_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 30164,
+      "sha256": "2410954a6a19f408fc5ef05a843aa18fa111455917d4286cfc35ed0ef4dde353"
+    },
+    {
+      "id": "wilhelm_home_studio",
+      "path": "assets/kits/home/wilhelm_home.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/build.py and Quaternius Ultimate House Interior Pack (June 2020)",
+      "author": "Requiem to Die For project and Quaternius",
+      "license": "Project originals and CC0 1.0 Universal components (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 454160,
+      "sha256": "ca7fb55d8400f166709eefbf67f6cb5edda80956891de8dd062d6e79afb83338"
+    },
+    {
+      "id": "solis_armchair",
+      "path": "assets/props/solis_armchair.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/seating.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 161780,
+      "sha256": "a12bf864995e7f10cbdb4c68621b4af9236248473c5388f98decd8623fb6bc47"
+    },
+    {
+      "id": "solis_dining_chair",
+      "path": "assets/props/solis_dining_chair.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/seating.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 116672,
+      "sha256": "1109f9e07cf843c9c7e27eb46ade2cae92b3ba77deca3268b0dd580a5022bf2c"
+    },
+    {
+      "id": "solis_frame",
+      "path": "assets/props/solis_frame.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/desk.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 97920,
+      "sha256": "9a79043445affebd6c6b9f5c781a7cedf725c683b317cc6b289cc7a148df621e"
+    },
+    {
+      "id": "solis_radio",
+      "path": "assets/props/solis_radio.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/desk.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 759460,
+      "sha256": "6fa94229e2924e69f552f7fa2eddd2f98ee04c764363c6f9df21dcabaedf3d39"
+    },
+    {
+      "id": "solis_sofa",
+      "path": "assets/props/solis_sofa.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/seating.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 304560,
+      "sha256": "49694cfb6ce66ae11f50fddcb5ef73a2234404acbf8c7b2e41bc849ee87d6a6a"
+    },
+    {
+      "id": "solis_bench",
+      "path": "assets/props/solis_bench.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/neighborhood.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 569884,
+      "sha256": "f6c6ff9a805c8d2a0e97c8723f02a29b28d32e4168c818bac72b12151331f12e"
+    },
+    {
+      "id": "solis_cafe",
+      "path": "assets/props/solis_cafe.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/neighborhood.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 586244,
+      "sha256": "24d89e221e4ec88b6feb3b686b961114065030a06b6b011054a203b5b5a17692"
+    },
+    {
+      "id": "solis_coffee_table",
+      "path": "assets/props/solis_coffee_table.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/neighborhood.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 159548,
+      "sha256": "de3df2bef2f2dc01acb537ec0cedf4c757647f383959cd971dd7d463853cd58d"
+    },
+    {
+      "id": "solis_mangoes",
+      "path": "assets/props/solis_mangoes.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/neighborhood.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 407540,
+      "sha256": "d03d93f5087ba7f65c67fea9c42d455e8d954cdb87121182dea69362e0dbf851"
+    },
+    {
+      "id": "solis_panel_truck",
+      "path": "assets/props/solis_panel_truck.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/neighborhood.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1186496,
+      "sha256": "b75219380b4dcf376166e5552f2a85afe48cb8038922400d0b563d9d0e82c8e5"
+    },
+    {
+      "id": "solis_phone",
+      "path": "assets/props/solis_phone.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/neighborhood.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 723944,
+      "sha256": "4da805c5f4d842167bbd53d52e0b2fd80614db755e29a7ce387423197eb6b2f6"
+    },
+    {
+      "id": "shop_spanner",
+      "path": "assets/props/shop_spanner.glb",
+      "type": "3d_model_glb",
+      "source": "tools/forge_spanner.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 122416,
+      "sha256": "523b73edc11674129ee9ae52978b2d75e2842bbf141fcd290f224ae57ebdfa4a"
+    },
+    {
+      "id": "field_run_0",
+      "path": "assets/audio/sfx/field_run_0.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 13244,
+      "sha256": "fb323e93c7f9bc9336929677cb9534e291ea6d2ff6131a9defbb76062438c98a"
+    },
+    {
+      "id": "field_run_1",
+      "path": "assets/audio/sfx/field_run_1.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 13244,
+      "sha256": "32b2270871ae7ca153d7748cb4965675d90cf031d7682dd6556432bd6bfed4eb"
+    },
+    {
+      "id": "field_run_2",
+      "path": "assets/audio/sfx/field_run_2.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 13244,
+      "sha256": "dec6c16486a3b0cdf52c5a9dbe0f2c5d8b3cc3f607d4c728fb9e0eccf3dc3684"
+    },
+    {
+      "id": "field_run_3",
+      "path": "assets/audio/sfx/field_run_3.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 13244,
+      "sha256": "45ee8ba9b765a441553dc38da1d6db5d98bf918f451eb5c60c1999cc0c06e689"
+    },
+    {
+      "id": "field_walk_0",
+      "path": "assets/audio/sfx/field_walk_0.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 18764,
+      "sha256": "e0dce6e602bd566d3840a2249c820cf4066f8181ba81913df9b9fc07c8982a05"
+    },
+    {
+      "id": "field_walk_1",
+      "path": "assets/audio/sfx/field_walk_1.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 18764,
+      "sha256": "556bc68361ae46697c0d7e3cb2b6ce2127a3c21f075c396df28795522c7d7dc7"
+    },
+    {
+      "id": "field_walk_2",
+      "path": "assets/audio/sfx/field_walk_2.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 18764,
+      "sha256": "2521cb2ecd1d20cae8811d7f95bb7159510ab7ef8885e822d2755e8b9c99a8af"
+    },
+    {
+      "id": "field_walk_3",
+      "path": "assets/audio/sfx/field_walk_3.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 18764,
+      "sha256": "3c0b87cc7a3fc9598a594159b98dfa7174624e68fa6c4795769289f015e50090",
       "id": "prop_fruit_basket_1976",
       "path": "assets/props/prop_fruit_basket_1976.glb",
       "type": "3d_model_glb",

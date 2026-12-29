@@ -30,9 +30,9 @@ Every external, procedural, and generated asset in this repository is tracked in
 
 ## Chapter I dialogue and props
 
-The four airport audio files in `assets/audio/voice/chapter_01/` are temporary Piper 1.9.2 syntheses of the supplied Chapter I script. The [Joe medium model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/joe/medium/MODEL_CARD) identifies CC0 source data for the taxi driver (01, 03). The [Bryce medium model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/bryce/medium/MODEL_CARD) identifies public domain data for Wilhelm (02, 04). No model weights are bundled. The Godot canvas bag and terminal geometry are original project code.
+The 73 ElevenLabs v3 performances in `assets/audio/voice/chapter_01/` use the project script and the six user-selected voices in `tools/elevenlabs_cast.json`. Usage is subject to the generating account's ElevenLabs terms and applicable voice permissions. Commercial distribution rights have not been verified. The mouth cues in `data/chapter_lipsync.json` were generated locally from these performances using Rhubarb Lip Sync 1.14.0. No voice models or recognizer binaries are distributed.
 
-The remaining 66 lines use the same Piper version. Wilhelm uses Bryce, Mateo uses [John medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/john/medium/MODEL_CARD) with public domain source data and Dr. Ruiz uses [Kathleen medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/kathleen/medium/MODEL_CARD) with CC0 source data. The visitor and customer use Joe with different delivery rates. These are temporary performances of the supplied script.
+The three separate visitor lines use Piper 1.9.2 [Joe medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/joe/medium/MODEL_CARD) with CC0 source data. The Godot canvas bag and terminal geometry are original project code.
 
 The Chapter I bed, chair, window, pot and desk are converted Quaternius assets from the Ultimate House Interior, Survival and Furniture packs under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The Blender conversion recipe is in the studio workspace at `projects/requiem/work/chapter_one_props.py`.
 
@@ -87,6 +87,56 @@ Quaternius supplied `LayToIdle` in Universal Animation Library 2 Standard under 
 The additional Sonniss cues use recordings by Pole Position Production, Justsoundeffects, Jake Fielding, UberDuo, David Dumais, Mechanical Wave and InMotionAudio. The registry records the individual files and excerpt times. The original supplied running, scream, heartbeat and title cues remain in the opening.
 
 The source archive and duplicate batches are in art/inbox. The game uses only the edited cues.
+
+## Wilhelm portrait revision
+
+The bodies, wardrobe, skeletons and base actions in `assets/kits/cast/wilhelm.glb` and `assets/kits/cast/wilhelm_field.glb` derive from Quaternius Ultimate Modular Men (CC0 1.0). The studio added custom Blender geometry, facial shape keys, and a texture from the approved AI-generated short-haired portrait (local SDXL concept refined with OpenAI image generation). These additions are project assets. The CC0 dedication for the original kit applies to the underlying kit. No separate redistribution license is granted here for the additions.
+
+The embedded HarborKnit texture in the civilian Wilhelm revision is original procedural studio work generated in Blender under the project terms above.
+
+The fitted helmet mesh, retaining band and procedural leaf-pattern cloth inside `assets/kits/cast/wilhelm_field.glb` are original studio additions under the Wilhelm project terms above.
+
+The embedded Harbor knit and Jungle cotton fabric atlases, including pocket detailing and seams, are original procedural Game Studio work under the Wilhelm project terms above.
+
+## Puerto Solís ensemble
+
+The 23 `assets/kits/cast/solis_*.glb` models use the project's Quaternius Ultimate Modular Men and Women rig donors (CC0 1.0). The facial topology, shape keys and fitted helmet geometry come from the studio's Wilhelm models. The studio created the character variations, wardrobe treatments, hairstyles, accessories and shader bindings. The original fictional portrait atlases `solis.png` and `solis_field.png` were generated with OpenAI image generation for this project. Project terms apply to these additions. No separate redistribution license is granted for them.
+
+Run `python tools/build_solis_cast.py` from the project root with NumPy installed to rebuild the GLBs and their registry entries. Keep the source rigs and the two PNGs. Godot applies the atlas, eye, mouth and clothing shaders when the character rig loads. A standalone GLB viewer shows the fallback materials.
+
+## Aero Solís passenger jet
+
+`assets/kits/vehicles/solis_jet.glb` is an original studio model with fictional airline markings. The Blender source and generator are in the game-studio repository under `projects/requiem/work/solis_jet.*`. The lettering uses Blender's built-in font converted to mesh. Project terms apply to the model. No separate redistribution license is granted.
+
+## Puerto Solís arrival sound
+
+The studio generated the aircraft cabin ambience (`assets/audio/ambience/solis_cabin.wav`) and runway pass (`assets/audio/sfx/solis_landing.wav`) using OpenAI Sound for this game. Project terms apply. No separate redistribution license is granted.
+
+## Valley opening effects
+
+The studio generated `assets/audio/sfx/valley_impact.wav` and `assets/audio/sfx/valley_burst.wav` with OpenAI Sound for this project. Project terms apply. No separate redistribution license is granted.
+
+## Valley rain pond
+
+The studio made `cinematics/opening/environment/valley_pond.glb` in Blender from original geometry and materials. The editable source and build script are in the game-studio repository at `projects/requiem/work/valley_pond.blend` and `projects/requiem/work/valley_pond.py`. Project terms apply.
+
+### Wilhelm’s bungalow studio pass
+
+The fitted scene `assets/kits/home/wilhelm_home.glb` combines original project carpentry, lighting layout, trim, tilework and framed artwork with Quaternius Ultimate House Interior Pack (June 2020) components under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The source models are Kitchen_Oven, Kitchen_Sink, Kitchen_Cabinet1, Bathroom_Sink, Bathroom_Toilet, Bathroom_Mirror1, Bathroom_Bathtub, Bathroom_Towel, Light_Ceiling1, Light_Desk, Carpet_2, Houseplant_3 and Curtains_Double. They were resized, positioned and recolored using Blender 5.3. Editable source and conversion script live in the game-studio repository under `projects/requiem/work/wilhelm_home/`. Project-authored additions retain the project’s existing terms.
+
+### Solís tabletop and seating collection
+
+The solis_radio, solis_frame, solis_sofa, solis_armchair and solis_dining_chair GLBs under assets/props are original project models made in Blender 5.3. They retain the project’s existing terms. Source recipes and Blender scenes are in game-studio/projects/requiem/work/wilhelm_home. The frame displays the existing registered home-screen landscape at runtime.
+
+The accompanying solis_phone, solis_coffee_table, solis_bench, solis_cafe, solis_mangoes and solis_panel_truck models are original project assets under the same terms. The café assembly reuses the project’s dining chairs. See neighborhood.py and prop_tools.py in the same Studio folder.
+
+## Workshop spanner
+
+`assets/props/shop_spanner.glb` is original project artwork generated with Blender by `tools/forge_spanner.py`. Project rights reserved. No third-party components.
+
+## Field boot sounds
+
+The eight `assets/audio/sfx/field_walk_0.wav` through `field_walk_3.wav` and `field_run_0.wav` through `field_run_3.wav` effects are original project foley synthesized by `tools/audio/field_boots.py`. Project rights reserved. No third-party samples.
 
 ## The War Within — 1976 Morality Reward Props
 - `assets/props/prop_fruit_basket_1976.glb`, `assets/props/prop_produce_crate_1976.glb`, `assets/props/prop_hibiscus_tea_1976.glb`, `assets/props/prop_homemade_meal_1976.glb`, and `assets/props/prop_thank_you_letter_1976.glb` are original studio procedural 3D assets generated in Blender 5.3 via `tools/blender/build_morality_reward_props.py` for Requiem to Die For.

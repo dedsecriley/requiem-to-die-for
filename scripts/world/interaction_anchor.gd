@@ -47,3 +47,24 @@ func interact(actor: Node3D) -> void:
 func release(actor: Node3D) -> void:
 	if occupant == actor:
 		occupant = null
+
+
+func safe_exit(actor: CharacterBody3D, collider: CollisionShape3D, previous: Vector3) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = collider.shape
+	query.collision_mask = actor.collision_mask
+	query.exclude = [actor.get_rid()]
+	var candidates := [get_exit_world_position(),previous]
+	for i in 8:
+		candidates.append(global_position+Vector3.RIGHT.rotated(Vector3.UP,i*PI/4)*1.2)
+	for point: Vector3 in candidates:
+		var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(point+Vector3.UP*0.32,point-Vector3.UP*0.48,1))
+		if floor_hit.is_empty() or absf(floor_hit.position.y-global_position.y)>0.2:
+			continue
+		var feet: Vector3 = floor_hit.position+Vector3.UP*0.01
+		query.transform = Transform3D(Basis.IDENTITY,feet+collider.position)
+		var line := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*1.35,feet+Vector3.UP*1.35,17)
+		if space.intersect_shape(query,1).is_empty() and space.intersect_ray(line).is_empty():
+			return feet
+	return Vector3.INF

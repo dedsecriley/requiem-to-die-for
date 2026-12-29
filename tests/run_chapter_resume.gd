@@ -44,4 +44,24 @@ func _run() -> void:
 			quit(1)
 			return
 		print("Validated checkpoint ", stage)
+	if director.is_playing:
+		director.skip_sequence()
+		await process_frame
+	# Load a pre-interiors save, then repeat with a closed door and prepared meal.
+	var old := {"stage":"oil","position":[10,0.1,143],"car":[0,0.45,141],"hour":12,"yaw":0}
+	for upgraded in [false,true]:
+		if upgraded:
+			old.interiors = {"eat_home":true,"MateoDoor":false,"glasses":false}
+		if not saves.save_game(slot,old):
+			quit(1)
+			return
+		change_scene_to_file("res://scenes/main/chapter_play.tscn")
+		await scene_changed
+		await physics_frame
+		var rooms = current_scene.interiors
+		if rooms.food.eat_home.visible != upgraded or rooms.doors.MateoDoor.is_open == upgraded or current_scene.stage!="oil":
+			push_error("Interior resume mismatch")
+			quit(1)
+			return
+		print("Restored room checkpoint, upgraded ",upgraded)
 	quit(0)

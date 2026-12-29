@@ -3,6 +3,7 @@ extends Node
 
 var _music_player: AudioStreamPlayer
 var _ambience_player: AudioStreamPlayer
+var voice_serial := 0
 var _voice_player: AudioStreamPlayer
 var _sfx_player: AudioStreamPlayer
 
@@ -77,6 +78,7 @@ func play_voice(resource_path: String, volume_db: float = 0.0) -> bool:
 	var stream: AudioStream = load(resource_path)
 	if not stream:
 		return false
+	voice_serial += 1
 	_voice_player.stop()
 	_voice_player.stream = stream
 	_voice_player.volume_db = volume_db
@@ -88,7 +90,19 @@ func voice_length() -> float:
 	return _voice_player.stream.get_length() if _voice_player.stream else 0.0
 
 
+func is_voice_playing() -> bool:
+	return _voice_player.playing
+
+
+func voice_time(serial: int) -> float:
+	if serial != voice_serial or not _voice_player.playing:
+		return -1.0
+	return maxf(0.0, _voice_player.get_playback_position() + AudioServer.get_time_since_last_mix()
+			- AudioServer.get_output_latency())
+
+
 func stop_voice() -> void:
+	voice_serial += 1
 	if _voice_player:
 		_voice_player.stop()
 		_voice_player.stream = null

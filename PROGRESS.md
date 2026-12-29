@@ -1,5 +1,15 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Clinic reception placement and indoor check-in objective
+
+Rotated the clinic reception desk to face the entrance aisle with clear standing room behind it (`scripts/world/story_rooms.gd`), repositioned Carmen to `(66.09, 0.1, 2.76)` facing `-90°` with a collision capsule and gaze tracking toward Wilhelm (`scripts/missions/mission_01_world.gd`), and aligned the clinic-hours interaction target (`scripts/world/interior_activities.gd`). Updated `scripts/main/chapter_play.gd` so the objective switches from entering the clinic to **Check in with Carmen · [E]** once Wilhelm is inside, and switched foot contact normal smoothing in `scripts/character/field_pose.gd` from `slerp` to normalized `lerp`. Added reception clearance, indoor objective, and check-in assertions to `tests/run_story_interiors.gd`.
+
+### Verification
+- `tests/run_story_interiors.gd`: 167 checks, 0 failures.
+- Visual check: `/tmp/carmen.png` confirmed Carmen stands clearly behind the desk with the updated objective and minimap marker.
+- `node tools/validate_project.mjs`: passed (116 dialogue lines checked).
+- `tools/chapter_one.sh build`: rebuilt `build/chapter01.pck`.
+
 ## Chapter I default launch
 
 Godot F5 and exports now start Chapter I. The chapter test uses the configured main scene and passed five missions and 70 dialogue beats. Project validation passed. Rebuilt the local PCK, inspected the rendered opening and observed 60 FPS during a short 960×540 RTX 3060 launch. Godot reported one resource still in use after the automated test and three on forced cinematic exit.
@@ -245,6 +255,148 @@ The four test runners now allow 200 ms of wall-clock time for Godot's Dummy audi
 On Godot 4.8.stable with fresh user data and fixed 60 FPS, all four suites passed with zero exit leaks. Baseline ObjectDB/resource counts were up to 36/15 for navigation, 12/5 for chapter navigation, 2/0 plus one CanvasItem RID for the general suite, and 2/1 for physics. Project validation and the diff check passed.
 
 ## 2026-12-29 — The War Within: Humanity and Regression
+
+Integrated the portrait head on both modular Wilhelm variants with 14 expression and speech targets. Checked the airport taxi shots, idle, walk, run, and field helmet fit in Godot 4.8. The rig test sampled all 9 civilian and 21 field clips and checked live expression and speech weights. Project validation passed. The accelerated headless Chapter I test completed 70 dialogue beats over 121 frames (18.15 ms mean, 237.09 ms maximum, including scene transitions). These timings measure the test harness. Gaze is painted and speech uses the existing text timing approximation.
+
+## Wilhelm airport lighting and wardrobe pass
+
+Adjusted both variants' skin and swept hair and added a procedural knit, ribbing and athletic chevron to the civilian hoodie. Inspected the rendered airport dialogue, field helmet and civilian walking pose. Both rig tests passed. The five-mission headless run completed 70 beats in 121 test frames (27.76 ms mean, 255.61 ms maximum including transitions).
+
+## Wilhelm facial refinement
+
+Both variants now share curved eye surfaces, sculpted ears, shared cheek vertices outside the mouth and revised facial proportions. Checked the taxi shot and neutral, blink and speech poses in Godot. The two rig tests passed. The accelerated headless chapter run completed 70 beats over 121 frames (16.52 ms mean and 24.65 ms peak). Godot reported one resource still in use at exit. Eye color and gaze remain texture-based.
+
+## Wilhelm dialogue gaze
+
+Added a per-actor cornea shader to both portrait rigs. Gaze follows targets in head space and resets when a target disappears. Verified left, right and blink captures in Godot and ran both rig checks and project validation. The accelerated chapter test reached all 70 dialogue beats (121 frames, 16.66 ms mean, 51.40 ms maximum). One resource remained at shutdown. A fine light seam is visible on the closed lid at close range.
+
+## Wilhelm facial shading
+
+Added close-range skin variation, lid coverage during blinks, directional hair shading and a separate UV layout for shaded teeth and tongue inside the existing lip opening. Checked rendered gaze, speech and full closure. Both rig tests and all 70 dialogue beats passed. Accelerated headless run averaged 16.52 ms over 121 frames with a 23.08 ms peak.
+
+## Fitted field helmet
+
+Replaced the oversized prop on Wilhelm with a head-weighted shell, rolled edge, camouflage cloth and retaining band. Checked the field rig in Godot from three angles and sampled walk and run. Both rig tests passed. Accelerated Chapter I completed 70 beats (121 frames, mean 16.52 ms, peak 26.96 ms).
+
+## Wilhelm clothing detail
+
+Added separate front and rear cloth panels for both outfits, hoodie pouch and shorts stitching, field jacket flaps, placket, back yoke, and trouser hems. Captured idle, reverse, walk and run poses and the airport taxi sequence. Both rigs passed and the five-mission run completed 70 dialogue beats over 121 accelerated frames (16.52 ms mean, 24.83 ms peak). Godot reported one resource at shutdown.
+
+## Wilhelm proportions
+
+Reshaped civilian and field bind meshes and matched the helmet and finger pivots. Wilhelm uses the neutral stance for idle. Inspected front, profile, walk and run in Godot. Both rig checks passed. The accelerated chapter run reached all 70 dialogue beats over 121 frames at 16.52 ms mean and 25.96 ms peak.
+
+## Wilhelm gameplay face and jump
+
+Removed the baked rim light from the jaw and softened ear shading in the portrait shader. Both outfits now jump from neutral with controlled joint rotations, shin-following shoes and blended landing compression. Inspected both profiles and jump and landing poses in Godot 4.8. Both rig checks passed including shoe alignment through four pose samples. Headless Chapter I completed 70 lines over 121 accelerated frames (16.70 ms mean, 46.94 ms peak). This run wrote the default chapter preview save.
+
+## Chapter I ensemble
+
+Built 15 civilian roles, a separate memory figure and seven squad variants for the modular Chapter I scenes. Used the character bible, four turnaround sheets and two original generated portrait atlases. The cast shares facial topology and 62-bone rig conventions with individual proportions, clothing, hair and accessories. The legacy campaign retains its original story rigs.
+
+Godot 4.8 verified 23 unique portraits with 14 facial targets, blink, speech and finite idle, walk and run poses. Both Wilhelm variants passed. Inspected the Godot face and body sheets, airport, therapy, reunion, visitor and customer shots. Rechecked the visitor after fixing crown clipping. The graphical accelerated run including visitor captures completed 70 lines and five missions over 121 frames (25.18 ms mean, 230.21 ms peak). The headless full-opening path completed 70 lines (121 accelerated chapter frames, 16.51 ms mean, 33.82 ms peak). Headless shutdown retained a metal_drop.wav playback and stream. The final graphical run exited cleanly. All chapter runs used disposable save directories.
+
+## Cast art direction revision
+
+Replaced both realistic portrait atlases with stylized paintings referenced directly to Wilhelm’s in-game render and source portrait. Reanchored eyes and lip seams, matched cheek color to the skin material, and shared the swept-hair shader. Adjusted Elena’s frames and the customer’s hairline and moustache. Compared Wilhelm and all 23 cast members with the same camera and lighting. The 23 cast rigs, both Wilhelm variants and all five missions passed. The headless accelerated chapter covered 70 lines in 121 frames (16.52 ms mean, 30.24 ms peak) using disposable saves.
+
+Graphical chapter capture completed 70 lines (57.30 ms mean, 228.68 ms peak including captures). The first accelerated clinic and customer frames were dark. Subsequent shots were lit.
+
+## Clinic response handoff
+
+Reproduced the invisible choice menu on a copy of the saved clinic checkpoint. At 1280×720 the panel started at (−160, −240). Explicit bottom-center offsets now place all four responses on screen. Added initial keyboard/controller focus and restored the therapy camera field of view and lighting on resume. The chapter test verifies the button bounds and clicks a response through the viewport. It completed all 70 lines in 121 accelerated frames (29.22 ms mean, 173.69 ms peak) alongside a graphical checkpoint test. The click advanced to the clinic exit.
+
+## Chapter I ElevenLabs cast and direction
+
+Run `python3 tools/generate_elevenlabs_voices.py chapter` to preview the six assigned roles. With ELEVENLABS_API_KEY configured, append `--generate` to synthesize into `.tools_cache/elevenlabs-expressive`. Use `--resume` only for the same cast and settings. The Graviera customer is the presumed assistant. The separate antagonist remains unassigned.
+
+Dry run verified 67 story lines and six market lines including Wilhelm’s replies. Mock synthesis passed OGG conversion and resume checks. No live synthesis, listening review or replacement of game audio occurred. Market exchanges still use text. Godot 4.8 launched headless and reported six leaked instances and three resources in use on forced exit. No runtime performance measurement for these offline tooling changes.
+
+## Opening trap and flight home
+
+Cut a 2.4 m shaft into the valley, hinged the earthen cover and reframed the fall. Footsteps now follow distance traveled and pause during the hurdle. After the title, Wilhelm wakes in a window seat, a twin jet lands and he walks through arrivals to the existing taxi objective. The cabin, airliner and runway are runtime geometry. Reused project audio and the existing cast.
+
+Inspected Vulkan frames at 800×450 on RTX 3060. Godot 4.8 passed 61 opening checks and the arrival skip, replay and handoff test with disposable saves. The accelerated headless chapter replay completed five missions and 70 lines in 124 frames (16.69 ms mean, 35.54 ms peak). This measures the test run, not graphical gameplay. Audio timing was checked programmatically without a listening pass.
+
+## Aero Solís landing model
+
+Replaced the primitive exterior with the original game-studio jet (8173a19). Retained the separate cabin and landing trajectory. Gear and flaps remain deployed throughout the shot. Verified the exterior in Godot Vulkan at 960×540 and checked the imported scene path in the arrival test. Project validation and arrival skip/replay passed. The accelerated headless chapter finished 70 lines in 124 frames (16.66 ms mean, 33.78 ms peak) and reported one resource still in use at shutdown. The focused test and graphical run exited cleanly.
+
+## Arrival over Puerto Solís
+
+Extended the airport sequence to 35.2 scripted seconds. Added two tracking shots over a separate coastal district, hangars, apron traffic scenery, a tower, terminal signage, two original aircraft sound cues and timed credit text in airport_preview.json. Personal billing is undecided. Checked all six shots at normal speed on RTX 3060, Vulkan 960×540. The run reached walking control in 35.60 seconds across 2,085 frames (58.6 fps including captures). Reviewed the new sounds separately. Project validation, arrival skip/replay, airport audio and the accelerated five-mission chapter passed. The standalone audio test reported resources still in use on exit. The normal-speed run and focused replay test closed cleanly.
+
+## Chapter I recorded dialogue and lip sync
+
+Installed 67 ElevenLabs story takes and three optional Doña Rosa exchanges with Wilhelm’s replies. The separate visitor retains three Piper lines. Rhubarb 1.14.0 baked 1,034 timed mouth cues. Godot samples them from the active voice playback position with mixer and output latency compensation. Rebuild from installed OGGs with `python3 tools/build_chapter_lipsync.py /path/to/rhubarb`.
+
+Project validation, 63 core checks, airport audio, Chapter I replay and 70 story beats passed. The voice test validated all tracks and rigs, jaw opening and rest, skip, market handoff and interruption. Inspected a 960×540 RTX 3060 taxi capture with dummy audio, 49 frames over 1.1 seconds including capture. Verified all 73 hashes and exported resources in the rebuilt chapter01.pck. Forced early pack exit still reports six instances and three resources in use. A listening review of every line remains outstanding.
+
+## Valley opening direction and contact pass
+
+Replaced the wave with an over-shoulder exchange between background riflemen. Added a dedicated crash shot, original burst and impact recordings, animated flame and smoke, and deterministic debris trajectories with a ground bounce. Reworked the squad routes, distance-driven sprint, stance locks, airborne leg tuck and landing. The log uses bark textures and a mesh collider. Choreographed contacts use the imported trunk bounds and sampled foot positions. Debris uses a ground plane and does not simulate collisions against every prop.
+
+Godot 4.8 passed 69 opening checks, 80 physics checks and project validation. The accelerated chapter completed 70 lines with one resource still in use at shutdown. A normal-speed Vulkan capture at 960×540 reached the title in 52.39 seconds (3,055 frames, 58.3 fps including captures). Rechecked 12 frames and reran the opening suite after final squad timing and canopy adjustments. Auditioned both effects separately. The graphical capture used the dummy audio driver.
+
+## Valley pond and recovery rig
+
+Replaced the five berms with the game-studio pond (1115fd8), wet banks and animated water. Checked the foot, knee and wrist hierarchy of 32 modular GLBs. Fixed untracked root-level shoes during the imported rise, derived leg reach from bind offsets and revised the two-hand rifle transfer. Retimed the hurdle and recovery strides. Captured the Vulkan opening at 960×540 in 53.0 seconds to title (3,028 frames, 57.1 fps including capture). Fixed the camera losing Wilhelm after pickup and inspected six additional angles. Passed 82 opening checks, 80 physics checks, 23 cast rigs, both Wilhelm variants, project validation and the accelerated five-mission replay.
+
+## Calle Flores residential extension
+
+Added a 91 m side street east of Coastal Highway, sidewalk and four numbered homes on existing terrain. Shared geometry drives floor plans, room labels, routes and collision. The homes share a layout with open entries, separate bedrooms, bathrooms and kitchens, plus open living and dining areas. Reused project models and runtime geometry. No external ZIP assets imported.
+
+Godot 4.8 passed run_flores (20 route and physics ray checks), run_navigation, run_chapter_navigation and run_chapter_one (70 dialogue beats, 16.65 ms mean headless frame). Inspected three isolated district renders at 960 × 540 on RTX 3060. District construction took 470 ms in that standalone graphical test. Rebuilt local Chapter I pack. Route checks do not test full character or camera clearance.
+
+## Chapter I story interiors
+
+Expanded Wilhelm’s home, Mateo’s rooms and Dr. Ruiz’s office with shared navigation and collision geometry, interactive hinges and louvers, optional activities, short NPC routines, checkpoint state and post-chapter exploration. Used existing registered assets and runtime geometry. Added isolated movement, obstruction, camera, activity and save tests. Reviewed rendered seats, beds, therapy and overnight views. Fixed raised thresholds, the guest door intersecting the bed, louver reach, replay visibility and anchor saves.
+
+Godot 4.8 passed 128 interior checks headlessly and graphically, 80 physics checks, navigation, chapter navigation, Flores, legacy and updated save restoration, chapter walking and replay with 70 dialogue beats, and a skip pass. RTX 3060 at 960×540 with fixed simulation timing took 596 ms for 60 physics frames in the exploration sample. This is throughput, not a sustained FPS benchmark. Some test exits reported resources in use. Added audio teardown to the interior test and verified a clean headless rerun. Rebuilt and launched the local pack. Browser performance remains unmeasured.
+
+## Wilhelm’s bungalow studio benchmark
+
+Integrated the Blender 5.3 assembly from game-studio 2a0cadd with the existing solid furniture footprints, matched the wash interaction to the new basin and kept story props separate. Added cream and teal plaster with stucco normal detail, pendant lighting and a central shadow caster. Matched Godot 4.8 Forward+ views at 960×540 on RTX 3060 are stored in game-studio under projects/requiem/work/wilhelm_home/review. Observed frame draw calls rose from 1136 to 1256 in the kitchen, 410 to 449 in the bath, 1763 to 1841 in the living room and 661 to 766 in the bedroom. Profile before scaling this pass across town.
+
+Inspected the photograph and radio framing. Chapter I walk/replay passed all five missions, with one resource still in use at shutdown. Project validation, 128 interior checks, 80 physics checks and Chapter I navigation passed. Rebuilt and launched the local pack. Browser rendering is unverified.
+
+## Studio furniture, inspection shots and seating
+
+Studio checkpoint b4b9a7f contains twelve before/after captures, Blender sources, eleven new GLBs and ratings for all 328 registry entries. Reviewed 130 model renders and 40 images or maps at thumbnail scale. The ratings script uses asset names and categories for visual triage. Sound, buffers and animation received technical checks only. Six stale character file sizes were reconciled with the local files and hashes. Preserved legacy models.
+
+Replaced the blank radio, mismatched photo frame, phone, sofa, consultation and dining chairs, bench, coffee table, café set, market crate and parked delivery truck. Reframed desk close-ups. Fixed the reversed sofa anchor, increased clearance from 0.525 m to 1.41 m for the 0.70 m capsule, synchronized the route obstacle, blended sitting and standing, corrected ankle height and resting hands, and moved Dr. Ruiz’s standing marks clear of the chair. The shared furniture changes include Mateo’s home and Calle Flores.
+
+Godot 4.8 passed 139 interior checks including both exit directions, 80 physics checks, 20 Flores routes, Chapter I navigation and all five missions with walking, replay and 70 dialogue beats. Project validation passed. Rebuilt and launched the local pack. The matched living-room shot rose from 1841 to 1936 draw calls at 960×540 on RTX 3060. The temporary graphical chair inspection script reported one resource still in use on exit. Browser performance and continuous animation quality across every seat remain unverified.
+
+## 2026-12-29 • Clinic street, companion movement and story poses
+
+Wilhelm starts without glasses. The wardrobe remains optional. Beds clear movement and seating state, close his eyes and add a fitted procedural cover. Extended Calle de las Palmas to a shaded clinic court with neighboring buildings and matching map geometry. Mateo uses a moving capsule and recent player footsteps during free movement. Hide both walking actors during travel. Ambient residents occupy collision space. The incident uses a Blender spanner (Studio 9cedb83), a wrist-driven swing and timed release onto the garage slab.
+
+Godot 4.8 passed 147 story interior checks (65.598 ms for 60 headless physics frames), chapter navigation, skip/replay and checkpoint tests. Project validation passed. Inspected the airport, beds, clinic street, drive, swing and drop. The 800×450 RTX 3060 accelerated pack run reached all 70 dialogue beats. The 415 measured iterations averaged 19.43 ms including capture waits with a 1176 ms maximum. This is not sustained gameplay FPS. An earlier temporary capture script reported resources in use on exit. No such errors appeared in the final pack run. The cover and garage action are authored animation. Cinematic blocking remains scripted.
+
+## Workshop fall animation
+
+Replaced both whole-body tip-overs with articulated poses. The customer recoils, steps, buckles and braces. Wilhelm folds and rolls sideways. The next shot restores the final skeletal poses even on skip. Both are timed to the scene and garage floor, without dynamic ragdolls. Inspected the packed incident at 60 simulation steps per second and captured 230 silent frames at 960×540, 30 fps. Godot reached the returning sequence. All 151 interior checks passed including reaction order, skip continuity and hospital reset. The headless 60-frame sample took 123.489 ms during concurrent capture. Project validation passed.
+
+## Workshop wrist alignment
+
+Removed the fixed hand direction and forced curl from both falls. The wrist follows the solved forearm with limited extension near the floor. Adjusted arm reach and elbow direction. Checked bracing and landing in the rebuilt 230-frame silent clip. All 157 interior checks passed including six wrist angle samples. Headless timing was 101.8 ms for 60 physics frames. Project validation passed. An early capture harness reported resources in use at shutdown. The final packaged recording exited cleanly.
+
+## Customer hand proportions
+
+The imported left wrist to last middle-finger joint spans about 97% of the forearm in the rest skeleton. Applied a customer-only 0.69 wrist scale before posing, including idle and collapse. Checked standing and landing captures from the rebuilt pack and recorded 230 silent frames. All 161 interior checks passed, including bilateral reach ratios during bracing and after skip. The 60-frame headless sample took 87.64 ms. Project validation passed.
+
+## Ground contact and collision
+
+Added per-foot ground probes, leg IK, pelvis adjustment and slope alignment for Wilhelm and following Mateo during gameplay. Grounded movement checks overhead and forward clearance before stepping onto low static surfaces. Added movable prop masks and local collision boxes for outdoor benches and café sets. The packed Godot test climbed a 16 cm curb, stopped at the taller wall, measured 16 cm between ankles across the edge and 5.63 cm on the slope, and verified table, bench and crate contacts. Inspected both poses on RTX 3060. Physics 80 checks, interior 161 checks, Flores 20 routes, chapter skip/replay with jump and validation passed. Headless 60-frame sample took 141.962 ms during concurrent tests. Scripted cinematic movement remains separate.
+
+## Opening valley footsteps
+
+Replaced the repeated opening footstep with four original damp-ground walking contacts and four running variants. Matched the advance clip and sound to the same distance clock, with heel contacts at 1/8 and 5/8 cycle. Lowered off-camera cues and retained airborne silence. The accelerated headless check reported resources in use on exit. An early pack launch overlapped export and failed to load resources. After export finished, all 86 opening checks passed cleanly on the RTX 3060 with dummy audio. Project validation passed. The isolated sound preview uses a regular cadence. Actual cadence varies with travel speed. No live speaker listening test.
+
+## Sleep scene and live rebuilds
+
+Session logs confirmed an invalid memory JSON read after a live pack overwrite. Export into a temporary directory and publish only on success. The launcher keeps a private hard link or copy per session for late reads. Start both sleep poses only on a director-controlled beat and omit unavailable memory inserts. Verified with a disposable copy of the affected nightmare checkpoint in the rebuilt pack on RTX 3060. Forward input held for 35 frames left Wilhelm at (39.4, 0.69, -0.72). Visually checked the mattress and blanket, then skipped to the clinic with sleep cleared. All 164 interior checks passed. Headless 60-frame sample took 120.673 ms.
 
 - Implemented `MoralityManager` (`scripts/autoload/morality_manager.gd`) backed by `data/morality/war_within_config.json` and persistent `GameState` / `SaveManager` (`1.2.0`) serialization with safe fallback defaults for legacy saves.
 - Generated 5 period-accurate 1976 physical reward/favor props in Blender 5.3 (`prop_fruit_basket_1976.glb`, `prop_produce_crate_1976.glb`, `prop_hibiscus_tea_1976.glb`, `prop_homemade_meal_1976.glb`, `prop_thank_you_letter_1976.glb`) and registered them in `ASSET_REGISTRY.json` & `LICENSES.md`.

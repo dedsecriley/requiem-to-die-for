@@ -87,11 +87,84 @@ func _run() -> void:
 	_assert(is_equal_approx(rise.current_animation_position, rise.current_animation_length),
 		"The get-up clip holds its last frame during the lift")
 
+	inst.is_running = false
+	inst.advance_to_time(15.0)
+	_assert(not inst._sfx_steps.playing,"No boot sound before first heel contact")
+	inst.advance_to_time(16.71)
+	var first_boot = inst._sfx_steps.stream
+	_assert(inst._sfx_steps.playing and first_boot.resource_path.ends_with("field_walk_0.wav"),"First walk contact")
+	var shooter: Dictionary = inst._squad_soldiers[1]
+	_assert(shooter.rifle.visible and shooter.node._current_anim == "Idle_Gun_Pointing", "Rifleman stays armed")
+	_assert(shooter.muzzle.light_energy > 0 and inst._gun_audio.playing, "Burst and muzzle flash coincide")
+	inst.advance_to_time(18.1)
+	_assert(inst._sfx_steps.stream != first_boot,"Alternate boot texture on next heel")
+	inst.advance_to_time(26.95)
+	_assert(inst._sfx_steps.stream.resource_path.contains("field_run_"),"Sprint uses quicker boot contacts")
+	_assert(inst._huey_crash.visible and not inst._wreck.visible, "Crash approach")
+	inst.advance_to_time(27.25)
+	var impact = inst._mortar_events[0]
+	_assert(impact.burst.visible and inst._impact_audio.playing and inst._wreck.visible, "Impact FX and sound")
+	inst.advance_to_time(30.7)
+	var grounded := true
+	for piece in impact.burst.fragments:
+		grounded = grounded and piece.position.y >= 0 and piece.position.y < 0.1
+	_assert(grounded,"Debris settles on the valley floor")
+	_assert(inst._log_bounds.size.y > 0.6,"Hurdle uses imported trunk bounds")
+	var feet := {}
+	var sk: Skeleton3D = inst._rise_skeleton
+	var ankle_errors := []
+	var sample := func():
+		for side in [".L",".R"]:
+			var shin := sk.find_bone("LowerLeg"+side)
+			var boot := sk.find_bone("Foot"+side)
+			var offset := sk.get_bone_global_rest(shin).affine_inverse()*sk.get_bone_global_rest(boot).origin
+			var expected := sk.get_bone_global_pose(shin)*offset
+			ankle_errors.append(expected.distance_to(sk.get_bone_global_pose(boot).origin))
+			feet[side] = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Foot"+side)).origin
+	wilhelm.field_pose.modification_processed.connect(sample)
+	for time in [7.1,7.9,8.4,8.9,9.4,10.1,10.55,10.9,11.4,12.1]:
+		inst.advance_to_time(time)
+		await process_frame
+		if time == 10.55:
+			_assert(carried.global_transform.is_equal_approx(ground.global_transform),"No jump when taking the rifle")
+			for side in [".L",".R"]:
+				var knee := sk.get_bone_global_pose(sk.find_bone("LowerLeg"+side))
+				_assert(knee.origin.y > 0.04,"Knee stays above soil "+side)
+	for shot_time in [12.0,12.6,13.2,13.8,14.4,14.99]:
+		inst.advance_to_time(shot_time)
+		_assert(inst._cam.is_position_in_frustum(Vector3(0,1.2,0)),"Keep Wilhelm framed during shoulder transition")
+	_assert(ankle_errors.max() < 0.002,"Recovery boots follow the shin within 2 mm")
+	_assert(get_nodes_in_group("valley_ponds").size() == 5,"Five rebuilt rain ponds")
+	for side in [".R",".L"]:
+		var start := 32.05 if side == ".R" else 32.38
+		inst.advance_to_time(start)
+		await process_frame
+		var planted: Vector3 = feet[side]
+		inst.advance_to_time(start+0.07)
+		await process_frame
+		_assert(planted.y < 0.065 and planted.distance_to(feet[side]) < 0.015,"Planted boot stays within 1.5 cm "+side)
+	var clears := true
+	for frame in 61:
+		inst.advance_to_time(44.45+frame/60.0)
+		await process_frame
+		for ankle in feet.values():
+			if absf(ankle.z-inst._log_bounds.get_center().z) < 0.51:
+				clears = clears and ankle.y > inst._log_bounds.end.y+0.07
+	_assert(ankle_errors.max() < 0.002,"Running and hurdle boots follow shin endpoints")
+	_assert(clears,"Both boots clear the trunk through takeoff and landing")
+	wilhelm.field_pose.modification_processed.disconnect(sample)
+
 	# 4. Verify all 6 sequences advance deterministically across 0-60s and toggle rifle visibility accurately
-	var checks := [[3.0, 1], [12.5, 2], [19.0, 3], [33.0, 4], [45.0, 5], [55.0, 6]]
+	var checks := [[3.0, 1], [12.5, 2], [19.0, 3], [33.0, 4], [44.6, 5], [48.55, 5], [55.0, 6]]
 	for c in checks:
 		inst.call("advance_to_time", float(c[0]))
 		_assert(int(inst.get("current_sequence")) == int(c[1]), "Time %.1fs must be Sequence %d" % [c[0], c[1]])
+		if float(c[0]) == 44.6:
+			_assert(not inst.get("_sfx_steps").playing and not inst.get("_mud_splash").emitting, "No footfalls or spray in flight")
+		if float(c[0]) == 48.55:
+			_assert(inst.get("_wilhelm").position.y < -2.0, "Wilhelm is below the rim")
+			for hinge in inst.get("_trap_node").get_children():
+				_assert(hinge.rotation.z * hinge.position.x > 1.5, "Cover swings down against shaft wall")
 		if float(c[0]) == 19.0:
 			for key in ["_huey_a", "_huey_b", "_huey_crash"]:
 				var aircraft: Node3D = inst.get(key)
@@ -130,6 +203,10 @@ func _run() -> void:
 	_assert(finished_flag[0] == true, "Skipping from Title Screen must emit opening_finished")
 	_assert(not score.playing and not inst.get("_sfx_ambience").playing, "Title audio stops on exit")
 
+	# Let the mixer consume the queued starts and stops from the timeline seeks.
+	await create_timer(0.25).timeout
+	root.get_node("AudioManager").stop_tree_audio()
 	inst.queue_free()
+	await create_timer(0.25).timeout
 	print("Requiem to Die For Opening Cinematic Tests: %d passed, %d failed." % [_passed, _failed.size()])
 	quit(0 if _failed.is_empty() else 1)

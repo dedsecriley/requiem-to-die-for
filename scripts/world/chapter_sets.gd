@@ -23,29 +23,25 @@ var shopkeeper: Node3D
 var night_light: OmniLight3D
 
 
+var rooms := preload("res://scripts/world/story_rooms.gd").new()
+
 func build(level: Node) -> void:
 	world = level
 	mateo = world.mateo_companion.rig
-	visitor = _actor("char_antagonist", "attendant")
-	customer = _actor("char_graviera_customer", "driver")
+	visitor = _actor("char_antagonist", "solis_visitor")
+	customer = _actor("char_graviera_customer", "solis_customer")
 	door = world.get_node("WilhelmDoor")
 	taxi = world.get_node("CoastalTerminal/ArrivalTaxi")
 	bag = world.wilhelm_rig.get_node("CanvasDuffel")
 	photo = _photograph()
 	_build_coast()
+	rooms.build(world,true)
 	_build_hospital()
 	visitor_car = world.street_car(self, Cars.SEDAN, Vector3(3, 0.05, 137), 180)
 	customer_car = world.street_car(self, Cars.SEDAN, Vector3(8, 0.05, 149), 90)
 	shutter = _box(Vector3(13.4, 2.0, 145), Vector3(0.15, 4, 13), Color("647678"))
-	wrench = Node3D.new()
+	wrench = preload("res://assets/props/shop_spanner.glb").instantiate()
 	add_child(wrench)
-	var steel := Color("89979c")
-	for part in [[Vector3(0,0.19,0), Vector3(0.035,0.38,0.024)],
-			[Vector3(0,0.38,0), Vector3(0.11,0.04,0.024)],
-			[Vector3(-0.043,0.42,0), Vector3(0.025,0.06,0.024)],
-			[Vector3(0.043,0.42,0), Vector3(0.025,0.06,0.024)]]:
-		var mesh := _box(part[0],part[1],steel)
-		mesh.reparent(wrench, false)
 	storm = GPUParticles3D.new()
 	storm.amount = 1400
 	storm.lifetime = 1.4
@@ -82,13 +78,11 @@ func _box(pos: Vector3, size: Vector3, shade: Color, solid := false) -> MeshInst
 
 
 func _photograph() -> Node3D:
-	var image: Node3D = world._add_prop(self, "res://assets/memory/damaged_photograph_prop.glb", Vector3(35.15, 1.02, -3.14), 0, 1.5)
-	image.rotation_degrees.x = 90
+	var image: Node3D = world._add_prop(self, "res://assets/props/solis_frame.glb", Vector3(35.13, 0.85, -3.08), 6)
 	var portrait := Sprite3D.new()
 	portrait.texture = load("res://assets/ui/backgrounds/bg_home_screen.png")
-	portrait.pixel_size = 0.14 / portrait.texture.get_width()
-	portrait.rotation_degrees.x = -90
-	portrait.position = Vector3(0,0.014,0)
+	portrait.pixel_size = 0.236 / portrait.texture.get_width()
+	portrait.position = Vector3(0,0.096,0.0155)
 	portrait.modulate = Color("e0c5a1")
 	image.add_child(portrait)
 	return image
@@ -108,7 +102,7 @@ func _build_coast() -> void:
 	_box(Vector3(12,1.6,121.4),Vector3(10,3.2,0.2),Color("e1c99e"),true)
 	_box(Vector3(16.9,1.6,117),Vector3(0.2,3.2,9),Color("e1c99e"),true)
 	_box(Vector3(7.1,1.6,117),Vector3(0.2,3.2,9),Color("e1c99e"),true)
-	_box(Vector3(12,3.25,117),Vector3(10.5,0.2,9.5),Color("ae5737"))
+	_box(Vector3(12,3.25,117),Vector3(10.5,0.2,9.5),Color("ae5737"),true)
 	world._add_prop(self,HOME+"Bed_Single.glb",Vector3(14,0.1,119),0,0.56)
 	world._add_prop(self,HOME+"Table_RoundSmall.glb",Vector3(10,0.1,118),0,0.64)
 	world._add_prop(self,HOME+"Pot.glb",Vector3(10,0.84,118),0,0.16)
@@ -128,8 +122,8 @@ func _build_coast() -> void:
 	night_light.omni_range = 4.6
 	night_light.light_energy = 1.7
 	add_child(night_light)
-	world._add_prop(self,HOME+"Chair_1.glb",Vector3(9,0.1,118),90,0.62)
-	world._add_prop(self,HOME+"Chair_1.glb",Vector3(11,0.1,118),-90,0.62)
+	world._add_prop(self,"res://assets/props/solis_dining_chair.glb",Vector3(9,0.1,118),90,1.0)
+	world._add_prop(self,"res://assets/props/solis_dining_chair.glb",Vector3(11,0.1,118),-90,1.0)
 
 
 func _build_shop() -> void:
@@ -166,7 +160,7 @@ func _build_shop() -> void:
 			world._add_prop(self,"res://assets/kits/market/"+fruit+".glb",Vector3(-11.58+0.22*(j%3),1.13,z+0.2*(j/3)-0.1),j*30,0.19)
 	for z in [68.5,72,74]:
 		world._add_prop(self,HOME+"Bookcase_Books.glb",Vector3(-16.8,0.08,z),90,0.68)
-	shopkeeper = _actor("shop_assistant","market")
+	shopkeeper = _actor("shop_assistant","solis_assistant")
 	shopkeeper.position = Vector3(-12.5,0.08,69)
 	shopkeeper.rotation_degrees.y = -90
 	shopkeeper.play_animation("Interact")
@@ -240,7 +234,7 @@ func _build_hospital() -> void:
 	for x in [46.29,46.67]:
 		for z in [163.53,164.03]:
 			_box(Vector3(x,0.285,z),Vector3(0.035,0.37,0.035),trim)
-	_ward_prop(HOME+"Chair_1.glb",Vector3(47.4,0.1,164),-115,0.94)
+	_ward_prop("res://assets/props/solis_dining_chair.glb",Vector3(47.4,0.1,164),-115,0.94)
 	_box(Vector3(44.55,0.55,164.4),Vector3(0.67,0.9,0.58),oak)
 	_box(Vector3(44.55,1.03,164.4),Vector3(0.72,0.06,0.62),ivory)
 	for y in [0.32,0.6,0.88]:

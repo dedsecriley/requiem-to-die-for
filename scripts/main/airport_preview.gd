@@ -5,7 +5,13 @@ const PICKUP := Vector3(0.65, 0.05, 1.1)
 const ARRIVAL := "res://data/cinematics/mission_01/airport_preview.json"
 const TAXI := "res://data/cinematics/mission_01/taxi.json"
 const ARRIVALS := "res://assets/audio/ambience/airport_arrivals.wav"
-const AIRCRAFT := "res://assets/audio/sfx/aircraft_pass.wav"
+const AIRCRAFT := "res://assets/audio/sfx/solis_landing.wav"
+const CABIN := "res://assets/audio/ambience/solis_cabin.wav"
+var flight_beat := {}
+var exit_step := -1
+const Flight = preload("res://scripts/main/arrival_flight.gd")
+var flight: Flight
+var flight_shot := ""
 var walking := false
 var saved_chapter := {}
 var aircraft: AudioStreamPlayer
@@ -16,7 +22,6 @@ func _ready() -> void:
 	use_modular_cast = true
 	super()
 	AudioManager.stop_music()
-	AudioManager.play_ambience(ARRIVALS, -5.0)
 	save_slot = "chapter_one_preview"
 	hud.dismiss_intro()
 	_mission_scene.dress_airport()
@@ -26,11 +31,23 @@ func _ready() -> void:
 	_mission_scene.player.global_position = Vector3(-2.6, 0.05, 0.5)
 	_mission_scene.player.visible = true
 	_mission_scene.get_node("char_taxi_driver").rotation_degrees.y = 127
-	_mission_scene.wilhelm_rig.set_glasses_visible(true)
+	_mission_scene.wilhelm_rig.set_glasses_visible(false)
 	_mission_scene.mateo_companion.visible = false
 	_mission_scene.wilhelm_rig.add_child(preload("res://scripts/character/duffel.gd").new())
+	aircraft = AudioStreamPlayer.new()
+	aircraft.bus = "SFX"
+	aircraft.stream = load(AIRCRAFT)
+	aircraft.volume_db = -7.0
+	add_child(aircraft)
+	flight = Flight.new()
+	add_child(flight)
+	CinematicDirector.beat_changed.connect(_flight_beat)
+	CinematicDirector.sequence_finished.connect(_flight_finished)
 	var resume_slot := SaveManager.consume_resume_slot()
+	if resume_slot.is_empty() and "--resume" in OS.get_cmdline_user_args() and SaveManager.has_save(save_slot):
+		resume_slot = save_slot
 	if not resume_slot.is_empty() and SaveManager.valid_checkpoint(resume_slot):
+		AudioManager.play_ambience(ARRIVALS, -5)
 		var saved := SaveManager.load_game(resume_slot)
 		saved_chapter = saved
 		if saved.has("stage"):
@@ -41,12 +58,6 @@ func _ready() -> void:
 		if saved.get("scene") == "walk":
 			_begin_walk()
 			return
-	aircraft = AudioStreamPlayer.new()
-	aircraft.bus = "SFX"
-	aircraft.stream = load(AIRCRAFT)
-	aircraft.volume_db = -7.0
-	add_child(aircraft)
-	aircraft.play()
 	_show_sequence(ARRIVAL)
 
 
@@ -78,6 +89,7 @@ func _on_cinematic_finished(sequence: String, _skipped: bool) -> void:
 
 
 func _begin_walk() -> void:
+	_mission_scene.wilhelm_rig.play_animation("Idle")
 	_mission_scene.wilhelm_rig.set_expression("reflective")
 	_apply_lighting_preset("afternoon_coast")
 	world_env.environment.tonemap_exposure = 0.54
@@ -105,6 +117,8 @@ func _start_taxi() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
+	if flight_shot != "":
+		_animate_flight(CinematicDirector._beat_elapsed)
 	if walking and GameState.player_mode == GameState.PlayerMode.ON_FOOT and _mission_scene.player.global_position.distance_to(PICKUP) < 0.65:
 		_start_taxi()
 
@@ -112,14 +126,14 @@ func _process(delta: float) -> void:
 func _stage_reunion() -> void:
 	var greeter := preload("res://scripts/character/character_rig.gd").new()
 	greeter.character_id = "airport_greeter"
-	greeter.model_path = "res://assets/kits/cast/mateo.glb"
+	greeter.model_path = "res://assets/kits/cast/solis_greeter.glb"
 	greeter.position = Vector3(-5.0, 0.05, -1.15)
 	greeter.rotation_degrees.y = -90
 	add_child(greeter)
 	greeter.play_animation("Wave")
 	var traveler := preload("res://scripts/character/character_rig.gd").new()
 	traveler.character_id = "airport_traveler"
-	traveler.model_path = "res://assets/kits/cast/traveler.glb"
+	traveler.model_path = "res://assets/kits/cast/solis_traveler.glb"
 	traveler.position = Vector3(-3.5, 0.05, -1.15)
 	traveler.rotation_degrees.y = 90
 	add_child(traveler)
@@ -131,3 +145,79 @@ func _stage_reunion() -> void:
 	approach.tween_interval(2.1)
 	for person in [greeter, traveler]:
 		approach.tween_callback(person.play_animation.bind("Converse"))
+
+
+func _flight_beat(sequence: String, id: String, _beat: Dictionary) -> void:
+	if sequence != "airport_preview":
+		return
+	var rig = _mission_scene.wilhelm_rig
+	flight_beat = _beat
+	flight.credits.hide()
+	flight.city.visible = id in ["over_solis","final_approach"]
+	flight.strip.visible = id == "touchdown"
+	flight.jet.visible = id != "cabin_wake"
+	match id:
+		"cabin_wake":
+			flight.show()
+			rig.set_seated(true)
+			rig.get_node("CanvasDuffel").hide()
+			AudioManager.play_ambience(CABIN,-2)
+			aircraft.stream = preload("res://assets/audio/sfx/aircraft_pass.wav")
+			aircraft.volume_db = -24
+			aircraft.play()
+		"over_solis","final_approach":
+			flight.cabin.hide()
+			rig.hide()
+			if id == "over_solis":
+				aircraft.volume_db = -13
+		"touchdown":
+			AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav",-23)
+			aircraft.stream = preload(AIRCRAFT)
+			aircraft.volume_db = -6
+			aircraft.play()
+		"terminal_exit":
+			exit_step = -1
+			_clear_flight()
+		_:
+			flight_shot = ""
+			return
+	flight_shot = id
+	_animate_flight(0)
+
+
+func _animate_flight(t: float) -> void:
+	var rig = _mission_scene.wilhelm_rig
+	flight.credit(flight_beat.get("credit",[]),t,flight_beat.duration)
+	match flight_shot:
+		"cabin_wake":
+			rig._facial_ctrl.closed_lids = 1.0 - smoothstep(0.68,0.87,t)
+			rig.field_pose.nod = 0.37 - 0.46*smoothstep(0.65,1.02,t) + 0.13*smoothstep(1.02,1.8,t)
+		"over_solis","final_approach":
+			flight.fly(t + (7.8 if flight_shot == "final_approach" else 0.0))
+		"touchdown":
+			flight.land(t)
+		"terminal_exit":
+			var step := floori(t/0.52)
+			if step != exit_step:
+				exit_step = step
+				AudioManager.play_sfx("res://assets/audio/sfx/footstep_walk.wav",false,-13)
+			rig.global_position.z = lerpf(-3.6,0.5,clampf(t/3.2,0,1))
+
+
+func _clear_flight() -> void:
+	var rig = _mission_scene.wilhelm_rig
+	flight.credits.hide()
+	flight.hide()
+	flight.cabin.show()
+	aircraft.stop()
+	rig.field_pose.nod = 0
+	rig._facial_ctrl.closed_lids = 0
+	rig.set_seated(false)
+	rig.get_node("CanvasDuffel").show()
+	AudioManager.play_ambience(ARRIVALS,-5)
+
+
+func _flight_finished(sequence: String, _skipped: bool) -> void:
+	if sequence == "airport_preview" and flight_shot != "":
+		_clear_flight()
+		flight_shot = ""
