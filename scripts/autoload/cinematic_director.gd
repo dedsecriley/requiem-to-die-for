@@ -235,6 +235,10 @@ func begin_preview() -> void:
 		"health": HealthSystem.serialize(), "game": GameState.serialize(), "path": _last_sequence_path}
 
 
+func is_previewing() -> bool:
+	return not _preview.is_empty()
+
+
 func restore_preview() -> void:
 	if _preview.is_empty():
 		return

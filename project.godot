@@ -27,6 +27,7 @@ buses/default_bus_layout="uid://dkvtmri1tlnp8"
 [autoload]
 
 GameState="*res://scripts/autoload/game_state.gd"
+MoralityManager="*res://scripts/autoload/morality_manager.gd"
 AccessibilityManager="*res://scripts/autoload/accessibility_manager.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 SurfaceRegistry="*res://scripts/autoload/surface_registry.gd"

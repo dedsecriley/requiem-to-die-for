@@ -23,3 +23,10 @@
 - Full subtitle customization, independent Dialogue / Music / SFX volume sliders.
 - **Nightmare Intensity** slider (0%–100%), **Sudden-Noise Intensity** limiter, **Screen Distortion** toggle, **Camera Shake** scale, **Reduced Motion** mode, and upfront **Content Warnings**.
 - Zero strobing effects; hard audio peak limiting. Reduced-intensity modes preserve 100% of narrative comprehension and mission progression.
+
+## The War Within — Humanity and Regression
+- **Dual Independent Progression**: Tracks `Humanity` (`0–100`) for compassionate civilian actions and `Regression` (`0–100`) for deliberate coercion, aggression, and violence when peaceful alternatives exist.
+- **Canonical Exclusions**: Regression is never awarded for trauma, nightmares, psychological distress, legitimate self-defence, authorized wartime gameplay, unavoidable scripted events, or cinematic previews.
+- **Grounded Physical Rewards**: Civilian favors yield 1976 physical gifts (wicker fruit baskets, mangoes/guavas/bananas, homemade meals, chilled hibiscus tea/juice, workshop spare parts, complimentary repairs, handwritten letters) stored in a minimal reward ledger and consumed via `HealthSystem.apply_nourishment()` with strict alcohol/coffee/tobacco prohibitions.
+- **Combat Conditioning (Non-Stacking)**: Five Regression tiers (`0–19`, `20–39`, `40–59`, `60–79`, `80–100`) scale weapon handling (+0% to +20%), reload speed (+0% to +15%), and permitted abilities strictly from base values without increasing projectile damage or bypassing `GameState.combat_authorized`.
+- **Witness-Based NPC Memory & Restrained UI**: NPCs react only to events they directly experienced, witnessed, or heard via explicit rumour scopes. Essential mission NPCs never softlock progression. Feedback uses restrained notifications, an optional `[J]` Journal page, and `F3` developer diagnostics.
