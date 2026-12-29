@@ -107,3 +107,7 @@ Run `python tools/build_solis_cast.py` from the project root with NumPy installe
 ## Aero Solís passenger jet
 
 `assets/kits/vehicles/solis_jet.glb` is an original studio model with fictional airline markings. The Blender source and generator are in the game-studio repository under `projects/requiem/work/solis_jet.*`. The lettering uses Blender's built-in font converted to mesh. Project terms apply to the model. No separate redistribution license is granted.
+
+## Puerto Solís arrival sound
+
+The studio generated the aircraft cabin ambience (`assets/audio/ambience/solis_cabin.wav`) and runway pass (`assets/audio/sfx/solis_landing.wav`) using OpenAI Sound for this game. Project terms apply. No separate redistribution license is granted.

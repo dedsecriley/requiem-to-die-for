@@ -5,7 +5,10 @@ const PICKUP := Vector3(0.65, 0.05, 1.1)
 const ARRIVAL := "res://data/cinematics/mission_01/airport_preview.json"
 const TAXI := "res://data/cinematics/mission_01/taxi.json"
 const ARRIVALS := "res://assets/audio/ambience/airport_arrivals.wav"
-const AIRCRAFT := "res://assets/audio/sfx/aircraft_pass.wav"
+const AIRCRAFT := "res://assets/audio/sfx/solis_landing.wav"
+const CABIN := "res://assets/audio/ambience/solis_cabin.wav"
+var flight_beat := {}
+var exit_step := -1
 const Flight = preload("res://scripts/main/arrival_flight.gd")
 var flight: Flight
 var flight_shot := ""
@@ -145,19 +148,32 @@ func _flight_beat(sequence: String, id: String, _beat: Dictionary) -> void:
 	if sequence != "airport_preview":
 		return
 	var rig = _mission_scene.wilhelm_rig
+	flight_beat = _beat
+	flight.credits.hide()
+	flight.city.visible = id in ["over_solis","final_approach"]
+	flight.strip.visible = id == "touchdown"
+	flight.jet.visible = id != "cabin_wake"
 	match id:
 		"cabin_wake":
 			flight.show()
 			rig.set_seated(true)
 			rig.get_node("CanvasDuffel").hide()
-			AudioManager.play_ambience("res://assets/audio/ambience/interior_quiet.wav",-9)
-			aircraft.volume_db = -19
+			AudioManager.play_ambience(CABIN,-2)
+			aircraft.stream = preload("res://assets/audio/sfx/aircraft_pass.wav")
+			aircraft.volume_db = -24
 			aircraft.play()
-		"touchdown":
+		"over_solis","final_approach":
 			flight.cabin.hide()
 			rig.hide()
-			aircraft.volume_db = -8
+			if id == "over_solis":
+				aircraft.volume_db = -13
+		"touchdown":
+			AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav",-23)
+			aircraft.stream = preload(AIRCRAFT)
+			aircraft.volume_db = -6
+			aircraft.play()
 		"terminal_exit":
+			exit_step = -1
 			_clear_flight()
 		_:
 			flight_shot = ""
@@ -168,18 +184,26 @@ func _flight_beat(sequence: String, id: String, _beat: Dictionary) -> void:
 
 func _animate_flight(t: float) -> void:
 	var rig = _mission_scene.wilhelm_rig
+	flight.credit(flight_beat.get("credit",[]),t,flight_beat.duration)
 	match flight_shot:
 		"cabin_wake":
 			rig._facial_ctrl.closed_lids = 1.0 - smoothstep(0.68,0.87,t)
 			rig.field_pose.nod = 0.37 - 0.46*smoothstep(0.65,1.02,t) + 0.13*smoothstep(1.02,1.8,t)
+		"over_solis","final_approach":
+			flight.fly(t + (7.8 if flight_shot == "final_approach" else 0.0))
 		"touchdown":
 			flight.land(t)
 		"terminal_exit":
+			var step := floori(t/0.52)
+			if step != exit_step:
+				exit_step = step
+				AudioManager.play_sfx("res://assets/audio/sfx/footstep_walk.wav",false,-13)
 			rig.global_position.z = lerpf(-3.6,0.5,clampf(t/3.2,0,1))
 
 
 func _clear_flight() -> void:
 	var rig = _mission_scene.wilhelm_rig
+	flight.credits.hide()
 	flight.hide()
 	flight.cabin.show()
 	aircraft.stop()

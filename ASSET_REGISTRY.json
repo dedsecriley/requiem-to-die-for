@@ -9,6 +9,28 @@
   },
   "assets": [
     {
+      "id": "solis_landing",
+      "path": "assets/audio/sfx/solis_landing.wav",
+      "type": "audio_wav",
+      "source": "Generated for Chapter I using OpenAI Sound",
+      "author": "Requiem to Die For studio using OpenAI Sound",
+      "license": "Project audio, see LICENSES.md",
+      "status": "integrated",
+      "bytes": 1728044,
+      "sha256": "4c335919c3fcc2642c367f3593c5aaa91c4d10879534cfb5e948abfd4fb2ff51"
+    },
+    {
+      "id": "solis_cabin",
+      "path": "assets/audio/ambience/solis_cabin.wav",
+      "type": "audio_wav",
+      "source": "Generated for Chapter I using OpenAI Sound",
+      "author": "Requiem to Die For studio using OpenAI Sound",
+      "license": "Project audio, see LICENSES.md",
+      "status": "integrated",
+      "bytes": 3456044,
+      "sha256": "c424e2decaae14a4fc482273a292ebe851ac9a75dc2e0e19492139d976e6f6c1"
+    },
+    {
       "id": "solis_jet",
       "path": "assets/kits/vehicles/solis_jet.glb",
       "type": "3d_model_glb",

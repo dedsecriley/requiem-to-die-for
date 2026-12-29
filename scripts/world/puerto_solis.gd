@@ -396,6 +396,21 @@ func dress_airport() -> void:
 	var cream := _make_mat(Color("eee2c5"), 0.85, 0.0, "painted_concrete", 0.35)
 	_add_static_box(terminal, Vector3(0, 3.42, 0.56), Vector3(14, 0.84, 0.16), teal, false)
 	_add_static_box(terminal, Vector3(0, 2.97, 0.56), Vector3(14, 0.06, 0.18), amber, false)
+	# Airside concourse behind the glazed arrivals hall.
+	_add_static_box(terminal, Vector3(0,3.1,-10), Vector3(32,6.2,6), cream, false)
+	_add_static_box(terminal, Vector3(0,5.1,-6.95), Vector3(32,1.5,0.14), glass, false)
+	_add_static_box(terminal, Vector3(0,6.1,-7), Vector3(33,0.28,2.4), teal, false)
+	for x in range(-15,16,2):
+		_add_static_box(terminal, Vector3(x,5.1,-6.77), Vector3(0.18,1.7,0.45), cream, false)
+	_add_static_box(terminal, Vector3(0,3.94,0.18), Vector3(14.6,0.24,2.2), cream, false)
+	for side in [-1,1]:
+		var at: float = side*5.7
+		_add_static_box(terminal, Vector3(at,2.62,-0.6), Vector3(2.15,0.48,0.08), teal, false)
+		_airport_label(terminal, "ADUANA" if side < 0 else "TAXIS  →", Vector3(at,2.62,-0.54),0.004)
+		for post in [-0.8,0.8]:
+			_add_static_box(terminal, Vector3(at+post,3.1,-0.6), Vector3(0.04,0.5,0.04), amber, false)
+		for j in 3:
+			_add_static_box(terminal, Vector3(side*(4.75+j*0.65),0.065,0.75),Vector3(0.57,0.025,0.16),amber,false)
 	_airport_label(terminal, "AEROPUERTO DE PUERTO SOLÍS", Vector3(-2, 3.42, 0.66), 0.006)
 	_airport_label(terminal, "LLEGADAS  /  ARRIVALS", Vector3(4.65, 3.42, 0.66), 0.004)
 	for i in range(-6, 7):

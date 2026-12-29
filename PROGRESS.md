@@ -311,3 +311,7 @@ Inspected Vulkan frames at 800×450 on RTX 3060. Godot 4.8 passed 61 opening che
 ## Aero Solís landing model
 
 Replaced the primitive exterior with the original game-studio jet (8173a19). Retained the separate cabin and landing trajectory. Gear and flaps remain deployed throughout the shot. Verified the exterior in Godot Vulkan at 960×540 and checked the imported scene path in the arrival test. Project validation and arrival skip/replay passed. The accelerated headless chapter finished 70 lines in 124 frames (16.66 ms mean, 33.78 ms peak) and reported one resource still in use at shutdown. The focused test and graphical run exited cleanly.
+
+## Arrival over Puerto Solís
+
+Extended the airport sequence to 35.2 scripted seconds. Added two tracking shots over a separate coastal district, hangars, apron traffic scenery, a tower, terminal signage, two original aircraft sound cues and timed credit text in airport_preview.json. Personal billing is undecided. Checked all six shots at normal speed on RTX 3060, Vulkan 960×540. The run reached walking control in 35.60 seconds across 2,085 frames (58.6 fps including captures). Reviewed the new sounds separately. Project validation, arrival skip/replay, airport audio and the accelerated five-mission chapter passed. The standalone audio test reported resources still in use on exit. The normal-speed run and focused replay test closed cleanly.
