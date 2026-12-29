@@ -18,6 +18,7 @@ var _campaign_state: Dictionary
 var _campaign_mission: Dictionary
 var _campaign_health: Dictionary
 var previous_weather: Array
+var street
 var _campaign_hour: float
 var _campaign_mode: int
 @onready var hud: CanvasLayer = $HUD
@@ -81,6 +82,8 @@ func _ready() -> void:
 	_build_lights()
 	add_child(preload("res://scripts/world/station_outdoors.gd").new())
 	_setup_needs()
+	street = preload("res://scripts/world/station_conflict.gd").new()
+	add_child(street)
 
 func _station_life() -> void:
 	for row in [
@@ -352,7 +355,7 @@ func under_cover(pos: Vector3) -> bool:
 	return absf(pos.x-6)<3 and absf(pos.z-94)<1.8
 
 func serve(kind: String) -> void:
-	if serving.timer>0 or $Practice.active or player.velocity.length()>1.5: return
+	if street.enabled or serving.timer>0 or $Practice.active or player.velocity.length()>1.5: return
 	if supplies[kind]<=0:
 		hud.show_morality_notification("Return to the covered counter for supplies.")
 		return
@@ -370,12 +373,12 @@ func _needs(delta: float) -> void:
 	if under_cover(player.position) and not mateo_car.is_occupied:
 		supplies = {"bite":3,"sip":3,"medicine":1}
 	var cold: bool = not cover and (clock.daylight()<0.25 or clock.climate.y>0.65) and h.warmth<=0
-	player.rig.field_pose.stoop = h.fever*0.15+(0.024*sin(Time.get_ticks_msec()*0.033) if cold else 0.0)
+	player.rig.field_pose.stoop = h.fever*0.15+player.wear*0.16+(0.024*sin(Time.get_ticks_msec()*0.033) if cold else 0.0)
 	haze.material.set_shader_parameter("heat",smoothstep(0.6,1,h.fever)*0.26)
 	condition.visible = $Practice.available() and not $Practice.active
 	haze.visible = condition.visible
 	condition.text = "%s   ·   Food %d%%   Water %d%%   %s" % [clock.phase_name(),roundi(100-h.hunger*100),roundi(100-h.thirst*100),"Fever" if h.fever>=0.7 else ("Chills" if cold or h.fever>0.35 else ("Warm" if h.warmth>0 else ""))]
-	if h.fever>0.48 and condition.visible and serving.timer<=0:
+	if not street.enabled and h.fever>0.48 and condition.visible and serving.timer<=0:
 		cough_in -= delta
 		if cough_in<=0:
 			serving.start("cough")

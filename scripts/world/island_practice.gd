@@ -42,6 +42,7 @@ func available() -> bool:
 	return GameState.player_mode == GameState.PlayerMode.ON_FOOT and world.hud._is_map_available() and not world.hud.navigation.expanded and not get_tree().paused
 
 func begin() -> void:
+	if world.street.enabled: world.street.enable(false)
 	if active or not available(): return
 	active = true
 	GameState.combat_authorized = true

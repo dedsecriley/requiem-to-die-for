@@ -335,6 +335,10 @@ func _observe_idle(delta: float) -> void:
 		_observer.observe_wait(delta)
 
 
+var wear := 0.0
+var street_step := Vector3.ZERO
+var street_lock := 0.0
+
 func _physics_process(delta: float) -> void:
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
@@ -438,7 +442,8 @@ func _physics_process(delta: float) -> void:
 	if not wants_sprint and not in_water:
 		HealthSystem.recover_stamina(12.0 if move_dir.length() < 0.1 else 6.0, delta)
 
-	var desired_vel := move_dir * target_speed
+	var desired_vel := move_dir * target_speed * (1.0-wear*0.25)
+	street_lock = maxf(0,street_lock-delta)
 	var horiz_vel := Vector3(velocity.x, 0.0, velocity.z)
 	var rate := (acceleration if move_dir.length() > 0.1 else deceleration) * friction_mult
 	if not is_on_floor() and not in_water:
@@ -446,6 +451,9 @@ func _physics_process(delta: float) -> void:
 	horiz_vel = horiz_vel.move_toward(desired_vel, rate * delta)
 	velocity.x = horiz_vel.x
 	velocity.z = horiz_vel.z
+	if street_lock>0 or street_step!=Vector3.ZERO:
+		velocity.x = street_step.x if street_lock<=0 else 0.0
+		velocity.z = street_step.z if street_lock<=0 else 0.0
 
 	move_and_slide()
 	_inspect_floor_and_collisions()

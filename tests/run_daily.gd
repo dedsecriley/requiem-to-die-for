@@ -59,6 +59,21 @@ func run() -> void:
 	h.live_hours(2,true,true)
 	check(h.fever==0,"recovery")
 	w.player.exit_interaction_anchor()
+	var s = w.street
+	s.fight()
+	check(s.stage=="","gate")
+	s.enable(true)
+	s.argument()
+	check(s.rival.busy and s.other.busy,"argument")
+	s.fight()
+	s.rival.position = w.player.position+Vector3.FORWARD*1.2
+	s.attack("heavy")
+	s.step_fight(0.4)
+	check(s.balance==58 and s.stagger>0,"heavy")
+	s.step_fight(0.1)
+	check(s.balance==58,"single hit")
+	s.enable(false)
+	check(not s.rival.busy and w.player.street_lock==0,"release")
 	root.get_node("AudioManager").stop_tree_audio()
 	w.queue_free()
 	for i in 25:

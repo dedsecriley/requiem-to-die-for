@@ -128,6 +128,8 @@ func _process_modification() -> void:
 				"meal": hand = chest + Vector3(sign_x*0.15,-0.20,0.32)
 				"shock": hand = chest + Vector3(sign_x*0.22,-0.25,0.35)
 				"reach": hand = chest + Vector3(sign_x*0.25,0.23,0.34)
+				"push": hand = chest + Vector3(sign_x*0.18,0.04,0.2+swing*0.38)
+				"guard": hand = chest + Vector3(sign_x*0.14,0.225,0.235)
 				"strike": hand = chest + Vector3(-0.32,0.34,0.15).lerp(Vector3(-0.08,0.025,0.55),swing) if side == ".R" else wrist
 				"work": hand = chest + Vector3(sign_x*0.14,-0.24,0.41)
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,wrist.lerp(hand,amount),Vector3(sign_x,-1,-0.4))

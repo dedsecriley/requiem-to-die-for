@@ -336,3 +336,6 @@ Godot headless daily simulation and project validation passed. Native visual che
 
 ### Schedule station meals, sweeping, rain shelter, shopping and evening routines
 Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Add opt-in station disputes and stamina-based close combat with stagger and recovery
+Godot headless daily simulation and project validation passed. Native visual check pending.
