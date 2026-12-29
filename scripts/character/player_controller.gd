@@ -58,7 +58,7 @@ func _ready() -> void:
 	floor_max_angle = deg_to_rad(42.0)
 	floor_snap_length = 0.25
 	collision_layer = 2
-	collision_mask = 1 | 2 | 4 | 16
+	collision_mask = 1 | 2 | 4 | 8 | 16
 	_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.81))
 	_build_camera_rig()
 	for child in get_children():
@@ -358,6 +358,8 @@ func _physics_process(delta: float) -> void:
 	velocity.x = horiz_vel.x
 	velocity.z = horiz_vel.z
 
+	if not in_water:
+		preload("res://scripts/character/ground_motion.gd").step(self,delta)
 	move_and_slide()
 	_inspect_floor_and_collisions()
 	if rig and rig.has_method("set_air_pose"):
@@ -367,7 +369,9 @@ func _physics_process(delta: float) -> void:
 		var impact := clampf(_land_recover_timer / 0.14, 0.0, 1.0) if is_on_floor() else 0.0
 		_landing_blend = move_toward(_landing_blend, impact, delta * 15.0)
 		rig.set_air_pose(smoothstep(0.0, 1.0, tuck), _landing_blend)
-	_update_locomotion_state_and_rig(delta, horiz_vel, in_water)
+	_update_locomotion_state_and_rig(delta, get_real_velocity().slide(Vector3.UP), in_water)
+	if rig and rig.get("field_pose") and is_on_floor() and not in_water:
+		rig.field_pose.sample_ground(self,delta)
 	_update_nearest_interactable()
 
 

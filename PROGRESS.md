@@ -375,3 +375,7 @@ Removed the fixed hand direction and forced curl from both falls. The wrist foll
 ## Customer hand proportions
 
 The imported left wrist to last middle-finger joint spans about 97% of the forearm in the rest skeleton. Applied a customer-only 0.69 wrist scale before posing, including idle and collapse. Checked standing and landing captures from the rebuilt pack and recorded 230 silent frames. All 161 interior checks passed, including bilateral reach ratios during bracing and after skip. The 60-frame headless sample took 87.64 ms. Project validation passed.
+
+## Ground contact and collision
+
+Added per-foot ground probes, leg IK, pelvis adjustment and slope alignment for Wilhelm and following Mateo during gameplay. Grounded movement checks overhead and forward clearance before stepping onto low static surfaces. Added movable prop masks and local collision boxes for outdoor benches and café sets. The packed Godot test climbed a 16 cm curb, stopped at the taller wall, measured 16 cm between ankles across the edge and 5.63 cm on the slope, and verified table, bench and crate contacts. Inspected both poses on RTX 3060. Physics 80 checks, interior 161 checks, Flores 20 routes, chapter skip/replay with jump and validation passed. Headless 60-frame sample took 141.962 ms during concurrent tests. Scripted cinematic movement remains separate.

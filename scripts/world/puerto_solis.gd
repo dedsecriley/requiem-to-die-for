@@ -62,7 +62,20 @@ func _add_prop(parent: Node3D, glb_path: String, pos: Vector3, rot_y_deg: float 
 	inst.rotation_degrees.y = rot_y_deg
 	inst.scale = Vector3.ONE * scale_f
 	parent.add_child(inst)
-	if glb_path.ends_with("/CommonTree_1.gltf"):
+	if glb_path.ends_with("/solis_bench.glb") or glb_path.ends_with("/solis_cafe.glb"):
+		# These single-mesh sets have no imported physics. Keep the collider
+		# in prop space so rotated tables and benches use the same footprint.
+		var model := inst.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
+		var bounds := model.get_aabb()
+		var body := StaticBody3D.new()
+		var collider := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = bounds.size
+		collider.shape = shape
+		collider.position = bounds.get_center()
+		body.add_child(collider)
+		model.add_child(body)
+	elif glb_path.ends_with("/CommonTree_1.gltf"):
 		_add_trunk(inst, 0.34, 3.2)
 	elif glb_path.ends_with("/PalmTree_4.glb"):
 		_add_trunk(inst, 0.12, 2.1)
@@ -297,7 +310,6 @@ func _clinic_street(root: Node3D) -> void:
 		_add_prop(root,"res://assets/architecture/prop_palm_realistic.glb",Vector3(x,0,15.5),x*7)
 		_add_prop(root,"res://assets/architecture/prop_streetlamp_1976.glb",Vector3(x,0.16,19.1))
 	_add_prop(root,"res://assets/props/solis_bench.glb",Vector3(74,0.08,7.1),-90)
-	_add_static_box(root,Vector3(74,0.47,7.1),Vector3(0.65,0.78,1.9),cream).hide()
 	# Deep painted gallery shades the waiting area and frames the entrance.
 	_add_static_box(root,Vector3(70,3.07,5.17),Vector3(10.2,0.18,2.56),jade)
 	_add_static_box(root,Vector3(70,2.85,6.4),Vector3(10.2,0.32,0.1),jade,false)

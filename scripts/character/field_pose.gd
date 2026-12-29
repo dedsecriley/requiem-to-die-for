@@ -32,6 +32,8 @@ var sleeping := false:
 			get_skeleton().add_child(cover)
 		if cover:
 			cover.visible = value
+var contacts := {}
+var contact_frame := -1
 var breath_time := 0.0
 
 
@@ -40,6 +42,7 @@ func _process(delta: float) -> void:
 
 
 func reset() -> void:
+	contacts.clear()
 	recovery = -1.0
 	stride_phase = -1
 	hurdle_reach = 0
@@ -71,8 +74,14 @@ func _process_modification() -> void:
 	if collapse > 0:
 		_collapse_pose(rig)
 		return
+	var ground := contact_frame == Engine.get_physics_frames() and not sleeping and jump == 0 and landing == 0 and not CinematicDirector.is_playing
 	var body := rig.find_bone("Body")
 	var pose := rig.get_bone_global_pose(body)
+	if ground:
+		var low := 0.0
+		for hit in contacts.values():
+			low = minf(low,hit.height)
+		pose.origin.y += maxf(-0.18,low)
 	pose.origin.y -= crouch * 0.34 + landing * 0.075
 	if sleeping:
 		pose.origin.y = 0.83
@@ -171,6 +180,52 @@ func _process_modification() -> void:
 				ankle.origin = rig.get_bone_global_pose(shin)*(rig.get_bone_global_rest(shin).affine_inverse()*ankle.origin)
 				ankle.basis = Basis(Vector3.UP,sign_x*0.38)*Basis(Vector3.RIGHT,0.25)*ankle.basis
 				rig.set_bone_global_pose(ankle_id,ankle)
+
+		if ground and contacts.has(side):
+			_plant_foot(rig,side,contacts[side])
+
+
+func sample_ground(actor: CharacterBody3D, delta: float) -> void:
+	var rig := get_skeleton()
+	var space := actor.get_world_3d().direct_space_state
+	if contact_frame != Engine.get_physics_frames()-1:
+		contacts.clear()
+	contact_frame = Engine.get_physics_frames()
+	for side in [".L",".R"]:
+		var shoe := rig.get_bone_global_pose(rig.find_bone("Foot"+side))
+		var at := rig.to_global(shoe.origin)
+		at.y = actor.global_position.y
+		var ray := PhysicsRayQueryParameters3D.create(at+Vector3.UP*0.26,at-Vector3.UP*0.32,1|4|8)
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty() or hit.normal.y < cos(actor.floor_max_angle):
+			contacts.erase(side)
+			continue
+		var height := rig.to_local(hit.position).y
+		var normal: Vector3 = (rig.global_basis.inverse()*hit.normal).normalized()
+		if contacts.has(side):
+			var previous: Dictionary = contacts[side]
+			height = move_toward(previous.height,height,delta*3.2)
+			normal = previous.normal.slerp(normal,1.0-exp(-22.0*delta))
+		contacts[side] = {"height":height,"normal":normal}
+
+
+func _plant_foot(rig: Skeleton3D, side: String, hit: Dictionary) -> void:
+	var id := rig.find_bone("Foot"+side)
+	var shoe := rig.get_bone_global_pose(id)
+	var rest := rig.get_bone_global_rest(id)
+	# Preserve the swing height and toe roll from the walk/run clip.
+	var lift_height := maxf(0.0,shoe.origin.y-rest.origin.y)
+	var planted := 1.0-smoothstep(0.025,0.17,lift_height)
+	if planted <= 0.0:
+		return
+	var target := shoe.origin
+	target.y += float(hit.height)*planted
+	_bend(rig,"UpperLeg"+side,"LowerLeg"+side,"",target,Vector3(0,0,1))
+	var shin := rig.find_bone("LowerLeg"+side)
+	var offset := rig.get_bone_global_rest(shin).affine_inverse()*rest.origin
+	shoe.origin = rig.get_bone_global_pose(shin)*offset
+	shoe.basis = Basis(Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP,hit.normal),planted))*shoe.basis
+	rig.set_bone_global_pose(id,shoe)
 
 
 func _close_hand(rig: Skeleton3D, side: String, weight: float) -> void:

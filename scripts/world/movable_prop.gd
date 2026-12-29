@@ -16,7 +16,7 @@ func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 2
 	collision_layer = 8 # Layer 4: DynamicProps
-	collision_mask = 1 | 2 | 3 | 4 | 5
+	collision_mask = 1 | 2 | 4 | 8 | 16
 	linear_damp = 0.6
 	angular_damp = 0.8
 

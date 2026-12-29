@@ -18,7 +18,7 @@ var trail: Array[Vector3] = []
 
 func _ready() -> void:
 	collision_layer = 0
-	collision_mask = 1 | 2 | 4 | 16
+	collision_mask = 1 | 2 | 4 | 8 | 16
 	floor_snap_length = 0.22
 	var collider := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -53,6 +53,7 @@ func _physics_process(delta: float) -> void:
 	var speed := sprint_speed if distance > 5.0 else walk_speed
 	var pace := minf(speed,maxf(0.0,(motion.length()-0.18)*4.0)) if distance > 0.85 else 0.0
 	velocity = motion.normalized()*pace + Vector3.UP*maxf(-12,velocity.y-18*delta)
+	preload("res://scripts/character/ground_motion.gd").step(self,delta)
 	move_and_slide()
 	var actual := get_real_velocity().slide(Vector3.UP)
 	if rig and actual.length() > 0.15:
@@ -60,6 +61,9 @@ func _physics_process(delta: float) -> void:
 		rig.call("play_animation","Sprint" if actual.length() > 4.0 else "Walk")
 	elif rig:
 		rig.call("play_animation","Idle")
+
+	if rig and rig.get("field_pose") and is_on_floor():
+		rig.field_pose.sample_ground(self,delta)
 
 	_comment_timer -= delta
 	if _comment_timer <= 0.0:
