@@ -216,7 +216,27 @@ func _run() -> void:
 	director.skip_sequence()
 	await frames(4)
 	check(not pose.sleeping and not pose.cover.visible,"skip clears cover")
-	game._enter("complete")
+	if director.is_playing:
+		director.skip_sequence()
+		await frames(4)
+	game._enter("incident")
+	var customer = game.actors[game.C].field_pose
+	await frames(76)
+	check(customer.collapse > 0 and customer.collapse < 1 and pose.collapse == 0,"customer reacts first")
+	check(game.actors[game.C].rotation.z == 0,"fall is articulated")
+	director.skip_sequence()
+	await frames(3)
+	check(game.stage=="returning" and customer.collapse==1 and pose.collapse==1 and pose.faint,"matching landing poses after skip")
+	director.skip_sequence()
+	await frames(3)
+	check(pose.collapse==0 and customer.collapse==0,"fall reset before hospital")
+	director.skip_sequence()
+	await frames(3)
+	if director.is_playing:
+		director.skip_sequence()
+		await frames(3)
+	if game.stage!="complete":
+		game._enter("complete")
 	await press()
 	check(p.visible and p.player_camera.current,"free exploration")
 	var start := Time.get_ticks_usec()

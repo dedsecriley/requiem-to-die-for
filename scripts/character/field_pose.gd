@@ -19,6 +19,8 @@ var landing := 0.0
 var gesture := ""
 var amount := 0.0
 var nod := 0.0
+var collapse := 0.0
+var faint := false
 var swing := 0.0
 var cover: MeshInstance3D
 var sleeping := false:
@@ -46,6 +48,8 @@ func reset() -> void:
 	amount = 0.0
 	sleeping = false
 	swing = 0.0
+	collapse = 0.0
+	faint = false
 	landing = 0.0
 	jump = 0.0
 	crouch = 0.0
@@ -57,6 +61,9 @@ func reset() -> void:
 
 func _process_modification() -> void:
 	var rig := get_skeleton()
+	if collapse > 0:
+		_collapse_pose(rig)
+		return
 	var body := rig.find_bone("Body")
 	var pose := rig.get_bone_global_pose(body)
 	pose.origin.y -= crouch * 0.34 + landing * 0.075
@@ -287,3 +294,74 @@ func _bedspread() -> MeshInstance3D:
 	result.mesh = fabric.commit()
 	result.material_override = cloth
 	return result
+
+
+# Solve in skeleton space (+Z forward). The root stays on the workshop floor.
+func _collapse_pose(rig: Skeleton3D) -> void:
+	var t := collapse
+	var recoil_weight := smoothstep(0,0.16,t)*(1.0-smoothstep(0.16,0.44,t))
+	var buckle := smoothstep(0.12,0.62,t)
+	var hips := smoothstep(0.34,0.71,t)
+	var roll := smoothstep(0.49,0.86,t)
+	var settle := smoothstep(0.86,1.0,t)
+	var side := -1.0 if faint else 1.0
+	var body := rig.find_bone("Body")
+	var pelvis := rig.get_bone_global_pose(body)
+	var drop := 0.29*buckle+0.42*hips
+	if faint:
+		drop -= 0.045*roll
+	var pitch := (0.36 if faint else -0.22)*recoil_weight + 0.29*buckle*(1.0-roll) - 1.57*roll
+	var twist := side*(0.13*buckle+0.31*roll-0.19*settle)
+	# Wilhelm folds into the collapse and lists sideways. The customer recoils.
+	var axis := 0.72*hips if faint else 0.0
+	var turn := Basis(Vector3.UP,axis)
+	if faint:
+		pitch += 0.34*buckle*(1.0-roll)
+		twist -= 0.55*roll
+	var lean := turn*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.UP,twist-axis)
+	pelvis.basis = pelvis.basis.slerp(lean,smoothstep(0,0.12,t))
+	pelvis.origin = pelvis.origin.lerp(Vector3(0.09*side*hips,0.865-drop,-0.08*recoil_weight-0.25*buckle-0.17*hips),smoothstep(0,0.12,t))
+	rig.set_bone_global_pose(body,pelvis)
+	_pitch(rig,"Head",0.19*recoil_weight+0.24*hips-0.22*settle)
+	var chest := rig.get_bone_global_pose(rig.find_bone("Chest")).origin
+	for suffix in [".L",".R"]:
+		var x := 1.0 if suffix == ".L" else -1.0
+		var lead := x == side
+		var foot := rig.find_bone("Foot"+suffix)
+		var ankle := rig.get_bone_global_pose(foot)
+		var step := smoothstep(0.04,0.33,t) if lead else 0.0
+		var slide := smoothstep(0.55,0.96,t)
+		var goal := Vector3(x*(0.13+0.09*step+0.075*slide),0.045+0.092*sin(PI*step)+0.047*slide,0.055-0.21*step+slide*(0.39 if lead else 0.32))
+		if faint:
+			goal.x += (0.19 if lead else 0.03)*slide
+			goal.z -= (0.16 if lead else 0.12)*slide
+		var weight := smoothstep(0,0.16,t)
+		var target := ankle.origin.lerp(goal,weight)
+		var pole := Vector3(x*(0.16+0.72*slide),slide,1.0-slide)
+		if faint:
+			pole.x += 1.1*slide
+			pole.y *= 0.56
+		_bend(rig,"UpperLeg"+suffix,"LowerLeg"+suffix,"",target,pole)
+		var shin := rig.find_bone("LowerLeg"+suffix)
+		var offset := rig.get_bone_global_rest(shin).affine_inverse()*rig.get_bone_global_rest(foot).origin
+		ankle.origin = rig.get_bone_global_pose(shin)*offset
+		ankle.basis = Basis(Vector3.UP,x*slide*0.42)*Basis(Vector3.RIGHT,-1.22*slide)*ankle.basis
+		rig.set_bone_global_pose(foot,ankle)
+		var wrist := rig.get_bone_global_pose(rig.find_bone("Wrist"+suffix)).origin
+		var reach := chest+Vector3(x*(0.32+0.12*recoil_weight),-0.21,0.19+0.11*recoil_weight)
+		var brace_at := chest+Vector3(x*0.37,-0.36,-0.16)
+		brace_at.y = maxf(0.075,brace_at.y)
+		var rest := Vector3(x*(0.48 if lead else 0.30),0.085 if lead else 0.14,-0.80 if lead else -0.61)
+		if faint:
+			rest = chest+Vector3(x*0.24,0,0.30)
+			rest.y = 0.10 if lead else 0.30
+		reach = reach.lerp(brace_at,smoothstep(0.25,0.59,t)).lerp(rest,smoothstep(0.57,0.94,t))
+		var arm_pole := Vector3(x,lerpf(-0.4,0.26,roll),-0.45)
+		_bend(rig,"UpperArm"+suffix,"LowerArm"+suffix,"Wrist"+suffix,wrist.lerp(reach,weight),arm_pole)
+		var wrist_id := rig.find_bone("Wrist"+suffix)
+		var palm := rig.get_bone_global_pose(wrist_id)
+		var fingers := Vector3(x*0.42,-0.12,1).normalized()
+		var flat := Quaternion(palm.basis.y.normalized(),fingers)
+		palm.basis = Basis(Quaternion.IDENTITY.slerp(flat,smoothstep(0.48,0.71,t)))*palm.basis
+		rig.set_bone_global_pose(wrist_id,palm)
+		_close_hand(rig,suffix,0.22*weight)

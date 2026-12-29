@@ -637,22 +637,23 @@ func _garage_scene(beats: Array, origin: Vector3) -> void:
 			beats.append(_shot("recover",Vector3(10,1.7,146),Vector3(11,1.45,144),2.5))
 		"customer","incident":
 			_mission_scene.mateo_companion.hide()
-			_place(C,origin + Vector3(1.25,0,0),90)
+			_place(C,origin + Vector3(1.25,0.04,0),90)
 			AudioManager.play_ambience("res://assets/audio/ambience/monsoon_rain.wav")
 			if stage == "customer":
 				_lines(5,3,7,beats)
 			else:
-				beats.append(_shot("strike",Vector3(9,1.5,146),Vector3(11.5,1.35,144),1.6))
+				beats.append(_shot("strike",Vector3(10.15,1.56,146.95),Vector3(11.86,1.18,144),2.22,Vector3(10.48,1.14,146.87)))
+				beats[-1].camera.end_look_at = [12.15,0.73,144]
 				beats.append(_shot("wrench",Vector3(11.5,0.92,145.9),Vector3(11.85,0.16,144.85),2.0))
 				beats.append(_shot("shock",Vector3(12.6,1.58,146),Vector3(11,1.25,144),3.5,Vector3(12.2,1.25,146.8)))
 				beats[-1].camera.end_look_at = [10.2,0.45,143.1]
 		"returning":
 			_place(M,Vector3(8,0.05,144),-70)
-			_place(C,origin+Vector3(1.2,0,0),90)
-			actors[C].rotation_degrees.z = 90
-			actors[C].global_position = Vector3(12.8,0.24,144)
-			actors[W].rotation_degrees.z = -90
-			actors[W].global_position = Vector3(10.2,0.27,144)
+			_place(C,Vector3(12.25,0.12,144),90)
+			_place(W,Vector3(11.38,0.08,144),-90)
+			actors[C].field_pose.collapse = 1.0
+			actors[W].field_pose.faint = true
+			actors[W].field_pose.collapse = 1.0
 			_lines(5,8,10,beats)
 			beats.append(_shot("outside",Vector3(4,2,150),Vector3(13,1.5,145),4))
 		"hospital":
@@ -815,9 +816,7 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 			trip.tween_property(pose,"swing",1.0,0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			trip.parallel().tween_property(actors[W],"rotation:y",deg_to_rad(-98),0.26)
 			trip.parallel().tween_property(actors[W],"global_position:x",11.38,0.26)
-			trip.tween_property(actors[C],"rotation:z",PI/2,0.63).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			trip.parallel().tween_property(actors[C],"global_position:y",0.24,0.63)
-			trip.parallel().tween_property(actors[C],"global_position:x",12.8,0.63)
+			trip.tween_property(actors[C].field_pose,"collapse",1.0,1.28)
 			trip.parallel().tween_property(pose,"amount",0.12,0.65)
 		"wrench":
 			actors[W].field_pose.gesture = ""
@@ -837,12 +836,10 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 			actors[W].play_animation("Idle")
 			_gesture(actors[W],"shock",1.8)
 			trip = create_tween()
-			trip.tween_property(actors[W],"rotation:x",-0.32,1.2)
-			trip.parallel().tween_property(actors[W].field_pose,"crouch",0.85,1.2)
-			trip.tween_interval(0.45)
-			trip.tween_property(actors[W],"rotation",Vector3(0,-PI/2,-PI/2),0.78).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			trip.parallel().tween_property(actors[W],"global_position",Vector3(10.2,0.27,144),0.78)
-			trip.parallel().tween_property(actors[W].field_pose,"crouch",0.0,0.78)
+			actors[W].field_pose.faint = true
+			trip.tween_property(actors[W],"rotation:y",-PI/2,0.8)
+			trip.tween_interval(0.48)
+			trip.tween_property(actors[W].field_pose,"collapse",1.0,1.82)
 			AudioManager.play_sfx("res://assets/audio/sfx/field_breathing.wav",false,-3)
 		"recover":
 			_gesture(actors[W],"shock",0.75)
