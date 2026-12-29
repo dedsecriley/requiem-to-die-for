@@ -315,3 +315,6 @@ Unarmed click spends stamina and resolves a single forward contact against the p
 
 ### Living world verification
 Godot 4.8 headless, 14 successful runners across the final pass with individual cleanup reruns. 439 prior checks plus 24 new checks. Chapter I skip/replay reached CH01_COMPLETE and resume verified walk and taxi. Four existing QA scripts and the impact runner were corrected for detached UI and asynchronous audio teardown. No shutdown errors in their final reruns. No native display or GPU, rendered performance and visuals pending.
+
+### Valley memory
+Adapted selected repository animation, VFX, boot and combat foley work from 7e9e8b5, retaining local cycling and delivery IK. Added a return to Wilhelm’s face, takeoff breath, landing and fall sounds, noise-scaled scream and gravity-driven fall. Godot opening checks 86/86. No real incident recreated.

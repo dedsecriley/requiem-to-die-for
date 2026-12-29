@@ -96,3 +96,15 @@ The source archive and duplicate batches are in art/inbox. The game uses only th
 - `assets/ui/identity/requiem_wordmark.svg`: original hand-constructed vector lettering for Requiem to Die For; no imported game logos or third-party letter outlines.
 - `assets/ui/identity/long_way_home.webp`: original OpenAI ImageGen-generated artwork from the approved project concept, edited to remove all UI and lettering and converted to WebP. Project use subject to applicable OpenAI terms. Not a screenshot of the engine.
 - Barlow Condensed Regular and Bold by The Barlow Project Authors (https://github.com/jpt/barlow), included under SIL Open Font License 1.1. See `assets/ui/fonts/Barlow-OFL.txt`.
+
+## Valley opening effects
+
+The studio generated `assets/audio/sfx/valley_impact.wav` and `assets/audio/sfx/valley_burst.wav` with OpenAI Sound for this project. Project terms apply. No separate redistribution license is granted.
+
+## Valley rain pond
+
+The studio made `cinematics/opening/environment/valley_pond.glb` in Blender from original geometry and materials. The editable source and build script are in the game-studio repository at `projects/requiem/work/valley_pond.blend` and `projects/requiem/work/valley_pond.py`. Project terms apply.
+
+## Field boot sounds
+
+The eight `assets/audio/sfx/field_walk_0.wav` through `field_walk_3.wav` and `field_run_0.wav` through `field_run_3.wav` effects are original project foley synthesized by `tools/audio/field_boots.py`. Project rights reserved. No third-party samples.
