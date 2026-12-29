@@ -1,6 +1,9 @@
 extends SkeletonModifier3D
 ## Preserve the upper-body conversation clips while folding the modular rig at the hips and knees.
 
+var seat_drop := 0.44
+var field_pose: SkeletonModifier3D
+
 func _process_modification() -> void:
 	var skeleton := get_skeleton()
 	for side in [".L", ".R"]:
@@ -11,7 +14,10 @@ func _process_modification() -> void:
 		var upper := skeleton.get_bone_global_pose(thigh)
 		var lower := skeleton.get_bone_global_pose(shin)
 		var direction := (lower.origin - upper.origin).normalized()
-		var bend := Quaternion(direction, Vector3.BACK)
+		# Keep each ankle at its standing ground height while the pelvis descends.
+		var leg_length := upper.origin.distance_to(lower.origin)
+		var dy := clampf((lower.origin.y + seat_drop / skeleton.global_basis.y.length() - upper.origin.y) / leg_length,-0.45,0.45)
+		var bend := Quaternion(direction,Vector3(0,dy,sqrt(1.0-dy*dy)))
 		upper.basis = Basis(bend) * upper.basis
 		skeleton.set_bone_global_pose(thigh, upper)
 		# The cast uses independent foot controls. Translate each with its knee
@@ -24,3 +30,7 @@ func _process_modification() -> void:
 			skeleton.set_bone_global_pose(foot, shoe)
 		lower.origin = knee
 		skeleton.set_bone_global_pose(shin, lower)
+		if field_pose and field_pose.amount < 0.01 and not field_pose.sleeping:
+			var lateral := 1.0 if side == ".L" else -1.0
+			var lap := knee + Vector3(0.035*lateral,0.13,-0.12)
+			field_pose._bend(skeleton,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,lap,Vector3(lateral,-1,-0.65))

@@ -93,7 +93,7 @@ func _build_home(stucco: Material, index: int) -> void:
 	house.add_child(number)
 	prop("Bed_Single",Vector3(-4.75,0.08,-3.45),0,0.56)
 	prop("Bookcase_Books",Vector3(-2.5,0.08,-4.4),0,0.52)
-	prop("Couch_Medium1",Vector3(-5.2,0.08,2.25),90,0.47)
+	world._add_prop(house,"res://assets/props/solis_sofa.glb",Vector3(-5.2,0.08,2.25),90)
 	prop("Carpet_1",Vector3(-3.3,0.09,2.4),90,0.76)
 	prop("Houseplant_1",Vector3(5.4,0.08,4.3))
 	for i in [0,3]:
@@ -115,8 +115,8 @@ func _build_home(stucco: Material, index: int) -> void:
 		for dz in [-0.43,0.43]:
 			box(Vector3(3.8+dx,0.42,2.25+dz),Vector3(0.1,0.68,0.1),wood,false)
 	for side in [-1,1]:
-		prop("Chair_1",Vector3(3.8,0.08,2.25+side*0.94),90+side*90,0.67)
-	world._add_prop(house,"res://assets/props/"+("rotary_phone" if index%2 else "transistor_radio")+".glb",Vector3(3.8,0.86,2.25))
+		world._add_prop(house,"res://assets/props/solis_dining_chair.glb",Vector3(3.8,0.08,2.25+side*0.94),90+side*90)
+	world._add_prop(house,"res://assets/props/"+("solis_phone" if index%2 else "solis_radio")+".glb",Vector3(3.8,0.86,2.25))
 
 	# Louvered houses sit behind small planted front gardens.
 	world._add_prop(house,"res://assets/architecture/prop_palm_realistic.glb",Vector3(-7,0,5.7),index*47)

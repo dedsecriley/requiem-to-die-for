@@ -178,7 +178,10 @@ func enter_interaction_anchor(anchor: Node3D) -> void:
 		if rig:
 			rig.call("play_animation", "Sit", 0.22, 1.0)
 			if rig.has_method("set_seated"):
-				rig.set_seated(true)
+				if anchor.has_meta("indoor"):
+					rig.set_seated(true,0.35,0.36,rig.to_local(_before_anchor))
+				else:
+					rig.set_seated(true)
 		interaction_prompt_changed.emit("[E] Stand Up")
 
 
@@ -189,6 +192,8 @@ func exit_interaction_anchor() -> void:
 	if not exit_pos.is_finite():
 		interaction_prompt_changed.emit("[E] Exit blocked · Try again")
 		return
+	var seated_at := global_position
+	var rise: bool = _active_anchor.has_meta("indoor") and _active_anchor.anchor_kind != 3
 	_active_anchor.call("release", self)
 	_active_anchor = null
 	global_position = exit_pos
@@ -201,7 +206,7 @@ func exit_interaction_anchor() -> void:
 			rig.field_pose.sleeping = false
 		rig.call("play_animation", "SitExit", 0.15, 1.1)
 		if rig.has_method("set_seated"):
-			rig.set_seated(false)
+			rig.set_seated(false,0.35,0.28 if rise else 0.0,rig.to_local(seated_at))
 	interaction_prompt_changed.emit("")
 
 

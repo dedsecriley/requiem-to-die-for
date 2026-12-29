@@ -244,7 +244,7 @@ func _task(restoring: bool) -> void:
 	if stage == "exit":
 		actors[W].set_seated(false)
 		actors[E].set_seated(false)
-		_place(E,Vector3(71.4,0.1,-0.6),60)
+		_place(E,Vector3(67.1,0.1,-1.95),0)
 	if stage == "clinic" and not restoring:
 		TimeWeatherManager.time_of_day_hours = 9.0
 	if stage == "clean" and not restoring:
@@ -486,8 +486,8 @@ func _shot(id: String, eye: Vector3, focus: Vector3, seconds := 3.0, end := Vect
 func _seat_clinic() -> void:
 	_place(W,Vector3(69,0.1,0.6),-60)
 	_place(E,Vector3(71.4,0.1,-0.6),120)
-	actors[W].set_seated(true)
-	actors[E].set_seated(true)
+	actors[W].set_seated(true,0.35)
+	actors[E].set_seated(true,0.315)
 	actors[W].set_gaze_target(actors[E])
 	actors[E].set_gaze_target(actors[W])
 
@@ -520,8 +520,10 @@ func _lines(mission: int, first: int, last: int, beats: Array) -> void:
 func _inspect(item: String) -> void:
 	if item == "radio":
 		AudioManager.play_music("res://assets/audio/music/puerto_solis_radio_1976.wav",-14)
-	var focus: Vector3 = sets.photo.global_position if item == "photo" else Vector3(35.6,1.03,-3.2)
-	_play_cut([_shot(item,focus+Vector3(0.15,0.1,0.75),focus,3.0)])
+	var photo := item == "photo"
+	var focus: Vector3 = sets.photo.global_position + Vector3(0,0.096,0.015) if photo else Vector3(35.57,0.96,-3.085)
+	var offset := Vector3(0.054,0.029,0.356) if photo else Vector3(-0.064,0.053,0.406)
+	_play_cut([_shot(item,focus+offset,focus,3.0,focus+offset*0.92)])
 
 
 func _play_cut(beats: Array) -> void:

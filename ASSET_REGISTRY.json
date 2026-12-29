@@ -663,7 +663,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4504288
+      "bytes": 4079280,
+      "sha256": "7c73c49503340bdada38da3cd0b97da90029823deac02d64fafd0c6616ac6f98"
     },
     {
       "id": "char_elena_char_elena_albedo",
@@ -690,7 +691,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4041716
+      "bytes": 3986036,
+      "sha256": "430e91cd0dc197248d16781e088fbf1c069e281b208d65373de88985e81fd518"
     },
     {
       "id": "char_mateo_char_mateo_albedo",
@@ -744,7 +746,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4006124
+      "bytes": 3987288,
+      "sha256": "21f2f6ca74caab5bafa178758d38527d687ea6112ac43227ccd080940d4ce960"
     },
     {
       "id": "char_shopkeeper_market_char_shopkeeper_market_albedo",
@@ -762,7 +765,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4545096
+      "bytes": 4171044,
+      "sha256": "1cd2c18c5fe3a4d47920a963c62dc8a40c3372ca3e74f074177895f846597c69"
     },
     {
       "id": "char_taxi_driver",
@@ -771,7 +775,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4045452
+      "bytes": 4021472,
+      "sha256": "ba8ad1e047afed50d55933263cd4f72dc60e4860e7b017eeb1e5a2cc9739379c"
     },
     {
       "id": "char_taxi_driver_char_taxi_driver_albedo",
@@ -808,7 +813,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 4498796
+      "bytes": 4126420,
+      "sha256": "29266c1d15f1d4729627f3b99364807ebfd96bf94b296c1aad5d423ee76ecf9b"
     },
     {
       "id": "char_elena_albedo",
@@ -3393,6 +3399,127 @@
       "status": "integrated",
       "bytes": 454160,
       "sha256": "ca7fb55d8400f166709eefbf67f6cb5edda80956891de8dd062d6e79afb83338"
+    },
+    {
+      "id": "solis_armchair",
+      "path": "assets/props/solis_armchair.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/seating.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 161780,
+      "sha256": "a12bf864995e7f10cbdb4c68621b4af9236248473c5388f98decd8623fb6bc47"
+    },
+    {
+      "id": "solis_dining_chair",
+      "path": "assets/props/solis_dining_chair.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/seating.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 116672,
+      "sha256": "1109f9e07cf843c9c7e27eb46ade2cae92b3ba77deca3268b0dd580a5022bf2c"
+    },
+    {
+      "id": "solis_frame",
+      "path": "assets/props/solis_frame.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/desk.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 97920,
+      "sha256": "9a79043445affebd6c6b9f5c781a7cedf725c683b317cc6b289cc7a148df621e"
+    },
+    {
+      "id": "solis_radio",
+      "path": "assets/props/solis_radio.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/desk.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 759460,
+      "sha256": "6fa94229e2924e69f552f7fa2eddd2f98ee04c764363c6f9df21dcabaedf3d39"
+    },
+    {
+      "id": "solis_sofa",
+      "path": "assets/props/solis_sofa.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/seating.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 304560,
+      "sha256": "49694cfb6ce66ae11f50fddcb5ef73a2234404acbf8c7b2e41bc849ee87d6a6a"
+    },
+    {
+      "id": "solis_bench",
+      "path": "assets/props/solis_bench.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/neighborhood.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 569884,
+      "sha256": "f6c6ff9a805c8d2a0e97c8723f02a29b28d32e4168c818bac72b12151331f12e"
+    },
+    {
+      "id": "solis_cafe",
+      "path": "assets/props/solis_cafe.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/neighborhood.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 586244,
+      "sha256": "24d89e221e4ec88b6feb3b686b961114065030a06b6b011054a203b5b5a17692"
+    },
+    {
+      "id": "solis_coffee_table",
+      "path": "assets/props/solis_coffee_table.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/neighborhood.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 159548,
+      "sha256": "de3df2bef2f2dc01acb537ec0cedf4c757647f383959cd971dd7d463853cd58d"
+    },
+    {
+      "id": "solis_mangoes",
+      "path": "assets/props/solis_mangoes.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/neighborhood.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 407540,
+      "sha256": "d03d93f5087ba7f65c67fea9c42d455e8d954cdb87121182dea69362e0dbf851"
+    },
+    {
+      "id": "solis_panel_truck",
+      "path": "assets/props/solis_panel_truck.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/neighborhood.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 1186496,
+      "sha256": "b75219380b4dcf376166e5552f2a85afe48cb8038922400d0b563d9d0e82c8e5"
+    },
+    {
+      "id": "solis_phone",
+      "path": "assets/props/solis_phone.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/wilhelm_home/neighborhood.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 723944,
+      "sha256": "4da805c5f4d842167bbd53d52e0b2fd80614db755e29a7ce387423197eb6b2f6"
     }
   ]
 }

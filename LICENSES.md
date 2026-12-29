@@ -123,3 +123,9 @@ The studio made `cinematics/opening/environment/valley_pond.glb` in Blender from
 ### Wilhelm’s bungalow studio pass
 
 The fitted scene `assets/kits/home/wilhelm_home.glb` combines original project carpentry, lighting layout, trim, tilework and framed artwork with Quaternius Ultimate House Interior Pack (June 2020) components under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The source models are Kitchen_Oven, Kitchen_Sink, Kitchen_Cabinet1, Bathroom_Sink, Bathroom_Toilet, Bathroom_Mirror1, Bathroom_Bathtub, Bathroom_Towel, Light_Ceiling1, Light_Desk, Carpet_2, Houseplant_3 and Curtains_Double. They were resized, positioned and recolored using Blender 5.3. Editable source and conversion script live in the game-studio repository under `projects/requiem/work/wilhelm_home/`. Project-authored additions retain the project’s existing terms.
+
+### Solís tabletop and seating collection
+
+The solis_radio, solis_frame, solis_sofa, solis_armchair and solis_dining_chair GLBs under assets/props are original project models made in Blender 5.3. They retain the project’s existing terms. Source recipes and Blender scenes are in game-studio/projects/requiem/work/wilhelm_home. The frame displays the existing registered home-screen landscape at runtime.
+
+The accompanying solis_phone, solis_coffee_table, solis_bench, solis_cafe, solis_mangoes and solis_panel_truck models are original project assets under the same terms. The café assembly reuses the project’s dining chairs. See neighborhood.py and prop_tools.py in the same Studio folder.

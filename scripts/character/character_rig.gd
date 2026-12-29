@@ -15,6 +15,7 @@ var _head_mesh: MeshInstance3D = null
 var _glasses_nodes: Array[Node3D] = []
 var _facial_ctrl: Node = null
 var _current_anim: String = ""
+var _seat_transition: Tween
 var _seat: SkeletonModifier3D
 var field_pose: SkeletonModifier3D
 
@@ -35,6 +36,8 @@ func _exit_tree() -> void:
 
 func load_model(path: String) -> void:
 	model_path = path
+	if _seat_transition and _seat_transition.is_valid():
+		_seat_transition.kill()
 	if _model_root and is_instance_valid(_model_root):
 		_model_root.queue_free()
 		_current_anim = ""
@@ -107,16 +110,38 @@ func set_air_pose(air: float, impact: float) -> void:
 		field_pose.landing = impact
 
 
-func set_seated(seated: bool) -> void:
+func set_seated(seated: bool, drop := 0.44, duration := 0.0, offset := Vector3.ZERO) -> void:
 	if not _skeleton or not model_path.begins_with("res://assets/kits/cast/"):
 		return
 	if not _seat and not seated:
 		return
 	if not _seat:
 		_seat = preload("res://scripts/character/modular_seat.gd").new()
+		_seat.active = false
 		_skeleton.add_child(_seat)
-	_seat.active = seated
-	_model_root.position.y = -0.44 if seated else 0.0
+	if _seat_transition and _seat_transition.is_valid():
+		_seat_transition.kill()
+	if seated:
+		_seat.seat_drop = drop
+		_seat.field_pose = field_pose
+	var height := -drop if seated else 0.0
+	var weight := 1.0 if seated else 0.0
+	if duration <= 0:
+		_seat.active = seated
+		_seat.influence = weight
+		_model_root.position = Vector3.UP * height
+		return
+	if not _seat.active:
+		_seat.influence = 0.0
+	_seat.active = true
+	# The capsule switches to the validated seat or exit immediately. Let the
+	# visible body travel the remaining distance as the knees bend or extend.
+	_model_root.position += offset.limit_length(0.85)
+	_seat_transition = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_seat_transition.tween_property(_seat,"influence",weight,duration)
+	_seat_transition.tween_property(_model_root,"position",Vector3.UP * height,duration)
+	if not seated:
+		_seat_transition.chain().tween_property(_seat,"active",false,0.0)
 
 
 func play_animation(anim_name: String, blend_sec: float = 0.18, speed_scale: float = 1.0) -> void:

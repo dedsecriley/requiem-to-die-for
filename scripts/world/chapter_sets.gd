@@ -85,13 +85,11 @@ func _box(pos: Vector3, size: Vector3, shade: Color, solid := false) -> MeshInst
 
 
 func _photograph() -> Node3D:
-	var image: Node3D = world._add_prop(self, "res://assets/memory/damaged_photograph_prop.glb", Vector3(35.15, 1.02, -3.14), 0, 1.5)
-	image.rotation_degrees.x = 90
+	var image: Node3D = world._add_prop(self, "res://assets/props/solis_frame.glb", Vector3(35.13, 0.85, -3.08), 6)
 	var portrait := Sprite3D.new()
 	portrait.texture = load("res://assets/ui/backgrounds/bg_home_screen.png")
-	portrait.pixel_size = 0.14 / portrait.texture.get_width()
-	portrait.rotation_degrees.x = -90
-	portrait.position = Vector3(0,0.014,0)
+	portrait.pixel_size = 0.236 / portrait.texture.get_width()
+	portrait.position = Vector3(0,0.096,0.0155)
 	portrait.modulate = Color("e0c5a1")
 	image.add_child(portrait)
 	return image
@@ -131,8 +129,8 @@ func _build_coast() -> void:
 	night_light.omni_range = 4.6
 	night_light.light_energy = 1.7
 	add_child(night_light)
-	world._add_prop(self,HOME+"Chair_1.glb",Vector3(9,0.1,118),90,0.62)
-	world._add_prop(self,HOME+"Chair_1.glb",Vector3(11,0.1,118),-90,0.62)
+	world._add_prop(self,"res://assets/props/solis_dining_chair.glb",Vector3(9,0.1,118),90,1.0)
+	world._add_prop(self,"res://assets/props/solis_dining_chair.glb",Vector3(11,0.1,118),-90,1.0)
 
 
 func _build_shop() -> void:
@@ -243,7 +241,7 @@ func _build_hospital() -> void:
 	for x in [46.29,46.67]:
 		for z in [163.53,164.03]:
 			_box(Vector3(x,0.285,z),Vector3(0.035,0.37,0.035),trim)
-	_ward_prop(HOME+"Chair_1.glb",Vector3(47.4,0.1,164),-115,0.94)
+	_ward_prop("res://assets/props/solis_dining_chair.glb",Vector3(47.4,0.1,164),-115,0.94)
 	_box(Vector3(44.55,0.55,164.4),Vector3(0.67,0.9,0.58),oak)
 	_box(Vector3(44.55,1.03,164.4),Vector3(0.72,0.06,0.62),ivory)
 	for y in [0.32,0.6,0.88]:

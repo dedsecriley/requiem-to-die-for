@@ -132,7 +132,7 @@ func _build_coastal_terminal() -> void:
 	_add_prop(root, "res://assets/kits/coast/PalmTree_4.glb", Vector3(-8.5, 0.0, 2.0), 25.0, 1.95)
 	_add_prop(root, "res://assets/kits/coast/PalmTree_4.glb", Vector3(8.5, 0.0, -3.0), 140.0, 2.2)
 	_add_prop(root, "res://assets/architecture/prop_streetlamp_1976.glb", Vector3(-5.8, 0.0, 3.8), -90.0)
-	_add_prop(root, "res://assets/architecture/prop_bench_1976.glb", Vector3(-3.8, 0.0, -3.6), 0.0)
+	_add_prop(root, "res://assets/props/solis_bench.glb", Vector3(-3.8, 0.0, -3.6), 0.0)
 	if use_modular_cast:
 		street_car(root,PeriodCar.TAXI,Vector3(3.45,0.05,1.0),0).name = "ArrivalTaxi"
 	else:
@@ -182,17 +182,18 @@ func _build_wilhelm_house() -> void:
 	else:
 		_add_prop(root, "res://assets/props/bed_iron_1976.glb", Vector3(39.4, 0.1, -1.6), 90.0)
 	_add_static_box(root, Vector3(35.2, 0.45, -3.2), Vector3(1.5, 0.8, 0.75), mat_wood).hide()
-	_add_prop(root, "res://assets/props/rotary_phone.glb", Vector3(34.8, 0.85, -3.2), 15.0)
-	_add_prop(root, "res://assets/props/transistor_radio.glb", Vector3(35.6, 0.85, -3.2), -10.0)
+	_add_prop(root, "res://assets/props/solis_phone.glb", Vector3(34.8, 0.85, -3.2), 15.0)
+	_add_prop(root, "res://assets/props/solis_radio.glb", Vector3(35.57, 0.85, -3.15), -6.0)
 
 	# LIVING ROOM: 1970s sofa, coffee table, bookshelf, warm interior lamp
-	_add_prop(root, "res://assets/kits/home/Couch_Medium1.glb", Vector3(34.8, 0.1, 1.2), 180, 0.47)
+	_add_prop(root, "res://assets/props/solis_sofa.glb", Vector3(34.8, 0.1, 1.2), 180, 1.0)
 	_add_prop(root, "res://assets/kits/home/Bookcase_Books.glb", Vector3(37.2, 0.1, 2.2), -90, 0.59)
 	_add_prop(root, "res://assets/kits/home/Light_Floor1.glb", Vector3(36.4, 0.1, 1.1))
 	_add_prop(root, "res://assets/kits/home/Houseplant_1.glb", Vector3(33, 0.1, 1.4))
 	_add_static_box(root, Vector3(34.8, 0.42, 1.2), Vector3(2.2, 0.55, 0.88), mat_wood).hide()
 	_add_static_box(root, Vector3(37.2, 1.1, 2.2), Vector3(0.45, 2.0, 1.4), mat_wood).hide()
-	_add_static_box(root, Vector3(34.8, 0.28, -0.1), Vector3(1.3, 0.45, 0.65), mat_wood)
+	_add_static_box(root, Vector3(34.8, 0.34, -0.91), Vector3(1.18, 0.48, 0.52), mat_wood).hide()
+	_add_prop(root,"res://assets/props/solis_coffee_table.glb",Vector3(34.8,0.10,-0.91))
 
 	# KITCHEN: Countertop, sink, dining table & glass of water
 	_add_static_box(root, Vector3(29.8, 0.48, -2.8), Vector3(2.2, 0.9, 0.75), mat_counter).hide()
@@ -266,8 +267,8 @@ func _build_therapist_clinic() -> void:
 
 	_add_prop(root, "res://assets/kits/clinic/FirstAidKit.glb", Vector3(70.0, 1.15, -3.72), 0, 0.31)
 	_add_static_box(root, Vector3(70.0, 1.12, -3.75), Vector3(0.7, 0.06, 0.48), mat_wall)
-	_add_prop(root, "res://assets/props/therapy_armchair.glb", Vector3(69.0, 0.1, 0.6), 120.0 if use_modular_cast else -135.0)
-	_add_prop(root, "res://assets/props/therapy_armchair.glb", Vector3(71.4, 0.1, -0.6), -60.0 if use_modular_cast else 45.0)
+	_add_prop(root, "res://assets/props/solis_armchair.glb", Vector3(69.0, 0.1, 0.6), 120.0 if use_modular_cast else -135.0)
+	_add_prop(root, "res://assets/props/solis_armchair.glb", Vector3(71.4, 0.1, -0.6), -60.0 if use_modular_cast else 45.0)
 
 
 func _build_neighborhood_and_shops() -> void:
@@ -301,7 +302,7 @@ func _build_neighborhood_and_shops() -> void:
 	_add_static_box(root, Vector3(18.0, 1.0, 36.2), Vector3(7.0, 2.0, 1.4), _make_mat(Color(0, 0, 0, 0)), true, "concrete").visible = false
 
 	for x in [16.2, 17.05]:
-		_add_prop(root, "res://assets/props/market_crate_mangoes.glb", Vector3(x, 0.16, 32.95), -7.0)
+		_add_prop(root, "res://assets/props/solis_mangoes.glb", Vector3(x, 0.16, 32.95), -7.0)
 
 	_add_prop(root, "res://assets/kits/home/Table_RoundSmall.glb", Vector3(15.3, 0.16, 34.1), 0, 0.65)
 	_add_static_box(root, Vector3(15.3, 0.53, 34.1), Vector3(1.1, 0.74, 1.1), mat_sidewalk).hide()
@@ -313,9 +314,9 @@ func _build_neighborhood_and_shops() -> void:
 	# Reconstructed 1976 Corner Coastal Café (Café Solís — Tomás) + veranda seating
 	_add_prop(root, "res://assets/architecture/bldg_cafe_solis.glb", Vector3(31.5, 0.0, 38.0), 180.0)
 	_add_static_box(root, Vector3(31.5, 2.1, 38.0), Vector3(10.0, 4.2, 7.0), _make_mat(Color(0, 0, 0, 0)), true, "concrete").visible = false
-	_add_prop(root, "res://assets/props/cafe_table_set.glb", Vector3(29.0, 0.16, 32.6), 0.0)
-	_add_prop(root, "res://assets/props/cafe_table_set.glb", Vector3(33.2, 0.16, 32.6), 35.0)
-	_add_prop(root, "res://assets/architecture/prop_bench_1976.glb", Vector3(24.5, 0.16, 32.6), 180.0)
+	_add_prop(root, "res://assets/props/solis_cafe.glb", Vector3(29.0, 0.16, 32.6), 0.0)
+	_add_prop(root, "res://assets/props/solis_cafe.glb", Vector3(33.2, 0.16, 32.6), 35.0)
+	_add_prop(root, "res://assets/props/solis_bench.glb", Vector3(24.5, 0.16, 32.6), 180.0)
 
 	# Reconstructed 1976 Coastal Clinic & Residential Buildings across the avenue
 	_add_prop(root, "res://assets/architecture/bldg_clinic_ruiz.glb", Vector3(16.5, 0.0, 13.5), 0.0)
@@ -368,7 +369,7 @@ func _build_coastal_highway_and_warsaw() -> void:
 	# Workshop interior equipment: hydraulic lift, workbench + toolbox, 1972 delivery truck
 	_add_prop(root, "res://assets/props/hydraulic_lift.glb", Vector3(17.5, 0.12, 142.8), 90.0)
 	_add_prop(root, "res://assets/props/mechanic_workbench.glb", Vector3(21.6, 0.12, 145.0), -90.0)
-	_add_prop(root, "res://assets/vehicles/delivery_truck_1972.glb", Vector3(16.8, 0.12, 146.8), -90.0)
+	_add_prop(root, "res://assets/props/solis_panel_truck.glb", Vector3(16.8, 0.12, 146.8), -90.0)
 	_add_prop(root, "res://assets/props/wooden_crate_01.glb", Vector3(19.6, 0.16, 31.8), 15.0)
 
 	# 3D Signboard: WARSAW MOTOR WORKS
@@ -396,7 +397,7 @@ func _build_scenic_viewpoint() -> void:
 	_add_static_box(root, Vector3(0.0, 0.6, 231.5), Vector3(18.0, 1.1, 0.7), mat_stone)
 	_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(-7.5, 0.0, 228.0), 40.0)
 	_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(7.5, 0.0, 228.0), -60.0)
-	_add_prop(root, "res://assets/architecture/prop_bench_1976.glb", Vector3(-3.6, 0.10, 229.6), 180.0)
+	_add_prop(root, "res://assets/props/solis_bench.glb", Vector3(-3.6, 0.10, 229.6), 180.0)
 
 
 func dress_airport() -> void:

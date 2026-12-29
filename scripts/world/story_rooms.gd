@@ -30,7 +30,7 @@ const SOLID_FIXTURES := [
 # Existing bungalow furniture already has physics bodies.
 const FIXTURES := SOLID_FIXTURES + [
 	Rect2(29.55,0.75,1.3,0.9),
-	Rect2(34.15,-0.425,1.3,0.65),Rect2(36.975,1.5,0.45,1.4)
+	Rect2(34.21,-1.17,1.18,0.52),Rect2(36.975,1.5,0.45,1.4)
 ]
 const MATEO_FIXTURES := [
 	Rect2(7.5,112.8,3,0.8), Rect2(13.45,117.95,1.3,2.1),
@@ -82,7 +82,7 @@ func build(parent: Node3D, chapter: bool, plaster: Material = null) -> void:
 		lintel(Vector3(12,2.75,112.5),1.6)
 		bath(Vector3(16.25,0,113.8),Vector3(14.75,0,113.12),1.7)
 		counter(Vector3(9,0,113.2),3)
-		world._add_prop(root,HOME+"Couch_Medium1.glb",Vector3(9.7,0.1,120.75),180,0.47)
+		world._add_prop(root,"res://assets/props/solis_sofa.glb",Vector3(9.7,0.1,120.75),180,1.0)
 		stove(Vector3(8.5,1.02,113.2))
 		lamp(Vector3(9,2.65,114))
 		lamp(Vector3(15,2.65,114))
@@ -98,8 +98,8 @@ func build(parent: Node3D, chapter: bool, plaster: Material = null) -> void:
 	counter(Vector3(67.15,0,-2.95),2.3)
 	counter(Vector3(66.925,0,2.325),1.85)
 	cabinet(Vector3(73.8,0,-2.6),0.8,5,jade)
-	world._add_prop(root,"res://assets/props/rotary_phone.glb",Vector3(66.55,1.01,2.32))
-	world._add_prop(root,HOME+"Couch_Medium1.glb",Vector3(73.05,0.1,3.1),180,0.4)
+	world._add_prop(root,"res://assets/props/solis_phone.glb",Vector3(66.55,1.01,2.32))
+	world._add_prop(root,"res://assets/props/solis_sofa.glb",Vector3(73.05,0.1,3.1),180,0.87)
 	world._add_prop(root,HOME+"Houseplant_1.glb",Vector3(73.7,0.1,0.8))
 	lamp(Vector3(70,2.95,0))
 	lamp(Vector3(67,2.85,2.7))
