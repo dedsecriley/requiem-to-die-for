@@ -18,7 +18,7 @@ func _init() -> void:
 
 func _run() -> void:
 	director = root.get_node("CinematicDirector")
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://scenes/main/chapter_one.tscn")
 	await scene_changed
 	if "--resume" not in args:
 		if "--opening" in args:

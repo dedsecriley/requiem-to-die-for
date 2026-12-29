@@ -209,6 +209,15 @@ func _enter(id: String, restoring := false) -> void:
 		explore.offset_top = -96
 		explore.offset_bottom = -48
 		explore.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main/island_exploration.tscn"))
+		var home := Button.new()
+		home.text = "Return to title"
+		hud.add_child(home)
+		home.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		home.offset_left = -130
+		home.offset_right = 130
+		home.offset_top = -45
+		home.offset_bottom = -8
+		home.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main/title_screen.tscn"))
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif stage == "choice":
 		_seat_clinic()

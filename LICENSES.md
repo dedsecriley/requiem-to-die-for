@@ -90,3 +90,9 @@ The source archive and duplicate batches are in art/inbox. The game uses only th
 
 ## The War Within — 1976 Morality Reward Props
 - `assets/props/prop_fruit_basket_1976.glb`, `assets/props/prop_produce_crate_1976.glb`, `assets/props/prop_hibiscus_tea_1976.glb`, `assets/props/prop_homemade_meal_1976.glb`, and `assets/props/prop_thank_you_letter_1976.glb` are original studio procedural 3D assets generated in Blender 5.3 via `tools/blender/build_morality_reward_props.py` for Requiem to Die For.
+
+## Title and menu identity
+
+- `assets/ui/identity/requiem_wordmark.svg`: original hand-constructed vector lettering for Requiem to Die For; no imported game logos or third-party letter outlines.
+- `assets/ui/identity/long_way_home.webp`: original OpenAI ImageGen-generated artwork from the approved project concept, edited to remove all UI and lettering and converted to WebP. Project use subject to applicable OpenAI terms. Not a screenshot of the engine.
+- Barlow Condensed Regular and Bold by The Barlow Project Authors (https://github.com/jpt/barlow), included under SIL Open Font License 1.1. See `assets/ui/fonts/Barlow-OFL.txt`.

@@ -29,8 +29,9 @@ func _ready() -> void:
 	_mission_scene.wilhelm_rig.set_glasses_visible(true)
 	_mission_scene.mateo_companion.visible = false
 	_mission_scene.wilhelm_rig.add_child(preload("res://scripts/character/duffel.gd").new())
-	if "--resume" in OS.get_cmdline_user_args() and SaveManager.has_save(save_slot):
-		var saved := SaveManager.load_game(save_slot)
+	var resume_slot := SaveManager.consume_resume_slot()
+	if not resume_slot.is_empty() and SaveManager.valid_checkpoint(resume_slot):
+		var saved := SaveManager.load_game(resume_slot)
 		saved_chapter = saved
 		if saved.has("stage"):
 			return

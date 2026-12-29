@@ -68,6 +68,10 @@ var _clock_label: Label
 var _place_label: Label
 var _health_value: Label
 var _stamina_value: Label
+var pause_menu := preload("res://scripts/ui/pause_menu.gd").new()
+var _pause_active := false
+var _pause_previous_process: int
+var _pause_previous_mouse: int
 var _map_owns_pause := false
 var _map_previous_mouse: int
 var _map_previous_process: int
@@ -89,6 +93,11 @@ var _loading_callback: Callable = Callable()
 func _ready() -> void:
 	layer = 10
 	_build_ui()
+	pause_menu.host = self
+	add_child(pause_menu)
+	pause_menu.resume_requested.connect(_resume_pause)
+	pause_menu.map_requested.connect(_pause_to_map)
+	pause_menu.leave_requested.connect(_leave_pause)
 	_accessibility_panel.visibility_changed.connect(_refresh_navigation)
 	DialogueManager.subtitle_shown.connect(_on_subtitle_shown)
 	DialogueManager.subtitle_cleared.connect(_on_subtitle_cleared)
@@ -169,15 +178,15 @@ func _refresh_navigation() -> void:
 	var show_nav := _is_map_available()
 	if not show_nav and navigation.expanded:
 		_close_map(false)
-	navigation.visible = show_nav
+	navigation.visible = show_nav and (not _pause_active or navigation.expanded)
 	if _obj_panel:
-		_obj_panel.visible = show_nav and not navigation.expanded
+		_obj_panel.visible = show_nav and not navigation.expanded and not _pause_active
 	if _status_panel:
-		_status_panel.visible = show_nav and not navigation.expanded
-	if (not show_nav or navigation.expanded) and _prompt_label:
+		_status_panel.visible = show_nav and not navigation.expanded and not _pause_active
+	if (not show_nav or navigation.expanded or _pause_active) and _prompt_label:
 		_prompt_label.visible = false
 		_prompt_label.text = ""
-	elif show_nav and navigation.world and is_instance_valid(navigation.world):
+	elif show_nav and not _pause_active and navigation.world and is_instance_valid(navigation.world):
 		var p: Variant = navigation.world.get("player")
 		if p and is_instance_valid(p) and p.has_method("refresh_interaction_prompt"):
 			p.refresh_interaction_prompt()
@@ -208,24 +217,39 @@ func _close_map(restore_mouse := true) -> void:
 		Input.mouse_mode = _map_previous_mouse
 	elif not restore_mouse or OS.has_feature("web"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if _pause_active:
+		pause_menu.show_section()
 	_refresh_navigation()
 
 
 func _input(event: InputEvent) -> void:
-	if not navigation.expanded:
+	if navigation.expanded:
+		if event.is_action_pressed("map_toggle") or event.is_action_pressed("pause_menu") or event.is_action_pressed("ui_cancel"):
+			_close_map()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("hud_toggle"):
+			if not _pause_active:
+				_hud_hidden = true
+			_close_map()
+			get_viewport().set_input_as_handled()
+		elif event is InputEventKey and navigation.handle_atlas_key(event):
+			get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("map_toggle") or event.is_action_pressed("pause_menu"):
-		_close_map()
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("hud_toggle"):
-		_hud_hidden = true
-		_close_map()
-		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and navigation.handle_atlas_key(event):
+	if event.is_action_pressed("pause_menu") or (_pause_active and event.is_action_pressed("ui_cancel")):
+		if _pause_active:
+			pause_menu.back()
+		elif _journal_panel.visible:
+			toggle_journal()
+		elif not _home_screen.visible and not _loading_active and GameState.player_mode != GameState.PlayerMode.MENU:
+			_open_pause()
+		else:
+			return
 		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _pause_active:
+		return
 	if event.is_action_pressed("map_toggle") and navigation.visible:
 		_open_map()
 		get_viewport().set_input_as_handled()
@@ -236,16 +260,45 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_J and _is_gameplay_mode() and not CinematicDirector.is_playing:
 		toggle_journal()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("pause_menu") and GameState.player_mode != GameState.PlayerMode.MENU:
-		if _journal_panel and _journal_panel.visible:
-			toggle_journal()
-			return
-		_accessibility_panel.visible = not _accessibility_panel.visible
-		if _accessibility_panel.visible:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		elif not OS.has_feature("web") and _is_gameplay_mode() and DisplayServer.window_is_focused():
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		_refresh_navigation()
+
+
+func _open_pause() -> void:
+	if _pause_active or navigation.expanded:
+		return
+	_pause_active = true
+	move_child(pause_menu,-1)
+	_pause_previous_process = process_mode
+	_pause_previous_mouse = Input.mouse_mode
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	pause_menu.show_section()
+	_refresh_navigation()
+
+
+func _pause_to_map() -> void:
+	if not _is_map_available():
+		return
+	pause_menu.hide()
+	_open_map()
+
+
+func _resume_pause() -> void:
+	if navigation.expanded:
+		_close_map()
+	_pause_active = false
+	pause_menu.hide()
+	get_tree().paused = false
+	process_mode = _pause_previous_process
+	if not OS.has_feature("web") and DisplayServer.window_is_focused():
+		Input.mouse_mode = _pause_previous_mouse
+	_refresh_navigation()
+
+
+func _leave_pause(destination: String) -> void:
+	_pause_active = false
+	pause_menu.hide()
+	pause_menu.leave(get_tree(),destination)
 
 
 func _is_gameplay_mode() -> bool:
@@ -264,6 +317,8 @@ func _on_player_mode_changed(_new_mode: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if _pause_active or navigation.expanded:
+		return
 	_map_refresh_time += delta
 	if _map_refresh_time >= 0.3:
 		_map_refresh_time = 0.0
@@ -1140,6 +1195,9 @@ func dismiss_intro() -> void:
 
 
 func _exit_tree() -> void:
+	if _pause_active:
+		get_tree().paused = false
+		_pause_active = false
 	if _map_owns_pause:
 		get_tree().paused = false
 		_map_owns_pause = false

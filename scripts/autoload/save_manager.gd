@@ -30,7 +30,7 @@ func save_game(slot: String = DEFAULT_SLOT, extra_world_state: Dictionary = {}) 
 	return ok and DirAccess.rename_absolute(path + ".tmp", path) == OK
 
 
-func load_game(slot: String = DEFAULT_SLOT) -> Dictionary:
+func read_payload(slot: String = DEFAULT_SLOT) -> Dictionary:
 	var path := get_slot_path(slot)
 	if not FileAccess.file_exists(path):
 		return {}
@@ -54,6 +54,13 @@ func load_game(slot: String = DEFAULT_SLOT) -> Dictionary:
 			return {}
 	if not data.mission_state.get("completed_missions", []) is Array:
 		return {}
+	return data
+
+
+func load_game(slot: String = DEFAULT_SLOT) -> Dictionary:
+	var data := read_payload(slot)
+	if data.is_empty():
+		return {}
 	GameState.deserialize(data.game_state)
 	MissionManager.deserialize(data.mission_state)
 	if data.has("health_state"):
@@ -63,3 +70,98 @@ func load_game(slot: String = DEFAULT_SLOT) -> Dictionary:
 
 func has_save(slot: String = DEFAULT_SLOT) -> bool:
 	return FileAccess.file_exists(get_slot_path(slot))
+
+const CHAPTER_AUTOSAVE := "chapter_one_preview"
+const MANUAL_SLOTS := ["chapter_manual_01", "chapter_manual_02", "chapter_manual_03"]
+const EXIT_SLOT := "chapter_exit_backup"
+var requested_resume_slot := ""
+var cli_resume_used := false
+var cli_island_used := false
+
+func valid_checkpoint(slot: String) -> bool:
+	var data := read_payload(slot)
+	if data.is_empty():
+		return false
+	var world: Dictionary = data.world_state
+	if world.has("stage"):
+		return str(world.stage) in ["ride","street","enter","bag","rooms","hall","photo","radio","bedroom","rest","nightmare","clinic","therapy","choice","exit","shop","reunion","beach","drive","offer","spare","overnight","garage","clean","inspect","repair","oil","parts","test","road","return","payment","visitor","truth","day","work","memory","customer","incident","returning","hospital","ending","complete"] and _valid_vector(world.get("position")) and _valid_vector(world.get("car"))
+	return str(world.get("scene", "")) in ["taxi", "walk"]
+
+func checkpoint_slots() -> Array:
+	return [CHAPTER_AUTOSAVE] + MANUAL_SLOTS + [EXIT_SLOT]
+
+func slot_name(slot: String) -> String:
+	if slot == CHAPTER_AUTOSAVE:
+		return "Autosave"
+	if slot == EXIT_SLOT:
+		return "Exit backup"
+	return "Record " + slot.right(2)
+
+func slot_description(slot: String) -> String:
+	if not valid_checkpoint(slot):
+		return "Unreadable record" if has_save(slot) else "Empty"
+	var data := read_payload(slot)
+	return "%s  ·  %s UTC" % [str(data.world_state.get("stage", data.world_state.get("scene", ""))).capitalize(), str(data.get("timestamp", "")).replace("T", " ")]
+
+func latest_checkpoint() -> String:
+	var best := ""
+	var newest := ""
+	for slot in checkpoint_slots():
+		if valid_checkpoint(slot):
+			var stamp := str(read_payload(slot).get("timestamp", ""))
+			if best.is_empty() or stamp > newest:
+				best = slot
+				newest = stamp
+	return best
+
+func copy_checkpoint(destination: String) -> bool:
+	if destination not in MANUAL_SLOTS and destination != EXIT_SLOT:
+		return false
+	if not valid_checkpoint(CHAPTER_AUTOSAVE):
+		return false
+	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	var path := get_slot_path(destination)
+	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	if not file:
+		return false
+	file.store_string(FileAccess.get_file_as_string(get_slot_path(CHAPTER_AUTOSAVE)))
+	file.flush()
+	var ok := file.get_error() == OK
+	file.close()
+	return ok and DirAccess.rename_absolute(path + ".tmp", path) == OK
+
+func request_resume(slot: String) -> bool:
+	if slot not in checkpoint_slots() or not valid_checkpoint(slot):
+		return false
+	requested_resume_slot = slot
+	return true
+
+func consume_resume_slot() -> String:
+	var slot := requested_resume_slot
+	requested_resume_slot = ""
+	if slot.is_empty() and not cli_resume_used and "--resume" in OS.get_cmdline_user_args():
+		cli_resume_used = true
+		slot = CHAPTER_AUTOSAVE
+	return slot
+
+func reset_campaign() -> void:
+	requested_resume_slot = ""
+	cli_resume_used = true
+	GameState.deserialize({
+		"relationships": {"mateo":70,"elena":50,"community":45,"syndicate_heat":0},
+		"business_state": {"name":"Warsaw Motor Works","founded":false,"reputation":0,"vehicles_owned":0,"contracts_completed":0,"ethics_score":50},
+		"story_flags": {"wilhelm_glasses_equipped":true,"talked_to_dona_rosa":false,"talked_to_tomas":false,"agreed_to_visit_workshop":false,"mission_01_completed":false},
+		"npc_familiarity": {}
+	})
+	MissionManager.deserialize({})
+	HealthSystem.deserialize({})
+	TimeWeatherManager.time_of_day_hours = 14.5
+	TimeWeatherManager.set_weather(TimeWeatherManager.Weather.CLEAR)
+
+func _valid_vector(value: Variant) -> bool:
+	if not value is Array or value.size() != 3:
+		return false
+	for number in value:
+		if not (number is float or number is int) or not is_finite(float(number)):
+			return false
+	return true

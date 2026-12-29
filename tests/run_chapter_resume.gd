@@ -18,8 +18,14 @@ func _run() -> void:
 		if not saves.save_game(slot, {"scene": stage}):
 			quit(1)
 			return
-		change_scene_to_file("res://scenes/main/chapter_one.tscn")
-		await scene_changed
+		if stage == "walk":
+			change_scene_to_file("res://scenes/main/title_screen.tscn")
+			await scene_changed
+		else:
+			if not saves.request_resume(slot):
+				quit(1)
+				return
+			change_scene_to_file("res://scenes/main/chapter_play.tscn")
 		await scene_changed
 		await process_frame
 		if current_scene.walking != (stage == "walk") or missions.current_checkpoint != "CH01_M01/" + stage:

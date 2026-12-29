@@ -167,7 +167,7 @@ func _box(parent: Node3D, pos: Vector3, dimensions: Vector3, color: Color) -> vo
 	parent.add_child(body)
 
 func return_to_title() -> void:
-	get_tree().change_scene_to_file("res://scenes/main/chapter_one.tscn")
+	get_tree().change_scene_to_file("res://scenes/main/title_screen.tscn")
 
 func _exit_tree() -> void:
 	if not _campaign_state.is_empty():

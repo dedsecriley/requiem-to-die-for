@@ -316,3 +316,15 @@ func _vec3_from_array(arr: Variant) -> Vector3:
 	if typeof(arr) == TYPE_ARRAY and arr.size() >= 3:
 		return Vector3(float(arr[0]), float(arr[1]), float(arr[2]))
 	return Vector3.ZERO
+
+## A scene exit must never apply a cinematic's end-state or advance missions.
+func abort_for_scene_change() -> void:
+	is_playing = false
+	current_sequence_id = ""
+	current_sequence.clear()
+	current_beat_index = -1
+	_preview.clear()
+	_actor_registry.clear()
+	_cinematic_camera = null
+	_last_sequence_path = ""
+	DialogueManager.clear_subtitle()

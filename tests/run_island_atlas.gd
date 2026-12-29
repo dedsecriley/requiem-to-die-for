@@ -94,12 +94,8 @@ func _run() -> void:
 	await scene_changed
 	await frames(5)
 	check(gs.serialize() == old, "campaign state restored on return to title")
-	current_scene.skip_to_title_or_exit()
-	await create_timer(2.1).timeout
-	var event := InputEventKey.new()
-	event.keycode = KEY_I
-	event.pressed = true
-	Input.parse_input_event(event)
+	current_scene.open_main_menu()
+	current_scene.launch_island()
 	await scene_changed
 	await frames(6)
 	check(current_scene.scene_file_path.ends_with("island_exploration.tscn"),"title shortcut enters island")

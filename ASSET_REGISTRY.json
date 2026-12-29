@@ -3033,6 +3033,61 @@
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.9",
       "bytes": 12056
+    },
+    {
+      "id": "requiem_menu_plate",
+      "path": "assets/ui/identity/long_way_home.webp",
+      "type": "texture",
+      "source": "Original generated background plate; commissioned for Requiem, clean version of approved concept",
+      "author": "OpenAI ImageGen",
+      "license": "Original project art; subject to applicable OpenAI terms",
+      "status": "integrated",
+      "bytes": 111336,
+      "sha256": "ac56f4db393b365adc60e424faf7877b0e9a1e4e3b11ab1faf760b7fc7585c4b"
+    },
+    {
+      "id": "requiem_wordmark_custom",
+      "path": "assets/ui/identity/requiem_wordmark.svg",
+      "type": "image",
+      "source": "Original hand-cut vector lettering created for this project",
+      "author": "Requiem project",
+      "license": "Original project artwork",
+      "status": "integrated",
+      "bytes": 2245,
+      "sha256": "adbb6fc0670017d6bb46b824a46d25a9134cbb8b98a8a3fb29e15cbb33e1d1c2"
+    },
+    {
+      "id": "barlow_menu_regular",
+      "path": "assets/ui/fonts/BarlowCondensed_400Regular.ttf",
+      "type": "font",
+      "source": "Barlow Condensed distribution",
+      "author": "The Barlow Project Authors",
+      "license": "SIL OFL 1.1",
+      "status": "integrated",
+      "bytes": 97132,
+      "sha256": "dd8271eb0ced7add028539113155a99000c1e62dee2dc48a1b2765c00f4862ab"
+    },
+    {
+      "id": "barlow_menu_bold",
+      "path": "assets/ui/fonts/BarlowCondensed_700Bold.ttf",
+      "type": "font",
+      "source": "Barlow Condensed distribution",
+      "author": "The Barlow Project Authors",
+      "license": "SIL OFL 1.1",
+      "status": "integrated",
+      "bytes": 104316,
+      "sha256": "53550669f93c07de6221e051905462f862066459eb50148268b5628104a58a30"
+    },
+    {
+      "id": "barlow_ofl",
+      "path": "assets/ui/fonts/Barlow-OFL.txt",
+      "type": "license",
+      "source": "Barlow Condensed distribution license",
+      "author": "The Barlow Project Authors",
+      "license": "SIL OFL 1.1",
+      "status": "integrated",
+      "bytes": 4376,
+      "sha256": "10b0e6bb43166a50fbe7cde2895bd7f703738a5da843acb5c97c95dc9ea26817"
     }
   ],
   "total_assets": 285

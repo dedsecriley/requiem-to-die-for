@@ -5,6 +5,12 @@ signal settings_changed
 
 const SETTINGS_PATH := "user://accessibility_settings.json"
 
+var master_volume := 1.0
+var title_live_background := false
+var fullscreen := false
+var vsync := true
+var frame_cap := 60
+var render_scale := 1.0
 var subtitles_enabled: bool = true
 var subtitle_scale: float = 1.0
 var dialogue_volume: float = 0.9
@@ -21,9 +27,11 @@ var content_warnings_acknowledged: bool = false
 func _ready() -> void:
 	load_settings()
 	apply_audio_settings()
+	apply_display_settings()
 
 
 func apply_audio_settings() -> void:
+	_set_bus_linear("Master", master_volume)
 	_set_bus_linear("Dialogue", dialogue_volume)
 	_set_bus_linear("Music", music_volume)
 	_set_bus_linear("SFX", sfx_volume)
@@ -57,6 +65,12 @@ func get_effective_sudden_noise() -> float:
 
 func update_setting(key: String, value: Variant) -> void:
 	match key:
+		"master_volume": master_volume = clampf(float(value), 0.0, 1.0)
+		"title_live_background": title_live_background = bool(value)
+		"fullscreen": fullscreen = bool(value)
+		"vsync": vsync = bool(value)
+		"frame_cap": frame_cap = clampi(int(value), 30, 144)
+		"render_scale": render_scale = clampf(float(value), 0.5, 1.0)
 		"subtitles_enabled": subtitles_enabled = bool(value)
 		"subtitle_scale": subtitle_scale = clampf(float(value), 0.75, 1.75)
 		"dialogue_volume": dialogue_volume = clampf(float(value), 0.0, 1.0)
@@ -69,12 +83,19 @@ func update_setting(key: String, value: Variant) -> void:
 		"reduced_motion": reduced_motion = bool(value)
 		"content_warnings_acknowledged": content_warnings_acknowledged = bool(value)
 	apply_audio_settings()
+	apply_display_settings()
 	save_settings()
 	settings_changed.emit()
 
 
 func to_dict() -> Dictionary:
 	return {
+		"master_volume": master_volume,
+		"title_live_background": title_live_background,
+		"fullscreen": fullscreen,
+		"vsync": vsync,
+		"frame_cap": frame_cap,
+		"render_scale": render_scale,
 		"subtitles_enabled": subtitles_enabled,
 		"subtitle_scale": subtitle_scale,
 		"dialogue_volume": dialogue_volume,
@@ -105,6 +126,12 @@ func load_settings() -> void:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return
 	var d: Dictionary = parsed
+	master_volume = clampf(float(d.get("master_volume", 1.0)),0.0,1.0)
+	title_live_background = bool(d.get("title_live_background", false))
+	fullscreen = bool(d.get("fullscreen", false))
+	vsync = bool(d.get("vsync", true))
+	frame_cap = clampi(int(d.get("frame_cap", 60)),30,144)
+	render_scale = clampf(float(d.get("render_scale", 1.0)),0.5,1.0)
 	subtitles_enabled = bool(d.get("subtitles_enabled", true))
 	subtitle_scale = float(d.get("subtitle_scale", 1.0))
 	dialogue_volume = float(d.get("dialogue_volume", 0.9))
@@ -116,3 +143,10 @@ func load_settings() -> void:
 	camera_shake_scale = float(d.get("camera_shake_scale", 0.7))
 	reduced_motion = bool(d.get("reduced_motion", false))
 	content_warnings_acknowledged = bool(d.get("content_warnings_acknowledged", false))
+
+func apply_display_settings() -> void:
+	Engine.max_fps = frame_cap
+	get_tree().root.scaling_3d_scale = render_scale
+	if DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)

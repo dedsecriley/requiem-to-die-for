@@ -16,7 +16,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="Requiem to Die For"
 config/description="1976 Puerto Solís — Cinematic Open-World Narrative Game"
-run/main_scene="res://scenes/main/chapter_one.tscn"
+run/main_scene="res://scenes/main/title_screen.tscn"
 run/max_fps=60
 config/features=PackedStringArray("4.8", "Forward Plus")
 
@@ -324,7 +324,7 @@ pause_menu={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadButton,"button_index":6)]
 }
 toggle_diagnostics={
 "deadzone": 0.2,
