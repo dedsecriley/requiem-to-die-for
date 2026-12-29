@@ -60,6 +60,14 @@ func sweep() -> void:
 		var ray := PhysicsRayQueryParameters3D.create(p.camera_pivot.global_position,p.player_camera.global_position,17)
 		check(p.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(),"camera through wall at "+str(p.global_position))
 
+func check_wrists(pose: SkeletonModifier3D) -> void:
+	var skeleton := pose.get_skeleton()
+	for side in [".L",".R"]:
+		var elbow := skeleton.get_bone_global_pose(skeleton.find_bone("LowerArm"+side))
+		var palm := skeleton.get_bone_global_pose(skeleton.find_bone("Wrist"+side))
+		var bend := (palm.origin-elbow.origin).angle_to(palm.basis.y)
+		check(bend <= 0.701,"landing wrist %s bent %.2f degrees"%[side,rad_to_deg(bend)])
+
 func _run() -> void:
 	if root.get_node("SaveManager").has_save("chapter_one_preview"):
 		printerr("Use a disposable save directory")
@@ -224,7 +232,13 @@ func _run() -> void:
 	await frames(76)
 	check(customer.collapse > 0 and customer.collapse < 1 and pose.collapse == 0,"customer reacts first")
 	check(game.actors[game.C].rotation.z == 0,"fall is articulated")
+	await frames(19)
+	customer.modification_processed.connect(check_wrists.bind(customer),CONNECT_ONE_SHOT)
+	await frames(3)
 	director.skip_sequence()
+	await frames(3)
+	for actor_pose in [customer,pose]:
+		actor_pose.modification_processed.connect(check_wrists.bind(actor_pose),CONNECT_ONE_SHOT)
 	await frames(3)
 	check(game.stage=="returning" and customer.collapse==1 and pose.collapse==1 and pose.faint,"matching landing poses after skip")
 	director.skip_sequence()

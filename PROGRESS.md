@@ -367,3 +367,7 @@ Godot 4.8 passed 147 story interior checks (65.598 ms for 60 headless physics fr
 ## Workshop fall animation
 
 Replaced both whole-body tip-overs with articulated poses. The customer recoils, steps, buckles and braces. Wilhelm folds and rolls sideways. The next shot restores the final skeletal poses even on skip. Both are timed to the scene and garage floor, without dynamic ragdolls. Inspected the packed incident at 60 simulation steps per second and captured 230 silent frames at 960×540, 30 fps. Godot reached the returning sequence. All 151 interior checks passed including reaction order, skip continuity and hospital reset. The headless 60-frame sample took 123.489 ms during concurrent capture. Project validation passed.
+
+## Workshop wrist alignment
+
+Removed the fixed hand direction and forced curl from both falls. The wrist follows the solved forearm with limited extension near the floor. Adjusted arm reach and elbow direction. Checked bracing and landing in the rebuilt 230-frame silent clip. All 157 interior checks passed including six wrist angle samples. Headless timing was 101.8 ms for 60 physics frames. Project validation passed. An early capture harness reported resources in use at shutdown. The final packaged recording exited cleanly.

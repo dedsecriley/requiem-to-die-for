@@ -349,19 +349,29 @@ func _collapse_pose(rig: Skeleton3D) -> void:
 		rig.set_bone_global_pose(foot,ankle)
 		var wrist := rig.get_bone_global_pose(rig.find_bone("Wrist"+suffix)).origin
 		var reach := chest+Vector3(x*(0.32+0.12*recoil_weight),-0.21,0.19+0.11*recoil_weight)
-		var brace_at := chest+Vector3(x*0.37,-0.36,-0.16)
+		var brace_at := chest+Vector3(x*0.31,-0.45,-0.12)
 		brace_at.y = maxf(0.075,brace_at.y)
-		var rest := Vector3(x*(0.48 if lead else 0.30),0.085 if lead else 0.14,-0.80 if lead else -0.61)
+		var rest := Vector3(x*(0.48 if lead else 0.39),0.095,-0.64 if lead else -0.69)
 		if faint:
 			rest = chest+Vector3(x*0.24,0,0.30)
 			rest.y = 0.10 if lead else 0.30
 		reach = reach.lerp(brace_at,smoothstep(0.25,0.59,t)).lerp(rest,smoothstep(0.57,0.94,t))
-		var arm_pole := Vector3(x,lerpf(-0.4,0.26,roll),-0.45)
+		var arm_pole := Vector3(x,lerpf(0.15,0.04,roll),lerpf(0.55,-0.45,roll))
 		_bend(rig,"UpperArm"+suffix,"LowerArm"+suffix,"Wrist"+suffix,wrist.lerp(reach,weight),arm_pole)
 		var wrist_id := rig.find_bone("Wrist"+suffix)
 		var palm := rig.get_bone_global_pose(wrist_id)
-		var fingers := Vector3(x*0.42,-0.12,1).normalized()
-		var flat := Quaternion(palm.basis.y.normalized(),fingers)
-		palm.basis = Basis(Quaternion.IDENTITY.slerp(flat,smoothstep(0.48,0.71,t)))*palm.basis
+		# Keep the imported finger pose and wrist roll. Limit extension relative
+		# to the solved forearm instead of forcing every hand toward global +Z.
+		var elbow := rig.get_bone_global_pose(rig.find_bone("LowerArm"+suffix)).origin
+		var forearm := (palm.origin-elbow).normalized()
+		var along := forearm.slide(Vector3.UP).normalized()
+		if along.length_squared() < 0.5:
+			along = Vector3(x,0,0)
+		var flat := Quaternion(forearm,along)
+		var angle := flat.get_angle()
+		var support := smoothstep(0.42,0.68,t)*(1.0-smoothstep(0.08,0.23,palm.origin.y))
+		var limit := minf(1.0,0.70/maxf(angle,0.001))
+		var direction := Quaternion.IDENTITY.slerp(flat,support*limit)*forearm
+		var align := Quaternion(palm.basis.y.normalized(),direction)
+		palm.basis = Basis(Quaternion.IDENTITY.slerp(align,weight))*palm.basis
 		rig.set_bone_global_pose(wrist_id,palm)
-		_close_hand(rig,suffix,0.22*weight)
