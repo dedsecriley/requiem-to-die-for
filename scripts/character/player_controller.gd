@@ -114,7 +114,7 @@ func activate_camera() -> void:
 		fp_camera.current = true
 	elif player_camera:
 		player_camera.current = true
-	if not OS.has_feature("web"):
+	if not OS.has_feature("web") and DisplayServer.window_is_focused():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 

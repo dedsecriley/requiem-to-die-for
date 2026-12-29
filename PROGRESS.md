@@ -2,20 +2,24 @@
 
 ## Chapter I navigation and doorway guidance
 
-Added `scripts/ui/navigation_data.gd` with exact world-grid floorplans, interior dividers, doorway thresholds, room labels, cardinal compass helpers, and multi-segment next-turn routing for the airport terminal, Wilhelm's bungalow (front door, kitchen opening, bedroom opening), Dr. Ruiz's clinic (open south doorway), and Warsaw Motor Works (North/South bays around the center pier). Chapter I extra landmarks (Colmado Navarro shop, beach path, Mateo's spare room, and hospital) appear when active on the expanded `M` map.
+Added `scripts/ui/navigation_data.gd` with exact world-grid floorplans, interior dividers, doorway thresholds, room labels, cardinal compass helpers, and a cached grid-based A* obstacle-avoidance router for the airport terminal, Wilhelm's bungalow (front door, kitchen opening, bedroom opening), Dr. Ruiz's clinic (open south doorway), and Warsaw Motor Works (North/South bays around the center pier). Local routes (`<= 42 m`) use a `0.75 m` XZ grid with wall/fixture clearance padding, paved-surface cost preferences (keeping approaches on sidewalks and walkways), line-of-sight string-pulling, and doorway threshold crossing detection. Longer trips combine local A* ends with the highway corridor. Chapter I extra landmarks (Colmado Navarro shop, beach path, Mateo's spare room, and hospital) appear when active on the expanded `M` map.
 
 Updated `scripts/ui/navigation_map.gd` with strict Cohen-Sutherland clipping for wall segments and doorway ticks, dynamic `ui_scale` sizing for 1280×720 and 1920×1080, active gold doorway chevrons, dashed route polylines with turn/doorway waypoint markers, footer next-turn/doorway hints, and safe off-screen gold markers showing arrow direction, cardinal bearing, and distance without overlapping HUD corners or duplicate doorway labels. Updated `scripts/ui/hud_controller.gd` and `scripts/missions/mission_01_world.gd` to suppress interaction prompts, ambient toasts, and navigation during cinematics and clear stale prompts on skip, objective changes, and reloads.
+
+Follow-up fixes resolved all three previously reported issues:
+- Replaced authored local waypoints with the grid-based A* obstacle-avoidance router in `scripts/ui/navigation_data.gd` (verified kitchen divider wall avoidance, walkway following, and garage bay/pier routing).
+- Guarded mouse capture in `scripts/character/player_controller.gd` with `DisplayServer.window_is_focused()` to eliminate X11 `ERROR: NO GRAB` during unfocused windowed captures.
+- Stopped and cleared audio streams before channel replacement and across the active scene tree during `AudioManager.stop_all()`, plus added teardown in `tests/run_navigation.gd`, eliminating exit leaks in both `tests/run_navigation.gd` and windowed `tests/run_chapter_one.gd --capture`.
 
 Verification on `chapter-navigation` (fresh `XDG_DATA_HOME` per run, RTX 3060 Vulkan Forward+ for graphical captures):
 - `node tools/validate_project.mjs`: passed (116 dialogue lines checked).
 - `git diff --check`: clean.
-- `tests/run_navigation.gd` (headless, fixed 60 FPS): `Navigation failures: 0`.
-- `tests/run_chapter_navigation.gd` (headless, fixed 60 FPS, plus windowed captures at 1280×720 and 1920×1080): `Chapter navigation failures: 0`, 13 captures per resolution (`build/chnav-*.png`).
-- `tests/run_chapter_one.gd --walk --drive --realtime --motion` (headless, fixed 60 FPS): exit 0, 20,330 frames, 64 + 6 dialogue lines, jump 1.05 m, taxi clearance passed, mean 0.84 ms/frame (max 118.33 ms).
-- `tests/run_chapter_one.gd --walk --drive --capture` (windowed, fixed 24 FPS): exit 0, 1,377 frames, 64 + 6 dialogue lines, mean 25.59 ms/frame (max 435.90 ms); captures in `build/chapter-*.png`.
+- `tests/run_navigation.gd` (headless, fixed 60 FPS): `Navigation failures: 0`, 0 exit leaks.
+- `tests/run_chapter_navigation.gd` (headless, fixed 60 FPS): `Chapter navigation failures: 0` (6 ObjectDB / 3 audio resources on headless dummy driver exit; 0 on windowed run).
+- `tests/run_chapter_one.gd --walk --drive --capture` (windowed, fixed 24 FPS): exit 0, 1,377 frames, 64 + 6 dialogue lines, mean 29.05 ms/frame (max 544.01 ms), 0 `ERROR: NO GRAB`, 0 exit leaks.
 - `tools/chapter_one.sh build`: rebuilt `build/chapter01.pck`.
 
-Known limitations: routing uses authored street/doorway waypoints rather than full navmesh obstacle avoidance; temporary X11 `ERROR: NO GRAB` messages appear during automated windowed captures when locking the cursor; Godot still reports leaked resources/ObjectDB instances on exit; the `M` map uses simplified furniture footprints and does not edit `chapter_play.gd` stage placement.
+Known limitations: the `M` map uses simplified furniture footprints and does not edit `chapter_play.gd` stage placement; in headless dummy-audio runs `tests/run_chapter_navigation.gd` can still report 3 audio resources in use if streams are swapped quickly before exit drain.
 
 ## Chapter I ground recovery
 

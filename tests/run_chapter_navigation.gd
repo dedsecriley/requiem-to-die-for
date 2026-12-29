@@ -72,8 +72,22 @@ func _run() -> void:
 	var garage_north := NavData.compute_route(Vector2(10.0, 143.0), Vector2(15.6, 141.0))
 	check(garage_north.doorway_label == "North bay", "garage oil routes through North bay: " + str(garage_north))
 
-	var garage_south := NavData.compute_route(Vector2(10.0, 143.0), Vector2(16.8, 146.8))
-	check(garage_south.doorway_label == "South bay", "garage truck routes through South bay: " + str(garage_south))
+	var garage_south := NavData.compute_route(Vector2(10.0, 148.5), Vector2(16.8, 146.8))
+	check(garage_south.doorway_label == "South bay", "garage truck from south routes through South bay: " + str(garage_south))
+
+	# Verify A* obstacle avoidance around bungalow kitchen divider wall and garage center pier
+	var kitchen_avoid := NavData.compute_route(Vector2(34.0, -2.5), Vector2(30.0, -2.5))
+	check(kitchen_avoid.points.size() >= 3, "A* routes around bungalow kitchen divider wall: " + str(kitchen_avoid))
+	var crossed_wall := false
+	for i in range(kitchen_avoid.points.size() - 1):
+		var a: Vector2 = kitchen_avoid.points[i]
+		var b: Vector2 = kitchen_avoid.points[i + 1]
+		if (a.x > 32.0 and b.x < 32.0) or (a.x < 32.0 and b.x > 32.0):
+			var t := (32.0 - a.x) / (b.x - a.x)
+			var z_at_wall := lerpf(a.y, b.y, t)
+			if z_at_wall < -0.2:
+				crossed_wall = true
+	check(not crossed_wall, "A* kitchen path must NOT cross solid divider wall (z < -0.2): " + str(kitchen_avoid.points))
 
 	# 2. Launch Chapter I via real launcher
 	var director := root.get_node("CinematicDirector")

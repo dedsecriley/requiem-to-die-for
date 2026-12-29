@@ -38,6 +38,7 @@ func play_music(resource_path: String, fade_db: float = -4.0) -> void:
 	if ResourceLoader.exists(resource_path):
 		var stream: AudioStream = load(resource_path)
 		if stream:
+			_music_player.stop()
 			_music_player.stream = stream
 			_music_player.volume_db = fade_db
 			_music_player.play()
@@ -47,12 +48,14 @@ func stop_music() -> void:
 	current_music_cue = ""
 	if _music_player:
 		_music_player.stop()
+		_music_player.stream = null
 
 
 func play_ambience(resource_path: String, volume_db: float = -6.0) -> void:
 	if resource_path.is_empty() or resource_path == "none":
 		if _ambience_player:
 			_ambience_player.stop()
+			_ambience_player.stream = null
 		current_ambience_cue = ""
 		return
 	if resource_path == current_ambience_cue and _ambience_player.playing:
@@ -62,6 +65,7 @@ func play_ambience(resource_path: String, volume_db: float = -6.0) -> void:
 	if ResourceLoader.exists(resource_path):
 		var stream: AudioStream = load(resource_path)
 		if stream:
+			_ambience_player.stop()
 			_ambience_player.stream = stream
 			_ambience_player.volume_db = volume_db
 			_ambience_player.play()
@@ -73,6 +77,7 @@ func play_voice(resource_path: String, volume_db: float = 0.0) -> bool:
 	var stream: AudioStream = load(resource_path)
 	if not stream:
 		return false
+	_voice_player.stop()
 	_voice_player.stream = stream
 	_voice_player.volume_db = volume_db
 	_voice_player.play()
@@ -86,6 +91,7 @@ func voice_length() -> float:
 func stop_voice() -> void:
 	if _voice_player:
 		_voice_player.stop()
+		_voice_player.stream = null
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("if (window.speechSynthesis) { window.speechSynthesis.cancel(); }")
 
@@ -131,15 +137,27 @@ func play_sfx(resource_path: String, is_sudden_sound: bool = false, base_db: flo
 		if scale <= 0.01:
 			return
 		final_db += linear_to_db(scale)
+	_sfx_player.stop()
 	_sfx_player.stream = stream
 	_sfx_player.volume_db = minf(final_db, -1.5)
 	_sfx_player.play()
 
 
+func _stop_tree_audio(node: Node) -> void:
+	if node is AudioStreamPlayer or node is AudioStreamPlayer3D or node is AudioStreamPlayer2D:
+		node.stop()
+		node.stream = null
+	for child in node.get_children():
+		_stop_tree_audio(child)
+
+
 func stop_all() -> void:
 	for channel in [_music_player, _ambience_player, _voice_player, _sfx_player]:
-		channel.stop()
-		channel.stream = null
+		if channel:
+			channel.stop()
+			channel.stream = null
+	if get_tree() and get_tree().root:
+		_stop_tree_audio(get_tree().root)
 	current_music_cue = ""
 	current_ambience_cue = ""
 
