@@ -45,6 +45,7 @@ var _gravity: float = 9.81
 var _step_timer: float = 0.0
 var _fall_peak_y: float = 0.0
 var _was_on_floor: bool = true
+var _still_time := 0.0
 var _observer: Node
 var _practice_partner: Node3D
 var _beat := 0
@@ -313,14 +314,22 @@ func _jump_ready(delta: float, pressed: bool, grounded: bool, blocked: bool) -> 
 
 
 func _end_wait(_mode: int = -1) -> void:
+	_still_time = 0.0
 	if is_instance_valid(_observer):
 		_observer._wait_time = 0.0
 	_observer = null
 
 
 func _observe_idle(delta: float) -> void:
-	if _observer != _nearest_interactable or velocity.length() > 0.1 or _window > 0.0 or _active_anchor:
+	if is_instance_valid(_observer) and (_observer != _nearest_interactable or velocity.length() > 0.1 or _window > 0.0 or _active_anchor):
 		_end_wait()
+	if velocity.length() > 0.1 or _window > 0.0 or _active_anchor:
+		_still_time = 0.0
+	elif _still_time < 24.0:
+		_still_time += delta
+		if _still_time >= 24.0:
+			AudioManager.try_quiet(randf())
+
 	if velocity.length() <= 0.1 and _window <= 0.0 and not _active_anchor and is_instance_valid(_nearest_interactable) and _nearest_interactable.has_method("observe_wait"):
 		_observer = _nearest_interactable
 		_observer.observe_wait(delta)

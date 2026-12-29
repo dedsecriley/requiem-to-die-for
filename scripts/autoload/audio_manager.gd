@@ -6,11 +6,15 @@ var _ambience_player: AudioStreamPlayer
 var _voice_player: AudioStreamPlayer
 var _sfx_player: AudioStreamPlayer
 
+var _quiet_left := 0.0
+var _normal_db := 0.0
 var current_music_cue: String = ""
 var current_ambience_cue: String = ""
 
 
 func _ready() -> void:
+	GameState.mode_changed.connect(_end_quiet)
+	GameState.state_restored.connect(_end_quiet)
 	_music_player = AudioStreamPlayer.new()
 	_music_player.bus = "Music"
 	add_child(_music_player)
@@ -51,7 +55,32 @@ func stop_music() -> void:
 		_music_player.stream = null
 
 
+func try_quiet(roll: float) -> void:
+	if not DialogueManager.quirks.get("missing_tide", false) or roll >= float(DialogueManager.quirks.get("quiet_chance", 0.12)):
+		return
+	if _quiet_left > 0 or not _ambience_player.playing or GameState.player_mode != GameState.PlayerMode.ON_FOOT:
+		return
+	_normal_db = _ambience_player.volume_db
+	_quiet_left = 4.0
+	_ambience_player.volume_db = -70.0
+
+
+func _end_quiet(_mode: int = -1) -> void:
+	if _quiet_left > 0.0:
+		_ambience_player.volume_db = _normal_db
+		_quiet_left = 0.0
+
+
+func _process(delta: float) -> void:
+	if _quiet_left > 0.0:
+		if delta >= _quiet_left:
+			_end_quiet()
+		else:
+			_quiet_left -= delta
+
+
 func play_ambience(resource_path: String, volume_db: float = -6.0) -> void:
+	_end_quiet()
 	if resource_path.is_empty() or resource_path == "none":
 		if _ambience_player:
 			_ambience_player.stop()
@@ -157,6 +186,7 @@ func stop_tree_audio(node: Node = null) -> void:
 
 
 func stop_all() -> void:
+	_end_quiet()
 	for channel in [_music_player, _ambience_player, _voice_player, _sfx_player]:
 		if channel:
 			channel.stop()

@@ -68,6 +68,27 @@ func _run() -> void:
 	check(dialogue.neighbor_aside("npc_neighbor_02", 40).is_empty(), "local memory")
 	check(dialogue.neighbor_aside(npc.npc_id, 41).get("emotion") == "dry", "remember two stops")
 	check(dialogue.neighbor_aside(npc.npc_id, 42).is_empty(), "single callback")
+	var audio = root.get_node("AudioManager")
+	audio.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -12)
+	dialogue.quirks.missing_tide = false
+	audio.try_quiet(0.0)
+	check(audio._quiet_left == 0, "tide toggle")
+	dialogue.quirks.missing_tide = true
+	dialogue.quirks.quiet_chance = 1.0
+	player._observe_idle(24.0)
+	check(audio._ambience_player.volume_db < -60, "quiet onset")
+	audio._process(4.1)
+	check(audio._ambience_player.volume_db == -12, "restore volume")
+	player._observe_idle(25.0)
+	check(audio._quiet_left == 0, "one roll per pause")
+	audio.try_quiet(0.0)
+	audio.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -5)
+	audio._process(5.0)
+	check(audio._ambience_player.volume_db == -5, "new cue wins")
+	audio.stop_all()
+	var deadline := Time.get_ticks_msec() + 250
+	while Time.get_ticks_msec() < deadline:
+		await process_frame
 	player.free()
 	npc.free()
 	print("Overnight checks ", checks, ", failures ", failures)

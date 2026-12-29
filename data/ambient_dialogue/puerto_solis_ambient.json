@@ -3,6 +3,8 @@
   "region": "puerto_solis_1976",
   "default_cooldown_sec": 18.0,
   "quirks": {
+    "missing_tide": true,
+    "quiet_chance": 0.12,
     "long_wait": true,
     "familiar_hour": true
   },

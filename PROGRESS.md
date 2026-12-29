@@ -291,3 +291,6 @@ Existing ambient pools supply a tagged, once-per-neighbor aside on the third con
 
 ### Overnight — long waits
 Count two separate stationary visits beside the same neighbor, then acknowledge them once. Existing checkpoint flags retain the count and response. 20 overnight and 85 physics checks passed.
+
+### Overnight — missing tide
+One quiet chance per 24-second on-foot stop using AudioManager. Restores ambience after four seconds or on context switch. Fixed the first observer resetting the roll timer. 25 overnight and 85 physics checks passed.
