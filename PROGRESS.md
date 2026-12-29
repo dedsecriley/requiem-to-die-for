@@ -160,3 +160,9 @@ Godot loaded both props with embedded textures. Reviewed the airport and market 
   references are `m01_open_001.ogg` and `m01_open_002.ogg`. Piper is not
   installed locally, so they were not generated.
 >>>>>>> origin/main
+
+## Mission 05 hospital room
+
+Fitted a high enamel-frame bed, linen, bedside drawers, first aid kit, gathered curtain, two-tone walls, visitor chair and louvred daylight window to the existing blocking. Reused the licensed home and clinic props with runtime geometry. No dialogue, timing or camera changes.
+
+The full headless motion route completed 64 dialogue beats plus six beach lines in 20,330 frames (1.30 ms mean loop time). Skip reached CH01_COMPLETE. A Vulkan hospital checkpoint run played ten lines and all three ending shots in 796 frames (12.67 ms mean loop time). Reviewed the speaker reverses, seat contact from both sides and the window composition. Local review files include build/Hospital.mp4 and build/chapter-ending-window.png. Wilhelm's feet hang from the high mattress, Mateo's hair grazes the upper crop and the frosted window has no exterior view. Headless shutdown reported two leaked instances and one resource.

@@ -172,20 +172,84 @@ func _build_shop() -> void:
 	shopkeeper.play_animation("Interact")
 
 
+# Place the bottom of a kit prop on its support, independent of its imported pivot.
+func _ward_prop(path: String, base: Vector3, yaw: float, height: float) -> void:
+	var prop: Node3D = world._add_prop(self,path,base,yaw)
+	var bounds := AABB()
+	for part in prop.find_children("*","MeshInstance3D",true,false):
+		var box: AABB = prop.global_transform.affine_inverse() * part.global_transform * part.get_aabb()
+		bounds = bounds.merge(box) if bounds.has_volume() else box
+	if bounds.size.y > 0:
+		prop.scale = Vector3.ONE * height / bounds.size.y
+		prop.position -= prop.basis * Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z)
+
+
 func _build_hospital() -> void:
-	var white := Color("dce5df")
-	_box(Vector3(46,0.05,163),Vector3(10,0.1,9),Color("b4c5c1"),true)
-	_box(Vector3(46,1.6,167.4),Vector3(10,3.2,0.2),white,true)
-	_box(Vector3(50.9,1.6,163),Vector3(0.2,3.2,9),white,true)
-	_box(Vector3(41.1,1.6,163),Vector3(0.2,3.2,9),white,true)
-	_box(Vector3(46,3.25,163),Vector3(10,0.2,9),white)
-	world._add_prop(self,HOME+"Bed_Single.glb",Vector3(46,0.1,164),0,0.56)
-	world._add_prop(self,HOME+"Chair_1.glb",Vector3(47.4,0.1,164),-90,0.62)
-	world._add_prop(self,HOME+"Window_Large1.glb",Vector3(46,0.95,167.2),180,1.35)
-	world._add_prop(self,HOME+"Desk.glb",Vector3(43,0.1,166),180,0.8)
-	world._add_prop(self,"res://assets/kits/clinic/FirstAidKit.glb",Vector3(43,0.84,166),0,0.28)
-	var light := OmniLight3D.new()
-	light.position = Vector3(46,2.7,162)
-	light.omni_range = 9
-	light.light_energy = 2.0
-	add_child(light)
+	var ivory := Color("e6e1ce")
+	var mint := Color("759e94")
+	var trim := Color("406563")
+	var oak := Color("926342")
+	_box(Vector3(46,0.05,163),Vector3(10,0.1,9),Color("abbcb6"),true)
+	_box(Vector3(46,3.25,163),Vector3(10,0.2,9),ivory)
+	for x in [41.1,50.9]:
+		_box(Vector3(x,1.6,163),Vector3(0.2,3.2,9),ivory,true)
+		_box(Vector3(x,0.64,163),Vector3(0.22,1.08,9),mint)
+		_box(Vector3(x,1.18,163),Vector3(0.27,0.07,9),trim)
+		_box(Vector3(x,0.16,163),Vector3(0.26,0.12,9),trim)
+	_box(Vector3(46,1.6,158.6),Vector3(9.6,3.2,0.2),ivory,true)
+	# Recessed daylight panel and louvres above the sill.
+	_box(Vector3(46,0.49,167.4),Vector3(9.6,0.78,0.2),mint,true)
+	for x in [42.8,49.2]:
+		_box(Vector3(x,2.02,167.4),Vector3(3.2,2.28,0.2),ivory,true)
+	_box(Vector3(46,3,167.4),Vector3(3.2,0.3,0.2),ivory)
+	var pane := _box(Vector3(46,1.865,167.46),Vector3(3.2,1.97,0.04),Color("badeea"))
+	var glass := StandardMaterial3D.new()
+	glass.emission_enabled = true
+	glass.emission = Color("bce0ed")
+	glass.albedo_color = Color("536d74")
+	pane.material_override = glass
+	for x in [44.4,45.2,46.8,47.6]:
+		_box(Vector3(x,1.865,167.31),Vector3(0.055,1.97,0.12),trim)
+	for i in 6:
+		_box(Vector3(46,2.34+i*0.09,167.22),Vector3(3.25,0.025,0.13),ivory).rotation.x = -0.45
+	_box(Vector3(46,0.88,167.23),Vector3(3.45,0.07,0.37),oak)
+	_ward_prop(HOME+"Houseplant_1.glb",Vector3(44.65,0.915,167.21),0,0.51)
+	# The +X mattress edge sits beneath Wilhelm's hips. Keep the rails
+	# below the reverse camera at y=1.27 and leave the transfer side open.
+	for x in [45.15,46.07]:
+		for z in [162.75,164.73]:
+			_box(Vector3(x,0.49,z),Vector3(0.06,0.78,0.06),trim)
+	_box(Vector3(45.61,0.79,163.74),Vector3(1.04,0.1,2.1),trim)
+	_box(Vector3(45.61,0.93,163.74),Vector3(1,0.18,2.05),ivory)
+	_box(Vector3(45.61,1.045,163.19),Vector3(1.02,0.05,0.97),mint)
+	_box(Vector3(45.61,1.075,163.6),Vector3(1.02,0.025,0.14),ivory)
+	_box(Vector3(45.61,1.08,164.52),Vector3(0.75,0.12,0.37),Color.WHITE)
+	for z in [162.68,164.8]:
+		_box(Vector3(45.61,0.95,z),Vector3(1.08,0.48,0.055),trim)
+		_box(Vector3(45.61,1.01,z),Vector3(0.97,0.28,0.06),oak)
+	_ward_prop(HOME+"Chair_1.glb",Vector3(47.4,0.1,164),-115,0.94)
+	_box(Vector3(44.55,0.55,164.4),Vector3(0.67,0.9,0.58),oak)
+	_box(Vector3(44.55,1.03,164.4),Vector3(0.72,0.06,0.62),ivory)
+	for y in [0.32,0.6,0.88]:
+		_box(Vector3(44.55,y,164.095),Vector3(0.61,0.23,0.03),Color("bc9268"))
+		_box(Vector3(44.55,y,164.06),Vector3(0.16,0.03,0.04),trim)
+	_ward_prop("res://assets/kits/clinic/FirstAidKit.glb",Vector3(44.55,1.06,164.4),90,0.23)
+	# Gather the curtain beside the head of the bed, behind the final camera.
+	_box(Vector3(43.85,3.1,164),Vector3(0.05,0.1,4),trim)
+	for i in 22:
+		var fold := _box(Vector3(43.85,1.67,163.45+i*0.085),Vector3(0.018,2.76,0.12),Color("649a95"))
+		fold.rotation.y = 0.78 if i%2 else -0.78
+	for i in 7:
+		_box(Vector3(43.85,3,163.45+i*0.29),Vector3(0.02,0.1,0.02),trim)
+	# Door across the room in Mateo's reverse.
+	_box(Vector3(50.75,1.21,162.15),Vector3(0.14,2.22,1.24),trim)
+	_box(Vector3(50.66,1.18,162.15),Vector3(0.05,2.16,1.12),oak)
+	_box(Vector3(50.62,1.72,162.15),Vector3(0.04,0.48,0.55),mint)
+	_box(Vector3(50.59,1.04,162.55),Vector3(0.1,0.05,0.19),ivory)
+	for pos in [Vector3(46,2.35,166.85),Vector3(46.7,2.7,162)]:
+		var light := OmniLight3D.new()
+		light.position = pos
+		light.omni_range = 6
+		light.light_color = Color("fff0da")
+		light.light_energy = 1.65
+		add_child(light)
