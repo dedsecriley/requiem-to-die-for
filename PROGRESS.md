@@ -263,3 +263,7 @@ Added a per-actor cornea shader to both portrait rigs. Gaze follows targets in h
 ## Wilhelm facial shading
 
 Added close-range skin variation, lid coverage during blinks, directional hair shading and a separate UV layout for shaded teeth and tongue inside the existing lip opening. Checked rendered gaze, speech and full closure. Both rig tests and all 70 dialogue beats passed. Accelerated headless run averaged 16.52 ms over 121 frames with a 23.08 ms peak.
+
+## Fitted field helmet
+
+Replaced the oversized prop on Wilhelm with a head-weighted shell, rolled edge, camouflage cloth and retaining band. Checked the field rig in Godot from three angles and sampled walk and run. Both rig tests passed. Accelerated Chapter I completed 70 beats (121 frames, mean 16.52 ms, peak 26.96 ms).

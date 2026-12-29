@@ -2643,12 +2643,12 @@
       "id": "kit_wilhelm_field",
       "path": "assets/kits/cast/wilhelm_field.glb",
       "type": "3d_model_glb",
-      "source": "Ultimate Modular Men- Feb 2022 / Adventurer uniform, keyed motions with original Wilhelm portrait mesh and generated portrait texture",
+      "source": "Ultimate Modular Men- Feb 2022 / Adventurer uniform, keyed motions with original Wilhelm portrait mesh and generated portrait texture and studio-modeled fitted M1 helmet with procedural cover",
       "author": "Quaternius and Requiem to Die For studio",
       "license": "CC0 1.0 base and project additions (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 3521928,
-      "sha256": "ed0f67dc4f21a3509b8f4207611dd4f605b923b2e52de6412511d94d351caf71"
+      "bytes": 3945048,
+      "sha256": "674efdea479a9f933f874446b3258359e1f0c877badfa2b1081e819e5e8cef8c"
     },
     {
       "id": "kit_squad_field",

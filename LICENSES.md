@@ -93,3 +93,5 @@ The source archive and duplicate batches are in art/inbox. The game uses only th
 The bodies, wardrobe, skeletons and base actions in `assets/kits/cast/wilhelm.glb` and `assets/kits/cast/wilhelm_field.glb` derive from Quaternius Ultimate Modular Men (CC0 1.0). The studio added custom Blender geometry, facial shape keys, and a texture from the approved AI-generated short-haired portrait (local SDXL concept refined with OpenAI image generation). These additions are project assets. The CC0 dedication for the original kit applies to the underlying kit. No separate redistribution license is granted here for the additions.
 
 The embedded HarborKnit texture in the civilian Wilhelm revision is original procedural studio work generated in Blender under the project terms above.
+
+The fitted helmet mesh, retaining band and procedural leaf-pattern cloth inside `assets/kits/cast/wilhelm_field.glb` are original studio additions under the Wilhelm project terms above.
