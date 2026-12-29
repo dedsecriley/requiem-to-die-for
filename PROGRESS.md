@@ -243,3 +243,7 @@ Validation, diff check and pack export passed. Both full routes reached CH01_COM
 The four test runners now allow 200 ms of wall-clock time for Godot's Dummy audio mixer to release stopped streams while the scene tree continues processing. A minimal project reproduced the audio leak with a fixed-FPS scene timer. The general suite also frees the detached HUD navigation map after its off-tree instantiation check.
 
 On Godot 4.8.stable with fresh user data and fixed 60 FPS, all four suites passed with zero exit leaks. Baseline ObjectDB/resource counts were up to 36/15 for navigation, 12/5 for chapter navigation, 2/0 plus one CanvasItem RID for the general suite, and 2/1 for physics. Project validation and the diff check passed.
+
+## Wilhelm portrait and facial rig, 2026-12-29
+
+Integrated the portrait head on both modular Wilhelm variants with 14 expression and speech targets. Checked the airport taxi shots, idle, walk, run, and field helmet fit in Godot 4.8. The rig test sampled all 9 civilian and 21 field clips and checked live expression and speech weights. Project validation passed. The accelerated headless Chapter I test completed 70 dialogue beats over 121 frames (18.15 ms mean, 237.09 ms maximum, including scene transitions). These timings measure the test harness. Gaze is painted and speech uses the existing text timing approximation.

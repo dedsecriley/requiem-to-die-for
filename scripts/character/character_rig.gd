@@ -68,6 +68,9 @@ func load_model(path: String) -> void:
 			attachment.add_child(helmet)
 			helmet.position = Vector3(0,0.155,-0.045)
 			helmet.scale = Vector3.ONE * 1.08
+			if model_path.ends_with("/wilhelm_field.glb"):
+				helmet.position.z = 0.009
+				helmet.scale = Vector3.ONE * 1.15
 	elif _facial_ctrl and _head_mesh:
 		_facial_ctrl.call("bind", _head_mesh, _skeleton)
 	play_animation("Idle")

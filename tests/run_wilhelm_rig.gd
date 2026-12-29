@@ -1,0 +1,42 @@
+extends SceneTree
+## Exercise the same facial binding and animation player used by Chapter I.
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	for variant in ["wilhelm", "wilhelm_field"]:
+		var actor = load("res://scripts/character/character_rig.gd").new()
+		actor.model_path = "res://assets/kits/cast/%s.glb" % variant
+		root.add_child(actor)
+		var face: MeshInstance3D = actor._head_mesh
+		var player: AnimationPlayer = actor._anim_player
+		var skeleton: Skeleton3D = actor._skeleton
+		if not face or actor._facial_ctrl.head_mesh != face or actor._facial_ctrl._mouth != null:
+			push_error("Expected the portrait mesh to drive facial animation")
+			quit(1)
+			return
+		var expected := 9 if variant == "wilhelm" else 21
+		if skeleton.get_bone_count() != 62 or player.get_animation_list().size() < expected:
+			quit(1)
+			return
+		for clip in player.get_animation_list():
+			player.play(clip)
+			player.advance(player.current_animation_length * 0.4)
+			for bone in skeleton.get_bone_count():
+				if not skeleton.get_bone_global_pose(bone).is_finite():
+					quit(1)
+					return
+		actor.set_expression("smile_warm")
+		actor.begin_speech("aaa", 1.0)
+		actor._facial_ctrl._process(0.08)
+		for target in ["Smile", "Viseme_AA", "JawOpen"]:
+			var index := face.find_blend_shape_by_name(target)
+			if index < 0 or face.get_blend_shape_value(index) <= 0:
+				push_error("Inactive facial control " + target)
+				quit(1)
+				return
+		print(variant, " passed with ", player.get_animation_list().size(), " clips")
+		actor.free()
+	quit()

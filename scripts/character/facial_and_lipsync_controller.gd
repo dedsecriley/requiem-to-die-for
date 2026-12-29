@@ -60,13 +60,16 @@ func bind_modular(skel: Skeleton3D, model: String) -> void:
 	head_mesh = null
 	if model not in ["driver", "wilhelm", "wilhelm_field", "mateo", "elena", "attendant"]:
 		return
+	_features.clear()
+	_feature_centers.clear()
+	var face := skeleton.find_children("*Head*", "MeshInstance3D", true, false).front() as MeshInstance3D
+	if face.find_blend_shape_by_name("Viseme_AA") >= 0:
+		bind(face, skel)
+		return
 	var anchor := BoneAttachment3D.new()
 	anchor.bone_name = "Head"
 	skeleton.add_child(anchor)
-	var face := skeleton.find_children("*Head*", "MeshInstance3D", true, false).front() as MeshInstance3D
 	var bind_pose := face.skin.get_bind_pose(skeleton.find_bone("Head"))
-	_features.clear()
-	_feature_centers.clear()
 	for surface in face.mesh.get_surface_count():
 		var mat := face.mesh.surface_get_material(surface)
 		if not mat or mat.resource_name not in ["Eye","Eyebrows"]:

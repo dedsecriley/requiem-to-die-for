@@ -87,3 +87,7 @@ Quaternius supplied `LayToIdle` in Universal Animation Library 2 Standard under 
 The additional Sonniss cues use recordings by Pole Position Production, Justsoundeffects, Jake Fielding, UberDuo, David Dumais, Mechanical Wave and InMotionAudio. The registry records the individual files and excerpt times. The original supplied running, scream, heartbeat and title cues remain in the opening.
 
 The source archive and duplicate batches are in art/inbox. The game uses only the edited cues.
+
+## Wilhelm portrait revision
+
+The bodies, wardrobe, skeletons and base actions in `assets/kits/cast/wilhelm.glb` and `assets/kits/cast/wilhelm_field.glb` derive from Quaternius Ultimate Modular Men (CC0 1.0). The studio added custom Blender geometry, facial shape keys, and a texture from the approved AI-generated short-haired portrait (local SDXL concept refined with OpenAI image generation). These additions are project assets. The CC0 dedication for the original kit applies to the underlying kit. No separate redistribution license is granted here for the additions.
