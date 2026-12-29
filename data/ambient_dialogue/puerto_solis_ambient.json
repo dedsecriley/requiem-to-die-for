@@ -2,7 +2,27 @@
   "schema_version": "1.0.0",
   "region": "puerto_solis_1976",
   "default_cooldown_sec": 18.0,
+  "quirks": {
+    "familiar_hour": true
+  },
   "pools": [
+    {
+      "pool_id": "familiar_hour",
+      "category": "civilian_greetings",
+      "lines": [
+        {
+          "dialogue_id": "amb_familiar_hour_01",
+          "weight": 1.0,
+          "min_familiarity": 0,
+          "npc_line": "I keep saying good morning. So far it hasn't helped.",
+          "emotion": "weary",
+          "delivery_speed": 0.86,
+          "wilhelm_reply": "There's still the afternoon.",
+          "reply_emotion": "gentle",
+          "reply_delivery_speed": 0.92
+        }
+      ]
+    },
     {
       "pool_id": "market_dona_rosa",
       "character_id": "char_shopkeeper_market",

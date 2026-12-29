@@ -49,6 +49,13 @@ func _run() -> void:
 	settings.reduced_motion = false
 	player._step_impact(0.2)
 	check(player.player_camera.v_offset == 0, "camera reset")
+	var dialogue = root.get_node("DialogueManager")
+	for t in [0, 1, 20, 21]:
+		check(dialogue.neighbor_aside(npc.npc_id, t).is_empty(), "streak window")
+	check(dialogue.neighbor_aside(npc.npc_id, 22).get("emotion") == "weary", "third greeting")
+	dialogue._reset_greetings()
+	for t in [30, 31, 32]:
+		check(dialogue.neighbor_aside(npc.npc_id, t).is_empty(), "one aside per neighbor")
 	player.free()
 	npc.free()
 	print("Overnight checks ", checks, ", failures ", failures)

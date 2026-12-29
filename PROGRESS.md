@@ -285,3 +285,6 @@ Neighbor B practice, B/T/B response, best streak checkpoint flag. No combat auth
 
 ### Overnight — landing feedback
 Successful hard landing damage triggers a brief accessibility-scaled camera dip and limited footstep cue. Eight overnight checks and 85 physics checks passed headless.
+
+### Overnight — Familiar hour
+Existing ambient pools supply a tagged, once-per-neighbor aside on the third consecutive greeting. Headless overnight and core suites passed.

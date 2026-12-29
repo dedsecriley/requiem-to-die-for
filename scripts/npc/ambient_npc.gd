@@ -95,7 +95,9 @@ func interact(player: Node3D) -> void:
 				)
 			return
 
-	var ex := DialogueManager.pick_ambient_exchange(ambient_pool_id, npc_id)
+	var ex := DialogueManager.neighbor_aside(npc_id, Time.get_ticks_msec() / 1000.0)
+	if ex.is_empty():
+		ex = DialogueManager.pick_ambient_exchange(ambient_pool_id, npc_id)
 	if not ex.is_empty() and hud and hud.has_method("show_ambient_exchange"):
 		hud.call("show_ambient_exchange", "%s: %s" % [display_name, str(ex["npc_line"])], str(ex["wilhelm_reply"]))
 		if npc_id == "npc_tomas" and not GameState.get_flag("talked_to_tomas",false):

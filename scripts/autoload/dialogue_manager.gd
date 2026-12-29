@@ -6,6 +6,10 @@ signal subtitle_cleared
 signal dialogue_event_triggered(event_name: String)
 
 var _lines: Dictionary = {}
+var quirks: Dictionary = {}
+var _recent_speaker := ""
+var _recent_count := 0
+var _last_greeting := -100.0
 var _ambient_pools: Dictionary = {}
 var _pool_cooldowns: Dictionary = {}
 var _last_ambient_id: Dictionary = {}
@@ -20,6 +24,8 @@ func _ready() -> void:
 	load_dialogue_file("res://data/dialogue/mission_01/epilogue.json")
 	load_dialogue_file("res://data/dialogue/mission_02/prologue.json")
 	load_dialogue_file("res://data/dialogue/mission_02/epilogue.json")
+	GameState.state_restored.connect(_reset_greetings)
+	GameState.mode_changed.connect(_reset_greetings)
 	load_ambient_file("res://data/ambient_dialogue/puerto_solis_ambient.json")
 
 
@@ -45,6 +51,7 @@ func load_ambient_file(path: String) -> int:
 	var parsed: Variant = JSON.parse_string(text)
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return 0
+	quirks = parsed.get("quirks", quirks)
 	_default_ambient_cooldown = float(parsed.get("default_cooldown_sec", 18.0))
 	var count := 0
 	for pool in parsed.get("pools", []):
@@ -100,6 +107,25 @@ func play_line(dialogue_id: String) -> float:
 func clear_subtitle() -> void:
 	AudioManager.stop_voice()
 	subtitle_cleared.emit()
+
+
+func _reset_greetings(_mode: int = -1) -> void:
+	_recent_speaker = ""
+	_recent_count = 0
+
+
+func neighbor_aside(npc_id: String, now: float) -> Dictionary:
+	if npc_id != _recent_speaker or now - _last_greeting > 12.0:
+		_recent_count = 0
+	_recent_speaker = npc_id
+	_last_greeting = now
+	_recent_count += 1
+	if not npc_id.begins_with("npc_neighbor_") or _recent_count != 3:
+		return {}
+	if not quirks.get("familiar_hour", false) or GameState.get_flag("familiar_hour_" + npc_id):
+		return {}
+	GameState.set_flag("familiar_hour_" + npc_id, true)
+	return _ambient_pools["familiar_hour"]["lines"][0]
 
 
 func pick_ambient_exchange(pool_id: String, npc_id: String, now_sec: float = -1.0) -> Dictionary:
