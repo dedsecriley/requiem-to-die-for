@@ -173,7 +173,7 @@ func _run() -> void:
 	await warp(41.85,-3.1)
 	check(p._nearest_interactable==null or p._nearest_interactable.name!="glasses","wardrobe through side wall")
 	for repeat in 2:
-		for point in [["glasses",38.1,-2.72],["wash_home",43.35,0.8],["wash_guest",15.3,113.95],["read",67,3.15],["book",36.4,2.2],["cook_home",29.8,-1.8],["eat_home",30.2,0.1],["cook_guest",9,114.2],["eat_guest",10,116.95]]:
+		for point in [["glasses",38.1,-2.72],["wash_home",43.35,0.8],["wash_guest",15.3,113.95],["read",67.85,3.15],["book",36.4,2.2],["cook_home",29.8,-1.8],["eat_home",30.2,0.1],["cook_guest",9,114.2],["eat_guest",10,116.95]]:
 			await warp(point[1],point[2])
 			var item = p._nearest_interactable
 			check(item!=null and item.name==point[0],"%s selected %s"%[point[0],item])
@@ -218,7 +218,14 @@ func _run() -> void:
 	game._enter("clinic")
 	await frames(5)
 	await capture("arrive")
-	game._enter("therapy")
+	var carmen = game._mission_scene.get_node("char_receptionist")
+	var desk = preload("res://scripts/world/story_rooms.gd").DESK
+	var at = carmen.global_position
+	check(not desk.grow(0.34).has_point(Vector2(at.x,at.z)) and absf(at.y-0.1)<0.001,"Carmen clears desk and stands on floor")
+	await warp(68.1,2.8)
+	check(game.target==game.CHECK_IN,"indoor objective at reception")
+	await press()
+	check(game.stage=="therapy","check in from inside clinic")
 	await frames(8)
 	await capture("therapy")
 	for actor in [game.W,game.E]:

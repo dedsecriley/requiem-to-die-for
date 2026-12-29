@@ -262,7 +262,19 @@ func _spawn_cast_and_vehicles() -> void:
 	# 4. Story Cast Actors (Dr. Elena Ruiz, Héctor, Carmen, Memory Figure, Wartime Wilhelm)
 	_spawn_story_actor("char_elena", "res://assets/characters/char_elena.glb", Vector3(67.1, 0.1, -1.95) if use_modular_cast else Vector3(71.4, 0.0, -0.6), 45.0)
 	_spawn_story_actor("char_taxi_driver", "res://assets/characters/char_taxi_driver.glb", Vector3(1.8, 0.0, 0.2), -45.0)
-	_spawn_story_actor("char_receptionist", "res://assets/kits/cast/solis_carmen.glb", Vector3(67.2, 0.0, 2.2), 0.0)
+	_spawn_story_actor("char_receptionist", "res://assets/kits/cast/solis_carmen.glb", preload("res://scripts/world/story_rooms.gd").RECEPTIONIST, -90.0)
+	var receptionist := get_node("char_receptionist")
+	receptionist.set_gaze_target(player)
+	var body := StaticBody3D.new()
+	body.collision_layer = 2
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.26
+	capsule.height = 1.58
+	shape.shape = capsule
+	shape.position.y = 0.80
+	body.add_child(shape)
+	receptionist.add_child(body)
 	_spawn_story_actor("char_memory_01", "res://assets/characters/char_memory_01.glb", Vector3(36.5, 0.0, -47.0), 15.0)
 	_spawn_story_actor("char_wilhelm_memory", "res://assets/characters/char_wilhelm_memory.glb", Vector3(34.2, 0.0, -43.0), 170.0)
 	_spawn_story_actor("char_security_01", "res://assets/characters/char_security_01.glb", Vector3(-4.5, 0.0, -1.5), 20.0)

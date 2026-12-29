@@ -21,10 +21,13 @@ const MATEO := [
 	[Vector2(12,117.5),Vector2(12.35,117.5),true,0.16],
 	[Vector2(13.95,117.5),Vector2(16.9,117.5),true,0.16],
 ]
+const RECEPTIONIST := Vector3(66.09,0.1,2.76)
+const CHECK_IN := Vector3(68,0.1,2.78)
+const DESK := Rect2(66.55,1.88,0.78,1.74)
 const SOLID_FIXTURES := [
 	Rect2(38, -4, 2.9,0.7), Rect2(43.9,0,0.9,1.6),Rect2(42,3,2.7,0.9),
 	Rect2(68.54,0.14,0.92,0.92),Rect2(70.94,-1.06,0.92,0.92),
-	Rect2(66,-3.4,2.3,0.9),Rect2(73.4,-3.5,0.8,1.8),Rect2(66,2,1.85,0.65),
+	Rect2(66,-3.4,2.3,0.9),Rect2(73.4,-3.5,0.8,1.8),DESK,
 	Rect2(72.1,2.7,1.9,0.8)
 ]
 # Existing bungalow furniture already has physics bodies.
@@ -96,9 +99,12 @@ func build(parent: Node3D, chapter: bool, plaster: Material = null) -> void:
 	ramp(Vector3(70,0,4.75),0.068)
 	lintel(Vector3(70,2.75,4),1.6)
 	counter(Vector3(67.15,0,-2.95),2.3)
-	counter(Vector3(66.925,0,2.325),1.85)
+	# Face the entrance aisle, with a clear strip between desk and west wall.
+	box(Vector3(66.94,0.52,2.75),Vector3(0.65,0.84,1.68),oak)
+	box(Vector3(66.94,0.97,2.75),Vector3(0.78,0.08,1.74),cream)
+	box(Vector3(67.27,0.54,2.75),Vector3(0.035,0.66,1.54),jade)
 	cabinet(Vector3(73.8,0,-2.6),0.8,5,jade)
-	world._add_prop(root,"res://assets/props/solis_phone.glb",Vector3(66.55,1.01,2.32))
+	world._add_prop(root,"res://assets/props/solis_phone.glb",Vector3(66.94,1.01,3.23),90)
 	world._add_prop(root,"res://assets/props/solis_sofa.glb",Vector3(73.05,0.1,3.1),180,0.87)
 	world._add_prop(root,HOME+"Houseplant_1.glb",Vector3(73.7,0.1,0.8))
 	lamp(Vector3(70,2.95,0))

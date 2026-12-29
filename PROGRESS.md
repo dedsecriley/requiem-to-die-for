@@ -1,5 +1,15 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Clinic reception placement and indoor check-in objective
+
+Rotated the clinic reception desk to face the entrance aisle with clear standing room behind it (`scripts/world/story_rooms.gd`), repositioned Carmen to `(66.09, 0.1, 2.76)` facing `-90°` with a collision capsule and gaze tracking toward Wilhelm (`scripts/missions/mission_01_world.gd`), and aligned the clinic-hours interaction target (`scripts/world/interior_activities.gd`). Updated `scripts/main/chapter_play.gd` so the objective switches from entering the clinic to **Check in with Carmen · [E]** once Wilhelm is inside, and switched foot contact normal smoothing in `scripts/character/field_pose.gd` from `slerp` to normalized `lerp`. Added reception clearance, indoor objective, and check-in assertions to `tests/run_story_interiors.gd`.
+
+### Verification
+- `tests/run_story_interiors.gd`: 167 checks, 0 failures.
+- Visual check: `/tmp/carmen.png` confirmed Carmen stands clearly behind the desk with the updated objective and minimap marker.
+- `node tools/validate_project.mjs`: passed (116 dialogue lines checked).
+- `tools/chapter_one.sh build`: rebuilt `build/chapter01.pck`.
+
 ## Chapter I default launch
 
 Godot F5 and exports now start Chapter I. The chapter test uses the configured main scene and passed five missions and 70 dialogue beats. Project validation passed. Rebuilt the local PCK, inspected the rendered opening and observed 60 FPS during a short 960×540 RTX 3060 launch. Godot reported one resource still in use after the automated test and three on forced cinematic exit.

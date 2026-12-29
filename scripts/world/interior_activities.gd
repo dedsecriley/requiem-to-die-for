@@ -68,7 +68,7 @@ func install(chapter: Node) -> void:
 	station("glasses",Vector3(38.85,1,-3.12),"")
 	station("wash_home",Vector3(43.8,1,0.38),"Wash hands")
 	station("wash_guest",Vector3(15.7,1,113.8),"Wash hands")
-	station("read",Vector3(67,1,2.7),"Read clinic hours")
+	station("read",Vector3(67.34,1,2.7),"Read clinic hours")
 	station("book",Vector3(36.72,1,2.2),"Read a page")
 	station("cook_home",Vector3(29.8,1,-2.38),"Toast bread and slice fruit")
 	station("cook_guest",Vector3(9,1,113.65),"Toast bread and slice fruit")

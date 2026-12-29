@@ -205,7 +205,7 @@ func sample_ground(actor: CharacterBody3D, delta: float) -> void:
 		if contacts.has(side):
 			var previous: Dictionary = contacts[side]
 			height = move_toward(previous.height,height,delta*3.2)
-			normal = previous.normal.slerp(normal,1.0-exp(-22.0*delta))
+			normal = previous.normal.lerp(normal,1.0-exp(-22.0*delta)).normalized()
 		contacts[side] = {"height":height,"normal":normal}
 
 

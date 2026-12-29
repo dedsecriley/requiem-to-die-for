@@ -42,6 +42,7 @@ var chapter: Array
 var actors: Dictionary
 var player: CharacterBody3D
 var sedan: VehicleBody3D
+const CHECK_IN := preload("res://scripts/world/story_rooms.gd").CHECK_IN
 var target: Vector3
 var walk_line := 0
 var speech_time := 0.0
@@ -367,7 +368,21 @@ func _end_replay() -> void:
 	player.activate_camera()
 
 
+func _update_clinic_goal() -> void:
+	var at := Vector2(player.global_position.x,player.global_position.z)
+	var inside := Rect2(65.5,-4,9,8).has_point(at)
+	var point: Vector3 = CHECK_IN if inside else TASKS.clinic[0]
+	if target == point:
+		return
+	target = point
+	var label: String = "Check in with Carmen" if inside else TASKS.clinic[1]
+	_mission_scene.chapter_goal = {"point":point,"label":label}
+	MissionManager.set_objective(label+"  ·  [E]")
+
+
 func _near(radius: float) -> bool:
+	if stage == "clinic" and target == CHECK_IN and player.global_position.z < 1.6:
+		return false
 	if stage == "spare" and player.global_position.x < 12.0:
 		return false
 	if stage == "spare" and player.global_position.z < 117.5:
@@ -407,7 +422,9 @@ func _process(delta: float) -> void:
 	super(delta)
 	if not replay_state.is_empty() or not TASKS.has(stage) or player._active_anchor:
 		return
-	if stage in ["street","rooms","hall","bedroom","exit"] and _near(1.25):
+	if stage == "clinic":
+		_update_clinic_goal()
+	elif stage in ["street","rooms","hall","bedroom","exit"] and _near(1.25):
 		_next()
 	elif stage == "beach":
 		_walk_talk(delta)
