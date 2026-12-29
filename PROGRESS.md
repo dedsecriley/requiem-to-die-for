@@ -1,5 +1,15 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Chapter I vehicle and performance revision
+
+The new taxi and sedan bodies use the supplied Quaternius car pack. Four rolling wheels are visible in the travel shots, and the test drive uses the same wheel geometry with Godot physics. The taxi stays on the street outside the café. The player walks from the sidewalk to the front door. Added the house frontage, furnished Mateo’s shop and dining area, and cleared vegetation out of the bedroom.
+
+Wilhelm’s field model uses the civilian head in the prologue and both memories. The new poses cover the log jump, landing, sleeping, waking, reunion, meal and garage incident. The hand tracks the wrench until release. The updated review shows the drop and collapse from a lower camera. Eleven new Sonniss cues cover the valley, breathing, flyover, impacts, engine and workshop. The catalog now lists 278 assets.
+
+Ran the full packaged route, including all 70 lines, and resumed from the overnight and post-incident checkpoints. All 235 legacy assertions passed. The motion check measured a 1.05 m jump and an unobstructed taxi route at 303 sampled positions. Godot continues to report audio resources at shutdown.
+
+The updated `build/Chapter-I-Review.mp4` combines the continuous run with a retake from the garage incident. The 9,490-frame run at 1280×720 and 24 FPS on RTX 3060 averaged 1.48 ms CPU and 6.95 ms GPU rendering per frame. The 1,310-frame retake averaged 1.45 ms CPU and 5.04 ms GPU. These measurements are from movie capture.
+
 ## Chapter I playable draft
 
 The Chapter I launcher runs the existing prologue and five missions through the hospital and closing montage. The [play guide](OPENING_PLAN.md) describes the controls, save slot and differences from the earlier campaign. Added a gold objective marker for each interaction, a hallway route, clinic responses, the beach conversation, the garage test drive, a single $45 payment and persistent story flags. Space skips a cinematic and R replays the last cut on foot.

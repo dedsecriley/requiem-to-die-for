@@ -2,6 +2,7 @@ extends Node3D
 ## Shared Puerto Solís scenery and memory set construction.
 
 const DestructibleWallScript := preload("res://scripts/world/destructible_wall.gd")
+const PeriodCar := preload("res://scripts/vehicle/period_car.gd")
 var details: Node3D
 var use_modular_cast := false
 var _memory_wall: Node3D = null
@@ -63,6 +64,15 @@ func _add_prop(parent: Node3D, glb_path: String, pos: Vector3, rot_y_deg: float 
 	return inst
 
 
+func street_car(parent: Node3D, body: String, pos: Vector3, yaw: float) -> Node3D:
+	var car := PeriodCar.new()
+	car.position = pos
+	car.rotation_degrees.y = yaw
+	parent.add_child(car)
+	car.build(body)
+	return car
+
+
 func _build_terrain_and_ocean() -> void:
 	var mat_sand := _make_mat(Color(0.88, 0.84, 0.72), 0.92, 0.0, "coastal_sand", 0.12)
 	var mat_asphalt := _make_mat(Color(0.42, 0.43, 0.45), 0.88, 0.0, "coastal_asphalt", 0.16)
@@ -103,7 +113,10 @@ func _build_coastal_terminal() -> void:
 	_add_prop(root, "res://assets/kits/coast/PalmTree_4.glb", Vector3(8.5, 0.0, -3.0), 140.0, 2.2)
 	_add_prop(root, "res://assets/architecture/prop_streetlamp_1976.glb", Vector3(-5.8, 0.0, 3.8), -90.0)
 	_add_prop(root, "res://assets/architecture/prop_bench_1976.glb", Vector3(-3.8, 0.0, -3.6), 0.0)
-	_add_prop(root, "res://assets/vehicles/hector_taxi_1974.glb", Vector3(4.5, 0.0, 1.0), -110.0).name = "ArrivalTaxi"
+	if use_modular_cast:
+		street_car(root,PeriodCar.TAXI,Vector3(3.45,0.05,1.0),0).name = "ArrivalTaxi"
+	else:
+		_add_prop(root, "res://assets/vehicles/hector_taxi_1974.glb", Vector3(4.5, 0.0, 1.0), -110.0).name = "ArrivalTaxi"
 
 
 func _build_wilhelm_house() -> void:
@@ -123,12 +136,28 @@ func _build_wilhelm_house() -> void:
 	_add_static_box(root, Vector3(41.5, 1.75, 0.0), Vector3(0.25, 3.5, 8.5), mat_wall) # East wall
 	_add_static_box(root, Vector3(35.0, 3.6, 0.0), Vector3(13.8, 0.3, 9.2), mat_roof)
 
+	if use_modular_cast:
+		# Leave an actual door opening and a clear path from the sidewalk.
+		for section in [[31.5,6.0],[38.5,6.0]]:
+			_add_static_box(root,Vector3(section[0],1.75,4.15),Vector3(section[1],3.5,0.22),mat_wall)
+		_add_static_box(root,Vector3(35,2.85,4.15),Vector3(1.1,1.3,0.22),mat_wall)
+		_add_static_box(root,Vector3(35,0.045,5.2),Vector3(4.6,0.09,2.1),mat_floor)
+		_add_static_box(root,Vector3(35,3.05,5.15),Vector3(5.3,0.16,2.3),mat_roof)
+		for x in [32.5,37.5]:
+			_add_static_box(root,Vector3(x,1.55,6.1),Vector3(0.15,3.1,0.15),mat_wood)
+		for x in [30.5,39]:
+			_add_prop(root,"res://assets/kits/home/Window_Large1.glb",Vector3(x,0.8,4.34),0,1.3)
+		_add_static_box(root,Vector3(38.5,0.014,13.5),Vector3(2.1,0.028,11.5),mat_floor,false)
 	# Interior room dividers (with wide walkable doorways)
 	_add_static_box(root, Vector3(37.6, 1.75, -2.2), Vector3(0.18, 3.4, 4.0), mat_wall) # Bedroom divider
 	_add_static_box(root, Vector3(32.0, 1.75, -2.2), Vector3(0.18, 3.4, 4.0), mat_wall) # Kitchen divider
 
 	# BEDROOM: Iron bed, desk, rotary phone, transistor radio
-	_add_prop(root, "res://assets/props/bed_iron_1976.glb", Vector3(39.4, 0.1, -1.6), 90.0)
+	if use_modular_cast:
+		_add_prop(root, "res://assets/kits/home/Bed_Single.glb", Vector3(39.4,0.1,-1.6),0,0.56)
+		_add_prop(root, "res://assets/kits/home/Carpet_1.glb", Vector3(39.3,0.11,0.85),0,0.65)
+	else:
+		_add_prop(root, "res://assets/props/bed_iron_1976.glb", Vector3(39.4, 0.1, -1.6), 90.0)
 	_add_static_box(root, Vector3(35.2, 0.45, -3.2), Vector3(1.5, 0.8, 0.75), mat_wood)
 	_add_prop(root, "res://assets/props/rotary_phone.glb", Vector3(34.8, 0.85, -3.2), 15.0)
 	_add_prop(root, "res://assets/props/transistor_radio.glb", Vector3(35.6, 0.85, -3.2), -10.0)
@@ -163,7 +192,12 @@ func _build_memory_realm() -> void:
 
 	# Fictional 1970s tropical jungle settlement, damaged walls, tracked APC & pre-fractured destructible wall
 	for jpos in [Vector3(28.5, 0.0, -44.0), Vector3(41.5, 0.0, -46.0), Vector3(33.0, 0.0, -54.0), Vector3(39.0, 0.0, -53.0)]:
-		_add_prop(root, "res://assets/memory/jungle_foliage_cluster.glb", jpos, jpos.x * 13.0)
+		if use_modular_cast:
+			_plant(root,"CommonTree_1",jpos,1.8,jpos.x * 13.0)
+			_plant(root,"Fern_1",jpos + Vector3(1.4,0,1),1.6,jpos.z * 7.0)
+			_plant(root,"Bush_Common",jpos + Vector3(-0.8,0,1.8),1.4,jpos.x * 8.0)
+		else:
+			_add_prop(root, "res://assets/memory/jungle_foliage_cluster.glb", jpos, jpos.x * 13.0)
 	_add_prop(root, "res://assets/memory/damaged_plaster_wall.glb", Vector3(39.5, 0.0, -47.0), -25.0)
 	_add_prop(root, "res://assets/memory/distant_aircraft_silhouette.glb", Vector3(42.0, 14.0, -68.0), 40.0, 1.4)
 
@@ -212,8 +246,8 @@ func _build_neighborhood_and_shops() -> void:
 	var mat_sidewalk := _make_mat(Color(0.76, 0.72, 0.65), 0.90, 0.0, "painted_concrete", 0.28)
 
 	# Raised concrete sidewalks & curbs along Calle de las Palmas (clear pedestrian paths)
-	_add_static_box(root, Vector3(22.0, 0.08, 32.0), Vector3(46.0, 0.16, 3.2), mat_sidewalk, true, "concrete")
-	_add_static_box(root, Vector3(22.0, 0.08, 20.0), Vector3(46.0, 0.16, 3.2), mat_sidewalk, true, "concrete")
+	for z in [20.0,32.0]:
+		_add_static_box(root, Vector3(25.25,0.08,z), Vector3(39.5,0.16,3.2), mat_sidewalk,true,"concrete")
 
 	var crowd := AudioStreamPlayer3D.new()
 	crowd.name = "MarketAmbience"

@@ -82,7 +82,7 @@ func _plant_verges() -> void:
 	var stone := []
 	# Inland windbreaks. Leave both sides of the avenue and the service apron accessible.
 	for z in range(49, 229, 5):
-		var near_shop := z >= 127 and z <= 163
+		var near_shop := z >= 107 and z <= 163
 		var edge := 33.0 if near_shop else 16.0 + 2.4 * sin(z * 0.16)
 		for row in 2:
 			var x := edge + row * 22 + rng.randf_range(-2, 2)
@@ -92,7 +92,8 @@ func _plant_verges() -> void:
 			var basis := Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled(Vector3.ONE * scale_factor)
 			trees.append(Transform3D(basis, Vector3(x, -0.07, z + rng.randf_range(-1.8, 1.8))))
 		_shrub_patch(scrub, Vector3(edge - 3, 0, z))
-		_shrub_patch(scrub, Vector3(-9.5, 0, z))
+		if z < 62 or z > 76:
+			_shrub_patch(scrub, Vector3(-9.5, 0, z))
 		var size := rng.randf_range(1.3, 3.8)
 		stone.append(Transform3D(Basis.from_scale(Vector3(size, size * 0.53, size * 1.4)), Vector3(-13, -0.22, z)))
 	for spot in [Vector3(46,0,15), Vector3(47,0,38), Vector3(11,0,42), Vector3(18,0,48),

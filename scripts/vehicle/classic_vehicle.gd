@@ -158,7 +158,13 @@ func attach_model(model_path: String) -> void:
 	var inst: Node3D = packed.instantiate()
 	inst.rotation_degrees.y = 180.0
 	add_child(inst)
-	_index_cockpit_nodes(inst)
+	if model_path.ends_with("NormalCar1.glb"):
+		inst.position.y = -0.10
+		for wheel in _wheels:
+			wheel.get_child(0).queue_free()
+			wheel.add_child(preload("res://scripts/vehicle/period_car.gd").make_wheel(1 if wheel.position.x > 0 else -1))
+	else:
+		_index_cockpit_nodes(inst)
 
 
 func _index_cockpit_nodes(node: Node) -> void:
@@ -196,7 +202,10 @@ func interact(player: Node3D) -> void:
 	if MissionManager.active_mission_id == "mission_01":
 		MissionManager.set_objective("Follow the coastal highway south to the scenic viewpoint")
 	AudioManager.play_sfx("res://assets/audio/sfx/sedan_close.wav", false, -5.0)
-	AudioManager.play_ambience("res://assets/audio/sfx/car_engine_1974.wav", -10.0)
+	if MissionManager.active_mission_id == "CH01_M04":
+		AudioManager.play_ambience("res://assets/audio/ambience/period_engine.wav", -3.0)
+	else:
+		AudioManager.play_ambience("res://assets/audio/sfx/car_engine_1974.wav", -10.0)
 	vehicle_entered.emit()
 
 

@@ -253,7 +253,7 @@ func _spawn_cast_and_vehicles() -> void:
 	mateo_car.position = Vector3(4.5, 0.45, 31.5)
 	mateo_car.rotation_degrees.y = 180.0
 	add_child(mateo_car)
-	mateo_car.call("attach_model", "res://assets/vehicles/mateo_sedan_1974.glb")
+	mateo_car.call("attach_model", PeriodCar.SEDAN if use_modular_cast else "res://assets/vehicles/mateo_sedan_1974.glb")
 	mateo_car.set("companion_mateo", mateo_companion)
 	player.call("register_interactable", mateo_car)
 
@@ -339,6 +339,8 @@ func _spawn_story_actor(actor_id: String, glb: String, pos: Vector3, rot_y: floa
 			"char_taxi_driver": glb = "res://assets/kits/cast/driver.glb"
 			"char_security_01": glb = "res://assets/kits/cast/attendant.glb"
 			"char_elena": glb = "res://assets/kits/cast/elena.glb"
+			"char_wilhelm_memory": glb = "res://assets/kits/cast/wilhelm_field.glb"
+			"char_memory_01": glb = "res://assets/kits/cast/squad_field.glb"
 	var rig := Node3D.new()
 	rig.name = actor_id
 	rig.set_script(CharacterRigScript)

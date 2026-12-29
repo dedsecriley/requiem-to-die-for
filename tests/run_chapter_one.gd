@@ -66,6 +66,10 @@ func _run() -> void:
 			push_error("Blocked at %s, position %s target %s" % [stage,game.player.global_position,game.target])
 			quit(1)
 			return
+		if "--clearance" in args and stage == "ride" and stage_frames == 0:
+			if not _taxi_clearance():
+				quit(1)
+				return
 		if director.is_playing:
 			var id: String = director.current_sequence.beats[director.current_beat_index].id
 			var beat: Dictionary = director.current_sequence.beats[director.current_beat_index]
@@ -81,6 +85,12 @@ func _run() -> void:
 			elif "--realtime" not in args:
 				director._process(120.0)
 		elif game.walking:
+			if "--motion" in args:
+				if not await _jump():
+					quit(1)
+					return
+				args.erase("--motion")
+				args.append("--clearance")
 			if "--walk" in args:
 				Input.action_press("move_forward")
 			else:
@@ -116,7 +126,7 @@ func _run() -> void:
 				Input.action_release("move_forward")
 			else:
 				game.player.global_position = game.target
-			if stage not in ["rooms","hall","bedroom","exit","beach"]:
+			if stage not in ["street","rooms","hall","bedroom","exit","beach"]:
 				var action := InputEventAction.new()
 				action.action = "interact"
 				action.pressed = true
@@ -136,6 +146,45 @@ func _run() -> void:
 	root.get_node("AudioManager").stop_all()
 	await create_timer(0.35).timeout
 	quit(0 if all_lines and completed and paid and ending else 1)
+
+
+func _jump() -> bool:
+	var player: CharacterBody3D = game.player
+	for i in 8:
+		await physics_frame
+	var start := player.global_position.y
+	var peak := 0.0
+	var tuck := 0.0
+	var land := 0.0
+	Input.action_press("jump")
+	for i in 100:
+		await physics_frame
+		Input.action_release("jump")
+		peak = maxf(peak,player.global_position.y-start)
+		tuck = maxf(tuck,player.rig.field_pose.jump)
+		land = maxf(land,player.rig.field_pose.landing)
+	print("Jump ",peak," tuck ",tuck," landing ",land)
+	return peak > 0.8 and tuck > 0.9 and land > 0.5 and player.is_on_floor()
+
+
+func _taxi_clearance() -> bool:
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.89,1.4,4.62)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = 1
+	var space: PhysicsDirectSpaceState3D = game.player.get_world_3d().direct_space_state
+	for beat in director.current_sequence.beats:
+		var start: Vector3 = beat.route[0]
+		var finish: Vector3 = beat.route[1]
+		var heading := atan2(finish.x-start.x,finish.z-start.z)
+		for i in 101:
+			query.transform = Transform3D(Basis(Vector3.UP,heading),start.lerp(finish,i/100.0)+Vector3.UP*0.76)
+			if not space.intersect_shape(query).is_empty():
+				push_error("Blocked taxi route at %s" % query.transform.origin)
+				return false
+	print("Taxi clearance passed")
+	return game.sets.taxi.wheels.size() == 4
 
 
 func _capture(id: String) -> void:

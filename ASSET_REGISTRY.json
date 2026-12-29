@@ -2616,6 +2616,356 @@
       "status": "integrated",
       "bytes": 18796,
       "sha256": "63e629d0098ec82424c8e09bff4e84d3020ac447cf86d0635fe757e26a7b9593"
+    },
+    {
+      "id": "kit_wilhelm_field",
+      "path": "assets/kits/cast/wilhelm_field.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Modular Men- Feb 2022 / Adventurer uniform, Casual_Hoodie head, keyed motions",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 1462488,
+      "sha256": "38cb749ba8aa780178f09978c1f69c72cd330f9bb75e8b75436f67ffa1c05981"
+    },
+    {
+      "id": "kit_squad_field",
+      "path": "assets/kits/cast/squad_field.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Modular Men- Feb 2022 / Adventurer uniform, Casual_2 head, keyed motions",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 1440684,
+      "sha256": "9f25e862da9f6f8455611c29877f14c86f4fef411568e66b8de26920375da612"
+    },
+    {
+      "id": "valley_rain",
+      "path": "assets/audio/ambience/valley_rain.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "Justsoundeffects, Jake Fielding",
+      "sources": [
+        {
+          "file": "Justsoundeffects - Forests of Norway/RAINVege_Rain Mixed Forest Dropping On Leaves And Gravel Path_JSE_FoN_Quad.wav",
+          "bytes": 86140450,
+          "library": "Forests of Norway",
+          "supplier": "Justsoundeffects",
+          "url": "https://sonniss.com/product/forests-of-norway",
+          "start_seconds": 8,
+          "duration_seconds": 32
+        },
+        {
+          "file": "Jake Fielding - Sounds of Spain/AMBBird_Cicadas, Crickets, Insects, Birds, Nature,_Jake Fielding_Sounds of Spain_02.wav",
+          "bytes": 38316570,
+          "library": "Sounds of Spain",
+          "supplier": "Jake Fielding",
+          "url": "https://sonniss.com/product/sounds-of-spain",
+          "start_seconds": 30,
+          "duration_seconds": 32
+        }
+      ],
+      "status": "integrated",
+      "bytes": 2880044,
+      "sha256": "5f1ae4157f143df527a7c62836029fcfd10e3533fdccb9496ca0c25143d12c6a"
+    },
+    {
+      "id": "military_flyover",
+      "path": "assets/audio/sfx/military_flyover.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "Pole Position Production",
+      "sources": [
+        {
+          "file": "Pole Position - The Aircraft Ambient Library/Helicopter - Military - FLY - By - Overhead - ORTF - MKH8040.wav",
+          "bytes": 20608386,
+          "library": "The Aircraft Ambient Library",
+          "supplier": "Pole Position Production",
+          "url": "https://sonniss.com/product/the-aircraft-ambient-library",
+          "start_seconds": 0,
+          "duration_seconds": 35
+        }
+      ],
+      "status": "integrated",
+      "bytes": 3360044,
+      "sha256": "8a62d1eba8c4b3334fa40348fa737be183b7f9b18863da912f6dd940d4990a17"
+    },
+    {
+      "id": "field_breathing",
+      "path": "assets/audio/sfx/field_breathing.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "UberDuo",
+      "sources": [
+        {
+          "file": "UberDuo - Inhale – Owen – Character Playset/HMNBrth_Human, Adult, Male, Breathe, Mouth, Slow,_UberDuo_INHL.wav",
+          "bytes": 14360738,
+          "library": "Inhale – Owen – Character Playset",
+          "supplier": "UberDuo",
+          "url": "https://sonniss.com/product/inhale-owen-character-playset",
+          "start_seconds": 0,
+          "duration_seconds": 22
+        }
+      ],
+      "status": "integrated",
+      "bytes": 2112044,
+      "sha256": "35c1082eb3dce2dd5fad0f3501e465590b5d8ddbde69f5fa8904d1772e06b759"
+    },
+    {
+      "id": "startled_gasp",
+      "path": "assets/audio/sfx/startled_gasp.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "UberDuo",
+      "sources": [
+        {
+          "file": "UberDuo - Inhale – Owen – Character Playset/HMNBrth_Human, Adult, Male, Breath, Surprise, Gasp_UberDuo_INHL_17.wav",
+          "bytes": 1365688,
+          "library": "Inhale – Owen – Character Playset",
+          "supplier": "UberDuo",
+          "url": "https://sonniss.com/product/inhale-owen-character-playset",
+          "start_seconds": 0,
+          "duration_seconds": 0.9
+        }
+      ],
+      "status": "integrated",
+      "bytes": 86444,
+      "sha256": "32e1775e5321dd29605e9b2b8a23406f11b7b0043e81ec799a980d3153380965"
+    },
+    {
+      "id": "distant_blast",
+      "path": "assets/audio/sfx/distant_blast.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "Pole Position Production",
+      "sources": [
+        {
+          "file": "Pole Position - The Warfare 2 Library/Tank Mine - EXPLOSION - Mounted on Metal Beam - DISTANT - AMBEO BLD.wav",
+          "bytes": 5359774,
+          "library": "The Warfare 2 Library",
+          "supplier": "Pole Position Production",
+          "url": "https://sonniss.com/product/the-warfare-2-library",
+          "start_seconds": 0,
+          "duration_seconds": 4.5
+        }
+      ],
+      "status": "integrated",
+      "bytes": 432044,
+      "sha256": "1cda9f7257bebd8f0ecd92cb81d327336250e60a19d1d9a2fed27598cece4f9e"
+    },
+    {
+      "id": "wood_debris",
+      "path": "assets/audio/sfx/wood_debris.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "DavidDumais",
+      "sources": [
+        {
+          "file": "DavidDumais - Explosion SFX Pack/WOODCrsh_Designed Wood Crash And Debris 13_DDUMAIS_NONE.wav",
+          "bytes": 1528636,
+          "library": "Explosion SFX Pack",
+          "supplier": "DavidDumais",
+          "url": "https://sonniss.com/product/explosion-sfx-pack",
+          "start_seconds": 0,
+          "duration_seconds": 1.7
+        }
+      ],
+      "status": "integrated",
+      "bytes": 163244,
+      "sha256": "2211185961d1f2473b41a782358c07e225e227c28d9c5e0e922aaa027871e26c"
+    },
+    {
+      "id": "metal_drop",
+      "path": "assets/audio/sfx/metal_drop.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "Mechanical Wave",
+      "sources": [
+        {
+          "file": "Mechanical Wave - Torturing Metal/METLImpt_Metal Impact-03_MWSFX_TM.wav",
+          "bytes": 6029918,
+          "library": "Torturing Metal",
+          "supplier": "Mechanical Wave",
+          "url": "https://sonniss.com/product/torturing-metal",
+          "start_seconds": 0,
+          "duration_seconds": 1.4
+        }
+      ],
+      "status": "integrated",
+      "bytes": 134444,
+      "sha256": "f9073ae373684c235cd273eb932b44ba511979cc83af1626ccdf6654d67d292a"
+    },
+    {
+      "id": "workshop_room",
+      "path": "assets/audio/ambience/workshop_room.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "InMotionAudio",
+      "sources": [
+        {
+          "file": "InMotionAudio - UK Police Vehicle/AMBInd_WorkShop04_InMotionAudio_UKPoliceVehicleSamples.wav",
+          "bytes": 70168382,
+          "library": "UK Police Vehicle",
+          "supplier": "InMotionAudio",
+          "url": "https://sonniss.com/product/uk-police-vehicle",
+          "start_seconds": 3,
+          "duration_seconds": 32
+        }
+      ],
+      "status": "integrated",
+      "bytes": 2880044,
+      "sha256": "c82608846633de3483aa26b272852e4e45e0aa69a7504fb829f25e375c95ffa8"
+    },
+    {
+      "id": "workshop_clamp",
+      "path": "assets/audio/sfx/workshop_clamp.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "UberDuo",
+      "sources": [
+        {
+          "file": "UberDuo - The Workshop Audio Playset/TOOLHand_Bar Clamp, Screw, Tighten_UberDuo_TOOL.wav",
+          "bytes": 1930838,
+          "library": "The Workshop Audio Playset",
+          "supplier": "UberDuo",
+          "url": "https://sonniss.com/product/the-workshop-audio-playset",
+          "start_seconds": 1.4,
+          "duration_seconds": 2.5
+        }
+      ],
+      "status": "integrated",
+      "bytes": 240044,
+      "sha256": "0b3351cf1fc5bd15fd52d7fb3a3187fd0005767497ecfc69ca34dfdc389ac1d8"
+    },
+    {
+      "id": "workshop_drill",
+      "path": "assets/audio/sfx/workshop_drill.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "UberDuo",
+      "sources": [
+        {
+          "file": "UberDuo - The Workshop Audio Playset/TOOLPowr_Drill Press, On, Run, Wabbly Bit_UberDuo_TOOL.wav",
+          "bytes": 1474412,
+          "library": "The Workshop Audio Playset",
+          "supplier": "UberDuo",
+          "url": "https://sonniss.com/product/the-workshop-audio-playset",
+          "start_seconds": 0,
+          "duration_seconds": 4.4
+        }
+      ],
+      "status": "integrated",
+      "bytes": 422444,
+      "sha256": "5164eff303d7de71457e9fc0d15739bd535991a23e28396e0c2bbe6482c77e08"
+    },
+    {
+      "id": "period_engine",
+      "path": "assets/audio/ambience/period_engine.wav",
+      "type": "audio_wav",
+      "source": "Sonniss Game Audio GDC Bundle 2024 Part 8",
+      "license": "Sonniss Game Audio GDC Bundle EULA",
+      "author": "Pole Position Production",
+      "sources": [
+        {
+          "file": "Pole Position - Morris Oxford 1969/Morris Oxford - t1 - ONBRD - SLOW - Start Drive Stop Reverse Drive Stop - ENGINE - Center - DPA4061.wav",
+          "bytes": 117016658,
+          "library": "Morris Oxford 1969 - Car Sound Effects",
+          "supplier": "Pole Position Production",
+          "url": "https://sonniss.com/product/morris-oxford-1969-car-sound-effects",
+          "start_seconds": 15,
+          "duration_seconds": 9
+        }
+      ],
+      "status": "integrated",
+      "bytes": 672044,
+      "sha256": "82f7e81de684c7fd23d0f348607ee4d60ee2440a8f593f92ec65be11c958c16c"
+    },
+    {
+      "id": "kit_NormalCar1",
+      "path": "assets/kits/vehicles/NormalCar1.glb",
+      "type": "3d_model_glb",
+      "source": "Realistic Car Pack - Nov 2018 / OBJ/NormalCar1.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 68468,
+      "sha256": "93feab6e6e4fe778ccf61b3d0cd9dca9953db7b71a7dd118306684ed6ef673b3"
+    },
+    {
+      "id": "kit_Taxi",
+      "path": "assets/kits/vehicles/Taxi.glb",
+      "type": "3d_model_glb",
+      "source": "Realistic Car Pack - Nov 2018 / OBJ/Taxi.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 83704,
+      "sha256": "589ac23ccda3889dc61ba4226ba8e10f24e44c720db6db73527f6a2caa89d097"
+    },
+    {
+      "id": "kit_Apple",
+      "path": "assets/kits/market/Apple.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Food Pack - Oct 2019 / OBJ/Apple.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 33272,
+      "sha256": "97125371f32e8c36417d9888f7b1e0bbedc7637968480a78b16617cfab941d1e"
+    },
+    {
+      "id": "kit_Orange",
+      "path": "assets/kits/market/Orange.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Food Pack - Oct 2019 / OBJ/Orange.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 15792,
+      "sha256": "51f160ab1791f8ce86edb36f7865ae9bbe64206f92b177164842f22016918460"
+    },
+    {
+      "id": "kit_Bread",
+      "path": "assets/kits/market/Bread.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Food Pack - Oct 2019 / OBJ/Bread.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 19596,
+      "sha256": "395067a942ad3d504cf0c137c78cafa212016a20499b6c4663b26d2c2ec824b2"
+    },
+    {
+      "id": "kit_Plate",
+      "path": "assets/kits/market/Plate.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate Food Pack - Oct 2019 / OBJ/Plate.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 9220,
+      "sha256": "de11a794af8a0d46833da62a49e8db69ddb4f998193a410f36740a92dde488a8"
+    },
+    {
+      "id": "kit_Carpet_1",
+      "path": "assets/kits/home/Carpet_1.glb",
+      "type": "3d_model_glb",
+      "source": "Ultimate House Interior Pack - June 2020 / OBJ/Carpet_1.obj (Blender 5.3)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 5160,
+      "sha256": "bd66f329a1f792b95d79544966ed1e335749bf4a33da4654a6335a45321169cc"
     }
   ]
 }

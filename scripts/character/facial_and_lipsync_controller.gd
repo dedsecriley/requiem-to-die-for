@@ -49,6 +49,8 @@ var _viseme_track: Array[Dictionary] = []
 
 
 var _mouth: MeshInstance3D
+var _features := {}
+var _feature_centers := {}
 
 
 func bind_modular(skel: Skeleton3D, model: String) -> void:
@@ -56,13 +58,42 @@ func bind_modular(skel: Skeleton3D, model: String) -> void:
 	_mouth = null
 	skeleton = skel
 	head_mesh = null
-	if model not in ["driver", "wilhelm", "mateo", "elena", "attendant"]:
+	if model not in ["driver", "wilhelm", "wilhelm_field", "mateo", "elena", "attendant"]:
 		return
 	var anchor := BoneAttachment3D.new()
 	anchor.bone_name = "Head"
 	skeleton.add_child(anchor)
 	var face := skeleton.find_children("*Head*", "MeshInstance3D", true, false).front() as MeshInstance3D
 	var bind_pose := face.skin.get_bind_pose(skeleton.find_bone("Head"))
+	_features.clear()
+	_feature_centers.clear()
+	for surface in face.mesh.get_surface_count():
+		var mat := face.mesh.surface_get_material(surface)
+		if not mat or mat.resource_name not in ["Eye","Eyebrows"]:
+			continue
+		var arrays := face.mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var center := AABB(points[0],Vector3.ZERO)
+		for pt in points:
+			center = center.expand(pt)
+		for i in points.size():
+			points[i] -= center.get_center()
+		arrays[Mesh.ARRAY_VERTEX] = points
+		arrays[Mesh.ARRAY_BONES] = null
+		arrays[Mesh.ARRAY_WEIGHTS] = null
+		var feature := MeshInstance3D.new()
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		mesh.surface_set_material(0,mat)
+		feature.mesh = mesh
+		anchor.add_child(feature)
+		feature.position = bind_pose * center.get_center()
+		_features[mat.resource_name] = feature
+		_feature_centers[mat.resource_name] = feature.position
+		var hidden := StandardMaterial3D.new()
+		hidden.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		hidden.albedo_color = Color.TRANSPARENT
+		face.set_surface_override_material(surface,hidden)
 	_mouth = MeshInstance3D.new()
 	var lip := SphereMesh.new()
 	lip.radius = 0.022
@@ -169,6 +200,14 @@ func _process(delta: float) -> void:
 			_blinking = false
 			blink_val = 0.0
 
+	if _features.has("Eye"):
+		var eye: MeshInstance3D = _features.Eye
+		eye.scale.y = maxf(0.08,1.0-blink_val)
+		eye.position = _feature_centers.Eye + Vector3(_gaze.x*0.022,_gaze.y*0.018,0.001)
+	if _features.has("Eyebrows"):
+		var brow: MeshInstance3D = _features.Eyebrows
+		var lift := float(_current_weights.get("BrowUp",0)) - float(_current_weights.get("BrowFurrow",0))
+		brow.position = _feature_centers.Eyebrows + Vector3(0,lift*0.022,0.001)
 	# 2. Sample audio-timed viseme track if speaking
 	var vis_targets := {
 		"Viseme_Closed": 0.0, "Viseme_AA": 0.0, "Viseme_EE": 0.0,
@@ -200,7 +239,9 @@ func _process(delta: float) -> void:
 		if is_instance_valid(_mouth):
 			if shape_name == "JawOpen":
 				_mouth.scale.y = 0.10 + cur * 0.48
-				_mouth.scale.x = 1.0 - float(_current_weights.get("Viseme_OO", 0.0)) * 0.4
+				var smile := float(_current_weights.get("Smile",0))
+				_mouth.scale.x = 1.0 + smile * 0.4 - float(_current_weights.get("Viseme_OO", 0.0)) * 0.4
+				_mouth.rotation.z = smile * 0.12
 			continue
 		var bs_idx := head_mesh.find_blend_shape_by_name(shape_name)
 		if bs_idx != -1:
@@ -214,7 +255,10 @@ func _track_eyes(delta: float) -> void:
 	if is_instance_valid(gaze_target):
 		var focus := gaze_target.global_position + Vector3.UP * 1.55
 		var offset := skeleton.to_local(focus) - Vector3.UP * 1.55
-		if offset.z < -0.01:
+		if not _features.is_empty() and offset.z > 0.01:
+			desired.x = clampf(atan2(offset.x,offset.z),-0.32,0.32)
+			desired.y = clampf(atan2(offset.y,Vector2(offset.x,offset.z).length()),-0.16,0.16)
+		elif offset.z < -0.01:
 			desired.x = clampf(atan2(-offset.x, -offset.z), -0.32, 0.32)
 			desired.y = clampf(atan2(offset.y, Vector2(offset.x, offset.z).length()), -0.16, 0.16)
 	_gaze = _gaze.move_toward(desired, delta * 2.8)

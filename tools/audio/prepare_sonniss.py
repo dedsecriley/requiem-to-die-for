@@ -56,6 +56,34 @@ def write(name, samples, sources, loop=False):
     return entry
 
 
+def field_recordings():
+    rain, leaves = excerpt("RAINVege_Rain Mixed", 8, 32)
+    insects, outside = excerpt("AMBBird_Cicadas", 30, 32)
+    helicopter, flight = excerpt("Helicopter - Military - FLY", 0, 35)
+    breathing, breath = excerpt("Male, Breathe, Mouth, Slow", 0, 22)
+    gasp, inhale = excerpt("Male, Breath, Surprise, Gasp", 0, 0.9)
+    mortar, blast = excerpt("Tank Mine - EXPLOSION", 0, 4.5)
+    debris, wood = excerpt("WOODCrsh_Designed Wood Crash", 0, 1.7)
+    impact, metal = excerpt("METLImpt_Metal Impact-03", 0, 1.4)
+    shop, room = excerpt("AMBInd_WorkShop04", 3, 32)
+    clamp, tool = excerpt("TOOLHand_Bar Clamp", 1.4, 2.5)
+    drill, machine = excerpt("TOOLPowr_Drill Press", 0, 4.4)
+    engine, motor = excerpt("Morris Oxford - t1 -", 15, 9)
+    return [
+        write("valley_rain", gain(rain, -28) + gain(insects, -33), [leaves, outside], True),
+        write("military_flyover", gain(helicopter, -23), [flight]),
+        write("field_breathing", gain(breathing, -24), [breath]),
+        write("startled_gasp", gain(gasp, -20), [inhale]),
+        write("distant_blast", gain(mortar, -19), [blast]),
+        write("wood_debris", gain(debris, -21), [wood]),
+        write("metal_drop", gain(impact, -18), [metal]),
+        write("workshop_room", gain(shop, -29), [room], True),
+        write("workshop_clamp", gain(clamp, -23), [tool]),
+        write("workshop_drill", gain(drill, -24), [machine]),
+        write("period_engine", gain(engine, -24), [motor], True),
+    ]
+
+
 def build():
     crowd, voices = excerpt("INT WALLA_05", 5, 32)
     insects, outside = excerpt("AMBBird_Cicadas", 30, 32)
@@ -79,7 +107,7 @@ def build():
 if __name__ == "__main__":
     registry = ROOT / "ASSET_REGISTRY.json"
     document = json.loads(registry.read_text())
-    cues = build()
+    cues = build() + field_recordings()
     paths = {cue["path"] for cue in cues}
     document["assets"] = [a for a in document["assets"] if a["path"] not in paths] + cues
     registry.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n")

@@ -53,7 +53,7 @@ The studio exported both props from the supplied Blender files with 2K color and
 
 The supplied Ultimate Modular Men (February 2022), Ultimate Modular Women (April 2022) and Stylized Nature MegaKit Standard licenses specify [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Both character license files use the title Ultimate Modular Males. The models and textures are by Quaternius.
 
-- The character exports in `assets/kits/cast` retain nine civilian clips per rig. The game adjusts clothing and skin colors, reshapes the driver's cap and adds a simple animated mouth to the two taxi speakers.
+- The civilian exports in `assets/kits/cast` retain nine clips per rig. The field uniforms combine the Adventurer kit with the Casual_Hoodie and Casual_2 heads. The game applies procedural poses to the modular animations. The game adjusts clothing and skin colors, reshapes the driver's cap and animates the mouth, eye and brow surfaces where available.
 - The nature kit in `assets/kits/nature` includes CommonTree_1, Fern_1, Bush_Common and Grass_Common_Short. The bush uses the kit's green normal-tree foliage texture.
 - The original packs are in `art/inbox`. Individual sources and SHA-256 hashes are recorded in the registry.
 
@@ -67,11 +67,15 @@ The supplied Quaternius packs use [CC0 1.0](https://creativecommons.org/publicdo
 - Nature Crops Pack (January 2020) supplies the palms.
 - Survival Pack (September 2020) supplies the first aid kit.
 
-The source catalog lists other packs for review. The Animated FPS Guns folder lacks a license file. The Sonniss Game Audio GDC Bundle 2024 Part 8 is archived with its supplied license and credit spreadsheet. The game uses six edited cues under the supplied Sonniss Game Audio GDC Bundle agreement, which permits modification and synchronization in games. Source credits and excerpt times are recorded in ASSET_REGISTRY.json.
+The source catalog lists other packs for review. The Animated FPS Guns folder lacks a license file. The Sonniss Game Audio GDC Bundle 2024 Part 8 is archived with its supplied license and credit spreadsheet. The game uses 17 edited cues under the supplied Sonniss Game Audio GDC Bundle agreement, which permits modification and synchronization in games. Source credits and excerpt times are recorded in ASSET_REGISTRY.json.
 
 - Jake Fielding supplied the voices and insects for the airport and the town square recording for the market.
 - Pole Position Production supplied the Beechcraft Baron 58 landing for the aircraft pass.
 - Bryan Gold supplied the 1967 Corvette door recording used for the sedan.
 - Rogue Waves supplied the wooden door recording used for opening and closing the house door.
+
+The Realistic Car Pack (November 2018) supplies the Taxi and NormalCar1 bodies under CC0 1.0. The chapter uses original procedural wheel assemblies. The food pack also supplies bread, plates, oranges and apples. The house pack supplies the carpet. The conversion recipe is in the studio workspace at `projects/requiem/work/chapter_one_street.py`.
+
+The additional Sonniss cues use recordings by Pole Position Production, Justsoundeffects, Jake Fielding, UberDuo, David Dumais, Mechanical Wave and InMotionAudio. The registry records the individual files and excerpt times. The original supplied running, scream, heartbeat and title cues remain in the opening.
 
 The source archive and duplicate batches are in art/inbox. The game uses only the edited cues.

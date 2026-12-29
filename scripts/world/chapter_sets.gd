@@ -4,6 +4,7 @@ extends Node3D
 const HOME := "res://assets/kits/home/"
 const CAST := "res://assets/kits/cast/"
 const RIG := preload("res://scripts/character/character_rig.gd")
+const Cars := preload("res://scripts/vehicle/period_car.gd")
 var world: Node
 var mateo: Node3D
 var visitor: Node3D
@@ -17,6 +18,9 @@ var shutter: Node3D
 var visitor_car: Node3D
 var customer_car: Node3D
 var storm: GPUParticles3D
+var supper: Node3D
+var shopkeeper: Node3D
+var night_light: OmniLight3D
 
 
 func build(level: Node) -> void:
@@ -30,8 +34,8 @@ func build(level: Node) -> void:
 	photo = _photograph()
 	_build_coast()
 	_build_hospital()
-	visitor_car = world._add_prop(self, "res://assets/vehicles/mateo_sedan_1974.glb", Vector3(2, 0.05, 137), 180)
-	customer_car = world._add_prop(self, "res://assets/vehicles/hector_taxi_1974.glb", Vector3(6, 0.05, 146), 90)
+	visitor_car = world.street_car(self, Cars.SEDAN, Vector3(3, 0.05, 137), 180)
+	customer_car = world.street_car(self, Cars.SEDAN, Vector3(8, 0.05, 149), 90)
 	shutter = _box(Vector3(13.4, 2.0, 145), Vector3(0.15, 4, 13), Color("647678"))
 	wrench = Node3D.new()
 	add_child(wrench)
@@ -92,20 +96,80 @@ func _photograph() -> Node3D:
 
 func _build_coast() -> void:
 	# Shop and spare room sit off the coastal road. The beach path follows its western verge.
-	world._add_prop(self, "res://assets/architecture/bldg_market_rosa.glb", Vector3(-13,0,71), 90)
+	_build_shop()
 	for z in [55, 75, 96, 120]:
 		world._add_prop(self,"res://assets/kits/coast/PalmTree_4.glb",Vector3(-18,0,z),z,2.2)
 	_box(Vector3(-12,0.02,97), Vector3(8,0.04,60), Color("d9bd8a"))
+	for z in range(75,121,5):
+		world._plant(self,"Fern_1",Vector3(-15.4,0.05,z),0.7,z*12)
+		world._plant(self,"Grass_Common_Short",Vector3(-13.4,0.05,z+1),0.45,z*16)
 	_box(Vector3(-25,0.02,97), Vector3(18,0.04,60), Color("3c959c"))
 	_box(Vector3(12,0.05,117),Vector3(10,0.1,9),Color("ba986f"),true)
 	_box(Vector3(12,1.6,121.4),Vector3(10,3.2,0.2),Color("e1c99e"),true)
 	_box(Vector3(16.9,1.6,117),Vector3(0.2,3.2,9),Color("e1c99e"),true)
+	_box(Vector3(7.1,1.6,117),Vector3(0.2,3.2,9),Color("e1c99e"),true)
 	_box(Vector3(12,3.25,117),Vector3(10.5,0.2,9.5),Color("ae5737"))
-	world._add_prop(self,HOME+"Bed_Single.glb",Vector3(14,0.1,119),90,0.53)
+	world._add_prop(self,HOME+"Bed_Single.glb",Vector3(14,0.1,119),0,0.56)
 	world._add_prop(self,HOME+"Table_RoundSmall.glb",Vector3(10,0.1,118),0,0.64)
 	world._add_prop(self,HOME+"Pot.glb",Vector3(10,0.84,118),0,0.16)
-	world._add_prop(self,HOME+"Chair_1.glb",Vector3(9,0.1,118),-90,0.62)
-	world._add_prop(self,HOME+"Chair_1.glb",Vector3(11,0.1,118),90,0.62)
+	world._add_prop(self,HOME+"Carpet_1.glb",Vector3(10,0.105,118),0,0.94)
+	world._add_prop(self,HOME+"Window_Large1.glb",Vector3(10,0.85,121.2),180,1.15)
+	world._add_prop(self,HOME+"Light_Floor1.glb",Vector3(12.6,0.1,120),0,0.9)
+	world._add_prop(self,HOME+"Bookcase_Books.glb",Vector3(8,0.1,120.9),180,0.55)
+	supper = Node3D.new()
+	add_child(supper)
+	for side in [-1,1]:
+		world._add_prop(supper,"res://assets/kits/market/Plate.glb",Vector3(10+side*0.36,0.84,118),0,0.18)
+		world._add_prop(supper,"res://assets/kits/market/Bread.glb",Vector3(10+side*0.36,0.88,118),side*15,0.15)
+	world._add_prop(supper,"res://assets/kits/market/Orange.glb",Vector3(10,0.84,117.6),0,0.11)
+	night_light = OmniLight3D.new()
+	night_light.position = Vector3(12.6,1.58,120)
+	night_light.light_color = Color("ffb777")
+	night_light.omni_range = 4.6
+	night_light.light_energy = 1.7
+	add_child(night_light)
+	world._add_prop(self,HOME+"Chair_1.glb",Vector3(9,0.1,118),90,0.62)
+	world._add_prop(self,HOME+"Chair_1.glb",Vector3(11,0.1,118),-90,0.62)
+
+
+func _build_shop() -> void:
+	var cream := Color("e6d1aa")
+	var wood := Color("78432c")
+	_box(Vector3(-14,0.04,71),Vector3(7.5,0.08,9),Color("ae916d"),true)
+	_box(Vector3(-17.5,1.6,71),Vector3(0.2,3.2,9),cream,true)
+	for z in [66.6,75.4]:
+		_box(Vector3(-14,1.6,z),Vector3(7,3.2,0.2),cream,true)
+	_box(Vector3(-14,3.24,71),Vector3(8,0.18,9.4),Color("9f492f"))
+	for i in 12:
+		var stripe := Color("cf573b") if i % 2 == 0 else Color("f8e8ca")
+		var awning := _box(Vector3(-9.7,2.72,66.9+0.74*i),Vector3(2.25,0.07,0.74),stripe)
+		awning.rotation_degrees.z = -12
+		_box(Vector3(-8.62,2.42,66.9+0.74*i),Vector3(0.06,0.24,0.74),stripe)
+	for z in [66.8,75.2]:
+		_box(Vector3(-10.4,1.55,z),Vector3(0.15,3.1,0.15),wood,true)
+	_box(Vector3(-10.55,2.95,71),Vector3(0.16,0.64,5.6),Color("15504e"))
+	var sign := Label3D.new()
+	sign.text = "COLMADO NAVARRO"
+	sign.font_size = 80
+	sign.pixel_size = 0.005
+	sign.modulate = Color("ffecc8")
+	sign.position = Vector3(-10.45,2.95,71)
+	sign.rotation_degrees.y = 90
+	add_child(sign)
+	_box(Vector3(-11.45,0.54,70.7),Vector3(1.1,0.9,5.5),wood,true)
+	_box(Vector3(-11.45,1.01,70.7),Vector3(1.2,0.07,5.6),Color("ca985e"))
+	for i in 5:
+		var z := 68.5+i*1.05
+		world._add_prop(self,"res://assets/props/wooden_crate_01.glb",Vector3(-11.4,1.06,z),0,0.47)
+		for j in 6:
+			var fruit: String = ["Orange","Apple","Avocado","Orange","Banana"][i]
+			world._add_prop(self,"res://assets/kits/market/"+fruit+".glb",Vector3(-11.58+0.22*(j%3),1.13,z+0.2*(j/3)-0.1),j*30,0.19)
+	for z in [68.5,72,74]:
+		world._add_prop(self,HOME+"Bookcase_Books.glb",Vector3(-16.8,0.08,z),90,0.68)
+	shopkeeper = _actor("shop_assistant","market")
+	shopkeeper.position = Vector3(-12.5,0.08,69)
+	shopkeeper.rotation_degrees.y = -90
+	shopkeeper.play_animation("Interact")
 
 
 func _build_hospital() -> void:

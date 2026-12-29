@@ -38,6 +38,8 @@ var _trap_node: Node3D = null
 var _title_ui: CanvasLayer = null
 var _quality_mgr: Node = null
 
+var _breathing: AudioStreamPlayer
+var _blast: AudioStreamPlayer
 var _sfx_ambience: AudioStreamPlayer = null
 var _sfx_heartbeat: AudioStreamPlayer = null
 var _sfx_huey: AudioStreamPlayer = null
@@ -61,6 +63,7 @@ func _ready() -> void:
 
 	_cam = Camera3D.new()
 	_cam.name = "OpeningCamera"
+	_cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_cam.fov = 38.0
 	_cam.current = true
 	add_child(_cam)
@@ -97,8 +100,9 @@ func start_opening() -> void:
 	if _title_ui:
 		_title_ui.set("is_title_active", false)
 		_title_ui.call("set_eyelid_state", 0.0, 0.65, 0.0)
-	_play_stream(_sfx_ambience, "res://cinematics/opening/audio/battlefield_ambience.wav", -5.5)
-	_play_stream(_sfx_heartbeat, "res://cinematics/opening/audio/heartbeat_tinnitus.wav", -4.0)
+	_play_stream(_sfx_ambience, "res://assets/audio/ambience/valley_rain.wav", -1.0)
+	_play_stream(_breathing, "res://assets/audio/sfx/field_breathing.wav", 1.0)
+	_play_blast("distant_blast", -3.0)
 
 
 func skip_to_title_or_exit() -> void:
@@ -116,7 +120,7 @@ func _on_title_start_pressed() -> void:
 func _finish(skipped: bool) -> void:
 	is_running = false
 	_set_lowpass_cutoff(18000.0)
-	for p in [_sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax, _music_cello]:
+	for p in [_breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax, _music_cello]:
 		if p and is_instance_valid(p):
 			p.stop()
 	opening_finished.emit(skipped)
@@ -147,6 +151,12 @@ func _play_stream(player: AudioStreamPlayer, path: String, vol_db: float) -> voi
 	player.play()
 
 
+func _play_blast(cue: String, volume: float) -> void:
+	var intensity := AccessibilityManager.get_effective_sudden_noise()
+	if intensity > 0.01:
+		_play_stream(_blast, "res://assets/audio/sfx/" + cue + ".wav", volume + linear_to_db(intensity))
+
+
 func _build_environment_and_lighting() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
@@ -161,13 +171,13 @@ func _build_environment_and_lighting() -> void:
 	env.tonemap_exposure = 0.94
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.32, 0.34, 0.28)
-	env.ambient_light_energy = 0.56
+	env.ambient_light_energy = 0.8
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.46, 0.39, 0.30)
+	env.fog_light_color = Color(0.38, 0.41, 0.34)
 	env.fog_density = 0.011
 	env.volumetric_fog_enabled = not OS.has_feature("web")
 	env.volumetric_fog_density = 0.016
-	env.volumetric_fog_albedo = Color(0.42, 0.37, 0.30)
+	env.volumetric_fog_albedo = Color(0.39, 0.42, 0.34)
 
 	var we := WorldEnvironment.new()
 	we.name = "OpeningWorldEnv"
@@ -176,17 +186,28 @@ func _build_environment_and_lighting() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.name = "ValleySun"
-	sun.light_color = Color(0.95, 0.71, 0.43) # Filtered Amber sunlight
+	sun.light_color = Color(0.95, 0.81, 0.64) # Filtered Amber sunlight
 	sun.light_energy = 1.28
 	sun.rotation_degrees = Vector3(-25.0, 38.0, 0.0)
 	sun.shadow_enabled = true
 	add_child(sun)
+	var fill := DirectionalLight3D.new()
+	fill.light_color = Color(0.72,0.82,0.91)
+	fill.light_energy = 0.34
+	fill.rotation_degrees = Vector3(-32,-145,0)
+	add_child(fill)
 
 
 func _build_vietnam_valley() -> void:
 	# Continuous 140m muddy jungle valley floor (Wet Earth Mud #4A3B2C — matte earth so OmniLights never cast harsh specular ovals, while craters hold glossy water puddles!)
 	var mud_mat := StandardMaterial3D.new()
-	mud_mat.albedo_color = Color(0.23, 0.18, 0.13)
+	mud_mat.albedo_texture = preload("res://assets/textures/pbr/coastal_sand/albedo.jpg")
+	mud_mat.normal_texture = preload("res://assets/textures/pbr/coastal_sand/normal.jpg")
+	mud_mat.normal_enabled = true
+	mud_mat.normal_scale = 0.6
+	mud_mat.uv1_triplanar = true
+	mud_mat.uv1_scale = Vector3.ONE * 0.35
+	mud_mat.albedo_color = Color(0.42, 0.35, 0.26)
 	mud_mat.roughness = 0.78
 	mud_mat.metallic_specular = 0.22
 
@@ -271,31 +292,38 @@ func _build_vietnam_valley() -> void:
 		_dropped_trap_rifle.rotation_degrees.z = 82.0
 		_dropped_trap_rifle.visible = false
 
-	# 48 Sculpted Volumetric Jungle Canopy Trees framing the valley walls
+	# Mixed canopy and low cover from the supplied nature kit.
 	for i in range(48):
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var tx := side * (8.2 + fmod(float(i) * 5.3, 22.0))
 		var tz := 6.0 - float(i) * 2.35
-		var t_inst := _spawn_glb("res://cinematics/opening/environment/tropical_canopy_tree.glb", Vector3(tx, 0.0, tz), tx * 13.0)
+		var tree := "res://assets/kits/coast/PalmTree_4.glb" if i % 3 == 0 else "res://assets/kits/nature/CommonTree_1.gltf"
+		var t_inst := _spawn_glb(tree, Vector3(tx, 0.0, tz), tx * 13.0)
 		if t_inst:
 			var sc := 0.88 + fmod(absf(tz) * 0.07, 0.44)
-			t_inst.scale = Vector3.ONE * sc
+			t_inst.scale = Vector3.ONE * sc * (2.6 if i % 3 == 0 else 1.7)
 
 	# Foreground lush jungle ferns & scattered M1 helmets along trail shoulders
 	for tz in [-6.0, -16.0, -26.0, -36.0, -46.0, -56.0, -66.0, -76.0, -86.0]:
-		_spawn_glb("res://cinematics/opening/environment/jungle_fern_clump.glb", Vector3(-4.4, 0.0, tz + 1.5), tz * 11.0)
-		_spawn_glb("res://cinematics/opening/environment/jungle_fern_clump.glb", Vector3(4.5, 0.0, tz - 1.5), tz * 9.0)
+		_spawn_glb("res://assets/kits/nature/Fern_1.gltf", Vector3(-4.4, 0.0, tz + 1.5), tz * 11.0)
+		_spawn_glb("res://assets/kits/nature/Fern_1.gltf", Vector3(4.5, 0.0, tz - 1.5), tz * 9.0)
+	for j in 64:
+		var side := -1.0 if j % 2 == 0 else 1.0
+		var pos := Vector3(side * (2.5 + fmod(float(j)*1.73, 4.5)),0.01, -j*1.45)
+		var shrub := _spawn_glb("res://assets/kits/nature/Bush_Common.gltf" if j % 3 == 0 else "res://assets/kits/nature/Fern_1.gltf",pos,j*28.0)
+		if shrub:
+			shrub.scale = Vector3.ONE * (0.85 + fmod(float(j), 4.0)*0.27)
 	_spawn_glb("res://cinematics/opening/environment/m1_helmet_1968.glb", Vector3(-0.62, 0.04, -0.55), 40.0)
 	_spawn_glb("res://cinematics/opening/environment/m1_helmet_1968.glb", Vector3(2.85, 0.04, -10.2), -65.0)
 
 
 func _spawn_cast_and_helicopters() -> void:
-	# Authoritative Wilhelm (28-bone 16-FACS + 60-FPS 2-Bone IK + M1956 webbing & M16A1 service rifle)
+	# Wilhelm uses the same modular head as the airport and home scenes.
 	_wilhelm = Node3D.new()
 	_wilhelm.name = "OpeningWilhelm"
 	_wilhelm.set_script(CharacterRigScript)
 	_wilhelm.set("character_id", "opening_wilhelm")
-	_wilhelm.set("model_path", "res://assets/characters/char_wilhelm_memory.glb")
+	_wilhelm.set("model_path", "res://assets/kits/cast/wilhelm_field.glb")
 	_wilhelm.position = Vector3(0.0, 0.0, 0.0)
 	add_child(_wilhelm)
 
@@ -321,7 +349,7 @@ func _spawn_cast_and_helicopters() -> void:
 		sol.name = "SquadSoldier_%d" % i
 		sol.set_script(CharacterRigScript)
 		sol.set("character_id", "squad_soldier_%d" % i)
-		sol.set("model_path", "res://assets/characters/char_soldier_vietnam.glb")
+		sol.set("model_path", "res://assets/kits/cast/squad_field.glb")
 		sol.position = sp["pos"]
 		sol.rotation_degrees.y = float(sp["rot"])
 		add_child(sol)
@@ -380,7 +408,7 @@ func _attach_rifle_to_actor(actor: Node3D, rifle_name: String) -> Dictionary:
 	if skel:
 		ba = BoneAttachment3D.new()
 		ba.name = rifle_name + "_HandAttach"
-		ba.bone_name = "Hand_R"
+		ba.bone_name = "Wrist.R"
 		skel.add_child(ba)
 	var rifle: Node3D = null
 	if ResourceLoader.exists("res://assets/weapons/m16a1_service_rifle_1968.glb"):
@@ -389,6 +417,7 @@ func _attach_rifle_to_actor(actor: Node3D, rifle_name: String) -> Dictionary:
 			rifle = packed.instantiate()
 			rifle.name = rifle_name
 			actor.add_child(rifle)
+			actor.field_pose.modification_processed.connect(_sync_two_hand_rifle.bind(rifle,skel))
 	return {"rifle": rifle, "skel": skel, "bone_attach": ba}
 
 
@@ -405,8 +434,8 @@ func _find_skeleton(node: Node) -> Skeleton3D:
 func _sync_two_hand_rifle(rifle: Node3D, skel: Skeleton3D) -> void:
 	if not rifle or not rifle.visible or not skel:
 		return
-	var idx_r := skel.find_bone("Hand_R")
-	var idx_l := skel.find_bone("Hand_L")
+	var idx_r := skel.find_bone("Wrist.R")
+	var idx_l := skel.find_bone("Wrist.L")
 	if idx_r == -1 or idx_l == -1:
 		return
 	var pos_r := skel.global_transform * skel.get_bone_global_pose(idx_r).origin
@@ -420,13 +449,7 @@ func _sync_two_hand_rifle(rifle: Node3D, skel: Skeleton3D) -> void:
 			if chest_up.length_squared() > 0.5 and absf(chest_up.dot((pos_l - pos_r).normalized())) < 0.94:
 				up_v = chest_up
 		rifle.look_at(pos_l, up_v)
-
-
-func _sync_all_rifles() -> void:
-	if _wilhelm and _wilhelm_rifle:
-		_sync_two_hand_rifle(_wilhelm_rifle, _find_skeleton(_wilhelm))
-	for s in _squad_soldiers:
-		_sync_two_hand_rifle(s.get("rifle"), s.get("skel"))
+		rifle.global_position += -rifle.global_basis.z * 0.095 - up_v * 0.055
 
 
 func _create_mortar_event(trigger_t: float, pos: Vector3) -> void:
@@ -493,6 +516,8 @@ func _add_ember_sparks(pos: Vector3, amt: int) -> CPUParticles3D:
 
 
 func _build_audio_players() -> void:
+	_breathing = _mk_audio("VocalPerformance")
+	_blast = _mk_audio("BattlefieldAmbience")
 	_sfx_ambience = _mk_audio("BattlefieldAmbience")
 	_sfx_heartbeat = _mk_audio("VocalPerformance")
 	_sfx_huey = _mk_audio("Vehicles")
@@ -572,6 +597,7 @@ func _update_battlefield_actors_and_fx(t: float) -> void:
 		if t >= trig_t and t < trig_t + 1.2:
 			if not bool(ev["triggered"]):
 				ev["triggered"] = true
+				_play_blast("distant_blast", 2.0)
 				burst.restart()
 				burst.emitting = true
 			var dt := t - trig_t
@@ -602,7 +628,10 @@ func _update_battlefield_actors_and_fx(t: float) -> void:
 		var ph: float = float(s["phase"])
 		var muzzle: OmniLight3D = s["muzzle"]
 
+		sol.field_pose.armed = role != "rally_advance" or t >= 18.5
+		s["rifle"].visible = sol.field_pose.armed
 		if role == "cover_fire":
+			sol.field_pose.crouch = 1.0
 			sol.position = base_p
 			sol.call("play_animation", "CrouchFireCover", 0.2, 1.0)
 			if muzzle:
@@ -658,7 +687,12 @@ func advance_to_time(t: float) -> void:
 		_update_sequence_5(t)
 	else:
 		_enter_sequence_6()
-	_sync_all_rifles()
+	if current_sequence < 6:
+		_wilhelm.field_pose.armed = _wilhelm_rifle.visible
+		_wilhelm.field_pose.rise = smoothstep(7.0, 12.5, t)
+		_wilhelm.field_pose.jump = clampf(_wilhelm.position.y / 0.86, 0.0, 1.0)
+		_wilhelm.field_pose.landing = 1.0 - smoothstep(45.08,45.33,t) if t >= 45.08 else 0.0
+		_wilhelm.field_pose.fall = smoothstep(47.5, 48.4, t)
 
 
 func _update_sequence_1(t: float) -> void:
@@ -675,6 +709,7 @@ func _update_sequence_1(t: float) -> void:
 		_ground_rifle.visible = true
 
 	_wilhelm.position = Vector3(0.0, 0.0, 0.0)
+	_wilhelm.visible = false
 	_wilhelm.call("play_animation", "PushUpFromMud", 0.1, 0.04)
 	_wilhelm.call("set_expression", "fatigue")
 	# First-person mud-level POV looking past his M16A1 in the mud toward squadmates firing behind sandbags
@@ -685,15 +720,17 @@ func _update_sequence_1(t: float) -> void:
 
 func _update_sequence_2(t: float) -> void:
 	current_sequence = 2
+	_wilhelm.visible = true
 	var p := clampf((t - 7.0) / 8.0, 0.0, 1.0)
 	var sp := p * p * (3.0 - 2.0 * p)
 	_title_ui.call("set_eyelid_state", 1.0, 0.30, 0.0)
 	_set_lowpass_cutoff(lerpf(4200.0, 18000.0, p))
 	if not _seq_entered.has(2):
 		_seq_entered[2] = true
-		# PushUpFromMud is 144 frames @ 60 FPS (2.4s); play at 0.35x so it unfolds smoothly across 7..14s!
+		# The pose modifier controls the rise while the arms brace against the ground.
 		_wilhelm.call("play_animation", "PushUpFromMud", 0.2, 0.34)
 		_wilhelm.call("set_expression", "concern")
+		_play_stream(_sfx_climax, "res://assets/audio/sfx/startled_gasp.wav", 0.0)
 
 	# At t >= 11.2s, Wilhelm lifts his M16A1 service rifle out of the mud into two-handed tactical carry!
 	var armed_now := t >= 11.2
@@ -703,11 +740,11 @@ func _update_sequence_2(t: float) -> void:
 		_ground_rifle.visible = not armed_now
 
 	# Smooth FP -> Over-the-Shoulder Third-Person camera transition
-	var cam_fp := Vector3(2.25, 0.82, 1.85)
+	var cam_fp := Vector3(2.25, 1.05, 1.85)
 	var cam_ots := Vector3(1.05, 1.65, 2.75)
 	_cam.fov = lerpf(40.0, 46.0, sp)
 	_cam.global_position = cam_fp.lerp(cam_ots, sp)
-	_cam.look_at(Vector3(0.0, 0.92, 0.0).lerp(Vector3(-0.4, 1.25, -14.0), sp), Vector3.UP)
+	_cam.look_at(Vector3(0.0, 0.75, -0.25).lerp(Vector3(-0.4, 1.25, -14.0), sp), Vector3.UP)
 
 
 func _update_sequence_3(t: float) -> void:
@@ -720,7 +757,7 @@ func _update_sequence_3(t: float) -> void:
 		_ground_rifle.visible = false
 	if not _seq_entered.has(3):
 		_seq_entered[3] = true
-		_play_stream(_sfx_huey, "res://cinematics/opening/audio/huey_rotor_loop.wav", -4.5)
+		_play_stream(_sfx_huey, "res://assets/audio/sfx/military_flyover.wav", 1.0)
 		_wilhelm.call("set_expression", "distressed")
 
 	# Wilhelm takes cautious armed tactical steps forward (-Z: 0 -> -4.5m) surveying the burning valley
@@ -742,6 +779,7 @@ func _update_sequence_4(t: float) -> void:
 		_wilhelm_rifle.visible = true
 	if not _seq_entered.has(4):
 		_seq_entered[4] = true
+		_play_stream(_breathing, "res://assets/audio/sfx/field_breathing.wav", -3.0)
 		_play_stream(_sfx_steps, "res://cinematics/opening/audio/mud_footsteps_flee.wav", -3.0)
 		_mud_splash.emitting = true
 
@@ -762,7 +800,7 @@ func _update_sequence_4(t: float) -> void:
 	_wilhelm.rotation_degrees.y = -cos(p * PI * 2.5) * 4.5
 	_mud_splash.position = Vector3(wx, 0.10, wz + 0.32)
 
-	# Velocity-matched playback speed -> ZERO foot sliding, 100% natural human stride!
+	# Scale the clip to Wilhelm’s current ground speed.
 	if local_t < 3.6:
 		_wilhelm.call("play_animation", "TacticalStaggerRifle", 0.25, clampf(inst_speed / 3.1, 0.65, 1.08))
 	else:
@@ -798,15 +836,17 @@ func _update_sequence_5(t: float) -> void:
 			_dropped_trap_rifle.visible = false
 		var jp := local_t / 4.5
 		var wz := lerpf(-72.5, -81.8, jp)
-		var arc_y := sin(clampf((jp - 0.18) / 0.50, 0.0, 1.0) * PI) * 0.92 if (jp > 0.18 and jp < 0.68) else 0.0
+		# A short ballistic arc centred on the log with a separate landing pose.
+		var airtime := clampf((local_t-1.24)/0.84,0.0,1.0)
+		var arc_y := 0.5 * 9.81 * 0.84 * 0.84 * airtime * (1.0-airtime)
 		_wilhelm.position = Vector3(0.0, arc_y, wz)
 		_wilhelm.rotation_degrees.y = 0.0
-		if jp > 0.14 and jp < 0.72:
+		if local_t > 1.15 and local_t < 2.19:
 			_wilhelm.call("play_animation", "JumpOverLogRifle", 0.14, 0.85)
 		else:
 			_wilhelm.call("play_animation", "TacticalSprintRifle", 0.16, 0.96)
 		_cam.fov = 46.0
-		_cam.global_position = Vector3(3.15, 1.18 + arc_y * 0.35, -75.0)
+		_cam.global_position = Vector3(3.85, 1.3 + arc_y * 0.2, wz + 0.75)
 		_cam.look_at(Vector3(0.0, 1.12 + arc_y * 0.45, wz), Vector3.UP)
 	else:
 		# 47.5-52.0s: Concealed jungle pit trap collapse! Rifle drops at rim as Wilhelm plummets screaming -> hard cut to black!
@@ -820,20 +860,21 @@ func _update_sequence_5(t: float) -> void:
 			_mud_splash.emitting = false
 			if _sfx_steps:
 				_sfx_steps.stop()
+			_play_blast("wood_debris", 1.0)
 			_play_stream(_sfx_climax, "res://cinematics/opening/audio/climax_scream_cut.wav", -2.0)
 			_wilhelm.call("play_animation", "FallIntoTrap", 0.10, 0.75)
 			_wilhelm.call("set_expression", "fear")
 			_wilhelm.call("begin_speech", "Aaaahhh!", 2.0)
 		if _trap_node:
-			_trap_node.position.y = -minf(fp * 8.0, 2.0)
-		var drop_y := -fp * fp * 2.6
+			_trap_node.position.y = -minf(fp * 22.0, 3.3)
+		var drop_y := -minf(3.1, 4.905 * pow(local_t - 4.5,2.0))
 		_wilhelm.position = Vector3(0.0, drop_y, -82.5)
 		# Front-facing high-angle pit-rim camera looking directly at Wilhelm's face & outstretched hands as he plummets!
 		_cam.fov = 38.0
-		_cam.global_position = Vector3(0.32, 1.48 + drop_y * 0.42, -84.15)
-		_cam.look_at(Vector3(0.0, 1.32 + drop_y, -82.5), Vector3.UP)
-		if fp > 0.54:
-			for track in [_sfx_ambience, _sfx_huey, _sfx_climax]:
+		_cam.global_position = Vector3(0.7, 1.83, -84.55)
+		_cam.look_at(Vector3(0.0, 1.23 + drop_y * 0.55, -82.5), Vector3.UP)
+		if fp > 0.17:
+			for track in [_breathing, _blast, _sfx_ambience, _sfx_huey, _sfx_climax]:
 				if track and track.playing:
 					track.stop()
 			if not _sfx_heartbeat.playing:
@@ -846,7 +887,7 @@ func _enter_sequence_6() -> void:
 	if _seq_entered.has(6):
 		return
 	_seq_entered[6] = true
-	for p in [_sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps]:
+	for p in [_breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax]:
 		if p:
 			p.stop()
 	_title_ui.call("set_eyelid_state", 0.0, 1.0, 1.0)

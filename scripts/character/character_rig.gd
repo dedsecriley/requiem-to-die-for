@@ -16,6 +16,7 @@ var _glasses_nodes: Array[Node3D] = []
 var _facial_ctrl: Node = null
 var _current_anim: String = ""
 var _seat: SkeletonModifier3D
+var field_pose: SkeletonModifier3D
 
 
 func _ready() -> void:
@@ -37,6 +38,8 @@ func load_model(path: String) -> void:
 	if _model_root and is_instance_valid(_model_root):
 		_model_root.queue_free()
 		_current_anim = ""
+		field_pose = null
+		_seat = null
 	if not ResourceLoader.exists(path):
 		return
 	var packed: PackedScene = load(path)
@@ -45,7 +48,7 @@ func load_model(path: String) -> void:
 	_model_root = packed.instantiate()
 	if path.begins_with("res://assets/kits/cast/"):
 		_model_root.rotation.y = PI
-		if character_id == "char_wilhelm":
+		if character_id in ["char_wilhelm","opening_wilhelm","char_wilhelm_memory"]:
 			_model_root.scale = Vector3.ONE * (1.78 / 1.866)
 	add_child(_model_root)
 	_anim_player = _find_node_of_type(_model_root, AnimationPlayer)
@@ -55,6 +58,16 @@ func load_model(path: String) -> void:
 	_index_meshes(_model_root)
 	if model_path.begins_with("res://assets/kits/cast/") and _skeleton:
 		_facial_ctrl.bind_modular(_skeleton, model_path.get_file().get_basename())
+		field_pose = preload("res://scripts/character/field_pose.gd").new()
+		_skeleton.add_child(field_pose)
+		if model_path.ends_with("_field.glb"):
+			var helmet := preload("res://cinematics/opening/environment/m1_helmet_1968.glb").instantiate() as Node3D
+			var attachment := BoneAttachment3D.new()
+			attachment.bone_name = "Head"
+			_skeleton.add_child(attachment)
+			attachment.add_child(helmet)
+			helmet.position = Vector3(0,0.155,-0.045)
+			helmet.scale = Vector3.ONE * 1.08
 	elif _facial_ctrl and _head_mesh:
 		_facial_ctrl.call("bind", _head_mesh, _skeleton)
 	play_animation("Idle")
@@ -82,8 +95,16 @@ func _index_meshes(node: Node) -> void:
 		_index_meshes(child)
 
 
+func set_air_pose(air: float, impact: float) -> void:
+	if field_pose:
+		field_pose.jump = air
+		field_pose.landing = impact
+
+
 func set_seated(seated: bool) -> void:
 	if not _skeleton or not model_path.begins_with("res://assets/kits/cast/"):
+		return
+	if not _seat and not seated:
 		return
 	if not _seat:
 		_seat = preload("res://scripts/character/modular_seat.gd").new()
@@ -99,7 +120,8 @@ func play_animation(anim_name: String, blend_sec: float = 0.18, speed_scale: flo
 	if model_path.begins_with("res://assets/kits/cast/"):
 		match target:
 			"FastWalk": target = "Walk"
-			"Jog", "Sprint": target = "Run"
+			"Jog": target = "Run"
+			"Sprint": target = "Sprint" if model_path.ends_with("_field.glb") else "Run"
 			"WalkBackward": target = "Run_Back"
 			"StrafeLeft": target = "Run_Left"
 			"StrafeRight": target = "Run_Right"

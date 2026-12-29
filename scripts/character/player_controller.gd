@@ -263,7 +263,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 		if Input.is_action_just_pressed("jump") and not is_crouching and _land_recover_timer <= 0.0 and HealthSystem.stamina >= 10.0:
 			velocity.y = jump_velocity
-			_jump_takeoff_timer = 0.22
+			_jump_takeoff_timer = 0.14
 			HealthSystem.consume_stamina(10.0)
 
 	_was_on_floor = is_on_floor()
@@ -300,6 +300,11 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_inspect_floor_and_collisions()
+	if rig and rig.has_method("set_air_pose"):
+		if is_on_floor() and not _was_on_floor and _fall_peak_y - global_position.y > 0.35:
+			_land_recover_timer = maxf(_land_recover_timer,0.18)
+		var tuck := 0.0 if is_on_floor() else clampf(1.0-absf(velocity.y)/jump_velocity,0.0,1.0)
+		rig.set_air_pose(tuck,clampf(_land_recover_timer/0.18,0.0,1.0))
 	_update_locomotion_state_and_rig(delta, horiz_vel, in_water)
 	_update_nearest_interactable()
 
