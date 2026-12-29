@@ -15,6 +15,18 @@ var last_stance: String = "neutral"
 var last_service_refused: bool = false
 
 
+var _wait_time := 0.0
+
+
+func observe_wait(delta: float) -> void:
+	if not npc_id.begins_with("npc_neighbor_") or not DialogueManager.quirks.get("long_wait", false):
+		return
+	if _wait_time < 20.0 and _wait_time + delta >= 20.0:
+		var key := "long_wait_" + npc_id
+		GameState.set_flag(key, mini(2, int(GameState.get_flag(key, 0)) + 1))
+	_wait_time = minf(20.0, _wait_time + delta)
+
+
 func can_interact() -> bool:
 	return GameState.player_mode == GameState.PlayerMode.ON_FOOT
 

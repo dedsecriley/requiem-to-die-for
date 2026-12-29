@@ -56,6 +56,18 @@ func _run() -> void:
 	dialogue._reset_greetings()
 	for t in [30, 31, 32]:
 		check(dialogue.neighbor_aside(npc.npc_id, t).is_empty(), "one aside per neighbor")
+	state.set_mode(state.PlayerMode.ON_FOOT)
+	player._observe_idle(21.0)
+	player._observe_idle(25.0)
+	check(state.get_flag("long_wait_npc_neighbor_01") == 1, "one wait per stop")
+	player.velocity = Vector3.RIGHT
+	player._observe_idle(0.1)
+	player.velocity = Vector3.ZERO
+	player._observe_idle(20.0)
+	state.deserialize(state.serialize())
+	check(dialogue.neighbor_aside("npc_neighbor_02", 40).is_empty(), "local memory")
+	check(dialogue.neighbor_aside(npc.npc_id, 41).get("emotion") == "dry", "remember two stops")
+	check(dialogue.neighbor_aside(npc.npc_id, 42).is_empty(), "single callback")
 	player.free()
 	npc.free()
 	print("Overnight checks ", checks, ", failures ", failures)

@@ -288,3 +288,6 @@ Successful hard landing damage triggers a brief accessibility-scaled camera dip 
 
 ### Overnight — Familiar hour
 Existing ambient pools supply a tagged, once-per-neighbor aside on the third consecutive greeting. Headless overnight and core suites passed.
+
+### Overnight — long waits
+Count two separate stationary visits beside the same neighbor, then acknowledge them once. Existing checkpoint flags retain the count and response. 20 overnight and 85 physics checks passed.

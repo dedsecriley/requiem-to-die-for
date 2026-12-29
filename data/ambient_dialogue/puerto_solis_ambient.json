@@ -3,9 +3,27 @@
   "region": "puerto_solis_1976",
   "default_cooldown_sec": 18.0,
   "quirks": {
+    "long_wait": true,
     "familiar_hour": true
   },
   "pools": [
+    {
+      "pool_id": "long_wait",
+      "category": "civilian_greetings",
+      "lines": [
+        {
+          "dialogue_id": "amb_long_wait_01",
+          "weight": 1.0,
+          "min_familiarity": 0,
+          "npc_line": "Twice now you've stood there long enough for the ice to melt.",
+          "emotion": "dry",
+          "delivery_speed": 0.86,
+          "wilhelm_reply": "I'll bring another tray.",
+          "reply_emotion": "gentle",
+          "reply_delivery_speed": 0.92
+        }
+      ]
+    },
     {
       "pool_id": "familiar_hour",
       "category": "civilian_greetings",

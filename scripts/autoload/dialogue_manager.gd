@@ -115,6 +115,11 @@ func _reset_greetings(_mode: int = -1) -> void:
 
 
 func neighbor_aside(npc_id: String, now: float) -> Dictionary:
+	var key := "long_wait_" + npc_id
+	if quirks.get("long_wait", false) and int(GameState.get_flag(key, 0)) >= 2 and not GameState.get_flag(key + "_said"):
+		GameState.set_flag(key + "_said", true)
+		_reset_greetings()
+		return _ambient_pools["long_wait"]["lines"][0]
 	if npc_id != _recent_speaker or now - _last_greeting > 12.0:
 		_recent_count = 0
 	_recent_speaker = npc_id

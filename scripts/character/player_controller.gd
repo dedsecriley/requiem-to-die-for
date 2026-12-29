@@ -45,6 +45,7 @@ var _gravity: float = 9.81
 var _step_timer: float = 0.0
 var _fall_peak_y: float = 0.0
 var _was_on_floor: bool = true
+var _observer: Node
 var _practice_partner: Node3D
 var _beat := 0
 var _window := 0.0
@@ -59,6 +60,8 @@ var _pending_mouse_capture: bool = false
 func _ready() -> void:
 	GameState.state_restored.connect(_reset_impact)
 	GameState.mode_changed.connect(_reset_impact)
+	GameState.state_restored.connect(_end_wait)
+	GameState.mode_changed.connect(_end_wait)
 	GameState.state_restored.connect(_clear_jump)
 	GameState.state_restored.connect(_stop_practice)
 	GameState.mode_changed.connect(_stop_practice)
@@ -309,6 +312,20 @@ func _jump_ready(delta: float, pressed: bool, grounded: bool, blocked: bool) -> 
 	return false
 
 
+func _end_wait(_mode: int = -1) -> void:
+	if is_instance_valid(_observer):
+		_observer._wait_time = 0.0
+	_observer = null
+
+
+func _observe_idle(delta: float) -> void:
+	if _observer != _nearest_interactable or velocity.length() > 0.1 or _window > 0.0 or _active_anchor:
+		_end_wait()
+	if velocity.length() <= 0.1 and _window <= 0.0 and not _active_anchor and is_instance_valid(_nearest_interactable) and _nearest_interactable.has_method("observe_wait"):
+		_observer = _nearest_interactable
+		_observer.observe_wait(delta)
+
+
 func _physics_process(delta: float) -> void:
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
@@ -430,6 +447,7 @@ func _physics_process(delta: float) -> void:
 		rig.set_air_pose(tuck,clampf(_land_recover_timer/0.18,0.0,1.0))
 	_update_locomotion_state_and_rig(delta, horiz_vel, in_water)
 	_update_nearest_interactable()
+	_observe_idle(delta)
 
 
 func _inspect_floor_and_collisions() -> void:
