@@ -190,10 +190,17 @@ func is_chapter_map() -> bool:
 	return false
 
 
+func _driven_vehicle() -> Node3D:
+	var player_node: Node = world.player
+	if is_instance_valid(player_node) and is_instance_valid(player_node.get("active_vehicle")):
+		return player_node.get("active_vehicle")
+	return world.mateo_car
+
+
 func live_position() -> Vector2:
 	if not is_instance_valid(world):
 		return Vector2.INF
-	var actor: Node3D = world.mateo_car if GameState.player_mode == GameState.PlayerMode.IN_VEHICLE else world.player
+	var actor: Node3D = _driven_vehicle() if GameState.player_mode == GameState.PlayerMode.IN_VEHICLE else world.player
 	if not is_instance_valid(actor):
 		return Vector2.INF
 	var p := actor.global_position
@@ -902,7 +909,7 @@ func _draw() -> void:
 
 	ui_scale = clampf(size.y / 720.0, 1.0, 1.5)
 	var driving := GameState.player_mode == GameState.PlayerMode.IN_VEHICLE
-	var pos: Vector3 = world.mateo_car.global_position if driving else world.player.global_position
+	var pos: Vector3 = _driven_vehicle().global_position if driving else world.player.global_position
 	var here := Vector2(pos.x, pos.z)
 	var goal: Dictionary = world.navigation_goal()
 	var has_goal := not goal.is_empty()
@@ -1078,7 +1085,7 @@ func _draw() -> void:
 	# Player chevron
 	var center := _map(here)
 	if not other_region and area.grow(-4.0).has_point(center):
-		var actor: Node3D = world.mateo_car if driving else world.player.rig
+		var actor: Node3D = _driven_vehicle() if driving else world.player.rig
 		var front := -actor.global_basis.z if is_instance_valid(actor) else -camera.global_basis.z
 		var facing := Vector2(front.x, front.z).normalized()
 		var wing := facing.orthogonal() * (6.5 * ui_scale)

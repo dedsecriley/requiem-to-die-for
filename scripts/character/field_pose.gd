@@ -1,6 +1,10 @@
 extends SkeletonModifier3D
 ## The modular rig faces local +Z. Apply gestures and balance after locomotion.
 ## The lower leg has no ankle child, so use the shin length for its end point.
+var combat_pose: Dictionary = {}
+var equipped_spec: Dictionary = {}
+var aim_direction := Vector3(0,0,1)
+var reload_blend := 0.0
 var recovery := -1.0
 var hurdle_reach := 0.0
 var stride_phase := -1.0
@@ -43,6 +47,7 @@ func _process(delta: float) -> void:
 
 func reset() -> void:
 	contacts.clear()
+	combat_pose = {}
 	recovery = -1.0
 	stride_phase = -1
 	hurdle_reach = 0
@@ -184,6 +189,80 @@ func _process_modification() -> void:
 		if ground and contacts.has(side):
 			_plant_foot(rig,side,contacts[side])
 
+	# Applied after locomotion/ground correction; sleeping and cinematic poses own the rig.
+	if armed and not sleeping and not CinematicDirector.is_playing and not equipped_spec.is_empty():
+		_apply_weapon_pose(rig)
+	if not combat_pose.is_empty() and not sleeping and not CinematicDirector.is_playing and recovery < 0 and jump <= 0:
+		_apply_combat(rig)
+
+
+func _apply_combat(rig: Skeleton3D) -> void:
+	var weight := clampf(float(combat_pose.get("weight",0)),0,1)
+	var joints: Dictionary = combat_pose.get("joints",{})
+	var body := rig.find_bone("Body")
+	var pelvis := rig.get_bone_global_pose(body)
+	pelvis.origin.y -= float(combat_pose.get("drop",0))*weight
+	pelvis.origin.x += float(combat_pose.get("lean",0))*weight
+	rig.set_bone_global_pose(body,pelvis)
+	var chest_id := rig.find_bone("Chest")
+	var chest := rig.get_bone_global_pose(chest_id)
+	chest.basis = Basis(Vector3.UP,float(combat_pose.get("yaw",0))*weight)*chest.basis
+	rig.set_bone_global_pose(chest_id,chest)
+	for side: String in [".L",".R"]:
+		var sign_x := 1.0 if side == ".L" else -1.0
+		var wrist := rig.find_bone("Wrist"+side)
+		var foot := rig.find_bone("Foot"+side)
+		if joints.has("Wrist"+side):
+			var target: Vector3 = joints["Wrist"+side]
+			target = chest.origin + target
+			target = rig.get_bone_global_pose(wrist).origin.lerp(target,weight)
+			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,target,Vector3(sign_x,-1,-.35))
+			_close_hand(rig,side,weight)
+		if joints.has("Foot"+side) and bool(combat_pose.get("plant_feet",true)):
+			var shoe := rig.get_bone_global_pose(foot)
+			var goal: Vector3 = joints["Foot"+side]
+			if goal.y < .09 and contacts.has(side):
+				goal.y += float(contacts[side].height)
+			goal = shoe.origin.lerp(goal,weight)
+			_bend(rig,"UpperLeg"+side,"LowerLeg"+side,"",goal,Vector3(sign_x*.12,0,1))
+			var shin := rig.find_bone("LowerLeg"+side)
+			var offset := rig.get_bone_global_rest(shin).affine_inverse()*rig.get_bone_global_rest(foot).origin
+			shoe.origin = rig.get_bone_global_pose(shin)*offset
+			rig.set_bone_global_pose(foot,shoe)
+
+	if bool(equipped_spec.get("two_handed",false)) and equipped_spec.get("kind")=="melee":
+		var right := rig.get_bone_global_pose(rig.find_bone("Wrist.R"))
+		var left := rig.get_bone_global_pose(rig.find_bone("Wrist.L"))
+		var support := right.origin + right.basis.y*.20
+		_bend(rig,"UpperArm.L","LowerArm.L","Wrist.L",left.origin.lerp(support,weight),Vector3(1,-1,-.35))
+		_close_hand(rig,".L",weight)
+
+
+func _apply_weapon_pose(rig: Skeleton3D) -> void:
+	var chest := rig.get_bone_global_pose(rig.find_bone("Chest")).origin
+	var aiming_dir := aim_direction.normalized() if aiming else Vector3(0,-.28,1).normalized()
+	var right := chest + Vector3(-.16,-.20,.24)
+	if aiming: right = chest + Vector3(-.12,.025,.33)
+	right += Vector3(0,-reload_blend*.15,-recoil*.045)
+	_bend(rig,"UpperArm.R","LowerArm.R","Wrist.R",right,Vector3(-1,-1,-.4))
+	var wrist_id := rig.find_bone("Wrist.R")
+	var wrist := rig.get_bone_global_pose(wrist_id)
+	var model_basis := Basis.looking_at(aiming_dir,Vector3.UP)
+	var grip_rot: Array = equipped_spec.get("grip_rot_deg",[90,0,0])
+	var grip := Basis.from_euler(Vector3(deg_to_rad(float(grip_rot[0])),deg_to_rad(float(grip_rot[1])),deg_to_rad(float(grip_rot[2]))))
+	var desired := (model_basis*grip.inverse()).orthonormalized()
+	var original := wrist.basis.orthonormalized().get_rotation_quaternion()
+	var target := desired.get_rotation_quaternion()
+	var angle := original.angle_to(target)
+	wrist.basis = Basis(original.slerp(target,minf(1.0,1.25/maxf(angle,.001))))
+	rig.set_bone_global_pose(wrist_id,wrist)
+	_close_hand(rig,".R",1)
+	if bool(equipped_spec.get("two_handed",false)):
+		var support := wrist.origin + aiming_dir*minf(.29,float(equipped_spec.get("length",.2))*.43)+Vector3(.045,.025,0)
+		support = support.lerp(chest+Vector3(.10,-.26,.25),reload_blend)
+		_bend(rig,"UpperArm.L","LowerArm.L","Wrist.L",support,Vector3(1,-1,-.35))
+		_close_hand(rig,".L",.92)
+
 
 func sample_ground(actor: CharacterBody3D, delta: float) -> void:
 	var rig := get_skeleton()
@@ -263,17 +342,24 @@ func _bend(rig: Skeleton3D, upper: String, lower: String, end: String, target: V
 	var tip := rig.get_bone_global_pose(c) if c >= 0 else joint.translated_local(offset)
 	var first := start.origin.distance_to(joint.origin)
 	var second := joint.origin.distance_to(tip.origin)
+	if first < 0.001 or second < 0.001:
+		return
 	var toward := (target - start.origin).normalized()
+	if toward.is_zero_approx():
+		toward = (tip.origin-start.origin).normalized()
 	var reach := clampf(start.origin.distance_to(target),absf(first-second)+0.001,first+second-0.001)
 	var forward := (reach*reach+first*first-second*second)/(2.0*reach)
 	var side := (pole - toward * pole.dot(toward)).normalized()
+	if side.is_zero_approx():
+		side = toward.cross(Vector3.UP).normalized()
+		if side.is_zero_approx(): side = Vector3.RIGHT
 	var elbow := start.origin + toward*forward + side*sqrt(maxf(0, first*first-forward*forward))
 	var stretch := Quaternion((joint.origin-start.origin).normalized(),(elbow-start.origin).normalized())
 	start.basis = Basis(stretch) * start.basis
 	rig.set_bone_global_pose(a,start)
 	joint = rig.get_bone_global_pose(b)
 	tip = rig.get_bone_global_pose(c) if c >= 0 else joint.translated_local(offset)
-	var curl := Quaternion((tip.origin-joint.origin).normalized(),(target-joint.origin).normalized())
+	var curl := Quaternion((tip.origin-joint.origin).normalized(),(start.origin+toward*reach-joint.origin).normalized())
 	joint.basis = Basis(curl) * joint.basis
 	rig.set_bone_global_pose(b,joint)
 

@@ -35,6 +35,12 @@ var is_first_person: bool = false
 var shoulder_side: float = 1.0
 var collision_history: Array[String] = []
 
+var active_vehicle: VehicleBody3D
+var melee: RefCounted
+var weapons: RefCounted
+var _combat_commands: Array[String] = []
+var _queue_limit := 4
+var _combat_suspended := false
 var _yaw: float = 0.0
 var _pitch: float = -0.22
 var story_priority := Callable()
@@ -61,6 +67,8 @@ func _ready() -> void:
 	collision_mask = 1 | 2 | 4 | 8 | 16
 	_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.81))
 	_build_camera_rig()
+	melee = preload("res://scripts/combat/melee_combat_controller.gd").new(self)
+	weapons = preload("res://scripts/combat/weapon_manager.gd").new(self)
 	for child in get_children():
 		if child is CollisionShape3D:
 			_col_shape = child
@@ -219,6 +227,9 @@ func exit_interaction_anchor() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
+	if _active_anchor == null and not CinematicDirector.is_playing and _handle_combat_input(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseMotion:
 		var can_orbit := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 		if OS.has_feature("web") and (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
@@ -250,6 +261,52 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera_mode_changed.emit(is_first_person)
 
 
+func _handle_combat_input(event: InputEvent) -> bool:
+	if not rig or not melee or not weapons or is_crouching: return false
+	if event is InputEventMouseButton and event.pressed:
+		match event.button_index:
+			MOUSE_BUTTON_LEFT:
+				_queue_combat("fire" if weapons.is_ranged() else ("heavy" if event.shift_pressed else "light"))
+				return true
+			MOUSE_BUTTON_MIDDLE:
+				if is_instance_valid(melee.lock_target): melee.lock_target = null
+				else:
+					var nearest := 6.0
+					for node: Node3D in get_tree().get_nodes_in_group("combat_targets"):
+						var distance := global_position.distance_to(node.global_position)
+						if distance<nearest and (node.is_sparring_target or GameState.combat_authorized):
+							nearest = distance
+							melee.lock_target = node
+				return true
+			MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN:
+				if melee.state == 0: weapons.select(weapons.index+(1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1))
+				return true
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_K: _queue_combat("kick"); return true
+			KEY_G: _queue_combat("grapple"); return true
+			KEY_Z: _queue_combat("slip_left" if Input.is_action_pressed("move_left") else ("slip_right" if Input.is_action_pressed("move_right") else "backstep")); return true
+			KEY_X: _combat_commands.clear(); melee.cancel(); weapons.select(0); return true
+			KEY_R: return weapons.reload()
+		if event.keycode>=KEY_1 and event.keycode<=KEY_6 and melee.state==0:
+			weapons.select_slot(event.keycode-KEY_1+1)
+			return true
+	return false
+
+
+func _queue_combat(command: String) -> void:
+	if _combat_commands.size() < _queue_limit:
+		_combat_commands.append(command)
+
+
+func _process_combat_commands() -> void:
+	if _combat_commands.is_empty(): return
+	var command: String = _combat_commands.pop_front()
+	if command == "fire": weapons.fire()
+	elif command in ["backstep","slip_left","slip_right"]: melee.start(command)
+	elif not weapons.is_ranged(): melee.request(command,weapons.equipped())
+
+
 func _apply_crouch_collider() -> void:
 	if _col_shape and _col_shape.shape is CapsuleShape3D:
 		var cap: CapsuleShape3D = _col_shape.shape
@@ -260,11 +317,24 @@ func _apply_crouch_collider() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
+	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing:
+		if not _combat_suspended:
+			_combat_suspended = true
+			if melee: melee.cancel()
+			_combat_commands.clear()
+			if rig and is_instance_valid(rig.weapon_mesh):
+				rig.weapon_mesh.hide()
+				if rig.field_pose and weapons.is_ranged(): rig.field_pose.armed = false
 		return
+	if _combat_suspended:
+		_combat_suspended = false
+		if rig and is_instance_valid(rig.weapon_mesh): rig.weapon_mesh.show()
 
 	# Smooth seated / sleeping state (press movement or E to stand cleanly)
 	if _active_anchor != null:
+		melee.cancel()
+		_combat_commands.clear()
+		if rig and rig.field_pose: rig.field_pose.armed = false
 		HealthSystem.recover_stamina(22.0, delta)
 		var exit_input := Input.get_action_strength("move_forward") + Input.get_action_strength("move_backward") + Input.get_action_strength("move_left") + Input.get_action_strength("move_right")
 		if exit_input > 0.35 or Input.is_action_just_pressed("jump"):
@@ -328,7 +398,12 @@ func _physics_process(delta: float) -> void:
 
 	_was_on_floor = is_on_floor()
 
-	var wants_sprint := Input.is_action_pressed("sprint") and move_dir.length() > 0.1 and not is_crouching and HealthSystem.can_sprint()
+	var aim := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	_process_combat_commands()
+	weapons.update(delta,aim)
+	if weapons.is_ranged(): melee.cancel()
+	else: melee.update(delta,aim,weapons.equipped())
+	var wants_sprint: bool = Input.is_action_pressed("sprint") and move_dir.length() > 0.1 and not is_crouching and HealthSystem.can_sprint() and melee.state == 0 and not aim
 	var target_speed := 0.0
 	if move_dir.length() > 0.1 and _land_recover_timer <= 0.18:
 		if in_water:
@@ -343,15 +418,17 @@ func _physics_process(delta: float) -> void:
 		else:
 			target_speed = jog_speed
 		target_speed *= mobility_mult
-	else:
-		HealthSystem.recover_stamina(16.0 if velocity.length() < 0.3 else 9.0, delta)
-
-	if not wants_sprint and not in_water:
+	if not wants_sprint and not in_water and melee.state == 0:
 		HealthSystem.recover_stamina(12.0 if move_dir.length() < 0.1 else 6.0, delta)
 
-	var desired_vel := move_dir * target_speed
+	var desired_vel := move_dir * target_speed * float(melee.mobility())
+	if melee.state == 1: desired_vel = Vector3.ZERO
+	if aim and weapons.is_ranged(): desired_vel *= .55
+	var dodge: Vector3 = melee.dodge_velocity()
+	if not dodge.is_zero_approx(): desired_vel = dodge
 	var horiz_vel := Vector3(velocity.x, 0.0, velocity.z)
-	var rate := (acceleration if move_dir.length() > 0.1 else deceleration) * friction_mult
+	var braking := desired_vel.length() < horiz_vel.length() or horiz_vel.dot(desired_vel) < 0
+	var rate := (deceleration if braking else acceleration) * friction_mult
 	if not is_on_floor() and not in_water:
 		rate = air_acceleration
 	horiz_vel = horiz_vel.move_toward(desired_vel, rate * delta)
@@ -412,10 +489,15 @@ func _update_locomotion_state_and_rig(delta: float, horiz_vel: Vector3, in_water
 
 	if rig:
 		# Rotate normalized -Z character smoothly toward actual ground velocity (never sideways-gliding!)
-		if spd > 0.16:
+		if melee.state == 0 and weapons.is_ranged() and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+			rig.rotation.y = lerp_angle(rig.rotation.y,_yaw,1.0-exp(-delta*10))
+		elif is_instance_valid(melee.lock_target) and global_position.distance_to(melee.lock_target.global_position)<7 and melee.state != 1:
+			var direction: Vector3 = melee.lock_target.global_position-global_position
+			rig.rotation.y = lerp_angle(rig.rotation.y,atan2(-direction.x,-direction.z),1.0-exp(-delta*7))
+		elif spd > 0.16 and melee.state == 0:
 			var target_angle := atan2(horiz_vel.x, horiz_vel.z) + PI
 			var angle_diff := wrapf(target_angle - rig.rotation.y, -PI, PI)
-			rig.rotation.y = lerp_angle(rig.rotation.y, target_angle, rotation_speed * delta)
+			rig.rotation.y = lerp_angle(rig.rotation.y, target_angle, 1.0-exp(-rotation_speed * delta))
 			# Natural body lean into turns & acceleration
 			rig.rotation.z = lerpf(rig.rotation.z, clampf(angle_diff * 0.14, -0.15, 0.15), 7.5 * delta)
 		else:

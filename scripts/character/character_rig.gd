@@ -35,6 +35,7 @@ func _exit_tree() -> void:
 
 
 func load_model(path: String) -> void:
+	clear_weapon_mesh()
 	model_path = path
 	if _seat_transition and _seat_transition.is_valid():
 		_seat_transition.kill()
@@ -255,3 +256,61 @@ func restore_pose(pose: Dictionary) -> void:
 			_anim_player.seek(pose.time, true)
 			if not pose.playing:
 				_anim_player.pause()
+
+
+var weapon_socket: BoneAttachment3D
+var weapon_mesh: Node3D
+var muzzle_flash: OmniLight3D
+
+func equip_weapon_mesh(spec: Dictionary) -> void:
+	clear_weapon_mesh()
+	var path := str(spec.get("mesh",""))
+	if not _skeleton or path.is_empty() or not ResourceLoader.exists(path):
+		return
+	weapon_socket = BoneAttachment3D.new()
+	weapon_socket.bone_name = "Wrist.R"
+	_skeleton.add_child(weapon_socket)
+	var packed: PackedScene = load(path)
+	weapon_mesh = packed.instantiate() as Node3D
+	weapon_socket.add_child(weapon_mesh)
+	var offset: Array = spec.get("grip_offset",[0,0,0])
+	var rot: Array = spec.get("grip_rot_deg",[0,0,0])
+	weapon_mesh.position = Vector3(offset[0],offset[1],offset[2])
+	weapon_mesh.rotation_degrees = Vector3(rot[0],rot[1],rot[2])
+	if field_pose: field_pose.equipped_spec = spec
+	if spec.get("kind") in ["firearm","launcher"]:
+		muzzle_flash = OmniLight3D.new()
+		muzzle_flash.position = Vector3(0,.085,-float(spec.length)*.90)
+		muzzle_flash.light_color = Color(1,.77,.42)
+		muzzle_flash.light_energy = .7
+		muzzle_flash.omni_range = 1.4
+		muzzle_flash.hide()
+		weapon_mesh.add_child(muzzle_flash)
+
+func clear_weapon_mesh() -> void:
+	if is_instance_valid(weapon_socket):
+		weapon_socket.get_parent().remove_child(weapon_socket)
+		weapon_socket.queue_free()
+	weapon_socket = null
+	weapon_mesh = null
+	muzzle_flash = null
+	if field_pose: field_pose.equipped_spec = {}
+
+func combat_contact_point(joint: String, pose: Dictionary, weapon: Dictionary) -> Vector3:
+	if not _skeleton:
+		return global_position+Vector3.UP*1.2-global_basis.z*.6
+	var id := _skeleton.find_bone(joint)
+	var target: Vector3 = pose.joints.get(joint,Vector3.ZERO)
+	if joint.begins_with("Wrist"):
+		target += _skeleton.get_bone_global_pose(_skeleton.find_bone("Chest")).origin
+	var wrist := _skeleton.get_bone_global_pose(id).origin
+	# Limit the contact proxy to the same solved anatomical reach as the IK.
+	var upper := _skeleton.find_bone(("UpperArm" if joint.begins_with("Wrist") else "UpperLeg")+joint.right(2))
+	var lower := _skeleton.find_bone(("LowerArm" if joint.begins_with("Wrist") else "LowerLeg")+joint.right(2))
+	var root := _skeleton.get_bone_global_pose(upper).origin
+	var mid := _skeleton.get_bone_global_pose(lower).origin
+	var reach := root.distance_to(mid)+mid.distance_to(wrist)
+	target = root+(target-root).limit_length(reach*.98)
+	if joint.begins_with("Wrist") and weapon.get("kind") == "melee":
+		target += (target-root).normalized()*float(weapon.get("length",.2))*.72
+	return _skeleton.to_global(target)

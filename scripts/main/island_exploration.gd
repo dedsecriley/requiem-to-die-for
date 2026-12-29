@@ -92,6 +92,13 @@ func _ready() -> void:
 	if saved_world.has("fuel"):
 		mateo_car.fuel_level = float(saved_world.fuel)
 	player.register_interactable(mateo_car)
+	var fleet := preload("res://scripts/world/training_fleet.gd")
+	var ids := ["SUV","SportsCar2","Cop","NormalCar1"]
+	for i in ids.size():
+		fleet.car(self,player,ids[i],_ground(START+Vector2(18+i*4,20),.4))
+	for i in 4:
+		fleet.target(self,player,"range","Range target %d" % (i+1),_ground(START+Vector2(18+i*2,34),.04))
+	fleet.gazebo(self,_ground(START+Vector2(-16,18)))
 	player.interaction_prompt_changed.connect(hud.show_interaction_prompt)
 	_build_landmarks()
 	hud.bind_navigation(self)
@@ -116,17 +123,17 @@ func _xz(p: Vector3) -> Vector2: return Vector2(p.x,p.z)
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(player) or not is_instance_valid(mateo_car): return
-	var driving: bool = mateo_car.is_occupied
-	var actor: Node3D = mateo_car if driving else player
+	var driving: bool = is_instance_valid(player.active_vehicle)
+	var actor: Node3D = player.active_vehicle if driving else player
 	var p := _xz(actor.global_position)
 	var c := _xz(mateo_car.global_position)
 	if not Geo.is_land(p) or actor.global_position.y < -1.0:
 		terrain.stream_at(_last_safe,c if not driving else _last_safe)
 		actor.global_position = _ground(_last_safe,0.7)
 		if driving:
-			mateo_car.linear_velocity = Vector3.ZERO
-			mateo_car.angular_velocity = Vector3.ZERO
-			mateo_car.rotation = Vector3(0,mateo_car.rotation.y,0)
+			actor.linear_velocity = Vector3.ZERO
+			actor.angular_velocity = Vector3.ZERO
+			actor.rotation = Vector3(0,actor.rotation.y,0)
 		else:
 			player.velocity = Vector3.ZERO
 		p = _last_safe
@@ -136,7 +143,11 @@ func _process(_delta: float) -> void:
 		terrain.stream_at(p,c)
 		_last_player = p
 		_last_car = c
-	hud.set_vehicle_camera_hud(driving and mateo_car.camera_mode == Sedan.CameraMode.COCKPIT,mateo_car.get_speed_kmh(),mateo_car.current_gear,mateo_car.damage_pct)
+		for car: VehicleBody3D in get_tree().get_nodes_in_group("fleet_vehicle"):
+			if is_ancestor_of(car) and not car.is_occupied:
+				car.freeze = not terrain.chunks.has(terrain._key(_xz(car.global_position)))
+	var active: VehicleBody3D = actor if driving else mateo_car
+	hud.set_vehicle_camera_hud(driving and active.camera_mode == Sedan.CameraMode.COCKPIT,active.get_speed_kmh(),active.current_gear,active.damage_pct)
 
 func can_travel_to(id: String, discovered: Dictionary) -> bool:
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or GameState.combat_authorized or CinematicDirector.is_playing or CinematicDirector.is_previewing():

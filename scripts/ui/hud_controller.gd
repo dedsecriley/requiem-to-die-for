@@ -77,6 +77,8 @@ var _map_previous_mouse: int
 var _map_previous_process: int
 var _map_refresh_time := 0.0
 var _vehicle_hud_label: Label
+var _combat_hud_panel: PanelContainer
+var _combat_hud_label: Label
 
 var _subtitle_timer: float = 0.0
 var _toast_timer: float = 0.0
@@ -175,6 +177,7 @@ func _is_map_available() -> bool:
 
 
 func _refresh_navigation() -> void:
+	_refresh_combat_hud()
 	var show_nav := _is_map_available()
 	if not show_nav and navigation.expanded:
 		_close_map(false)
@@ -317,6 +320,7 @@ func _on_player_mode_changed(_new_mode: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_refresh_combat_hud()
 	if _pause_active or navigation.expanded:
 		return
 	_map_refresh_time += delta
@@ -395,6 +399,20 @@ func _make_card_style(bg_col: Color, border_col: Color = Color(0.88, 0.62, 0.24,
 
 
 func _build_ui() -> void:
+	_combat_hud_panel = PanelContainer.new()
+	_combat_hud_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_combat_hud_panel.offset_left = -300
+	_combat_hud_panel.offset_right = -18
+	_combat_hud_panel.offset_top = -52
+	_combat_hud_panel.offset_bottom = -18
+	_combat_hud_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_combat_hud_panel.add_theme_stylebox_override("panel",_make_card_style(Color(.08,.11,.16,.82)))
+	_combat_hud_label = Label.new()
+	_combat_hud_label.add_theme_font_size_override("font_size",14)
+	_combat_hud_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_combat_hud_panel.add_child(_combat_hud_label)
+	add_child(_combat_hud_panel)
+	_combat_hud_panel.hide()
 	# Nightmare atmosphere vignette (non-strobing, accessibility-scaled)
 	_nightmare_vignette = ColorRect.new()
 	_nightmare_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1366,3 +1384,14 @@ func _on_reward_ledger_changed(_rid: String, _mode: String) -> void:
 func _on_reward_consumed_ui(_rid: String, _hg: float, _sg: float) -> void:
 	if _journal_panel and _journal_panel.visible:
 		_refresh_journal()
+
+
+func _refresh_combat_hud() -> void:
+	if not is_instance_valid(_combat_hud_panel): return
+	_combat_hud_panel.hide()
+	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing or _hud_hidden or _pause_active or navigation.expanded or _journal_panel.visible or _accessibility_panel.visible or not is_instance_valid(navigation.world): return
+	var p: Variant = navigation.world.get("player")
+	if not is_instance_valid(p) or not p.get("weapons") or not p.get("melee"): return
+	if p.weapons.index == 0 and p.melee.state == 0 and not is_instance_valid(p.melee.lock_target): return
+	_combat_hud_label.text = p.weapons.hud_text()
+	_combat_hud_panel.show()

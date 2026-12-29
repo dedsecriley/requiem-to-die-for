@@ -146,3 +146,7 @@ The eight `assets/audio/sfx/field_walk_0.wav` through `field_walk_3.wav` and `fi
 - `assets/ui/identity/requiem_wordmark.svg`: original hand-constructed vector lettering for Requiem to Die For; no imported game logos or third-party letter outlines.
 - `assets/ui/identity/long_way_home.webp`: original OpenAI ImageGen-generated artwork from the approved project concept, edited to remove all UI and lettering and converted to WebP. Project use subject to applicable OpenAI terms. Not a screenshot of the engine.
 - Barlow Condensed Regular and Bold by The Barlow Project Authors (https://github.com/jpt/barlow), included under SIL Open Font License 1.1. See `assets/ui/fonts/Barlow-OFL.txt`.
+
+## Grounded gameplay fleet and arsenal
+- `assets/kits/vehicles/{Cop,NormalCar2,SUV,SportsCar,SportsCar2}.glb`: Quaternius Realistic Car Pack (November 2018), user-supplied OBJ archive with included CC0 1.0 Universal public domain dedication. Body-only conversion using Blender 4.3.2; procedural wheels remain independent. Existing NormalCar1 and Taxi registrations are unchanged.
+- `assets/weapons/{baseball_bat,crowbar,kabar,machete,fire_axe,sledgehammer,m1911,revolver,m3,m16,akm,shotgun,hunting_rifle,m79,m67}.glb` and `assets/props/tropical_gazebo_1976.glb`: Original Project Assets generated using `tools/build_1976_arsenal.py` from original low-poly geometry; no third-party meshes, textures or proprietary artwork copied. Project rights reserved.

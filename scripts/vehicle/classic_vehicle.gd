@@ -19,6 +19,13 @@ signal damage_changed(damage_pct: float)
 @export var max_steer_angle: float = 0.48
 @export var max_speed_kmh: float = 115.0
 
+var vehicle_name := "Mateo’s 1974 Sedan"
+var is_fleet := false
+var base_grip := 3.2
+var model_root: Node3D
+var _applied_engine := 0.0
+var _driver_layer := 2
+var _driver_mask := 31
 var is_occupied: bool = false
 var radio_on: bool = false
 var headlights_on: bool = false
@@ -57,7 +64,7 @@ func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 4
 	collision_layer = 4 # Layer 3: Vehicles
-	collision_mask = 1 | 2 | 3 | 4 | 5
+	collision_mask = 1 | 2 | 4 | 8 | 16
 	_build_wheels()
 	_build_cameras()
 	_build_lights_and_smoke()
@@ -158,6 +165,7 @@ func attach_model(model_path: String) -> void:
 	var inst: Node3D = packed.instantiate()
 	inst.rotation_degrees.y = 180.0
 	add_child(inst)
+	model_root = inst
 	if model_path.ends_with("NormalCar1.glb"):
 		inst.position.y = -0.10
 		for wheel in _wheels:
@@ -185,21 +193,27 @@ func can_interact() -> bool:
 
 
 func get_interaction_prompt() -> String:
-	return "[E] Enter Mateo's 1974 Sedan"
+	return "[E] Enter " + vehicle_name
 
 
 func interact(player: Node3D) -> void:
-	if is_occupied:
+	if is_occupied or not can_interact() or (is_fleet and get_speed_kmh()>4):
 		return
 	driver_player = player as CharacterBody3D
 	is_occupied = true
 	if driver_player:
 		driver_player.visible = false
+		driver_player.active_vehicle = self
+		_driver_layer = driver_player.collision_layer
+		_driver_mask = driver_player.collision_mask
+		driver_player.collision_layer = 0
+		driver_player.collision_mask = 0
+		driver_player.velocity = Vector3.ZERO
 	if companion_mateo and is_instance_valid(companion_mateo):
 		companion_mateo.visible = false
 	GameState.set_mode(GameState.PlayerMode.IN_VEHICLE)
 	_activate_camera_mode(camera_mode)
-	if MissionManager.active_mission_id == "mission_01":
+	if not is_fleet and MissionManager.active_mission_id == "mission_01":
 		MissionManager.set_objective("Follow the coastal highway south to the scenic viewpoint")
 	AudioManager.play_sfx("res://assets/audio/sfx/sedan_close.wav", false, -5.0)
 	if MissionManager.active_mission_id == "CH01_M04":
@@ -212,20 +226,28 @@ func interact(player: Node3D) -> void:
 func exit_vehicle() -> void:
 	if not is_occupied:
 		return
+	if is_fleet and get_speed_kmh()>5:
+		return
+	var exit_pos := _find_safe_exit_position()
+	if not exit_pos.is_finite():
+		return
 	is_occupied = false
 	engine_force = 0.0
 	brake = max_brake_force * 0.6
 
-	var exit_pos := _find_safe_exit_position()
 	if driver_player and is_instance_valid(driver_player):
 		driver_player.global_position = exit_pos
 		driver_player.visible = true
+		driver_player.active_vehicle = null
+		driver_player.collision_layer = _driver_layer
+		driver_player.collision_mask = _driver_mask
+		driver_player.velocity = Vector3.ZERO
 		driver_player.call("activate_camera")
 	if companion_mateo and is_instance_valid(companion_mateo):
 		companion_mateo.global_position = global_position + global_transform.basis.x * 2.2 + Vector3(0, 0.1, 0)
 		companion_mateo.visible = true
 	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
-	if MissionManager.active_mission_id == "mission_01" and MissionManager.current_phase == MissionManager.Phase.GAMEPLAY:
+	if not is_fleet and MissionManager.active_mission_id == "mission_01" and MissionManager.current_phase == MissionManager.Phase.GAMEPLAY:
 		MissionManager.set_objective("Return to Mateo’s sedan  ·  [E] Enter")
 	camera_mode_changed.emit("ON_FOOT", false)
 	AudioManager.play_sfx("res://assets/audio/sfx/sedan_close.wav", false, -5.0)
@@ -235,14 +257,26 @@ func exit_vehicle() -> void:
 
 func _find_safe_exit_position() -> Vector3:
 	var space := get_world_3d().direct_space_state
-	for side: float in [-2.1, 2.1, -3.0]:
-		var candidate: Vector3 = global_position + global_transform.basis.x * side + Vector3(0.0, 0.4, 0.0)
-		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.8, 0), candidate)
-		q.exclude = [get_rid()]
-		var hit := space.intersect_ray(q)
-		if hit.is_empty():
-			return Vector3(candidate.x, global_position.y + 0.15, candidate.z)
-	return global_position + Vector3(0.0, 1.8, 0.0)
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = .35
+	capsule.height = 1.75
+	var exclude: Array[RID] = [get_rid()]
+	if is_instance_valid(driver_player): exclude.append(driver_player.get_rid())
+	for side: float in [-2.1, 2.1, -3.0, 3.0]:
+		var candidate := global_position + global_basis.x*side
+		var floor_ray := PhysicsRayQueryParameters3D.create(candidate+Vector3.UP*1.8,candidate-Vector3.UP*2.3,1,exclude)
+		var hit := space.intersect_ray(floor_ray)
+		if hit.is_empty() or hit.normal.y < .7: continue
+		var foot: Vector3 = hit.position+Vector3.UP*.04
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = capsule
+		q.transform = Transform3D(Basis.IDENTITY,foot+Vector3.UP*.9)
+		q.exclude = exclude
+		q.collision_mask = 1|2|4|16
+		if not space.intersect_shape(q,1).is_empty(): continue
+		var passage := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*.8,foot+Vector3.UP*.8,1|2|4|16,exclude)
+		if space.intersect_ray(passage).is_empty(): return foot
+	return Vector3.INF
 
 
 func _activate_camera_mode(mode: int) -> void:
@@ -332,7 +366,16 @@ func _physics_process(delta: float) -> void:
 	var surf := SurfaceRegistry.get_surface(current_surface)
 	var grip := float(surf.get("grip", 1.0))
 	for w in _wheels:
-		w.wheel_friction_slip = 3.2 * grip
+		w.wheel_friction_slip = base_grip * grip
+		# Align the rolling visual hub to the actual physics contact normal.
+		# VehicleWheel3D's reported hub can include the raycast solver margin.
+		if is_fleet and w.get_child_count()>0:
+			var wheel_visual: Node3D = w.get_child(0)
+			var correction := Vector3.ZERO
+			if w.is_in_contact():
+				var desired_hub := w.get_contact_point()+w.get_contact_normal()*w.wheel_radius
+				correction = w.to_local(desired_hub).limit_length(.085)
+			wheel_visual.position = wheel_visual.position.lerp(correction,1.0-exp(-delta*24))
 
 	# Impact detection (staged damage + occupant injury on severe collisions)
 	var speed_mps := linear_velocity.length()
@@ -387,6 +430,21 @@ func _physics_process(delta: float) -> void:
 		engine_force = 0.0
 		brake = 4.0 + float(surf.get("rolling_resistance", 0.015)) * 120.0
 
+	if is_fleet:
+		var forward_speed := linear_velocity.dot(-global_basis.z)
+		if throttle > .05 and forward_speed < -1.0:
+			engine_force = 0
+			brake = max_brake_force
+		elif throttle < -.05 and forward_speed < -7.0:
+			engine_force = 0
+			brake = max_brake_force*.35
+		elif throttle > .05:
+			engine_force *= clampf(1.0-speed_kmh/max_speed_kmh,.12,1.0)
+
+	if is_fleet:
+		_applied_engine = move_toward(_applied_engine,engine_force,max_engine_force*delta*2.8)
+		engine_force = 0.0 if brake>8.0 or grounded==0 else _applied_engine
+
 	# Automatic 4-speed gear readout
 	var fwd_speed := linear_velocity.dot(-global_transform.basis.z) * 3.6
 	if absf(fwd_speed) < 1.5:
@@ -418,3 +476,41 @@ func _sync_cockpit_instruments(delta: float, speed_kmh: float) -> void:
 		var ang := sin(_wiper_phase) * 32.0
 		_wiper_l.rotation_degrees.z = ang
 		_wiper_r.rotation_degrees.z = ang
+
+
+func apply_vehicle_preset(spec: Dictionary) -> void:
+	is_fleet = true
+	vehicle_name = str(spec.name)
+	mass = float(spec.mass)
+	max_engine_force = float(spec.engine_force)
+	max_speed_kmh = float(spec.top_speed)
+	base_grip = float(spec.grip)
+	var radius := float(spec.radius)
+	var rest := float(spec.rest_length)
+	for w: VehicleWheel3D in _wheels:
+		var front := w.use_as_steering
+		w.position = Vector3(signf(w.position.x)*float(spec.track), .32, -float(spec.front_axle) if front else float(spec.rear_axle))
+		w.use_as_traction = not front or bool(spec.awd)
+		w.wheel_radius = radius
+		w.wheel_rest_length = rest
+		w.suspension_travel = float(spec.travel)
+		w.suspension_stiffness = float(spec.stiffness)
+		w.damping_compression = 2.0
+		w.damping_relaxation = 2.6
+		w.suspension_max_force = mass*9.81*.8
+		for child: Node in w.get_children():
+			w.remove_child(child)
+			child.queue_free()
+		var wheel := preload("res://scripts/vehicle/period_car.gd").make_wheel(1 if w.position.x>0 else -1)
+		wheel.scale = Vector3.ONE*radius/.36
+		w.add_child(wheel)
+	if is_instance_valid(model_root):
+		model_root.scale = Vector3.ONE*float(spec.model_scale)
+		# Match the body wheel arches to the loaded hub centre (not the
+		# unloaded spring length), avoiding overlap with the rolling meshes.
+		var loaded_compression := .105 if bool(spec.awd) else .072
+		model_root.position.y = .32-loaded_compression-radius
+		for child: Node in get_children():
+			if child is CollisionShape3D and child.shape is BoxShape3D:
+				var shape: BoxShape3D = child.shape
+				child.position.y = .15 + shape.size.y*.5

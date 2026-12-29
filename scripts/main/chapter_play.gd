@@ -69,6 +69,8 @@ func _ready() -> void:
 	for node_name in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift","TerminalCoachStop","ViewpointCoachStop"]:
 		if _mission_scene.has_node(node_name):
 			player.register_interactable(_mission_scene.get_node(node_name))
+	for node: Node in get_tree().get_nodes_in_group("fleet_vehicle")+get_tree().get_nodes_in_group("combat_targets"):
+		if _mission_scene.is_ancestor_of(node): player.register_interactable(node)
 	sedan.can_sleep = false
 	ride_car = _mission_scene.street_car(sets,Sets.Cars.SEDAN,Vector3.ZERO,0)
 	ride_car.hide()
@@ -448,7 +450,8 @@ func _near(radius: float) -> bool:
 		return false
 	if stage == "spare" and player.global_position.z < 117.5:
 		return false
-	var pos := sedan.global_position if sedan.is_occupied else player.global_position
+	var occupied: Node3D = player.active_vehicle if is_instance_valid(player.active_vehicle) else player
+	var pos := occupied.global_position
 	return Vector2(pos.x, pos.z).distance_to(Vector2(target.x,target.z)) <= radius
 
 

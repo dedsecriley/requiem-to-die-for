@@ -3618,14 +3618,18 @@
       "license": "Original project asset (see LICENSES.md)",
       "status": "integrated",
       "bytes": 18764,
-      "sha256": "3c0b87cc7a3fc9598a594159b98dfa7174624e68fa6c4795769289f015e50090",
+      "sha256": "3c0b87cc7a3fc9598a594159b98dfa7174624e68fa6c4795769289f015e50090"
+    },
+    {
       "id": "prop_fruit_basket_1976",
       "path": "assets/props/prop_fruit_basket_1976.glb",
       "type": "3d_model_glb",
       "source": "blender_5.3_procedural_pipeline (tools/blender/build_morality_reward_props.py)",
+      "author": "Requiem to Die For project",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.9",
-      "bytes": 133220
+      "bytes": 133220,
+      "sha256": "001ff549619aebb362bd861dcd9cfb24dfdbc5be0df47291d09ebb334bf7211b"
     },
     {
       "id": "prop_produce_crate_1976",
@@ -3717,6 +3721,237 @@
       "status": "integrated",
       "bytes": 4376,
       "sha256": "10b0e6bb43166a50fbe7cde2895bd7f703738a5da843acb5c97c95dc9ea26817"
+    },
+    {
+      "id": "arsenal_crowbar",
+      "path": "assets/weapons/crowbar.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 8340,
+      "sha256": "a7af1b7ac78ba10b44f8efcbd0572a329f6bf522a87bc70a70c864e5b07ce85c"
+    },
+    {
+      "id": "arsenal_sledgehammer",
+      "path": "assets/weapons/sledgehammer.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 11592,
+      "sha256": "8ba22e53cf07661bbb05fcbbcdb396aa79ecf67fcf980d994026edb2de6d8a5d"
+    },
+    {
+      "id": "arsenal_baseball_bat",
+      "path": "assets/weapons/baseball_bat.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 6944,
+      "sha256": "cc2db5724f3ba3adddf2381fc54148c8d7aad809dd2abbcdc66ba672b949c4e6"
+    },
+    {
+      "id": "arsenal_kabar",
+      "path": "assets/weapons/kabar.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 12320,
+      "sha256": "7b52d74beec54ae90cfb68dd89497a4d52f47aa96ec5303b70fefd91aa538afd"
+    },
+    {
+      "id": "arsenal_m3",
+      "path": "assets/weapons/m3.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 31396,
+      "sha256": "18cd61e27fa7f20f363304059c2901b78aa7267b10065314691f811b0e2699f5"
+    },
+    {
+      "id": "arsenal_m79",
+      "path": "assets/weapons/m79.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 27380,
+      "sha256": "d66c94d97d0822140daf24fe65a6ab40d945a87d37417e0a5bbff9af859a4ce3"
+    },
+    {
+      "id": "arsenal_fire_axe",
+      "path": "assets/weapons/fire_axe.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 15608,
+      "sha256": "bdadeca66b35176cc91c3e64871e45069216ee5758420c9365daad871d78e16d"
+    },
+    {
+      "id": "arsenal_revolver",
+      "path": "assets/weapons/revolver.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 19772,
+      "sha256": "15f11b562de5c958d9aa29e06fc3c05dc31e6e646ff4358bf2c9aa51b7ea291b"
+    },
+    {
+      "id": "arsenal_hunting_rifle",
+      "path": "assets/weapons/hunting_rifle.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 27380,
+      "sha256": "3387c9a0fb9e78498b4de57d43551448e947f400f7ac49fe8dabdb8ef580946e"
+    },
+    {
+      "id": "arsenal_shotgun",
+      "path": "assets/weapons/shotgun.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 27380,
+      "sha256": "cf08869e861dffae18fc493ce06bc040b308bf5e0f3ef49e24a2ccce0a9a52ba"
+    },
+    {
+      "id": "arsenal_m67",
+      "path": "assets/weapons/m67.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 18176,
+      "sha256": "58698533428dde3ed23d7594a0c414facde07492800264f3816f34fdc9c51957"
+    },
+    {
+      "id": "arsenal_akm",
+      "path": "assets/weapons/akm.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 31188,
+      "sha256": "a77b0c58f19e011925f2ee7df8e7d95207dd11753f1c64b6bf538a29061eb7c8"
+    },
+    {
+      "id": "arsenal_machete",
+      "path": "assets/weapons/machete.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 12316,
+      "sha256": "bfcaedaa96c075c3a9511432d65e18adebb910afa5e6301426a07a761377ef8d"
+    },
+    {
+      "id": "arsenal_m16",
+      "path": "assets/weapons/m16.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 31188,
+      "sha256": "6fc982d0c7bfc5036b2b2ab195911c8875425cad527c361d49cdb1019ce2206b"
+    },
+    {
+      "id": "arsenal_m1911",
+      "path": "assets/weapons/m1911.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 19776,
+      "sha256": "4cbe1fe6d6600abbdcf45d867f538c2b27d359d10ac05aca926674ab2a9a12ed"
+    },
+    {
+      "id": "arsenal_tropical_gazebo_1976",
+      "path": "assets/props/tropical_gazebo_1976.glb",
+      "type": "3d_model_glb",
+      "source": "Original procedural game prop; tools/build_1976_arsenal.py (Blender 4.3.2)",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated",
+      "bytes": 92884,
+      "sha256": "4f08bd1507e613cf1cbea193d1e94a9b58bb4ddd8f27457f0a8f722be67a0ba2"
+    },
+    {
+      "id": "fleet_Cop",
+      "path": "assets/kits/vehicles/Cop.glb",
+      "type": "3d_model_glb",
+      "source": "Quaternius Realistic Car Pack - Nov 2018 / OBJ/Cop.obj; wheels removed; tools/import_car_pack.py (Blender 4.3.2)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 84476,
+      "sha256": "5b639cfc849b0a6c8b9e8ec06c36c0973d20b5a38327bbc8264cf7636b507d21"
+    },
+    {
+      "id": "fleet_NormalCar2",
+      "path": "assets/kits/vehicles/NormalCar2.glb",
+      "type": "3d_model_glb",
+      "source": "Quaternius Realistic Car Pack - Nov 2018 / OBJ/NormalCar2.obj; wheels removed; tools/import_car_pack.py (Blender 4.3.2)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 78164,
+      "sha256": "8cb0112a5fffc2ba6e70f39184559d66690c9c994ed5f225b4e8da3c48dbe31c"
+    },
+    {
+      "id": "fleet_SUV",
+      "path": "assets/kits/vehicles/SUV.glb",
+      "type": "3d_model_glb",
+      "source": "Quaternius Realistic Car Pack - Nov 2018 / OBJ/SUV.obj; wheels removed; tools/import_car_pack.py (Blender 4.3.2)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 85948,
+      "sha256": "969c6eac6fc37f4ca9c76328423e7df43a6fbec44c91ac8df1a06380c1430eb3"
+    },
+    {
+      "id": "fleet_SportsCar",
+      "path": "assets/kits/vehicles/SportsCar.glb",
+      "type": "3d_model_glb",
+      "source": "Quaternius Realistic Car Pack - Nov 2018 / OBJ/SportsCar.obj; wheels removed; tools/import_car_pack.py (Blender 4.3.2)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 73460,
+      "sha256": "59696e6890651efc48e97a271d8895ed8e5987f47d4e1701bc81c4d0e660b633"
+    },
+    {
+      "id": "fleet_SportsCar2",
+      "path": "assets/kits/vehicles/SportsCar2.glb",
+      "type": "3d_model_glb",
+      "source": "Quaternius Realistic Car Pack - Nov 2018 / OBJ/SportsCar2.obj; wheels removed; tools/import_car_pack.py (Blender 4.3.2)",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 79136,
+      "sha256": "ff548039650fcfccddd8ad59fce92609abf23781c5b4de42a1f443401071e9f9"
     }
   ],
   "total_assets": 285

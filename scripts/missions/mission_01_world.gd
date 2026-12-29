@@ -45,6 +45,7 @@ func _ready() -> void:
 	_build_coastal_highway_and_warsaw()
 	_build_scenic_viewpoint()
 	_spawn_cast_and_vehicles()
+	_spawn_training_fleet()
 	CinematicDirector.cinematic_event_triggered.connect(_on_cinematic_event)
 
 
@@ -188,12 +189,13 @@ func _process(delta: float) -> void:
 		_memory_apc.position.x = minf(_memory_apc.position.x + 1.45 * delta, 38.5)
 		_memory_apc.position.y = 0.05 + absf(sin(Time.get_ticks_msec() * 0.008)) * 0.04
 	if hud_ref and mateo_car and hud_ref.has_method("set_vehicle_camera_hud"):
+		var active_car: VehicleBody3D = player.active_vehicle if is_instance_valid(player.active_vehicle) else mateo_car
 		hud_ref.call(
 			"set_vehicle_camera_hud",
-			int(mateo_car.get("camera_mode")) == 1,
-			mateo_car.call("get_speed_kmh"),
-			str(mateo_car.get("current_gear")),
-			float(mateo_car.get("damage_pct"))
+			int(active_car.get("camera_mode")) == 1,
+			active_car.call("get_speed_kmh"),
+			str(active_car.get("current_gear")),
+			float(active_car.get("damage_pct"))
 		)
 
 	if MissionManager.active_mission_id != "mission_01" or MissionManager.current_phase != MissionManager.Phase.GAMEPLAY or _epilogue_triggered:
@@ -482,3 +484,13 @@ func navigation_goal() -> Dictionary:
 		"m02_collect_parts":
 			return {"point": _parts_station.global_position, "label": "Market crate"}
 	return {}
+
+
+func _spawn_training_fleet() -> void:
+	var fleet := preload("res://scripts/world/training_fleet.gd")
+	var ids := ["Cop","SportsCar","SUV","NormalCar2","Taxi"]
+	for i in ids.size():
+		fleet.car(self,player,ids[i],Vector3(28+i*4.0,.40,159))
+	fleet.target(self,player,"bag","Heavy Bag",Vector3(27,.04,145))
+	fleet.target(self,player,"partner","Sparring Partner Carlos",Vector3(31,.04,145))
+	fleet.gazebo(self,Vector3(20,0,188))
