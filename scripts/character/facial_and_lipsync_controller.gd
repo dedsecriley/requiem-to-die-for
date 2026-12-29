@@ -40,6 +40,7 @@ var _skin: ShaderMaterial
 
 var _current_weights: Dictionary = {}
 var _target_expr: Dictionary = {}
+var closed_lids := 0.0
 var _blink_timer: float = 3.2
 var _blink_phase: float = 0.0
 var _blinking: bool = false
@@ -236,6 +237,7 @@ func _process(delta: float) -> void:
 			_blinking = false
 			blink_val = 0.0
 
+	blink_val = maxf(blink_val, closed_lids)
 	if _features.has("Eye"):
 		var eye: MeshInstance3D = _features.Eye
 		eye.scale.y = maxf(0.08,1.0-blink_val)

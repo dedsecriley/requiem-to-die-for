@@ -301,3 +301,9 @@ Reproduced the invisible choice menu on a copy of the saved clinic checkpoint. A
 Run `python3 tools/generate_elevenlabs_voices.py chapter` to preview the six assigned roles. With ELEVENLABS_API_KEY configured, append `--generate` to synthesize into `.tools_cache/elevenlabs-expressive`. Use `--resume` only for the same cast and settings. The Graviera customer is the presumed assistant. The separate antagonist remains unassigned.
 
 Dry run verified 67 story lines and six market lines including Wilhelm’s replies. Mock synthesis passed OGG conversion and resume checks. No live synthesis, listening review or replacement of game audio occurred. Market exchanges still use text. Godot 4.8 launched headless and reported six leaked instances and three resources in use on forced exit. No runtime performance measurement for these offline tooling changes.
+
+## Opening trap and flight home
+
+Cut a 2.4 m shaft into the valley, hinged the earthen cover and reframed the fall. Footsteps now follow distance traveled and pause during the hurdle. After the title, Wilhelm wakes in a window seat, a twin jet lands and he walks through arrivals to the existing taxi objective. The cabin, airliner and runway are runtime geometry. Reused project audio and the existing cast.
+
+Inspected Vulkan frames at 800×450 on RTX 3060. Godot 4.8 passed 61 opening checks and the arrival skip, replay and handoff test with disposable saves. The accelerated headless chapter replay completed five missions and 70 lines in 124 frames (16.69 ms mean, 35.54 ms peak). This measures the test run, not graphical gameplay. Audio timing was checked programmatically without a listening pass.

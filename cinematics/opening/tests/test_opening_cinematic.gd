@@ -88,10 +88,16 @@ func _run() -> void:
 		"The get-up clip holds its last frame during the lift")
 
 	# 4. Verify all 6 sequences advance deterministically across 0-60s and toggle rifle visibility accurately
-	var checks := [[3.0, 1], [12.5, 2], [19.0, 3], [33.0, 4], [45.0, 5], [55.0, 6]]
+	var checks := [[3.0, 1], [12.5, 2], [19.0, 3], [33.0, 4], [44.6, 5], [48.55, 5], [55.0, 6]]
 	for c in checks:
 		inst.call("advance_to_time", float(c[0]))
 		_assert(int(inst.get("current_sequence")) == int(c[1]), "Time %.1fs must be Sequence %d" % [c[0], c[1]])
+		if float(c[0]) == 44.6:
+			_assert(not inst.get("_sfx_steps").playing and not inst.get("_mud_splash").emitting, "No footfalls or spray in flight")
+		if float(c[0]) == 48.55:
+			_assert(inst.get("_wilhelm").position.y < -2.0, "Wilhelm is below the rim")
+			for hinge in inst.get("_trap_node").get_children():
+				_assert(hinge.rotation.z * hinge.position.x > 1.5, "Cover swings down against shaft wall")
 		if float(c[0]) == 19.0:
 			for key in ["_huey_a", "_huey_b", "_huey_crash"]:
 				var aircraft: Node3D = inst.get(key)
@@ -130,6 +136,10 @@ func _run() -> void:
 	_assert(finished_flag[0] == true, "Skipping from Title Screen must emit opening_finished")
 	_assert(not score.playing and not inst.get("_sfx_ambience").playing, "Title audio stops on exit")
 
+	# Let the mixer consume the queued starts and stops from the timeline seeks.
+	await create_timer(0.25).timeout
+	root.get_node("AudioManager").stop_tree_audio()
 	inst.queue_free()
+	await create_timer(0.25).timeout
 	print("Requiem to Die For Opening Cinematic Tests: %d passed, %d failed." % [_passed, _failed.size()])
 	quit(0 if _failed.is_empty() else 1)

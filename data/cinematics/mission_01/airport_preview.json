@@ -3,6 +3,24 @@
   "title": "Puerto Solís • 1976",
   "beats": [
     {
+      "id": "cabin_wake",
+      "duration": 3.6,
+      "lighting_preset": "afternoon_coast",
+      "camera": {"position": [0.26,101.23,-0.76], "end_position": [0.79,101.31,-1.32], "look_at": [-0.04,101.15,0], "fov": 39},
+      "actors": [{"actor_id":"char_wilhelm","position":[0,100,0],"rotation_y_deg":0,"animation":"Idle","expression":"fatigue","visible":true}]
+    },
+    {
+      "id": "touchdown",
+      "duration": 6.4,
+      "camera": {"position": [19,104,35], "end_position": [9,102.5,33], "look_at": [-2,106,0], "end_look_at": [2,104,0], "fov": 32}
+    },
+    {
+      "id": "terminal_exit",
+      "duration": 3.2,
+      "camera": {"position": [-3.7,1.5,1.9], "end_position": [-4.4,1.43,3.7], "look_at": [-2.6,1.25,-3.6], "end_look_at": [-2.6,1.25,0.5], "fov": 38},
+      "actors": [{"actor_id":"char_wilhelm","position":[-2.6,0.05,-3.6],"rotation_y_deg":180,"animation":"Walk","expression":"reflective","visible":true}]
+    },
+    {
       "id": "beat_1a_terminal_establishing",
       "duration": 4,
       "lighting_preset": "afternoon_coast",

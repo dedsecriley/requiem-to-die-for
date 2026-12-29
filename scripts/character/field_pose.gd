@@ -13,6 +13,7 @@ var fall := 0.0
 var landing := 0.0
 var gesture := ""
 var amount := 0.0
+var nod := 0.0
 var sleeping := false
 var breath_time := 0.0
 
@@ -46,6 +47,11 @@ func _process_modification() -> void:
 	pose.origin.y -= pickup * 0.53
 	pose.basis = Basis(Vector3.RIGHT, pickup * 1.36 - fall * 0.45 + landing * 0.14 + jump * 0.1) * pose.basis
 	rig.set_bone_global_pose(body,pose)
+	if nod != 0:
+		var head := rig.find_bone("Head")
+		var neck := rig.get_bone_global_pose(head)
+		neck.basis = Basis(Vector3.RIGHT,nod) * neck.basis
+		rig.set_bone_global_pose(head,neck)
 	var chest := rig.get_bone_global_pose(rig.find_bone("Chest")).origin
 	for side in [".L",".R"]:
 		var sign_x := 1.0 if side == ".L" else -1.0

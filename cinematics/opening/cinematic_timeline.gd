@@ -44,6 +44,7 @@ var _huey_crash: Node3D = null
 var _wreck: Node3D
 var _crash_smoke: CPUParticles3D = null
 var _mud_splash: CPUParticles3D = null
+var _last_stride := -1
 var _trap_node: Node3D = null
 var _title_ui: CanvasLayer = null
 var _quality_mgr: Node = null
@@ -94,13 +95,14 @@ func start_opening() -> void:
 	is_running = true
 	current_sequence = 1
 	_seq_entered.clear()
+	_last_stride = -1
 	for ev in _mortar_events:
 		ev["triggered"] = false
 	_set_lowpass_cutoff(320.0)
 	if _cam:
 		_cam.current = true
 	if _trap_node:
-		_trap_node.position.y = 0.0
+		_collapse_cover(0.0)
 	if _ground_rifle:
 		_ground_rifle.visible = true
 	if _dropped_trap_rifle:
@@ -208,8 +210,34 @@ func _build_environment_and_lighting() -> void:
 	add_child(fill)
 
 
+func _earth(pos: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	part.mesh = box
+	part.material_override = mat
+	part.position = pos
+	add_child(part)
+	return part
+
+
+func _collapse_cover(seconds: float) -> void:
+	for hinge in _trap_node.get_children():
+		var delay := 0.055 if hinge.position.x > 0 else 0.0
+		hinge.rotation.z = signf(hinge.position.x) * 1.52 * smoothstep(delay,delay+0.38,seconds)
+
+
+func _stride(distance: float, length: float) -> void:
+	var step := floori(distance / length)
+	if step == _last_stride:
+		return
+	_last_stride = step
+	_sfx_steps.pitch_scale = 0.91 + 0.065 * sin(step * 4.3)
+	_play_stream(_sfx_steps, "res://assets/audio/sfx/footstep_walk.wav", -9.0 + sin(step * 2.4))
+
+
 func _build_vietnam_valley() -> void:
-	# Continuous 140m muddy jungle valley floor (Wet Earth Mud #4A3B2C — matte earth so OmniLights never cast harsh specular ovals, while craters hold glossy water puddles!)
+	# Split muddy jungle valley floor (Wet Earth Mud #4A3B2C — matte earth so OmniLights never cast harsh specular ovals, while craters hold glossy water puddles!)
 	var mud_mat := StandardMaterial3D.new()
 	mud_mat.albedo_texture = preload("res://assets/textures/pbr/coastal_sand/albedo.jpg")
 	mud_mat.normal_texture = preload("res://assets/textures/pbr/coastal_sand/normal.jpg")
@@ -221,13 +249,35 @@ func _build_vietnam_valley() -> void:
 	mud_mat.roughness = 0.78
 	mud_mat.metallic_specular = 0.22
 
-	var floor_mi := MeshInstance3D.new()
-	var plane := BoxMesh.new()
-	plane.size = Vector3(130.0, 0.4, 170.0)
-	floor_mi.mesh = plane
-	floor_mi.material_override = mud_mat
-	floor_mi.position = Vector3(0.0, -0.2, -58.0)
-	add_child(floor_mi)
+	# Share world-space UVs across the four banks. The shaft spans z=-83.7..-81.3.
+	mud_mat.uv1_world_triplanar = true
+	for bank in [[0,-27.15,130,108.3],[0,-113.35,130,59.3],[-33.1,-82.5,63.8,2.4],[33.1,-82.5,63.8,2.4]]:
+		_earth(Vector3(bank[0],-2.5,bank[1]),Vector3(bank[2],5,bank[3]),mud_mat)
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color("100d09")
+	_earth(Vector3(0,-4.95,-82.5),Vector3(2.4,0.1,2.4),dark)
+	_trap_node = Node3D.new()
+	add_child(_trap_node)
+	_trap_node.position.z = -82.5
+	for side in [-1,1]:
+		var hinge := Node3D.new()
+		_trap_node.add_child(hinge)
+		hinge.position.x = side * 1.2
+		for i in 9:
+			var slat := _earth(Vector3(-side*0.6,0,-1.064+i*0.266),Vector3(1.2,0.06,0.262),mud_mat)
+			slat.reparent(hinge,false)
+			slat.rotation.x = sin(i*7.3)*0.06
+
+	var bounce := OmniLight3D.new()
+	add_child(bounce)
+	bounce.position = Vector3(0.4,-0.72,-83.35)
+	bounce.light_color = Color("ffbb82")
+	bounce.omni_range = 3.0
+	bounce.light_energy = 0.58
+	for i in 32:
+		var side := -1 if i%2 else 1
+		var clod := _earth(Vector3(side*1.22,-0.035,-83.64+(i/2.0)*0.144),Vector3(0.18,0.15,0.22),mud_mat)
+		clod.rotation = Vector3(sin(i),i*3.4,cos(i))
 
 	# 3 Stacked Sandbag Defensive Bunkers with ammo crates right along the battle corridor
 	for b_cfg in [
@@ -293,13 +343,13 @@ func _build_vietnam_valley() -> void:
 
 	# Sequence 5 Obstacle: Fallen Mossy Log at Z = -76.0, Concealed Pit Trap at Z = -82.5
 	_spawn_glb("res://cinematics/opening/environment/fallen_mossy_log.glb", Vector3(0.0, 0.0, -76.0), 6.0)
-	_trap_node = _spawn_glb("res://cinematics/opening/environment/concealed_pit_trap.glb", Vector3(0.0, 0.0, -82.5), 0.0)
+
 
 	# Ground M16A1 lying in the mud beside Wilhelm at t=0..11.2s before he grabs it, plus pit-rim dropped rifle
 	_ground_rifle = _spawn_glb("res://assets/weapons/m16a1_service_rifle_1968.glb", Vector3(0.36, 0.05, -0.32), -24.0)
 	if _ground_rifle:
 		_ground_rifle.rotation_degrees.z = 78.0
-	_dropped_trap_rifle = _spawn_glb("res://assets/weapons/m16a1_service_rifle_1968.glb", Vector3(0.42, 0.06, -81.7), 32.0)
+	_dropped_trap_rifle = _spawn_glb("res://assets/weapons/m16a1_service_rifle_1968.glb", Vector3(0.42, 0.06, -80.96), 32.0)
 	if _dropped_trap_rifle:
 		_dropped_trap_rifle.rotation_degrees.z = 82.0
 		_dropped_trap_rifle.visible = false
@@ -827,6 +877,7 @@ func _update_sequence_3(t: float) -> void:
 
 	# Wilhelm takes cautious armed tactical steps forward (-Z: 0 -> -4.5m) surveying the burning valley
 	var wz := -sp * 4.5
+	_stride(-wz,0.68)
 	_wilhelm.position = Vector3(0.0, 0.0, wz)
 	_wilhelm.call("play_animation", "SquadAdvanceRifle", 0.30, 0.55)
 
@@ -845,7 +896,7 @@ func _update_sequence_4(t: float) -> void:
 	if not _seq_entered.has(4):
 		_seq_entered[4] = true
 		_play_stream(_breathing, "res://assets/audio/sfx/field_breathing.wav", -3.0)
-		_play_stream(_sfx_steps, "res://cinematics/opening/audio/mud_footsteps_flee.wav", -3.0)
+
 		_mud_splash.emitting = true
 
 	# Physically integrated position & instantaneous ground velocity v(t) from Z = -4.5m to Z = -72.5m (68.0m over 18.0s):
@@ -860,6 +911,7 @@ func _update_sequence_4(t: float) -> void:
 		inst_speed = 4.04
 		wz = -16.0 - (local_t - 4.0) * 4.035 # reaches -72.5m at local_t = 18.0s
 
+	_stride(-wz - 4.5, 1.28)
 	var wx := sin(p * PI * 2.5) * 0.42
 	_wilhelm.position = Vector3(wx, 0.0, wz)
 	_wilhelm.rotation_degrees.y = -cos(p * PI * 2.5) * 4.5
@@ -899,23 +951,30 @@ func _update_sequence_5(t: float) -> void:
 			_wilhelm_rifle.visible = true
 		if _dropped_trap_rifle:
 			_dropped_trap_rifle.visible = false
+		_collapse_cover(0.0)
 		var jp := local_t / 4.5
 		var wz := lerpf(-72.5, -81.8, jp)
 		# A short ballistic arc centred on the log with a separate landing pose.
 		var airtime := clampf((local_t-1.24)/0.84,0.0,1.0)
 		var arc_y := 0.5 * 9.81 * 0.84 * 0.84 * airtime * (1.0-airtime)
-		_wilhelm.position = Vector3(0.0, arc_y, wz)
+		_wilhelm.position = Vector3(0.42 * (1.0 - smoothstep(0.0,0.6,local_t)), arc_y, wz)
+		_mud_splash.position = _wilhelm.position + Vector3(0,0.1,0.25)
+		_mud_splash.emitting = arc_y <= 0
+		if arc_y > 0:
+			_sfx_steps.stop()
+		else:
+			_stride(68.0 + local_t * 2.07, 0.93)
 		_wilhelm.rotation_degrees.y = 0.0
 		if local_t > 1.15 and local_t < 2.19:
 			_wilhelm.call("play_animation", "JumpOverLogRifle", 0.14, 0.85)
 		else:
-			_wilhelm.call("play_animation", "TacticalSprintRifle", 0.16, 0.96)
+			_wilhelm.call("play_animation", "TacticalSprintRifle", 0.16, 0.72)
 		_cam.fov = 46.0
 		_cam.global_position = Vector3(3.85, 1.3 + arc_y * 0.2, wz + 0.75)
 		_cam.look_at(Vector3(0.0, 1.12 + arc_y * 0.45, wz), Vector3.UP)
 	else:
 		# 47.5-52.0s: Concealed jungle pit trap collapse! Rifle drops at rim as Wilhelm plummets screaming -> hard cut to black!
-		var fp := clampf((local_t - 4.5) / 4.5, 0.0, 1.0)
+		var falling := local_t - 4.5
 		if _wilhelm_rifle:
 			_wilhelm_rifle.visible = false
 		if _dropped_trap_rifle:
@@ -931,14 +990,14 @@ func _update_sequence_5(t: float) -> void:
 			_wilhelm.call("set_expression", "fear")
 			_wilhelm.call("begin_speech", "Aaaahhh!", 2.0)
 		if _trap_node:
-			_trap_node.position.y = -minf(fp * 22.0, 3.3)
-		var drop_y := -minf(3.1, 4.905 * pow(local_t - 4.5,2.0))
-		_wilhelm.position = Vector3(0.0, drop_y, -82.5)
+			_collapse_cover(falling)
+		var drop_y := -minf(3.1, 2.35 * pow(falling,2.0))
+		_wilhelm.position = Vector3(0.0, drop_y, -81.8 - 0.7 * smoothstep(0,0.58,falling))
 		# Front-facing high-angle pit-rim camera looking directly at Wilhelm's face & outstretched hands as he plummets!
-		_cam.fov = 38.0
-		_cam.global_position = Vector3(0.7, 1.83, -84.55)
-		_cam.look_at(Vector3(0.0, 1.23 + drop_y * 0.55, -82.5), Vector3.UP)
-		if fp > 0.17:
+		_cam.fov = 46.0
+		_cam.global_position = Vector3(0.65, 3.65, -84.25)
+		_cam.look_at(Vector3(0.0, 0.66 + drop_y * 0.58, -82.5), Vector3.UP)
+		if falling > 1.44:
 			for track in [_breathing, _blast, _sfx_ambience, _sfx_huey, _sfx_climax]:
 				if track and track.playing:
 					track.stop()
