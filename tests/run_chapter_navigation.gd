@@ -20,6 +20,19 @@ func check(ok: bool, info: String) -> void:
 		printerr("FAIL ", info)
 
 
+func check_route_clear(points: Array, obstacle: Rect2, label: String) -> void:
+	var corners := [obstacle.position, Vector2(obstacle.end.x, obstacle.position.y),
+		obstacle.end, Vector2(obstacle.position.x, obstacle.end.y)]
+	for i in range(points.size() - 1):
+		var a: Vector2 = points[i]
+		var b: Vector2 = points[i + 1]
+		var crosses := obstacle.has_point(a) or obstacle.has_point(b)
+		for side in range(corners.size()):
+			if Geometry2D.segment_intersects_segment(a, b, corners[side], corners[(side + 1) % corners.size()]) != null:
+				crosses = true
+		check(not crosses, "%s segment %d crosses %s: %s to %s" % [label, i, obstacle, a, b])
+
+
 func key(code: Key) -> void:
 	for down in [true, false]:
 		var event := InputEventKey.new()
@@ -88,6 +101,36 @@ func _run() -> void:
 			if z_at_wall < -0.2:
 				crossed_wall = true
 	check(not crossed_wall, "A* kitchen path must NOT cross solid divider wall (z < -0.2): " + str(kitchen_avoid.points))
+
+	var pier := Rect2(13.43, 144.75, 0.44, 0.5).grow(0.35)
+	var pier_start := Vector2(13.0, 145.0)
+	var pier_goal := Vector2(14.3, 145.0)
+	var pier_route := NavData.compute_route(pier_start, pier_goal, true)
+	check(pier_route.points.size() >= 3 and pier_route.points.front() == pier_start
+		and pier_route.points.back() == pier_goal, "garage pier has a detour between the exact endpoints")
+	check_route_clear(pier_route.points, pier, "garage pier detour")
+
+	var truck := Rect2(14.3, 145.85, 5.0, 1.9).grow(0.35)
+	check(garage_south.points.size() >= 2 and garage_south.points.back().distance_to(Vector2(16.8, 146.8)) < 1.5,
+		"truck destination resolves to a nearby standing position")
+	check_route_clear(garage_south.points, truck, "truck approach")
+
+	var hospital := Rect2(41.0, 158.5, 10.0, 9.0).grow(0.35)
+	var cross_town := NavData.compute_route(Vector2(0.0, 100.0), Vector2(55.0, 163.0), true)
+	check(cross_town.points.size() >= 3, "cross-town route detours around the hospital")
+	check_route_clear(cross_town.points, hospital, "cross-town hospital detour")
+
+	var ward_approach := Vector2(46.0, 155.5)
+	var ward_interior := Vector2(46.0, 163.0)
+	var chapter_ward := NavData.compute_route(ward_approach, ward_interior, true)
+	var legacy_ward := NavData.compute_route(ward_approach, ward_interior, false)
+	check(chapter_ward.points.is_empty() and chapter_ward.turn_hint.is_empty()
+		and chapter_ward.doorway_label.is_empty() and not chapter_ward.next_waypoint.is_finite(),
+		"closed hospital suppresses route and guidance")
+	check(legacy_ward.points.size() == 2 and legacy_ward.points.back() == ward_interior,
+		"legacy routes through the absent hospital without reusing the Chapter I cache entry")
+	check(NavData.compute_route(ward_approach, ward_interior, true).points.is_empty(),
+		"Chapter I does not reuse the legacy route")
 
 	# 2. Launch Chapter I via real launcher
 	var director := root.get_node("CinematicDirector")
@@ -214,6 +257,17 @@ func _run() -> void:
 	var reload_route := NavData.compute_route(Vector2(game.player.global_position.x, game.player.global_position.z), Vector2(game.target.x, game.target.z))
 	check(nav.visible and reload_route.get("doorway_label", "") == "North bay", "reloaded oil restores North bay route")
 	check(not game.hud._prompt_label.visible, "no stale prompt after reload")
+
+	if "--capture" in args:
+		game.player.global_position = Vector3(ward_approach.x, 0.05, ward_approach.y)
+		game._mission_scene.chapter_goal = {
+			"point": Vector3(ward_interior.x, 0.05, ward_interior.y), "label": "Hospital"
+		}
+		await capture("hospital-no-route")
+		check(nav.last_route.has("points") and nav.last_route.points.is_empty(),
+			"Chapter I map suppresses the hospital route")
+		check("Hospital" in str(nav.last_pin_state.get("caption", "")),
+			"map keeps the destination pin when no route exists")
 
 	root.get_node("AudioManager").stop_all()
 	# Fixed-FPS frames advance faster than the audio mixer. Let it release stopped streams.

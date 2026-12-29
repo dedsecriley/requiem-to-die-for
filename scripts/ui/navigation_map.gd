@@ -271,15 +271,10 @@ func _draw_floorplans(is_chapter_one: bool, active_door: Vector2) -> void:
 		_patch(NavData.BEACH_PATH, Color("e5cf9d"))
 	_patch(NavData.VIEWPOINT_PLAZA, WALKWAY)
 
-	for entry in NavData.FLOORS:
-		if entry.kind == "clinic" and not is_chapter_one:
-			continue
+	for entry in NavData.floorplan_floors(is_chapter_one):
 		var fill := FLOOR_GARAGE if entry.kind == "garage" else FLOOR_INTERIOR
 		_patch(entry.rect, fill)
-	if is_chapter_one:
-		for entry in NavData.CHAPTER_EXTRA_FLOORS:
-			_patch(entry.rect, FLOOR_INTERIOR)
-	else:
+	if not is_chapter_one:
 		for block in NavData.LEGACY_BLOCKS:
 			if block.position.x > 10.0 and block.position.y > 8.0 and block.position.y < 50.0:
 				_patch(block, Color("94785d"))
@@ -290,35 +285,25 @@ func _draw_floorplans(is_chapter_one: bool, active_door: Vector2) -> void:
 
 	var ext_w := clampf(zoom * 0.32, 1.8, 3.6) * ui_scale * 0.85
 	var int_w := clampf(zoom * 0.22, 1.2, 2.5) * ui_scale * 0.85
-	for seg in NavData.WALLS:
+	for seg in NavData.floorplan_walls(is_chapter_one):
 		_draw_clipped_line(seg[0], seg[1], WALL_INTERIOR if seg[2] else WALL, int_w if seg[2] else ext_w)
-	if is_chapter_one:
-		for seg in NavData.CHAPTER_EXTRA_WALLS:
-			_draw_clipped_line(seg[0], seg[1], WALL, ext_w)
 
 	for door in NavData.DOORWAYS:
 		var is_active := active_door.is_finite() and active_door.distance_to(door.point) < 1.2
 		_draw_doorway_tick(door, is_active)
 
 
-func _draw_route(pts: Array, _here: Vector2, is_goal_visible_on_map: bool) -> void:
+func _draw_route(pts: Array) -> void:
 	if pts.size() < 2:
 		return
-	var mapped := PackedVector2Array()
-	for i in pts.size():
-		var mp := _map(pts[i])
-		if not area.grow(-6.0).has_point(mp) and i == pts.size() - 1 and not is_goal_visible_on_map:
-			mp = _edge(area.grow(-9.0), (mp - area.get_center()).normalized())
-		mapped.append(mp)
-	for i in range(mapped.size() - 1):
-		var a := mapped[i]
-		var b := mapped[i + 1]
-		if a.distance_to(b) < 2.0:
+	for i in range(pts.size() - 1):
+		var clipped := _clip_segment(_map(pts[i]), _map(pts[i + 1]), area.grow(-2.0))
+		if clipped.size() < 2 or clipped[0].distance_to(clipped[1]) < 2.0:
 			continue
-		draw_line(a, b, ROUTE_BG, 4.2 * ui_scale * 0.85, true)
-		draw_dashed_line(a, b, GOLD if i == 0 else INK, 2.2 * ui_scale * 0.85, 6.0 * ui_scale * 0.85, true)
-	for i in range(1, mapped.size() - 1):
-		var wp := mapped[i]
+		draw_line(clipped[0], clipped[1], ROUTE_BG, 4.2 * ui_scale * 0.85, true)
+		draw_dashed_line(clipped[0], clipped[1], GOLD if i == 0 else INK, 2.2 * ui_scale * 0.85, 6.0 * ui_scale * 0.85, true)
+	for i in range(1, pts.size() - 1):
+		var wp := _map(pts[i])
 		if area.grow(-6.0).has_point(wp):
 			draw_circle(wp, 4.2 * ui_scale, INK)
 			draw_circle(wp, 2.6 * ui_scale, GOLD)
@@ -356,17 +341,21 @@ func _draw() -> void:
 	var active_door := Vector2.INF
 	var caption := "Free exploration"
 	var sub_caption := "Press M to expand map"
-	var is_chapter_one := MissionManager.active_mission_id.begins_with("CH01_")
+	var scene := get_tree().current_scene
+	var is_chapter_one := scene != null and scene.scene_file_path == "res://scenes/main/chapter_play.tscn"
 
 	if has_goal:
 		target = Vector2(goal.point.x, goal.point.z)
-		route = NavData.compute_route(here, target)
+		route = NavData.compute_route(here, target, is_chapter_one)
 		last_route = route
-		active_door = NavData.active_doorway_highlight(route, target)
 		var dist_m := ceili(here.distance_to(target))
 		var bearing := NavData.compass(target - here)
 		caption = "%s · %d m %s" % [goal.label, dist_m, bearing]
-		sub_caption = str(route.turn_hint)
+		if route.points.is_empty():
+			sub_caption = "No route available"
+		else:
+			active_door = NavData.active_doorway_highlight(route, target)
+			sub_caption = str(route.turn_hint)
 	else:
 		last_route = {}
 		last_pin_state = {}
@@ -500,7 +489,7 @@ func _draw() -> void:
 		var pin_in_area := area.grow(-9.0 * ui_scale).has_point(pin)
 		if not pin_in_area:
 			pin = _edge(area.grow(-9.0 * ui_scale), (pin - area.get_center()).normalized())
-		_draw_route(route.points, here, pin_in_area)
+		_draw_route(route.points)
 		_diamond(pin, 6.5 * ui_scale)
 
 		if not expanded:
