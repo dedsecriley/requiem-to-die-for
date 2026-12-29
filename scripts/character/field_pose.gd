@@ -122,6 +122,9 @@ func _process_modification() -> void:
 			match gesture:
 				"embrace": hand = chest + Vector3(sign_x*0.26,0.03,0.46)
 				"bite","sip","medicine","cough": hand = chest + Vector3(-0.2,-0.18,0.35).lerp(Vector3(-0.045,0.225 if gesture=="sip" else 0.19,0.185),swing) if side==".R" else wrist
+				"collar": hand = chest + Vector3(sign_x*0.11,0.09,0.15)
+				"watch": hand = chest + Vector3(sign_x*0.05,-0.04,0.36)
+				"wipe","yawn": hand = chest + Vector3(-0.02,0.32 if gesture=="wipe" else 0.2,0.19) if side==".R" else wrist
 				"meal": hand = chest + Vector3(sign_x*0.15,-0.20,0.32)
 				"shock": hand = chest + Vector3(sign_x*0.22,-0.25,0.35)
 				"reach": hand = chest + Vector3(sign_x*0.25,0.23,0.34)

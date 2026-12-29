@@ -19,6 +19,14 @@ func run() -> void:
 	clock.time_of_day_hours = 12
 	w._sky()
 	check(w.lamps[0].light_energy == 0,"noon")
+	var luz = w.get_node("luz")
+	luz._plan_day()
+	check(luz.schedule=="lunch","lunch schedule")
+	luz.position = w._ground(luz.destination)
+	luz._follow_day(0.1)
+	check(luz.eaten=="lunch","meal at stall")
+	luz.position = luz.home
+	clock.time_of_day_hours = 14
 	clock.set_weather(4)
 	clock.advance_time(0.4)
 	check(clock.wetness > 0.5,"rain")

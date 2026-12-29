@@ -28,7 +28,7 @@ func observe_wait(delta: float) -> void:
 
 
 func can_interact() -> bool:
-	return alarm <= 0 and GameState.player_mode == GameState.PlayerMode.ON_FOOT
+	return not busy and alarm <= 0 and GameState.player_mode == GameState.PlayerMode.ON_FOOT
 
 
 func get_interaction_prompt() -> String:
@@ -152,6 +152,8 @@ func start_day(actor: Node3D, offset: Vector3) -> void:
 	_rest = 1.0 + float(npc_id.hash() % 50) / 10.0
 	_look = _rest * 0.04
 	GameState.state_restored.connect(_reset_day)
+	if not pastime.is_empty() and pastime!="cycle":
+		_dress()
 
 func _reset_day() -> void:
 	if not is_inside_tree(): return
@@ -193,7 +195,7 @@ func _clear_path(a: Vector3, b: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a,b,1|4|8|16)).is_empty()
 
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(walker) or not is_visible_in_tree() or GameState.player_mode not in [GameState.PlayerMode.ON_FOOT,GameState.PlayerMode.IN_VEHICLE]:
+	if busy or not is_instance_valid(walker) or not is_visible_in_tree() or GameState.player_mode not in [GameState.PlayerMode.ON_FOOT,GameState.PlayerMode.IN_VEHICLE]:
 		return
 	if pastime != "cycle": phase += delta
 	var near := walker.global_position - global_position
@@ -207,6 +209,11 @@ func _physics_process(delta: float) -> void:
 			hear_danger(walker.global_position,12.0)
 	alarm = maxf(0,alarm-delta)
 	var fleeing := alarm > 0
+	if not pastime.is_empty() and pastime!="cycle":
+		_plan_day()
+		if not fleeing and schedule!="" and _greeting<=0:
+			_follow_day(delta)
+			return
 	if not fleeing and is_instance_valid(chat_with) and _greeting <= 0:
 		var offset := chat_with.global_position - global_position
 		rig.rotation.y = atan2(-offset.x,-offset.z)
@@ -246,3 +253,64 @@ func _physics_process(delta: float) -> void:
 	if pastime == "cycle": phase += delta*6
 	if not pastime.is_empty() and get_parent().has_method("_ground"):
 		global_position.y = get_parent()._ground(Vector2(global_position.x,global_position.z)).y
+
+var busy := false
+var schedule := ""
+var umbrella: Node3D
+var bag: Node3D
+var broom: Node3D
+var destination: Vector2
+var eaten := ""
+const Decor = preload("res://scripts/world/station_outdoors.gd")
+
+func _dress() -> void:
+	umbrella = Decor.part(rig,Vector3(0,1.99,0),Vector3(1.5,0.28,1.5),Color("#3c657e"),true)
+	Decor.part(umbrella,Vector3(0.16,-2,-0.15),Vector3(0.018,5,0.018),Color("#594339"))
+	bag = Decor.part(rig,Vector3(0.36,0.73,-0.02),Vector3(0.23,0.31,0.23),Color("#c1955d"))
+	broom = Decor.part(rig,Vector3(0.28,0.71,-0.34),Vector3(0.032,1.32,0.032),Color("#945837"))
+	Decor.part(broom,Vector3(0,-0.47,0),Vector3(10,0.13,3),Color("#bca46a"))
+	for prop in [umbrella,bag,broom]: prop.hide()
+
+func _plan_day() -> void:
+	var h := TimeWeatherManager.time_of_day_hours
+	var wet := TimeWeatherManager.climate.y
+	umbrella.visible = wet>0.18 and alarm<=0 and not get_parent().under_cover(position)
+	bag.visible = pastime=="walk" and h>=9 and h<17 and wet<0.2 and alarm<=0
+	broom.visible = pastime=="stall" and h>=6 and h<9 and alarm<=0
+	broom.rotation.z = sin(phase*3)*0.34
+	schedule = ""
+	destination = Vector2(home.x,home.z)
+	if alarm>0: return
+	var meal := "breakfast" if h>=7 and h<8 else ("lunch" if h>=12 and h<13 else ("dinner" if h>=18 and h<19 else ""))
+	if meal=="": eaten = ""
+	if wet>0.65 or meal!="" or (pastime=="walk" and h>=21 and h<23):
+		schedule = "shelter" if meal=="" else meal
+		destination = Vector2({"bench":3.8,"walk":5.0,"exercise":6.6,"stall":7.3}[pastime],93.85)
+	elif h<6 or h>=20: schedule = "home"
+	elif pastime=="bench" and h>=15 and h<17: schedule = "lounge"
+	elif broom.visible: schedule = "sweep"
+	if schedule=="" and rig.field_pose.gesture in ["collar","watch","wipe","yawn","work"]:
+		rig.field_pose.gesture = ""
+		rig.field_pose.amount = 0
+
+func _follow_day(delta: float) -> void:
+	var goal: Vector3 = get_parent()._ground(destination)
+	if position.distance_to(goal)>0.15:
+		var v := position.direction_to(goal)
+		if _clear_path(position+Vector3.UP*0.75,position+Vector3.UP*0.75+v*0.36):
+			rig.rotation.y = atan2(-v.x,-v.z)
+			_act("Walk")
+			position = position.move_toward(goal,delta*1.35)
+			return
+		_act("Idle")
+		return
+	_act("Idle")
+	var g = rig.get_node("Gestures")
+	if schedule in ["breakfast","lunch","dinner"] and eaten!=schedule:
+		g.start("sip" if schedule=="breakfast" else "bite")
+		eaten = schedule
+	if g.timer>0: return
+	var pose = rig.field_pose
+	pose.crouch = 0
+	pose.gesture = {"home":"yawn","lounge":"wipe","sweep":"work","shelter":"collar"}.get(schedule,"watch")
+	pose.amount = 0.9 if schedule in ["sweep","shelter"] else maxf(0,sin(phase*0.65))**4

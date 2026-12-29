@@ -333,3 +333,6 @@ Godot headless daily simulation and project validation passed. Native visual che
 
 ### Link hunger, exposure and gradual recovery to standing and seated servings
 Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Schedule station meals, sweeping, rain shelter, shopping and evening routines
+Godot headless daily simulation and project validation passed. Native visual check pending.

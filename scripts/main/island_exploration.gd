@@ -84,6 +84,7 @@ func _ready() -> void:
 
 func _station_life() -> void:
 	for row in [
+		["rosa_vendor","Mar","market",Vector2(6,94.35),Vector3(-1,0,0),"stall"],
 		["ines","Inés","market",Vector2(4,89),Vector3(0,0,4),"bench"],
 		["raul","Raúl","driver",Vector2(14,85),Vector3(0,0,-6),"exercise"],
 		["luz","Luz","traveler",Vector2(5,86),Vector3(-2,0,0),"walk"],
@@ -129,7 +130,7 @@ func _station_chat(delta: float) -> void:
 	var a = $ines
 	var b = $luz
 	var close_enough: bool = a.position.distance_to(b.position) < 5 and player.position.distance_to(a.position) < 10
-	if not close_enough or a.alarm > 0 or b.alarm > 0 or player.get_meta("armed", false) or a._greeting > 0 or b._greeting > 0 or GameState.player_mode != GameState.PlayerMode.ON_FOOT:
+	if a.busy or b.busy or a.schedule!="" or b.schedule!="" or not close_enough or a.alarm > 0 or b.alarm > 0 or player.get_meta("armed", false) or a._greeting > 0 or b._greeting > 0 or GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		if chat_active:
 			a.rig.set_speaking(false)
 			b.rig.set_speaking(false)
@@ -324,7 +325,7 @@ var supplies := {"bite":3,"sip":3,"medicine":1}
 func _setup_needs() -> void:
 	HealthSystem.reset_condition()
 	last_hour = TimeWeatherManager.time_of_day_hours
-	for actor in [player,$ines,$luz,$raul,$mario]:
+	for actor in [player,$ines,$luz,$raul,$mario,$rosa_vendor]:
 		var gestures = preload("res://scripts/character/daily_gestures.gd").new()
 		gestures.name = "Gestures"
 		actor.rig.add_child(gestures)
