@@ -5,6 +5,7 @@ signal subtitle_shown(speaker_id: String, text: String, duration: float)
 signal subtitle_cleared
 signal dialogue_event_triggered(event_name: String)
 
+var mouth_cues: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/chapter_lipsync.json"))
 var _lines: Dictionary = {}
 var _ambient_pools: Dictionary = {}
 var _pool_cooldowns: Dictionary = {}
@@ -50,6 +51,17 @@ func load_ambient_file(path: String) -> int:
 	for pool in parsed.get("pools", []):
 		if typeof(pool) == TYPE_DICTIONARY and pool.has("pool_id"):
 			_ambient_pools[str(pool["pool_id"])] = pool
+			if pool.pool_id == "market_dona_rosa":
+				for entry in pool.lines:
+					for reply in [false, true]:
+						var id := str(entry.dialogue_id) + ("_reply" if reply else "")
+						var phrase := str(entry.wilhelm_reply if reply else entry.npc_line)
+						_lines[id] = {
+							"character_id": "char_wilhelm" if reply else pool.character_id,
+							"spoken_text": phrase, "pause_duration": 0.25,
+							"subtitle_text": ("Wilhelm: " if reply else "Doña Rosa: ") + phrase,
+							"audio_resource": "res://assets/audio/voice/chapter_01/%s.ogg" % id,
+						}
 			count += 1
 	return count
 
@@ -75,20 +87,27 @@ func estimate_line_duration(line: Dictionary) -> float:
 	return clampf(speech_sec + pause_sec, 1.8, 12.0)
 
 
-func play_line(dialogue_id: String) -> float:
+func play_line(dialogue_id: String, speaker: Node = null) -> float:
 	var line := get_line(dialogue_id)
 	if line.is_empty():
 		return 0.0
 	var duration := estimate_line_duration(line)
 	var audio_path := str(line.get("audio_resource", ""))
-	if AudioManager.play_voice(audio_path):
+	var recorded := AudioManager.play_voice(audio_path)
+	if recorded:
 		duration = AudioManager.voice_length() + float(line.get("pause_duration", 0.4))
 	else:
+		AudioManager.stop_voice()
 		AudioManager.speak_web_tts(
 			str(line.get("character_id", "")),
 			str(line.get("spoken_text", "")),
 			float(line.get("delivery_speed", 1.0))
 		)
+	if speaker and speaker.has_method("begin_speech"):
+		if recorded and mouth_cues.has(dialogue_id) and speaker.has_method("begin_recording"):
+			speaker.call("begin_recording", mouth_cues[dialogue_id], AudioManager.voice_serial)
+		else:
+			speaker.call("begin_speech", line.spoken_text, duration - float(line.get("pause_duration", 0.4)))
 	var subtitle := str(line.get("subtitle_text", line.get("spoken_text", "")))
 	subtitle_shown.emit(str(line.get("character_id", "")), subtitle, duration)
 	var evt := str(line.get("cinematic_event_trigger", "none"))

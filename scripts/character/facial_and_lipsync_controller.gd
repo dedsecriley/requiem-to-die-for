@@ -45,6 +45,20 @@ var _blink_timer: float = 3.2
 var _blink_phase: float = 0.0
 var _blinking: bool = false
 
+# Rhubarb shapes mapped to the Solís rig's lip target, weight and jaw opening.
+const MOUTH_SHAPES := {
+	"X": ["Viseme_Closed", 0.0, 0.0],
+	"A": ["Viseme_Closed", 0.85, 0.0],
+	"B": ["Viseme_EE", 0.45, 0.12],
+	"C": ["Viseme_EE", 0.72, 0.34],
+	"D": ["Viseme_AA", 0.80, 0.65],
+	"E": ["Viseme_OO", 0.54, 0.46],
+	"F": ["Viseme_OO", 0.86, 0.19],
+	"G": ["Viseme_FV", 0.82, 0.08],
+	"H": ["Viseme_AA", 0.38, 0.31],
+}
+var _recording := -1
+var _cues: Array = []
 var _speaking: bool = false
 var _speech_elapsed: float = 0.0
 var _speech_duration: float = 1.0
@@ -164,8 +178,20 @@ func set_expression(profile_name: String) -> void:
 	_target_expr = EXPRESSION_PROFILES[key].duplicate()
 
 
+func begin_recording(cues: Array, serial: int) -> void:
+	stop_speech()
+	_cues = cues
+	_recording = serial
+	_speaking = true
+
+
+func recorded_shape(seconds: float) -> Array:
+	var index := _cues.bsearch_custom([seconds * 1000.0], func(a, b): return a[0] < b[0], false)
+	return MOUTH_SHAPES[_cues[index - 1][1]] if index > 0 else MOUTH_SHAPES.X
+
+
 func begin_speech(spoken_text: String, duration_sec: float = 2.5) -> void:
-	_viseme_track.clear()
+	stop_speech()
 	_speech_elapsed = 0.0
 	_speech_duration = maxf(duration_sec, 0.4)
 	_speaking = true
@@ -200,6 +226,8 @@ func begin_speech(spoken_text: String, duration_sec: float = 2.5) -> void:
 
 
 func stop_speech() -> void:
+	_recording = -1
+	_cues = []
 	_speaking = false
 	_viseme_track.clear()
 
@@ -251,7 +279,16 @@ func _process(delta: float) -> void:
 		"Viseme_Closed": 0.0, "Viseme_AA": 0.0, "Viseme_EE": 0.0,
 		"Viseme_OO": 0.0, "Viseme_FV": 0.0, "JawOpen": 0.0, "MouthOpen": 0.0,
 	}
-	if _speaking and not _viseme_track.is_empty():
+	if _recording >= 0:
+		var seconds := AudioManager.voice_time(_recording)
+		if seconds < 0:
+			stop_speech()
+		else:
+			var shape := recorded_shape(seconds)
+			vis_targets[shape[0]] = shape[1]
+			vis_targets.JawOpen = shape[2]
+			vis_targets.MouthOpen = shape[2] * 0.75
+	elif _speaking and not _viseme_track.is_empty():
 		_speech_elapsed += delta
 		if _speech_elapsed >= _speech_duration:
 			stop_speech()
@@ -270,7 +307,7 @@ func _process(delta: float) -> void:
 			target = maxf(target, blink_val)
 		elif vis_targets.has(shape_name):
 			target = maxf(target, float(vis_targets[shape_name]))
-		var blend_rate := 16.0 if vis_targets.has(shape_name) else 5.5
+		var blend_rate := 27.0 if vis_targets.has(shape_name) else 5.5
 		if _cornea and shape_name.begins_with("Blink"):
 			blend_rate = 36.0
 		var cur := float(_current_weights.get(shape_name, 0.0))

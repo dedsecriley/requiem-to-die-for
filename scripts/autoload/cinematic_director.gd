@@ -135,16 +135,14 @@ func _advance_beat() -> void:
 
 	var dlg_id := str(beat.get("dialogue_id", ""))
 	if not dlg_id.is_empty():
-		var est := DialogueManager.play_line(dlg_id)
-		_beat_duration = maxf(_beat_duration, est)
 		var line := DialogueManager.get_line(dlg_id)
 		var speaker_id := str(line.get("character_id", ""))
+		var est := DialogueManager.play_line(dlg_id, _actor_registry.get(speaker_id))
+		_beat_duration = maxf(_beat_duration, est)
 		if _actor_registry.has(speaker_id):
 			var spk: Node3D = _actor_registry[speaker_id]
 			if is_instance_valid(spk):
-				if spk.has_method("begin_speech"):
-					spk.call("begin_speech", str(line.get("spoken_text", "")), maxf(0.1, est - float(line.get("pause_duration", 0.4))))
-				elif spk.has_method("set_speaking"):
+				if not spk.has_method("begin_speech") and spk.has_method("set_speaking"):
 					spk.call("set_speaking", true)
 				if spk.has_method("set_expression"):
 					spk.call("set_expression", str(line.get("facial_expression", "neutral")))

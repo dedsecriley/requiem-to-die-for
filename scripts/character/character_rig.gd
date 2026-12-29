@@ -181,6 +181,11 @@ func begin_speech(spoken_text: String, duration_sec: float = 2.5) -> void:
 		_facial_ctrl.call("begin_speech", spoken_text, duration_sec)
 
 
+func begin_recording(cues: Array, serial: int) -> void:
+	if _facial_ctrl:
+		_facial_ctrl.call("begin_recording", cues, serial)
+
+
 func set_speaking(active: bool) -> void:
 	if not active and _facial_ctrl:
 		_facial_ctrl.call("stop_speech")

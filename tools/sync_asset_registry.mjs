@@ -40,7 +40,7 @@ if (fs.existsSync(pbrManifestPath)) {
 const existing = JSON.parse(fs.readFileSync(path.join(ROOT, 'ASSET_REGISTRY.json'), 'utf8'));
 const reviewed = new Map(existing.assets.filter(a => a.sha256 || a.status === 'temporary').map(a => [a.path, a]));
 const files = walk(ASSETS_DIR).sort();
-let piperVoiceCount = 0;
+let voiceCount = 0;
 
 const assets = files.map((abs) => {
   const rel = path.relative(ROOT, abs).replace(/\\/g, '/');
@@ -51,7 +51,7 @@ const assets = files.map((abs) => {
     const prior = reviewed.get(rel);
     if (prior.sha256 && createHash('sha256').update(fs.readFileSync(abs)).digest('hex') !== prior.sha256)
       throw new Error('Update studio revision and provenance for ' + rel);
-    if (prior.type === 'voice_ogg') piperVoiceCount++;
+    if (prior.type === 'voice_ogg') voiceCount++;
     return {...prior, bytes};
   }
   if (rel.startsWith('assets/kits/')) {
@@ -93,7 +93,7 @@ const assets = files.map((abs) => {
     };
   }
   if (rel.startsWith('assets/audio/voice/') && ext === '.ogg') {
-    piperVoiceCount++;
+    voiceCount++;
     return {
       id: path.basename(rel, ext),
       path: rel,
@@ -122,7 +122,7 @@ const registry = {
   project: 'Requiem to Die For',
   last_updated: new Date().toISOString().slice(0, 10),
   voice_status: {
-    offline_neural_ogg_count: piperVoiceCount,
+    offline_neural_ogg_count: voiceCount,
     engine: existing.voice_status.engine,
     web_fallback: 'Browser Web Speech API (window.speechSynthesis via JavaScriptBridge)',
   },
@@ -154,7 +154,7 @@ Every external, procedural, and generated asset in this repository is tracked in
 - All procedurally generated 3D characters, vehicles, workshop equipment, and acoustic music cues produced by \`tools/blender/\` and \`tools/audio/\` are original studio assets.
 
 ## Offline Neural Voice Acting
-- **${piperVoiceCount} OGG Voice Lines** synthesized locally using open-source **Rhasspy Piper** (\`en_US-ryan-medium\`, \`en_US-amy-medium\`, \`en_US-joe-medium\`), peak-limited to \`-1.5 dBFS\` via \`ffmpeg\`, with browser **Web Speech API** fallback.
+- **${voiceCount} OGG Voice Lines** use ${existing.voice_status.engine}, with browser **Web Speech API** fallback.
 
 ## Puerto Solís environment kits
 
@@ -168,6 +168,6 @@ ${externalRows.join('\n')}
 `;
 
 const licenseFile = path.join(ROOT, 'LICENSES.md');
-const notes = fs.readFileSync(licenseFile, 'utf8').match(/^## Chapter I airport preview[\s\S]*/m);
+const notes = fs.readFileSync(licenseFile, 'utf8').match(/^## Chapter I (?:airport preview|dialogue and props)[\s\S]*/m);
 fs.writeFileSync(licenseFile, licensesMd.trimEnd() + '\n' + (notes ? '\n' + notes[0] : ''));
-console.log(`Synced ASSET_REGISTRY.json (${assets.length} total assets, ${piperVoiceCount} Piper voice OGGs) and LICENSES.md.`);
+console.log(`Synced ASSET_REGISTRY.json (${assets.length} total assets, ${voiceCount} voice OGGs) and LICENSES.md.`);

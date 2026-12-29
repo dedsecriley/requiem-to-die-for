@@ -64,7 +64,7 @@ func _ready() -> void:
 	sets.door.position.z = 4.15
 	sets.door.open_angle_deg = -95
 	player._interactables.clear()
-	for seat in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor"]:
+	for seat in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa"]:
 		player.register_interactable(_mission_scene.get_node(seat))
 	sedan.can_sleep = false
 	ride_car = _mission_scene.street_car(sets,Sets.Cars.SEDAN,Vector3.ZERO,0)
@@ -390,10 +390,9 @@ func _walk_talk(delta: float) -> void:
 		if player.velocity.length() < 0.5 and not _near(3.0):
 			return
 		var line: Dictionary = chapter[3].dialogue[5 + walk_line]
-		speech_time = DialogueManager.play_line(line.dialogue_id)
+		speech_time = DialogueManager.play_line(line.dialogue_id, actors[line.character_id])
 		if walk_line == 2:
 			speech_time += 1.5
-		actors[line.character_id].begin_speech(line.spoken_text, speech_time - 0.5)
 		walk_line += 1
 		_save_stage()
 	elif _near(3.0):

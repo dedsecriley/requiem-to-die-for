@@ -315,3 +315,9 @@ Replaced the primitive exterior with the original game-studio jet (8173a19). Ret
 ## Arrival over Puerto Solís
 
 Extended the airport sequence to 35.2 scripted seconds. Added two tracking shots over a separate coastal district, hangars, apron traffic scenery, a tower, terminal signage, two original aircraft sound cues and timed credit text in airport_preview.json. Personal billing is undecided. Checked all six shots at normal speed on RTX 3060, Vulkan 960×540. The run reached walking control in 35.60 seconds across 2,085 frames (58.6 fps including captures). Reviewed the new sounds separately. Project validation, arrival skip/replay, airport audio and the accelerated five-mission chapter passed. The standalone audio test reported resources still in use on exit. The normal-speed run and focused replay test closed cleanly.
+
+## Chapter I recorded dialogue and lip sync
+
+Installed 67 ElevenLabs story takes and three optional Doña Rosa exchanges with Wilhelm’s replies. The separate visitor retains three Piper lines. Rhubarb 1.14.0 baked 1,034 timed mouth cues. Godot samples them from the active voice playback position with mixer and output latency compensation. Rebuild from installed OGGs with `python3 tools/build_chapter_lipsync.py /path/to/rhubarb`.
+
+Project validation, 63 core checks, airport audio, Chapter I replay and 70 story beats passed. The voice test validated all tracks and rigs, jaw opening and rest, skip, market handoff and interruption. Inspected a 960×540 RTX 3060 taxi capture with dummy audio, 49 frames over 1.1 seconds including capture. Verified all 73 hashes and exported resources in the rebuilt chapter01.pck. Forced early pack exit still reports six instances and three resources in use. A listening review of every line remains outstanding.
