@@ -36,6 +36,19 @@ func run() -> void:
 	check(p.wall.is_collapsed,"wall collapse")
 	p.equip(0)
 	check(not current_scene.player.get_meta("armed"),"holster")
+	p.pad.freeze = true
+	p.pad.global_position = current_scene.player.global_position + Vector3(0,0.42,-1.1)
+	current_scene.player.face_destination(p.pad.global_position)
+	await physics_frame
+	p.fire()
+	p.step_swing(0.25)
+	p.step_swing(0.25)
+	check(p.strikes == 1 and p.swing == 0,"single practice contact")
+	p.cooldown = 0
+	p.pad.global_position += Vector3(0,0,-4)
+	p.fire()
+	p.step_swing(0.41)
+	check(p.strikes == 1,"distant miss")
 	p.stop()
 	check(not state.combat_authorized,"end")
 	root.get_node("AudioManager").stop_all()

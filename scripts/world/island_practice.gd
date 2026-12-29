@@ -10,6 +10,9 @@ var info := Label.new()
 var sight := Label.new()
 var held := Node3D.new()
 var wall: Node3D
+var pad: RigidBody3D
+var strikes := 0
+var swing := 0.0
 var active := false
 var requested := false
 
@@ -50,6 +53,12 @@ func begin() -> void:
 		world.add_child(wall)
 	else:
 		wall.reset_wall()
+	pad = preload("res://scripts/world/movable_prop.gd").new()
+	pad.position = world._ground(Vector2(11,87),0.42)
+	pad.prop_mass_kg = 9.0
+	pad.prop_color = Color("#98593f")
+	world.add_child(pad)
+	strikes = 0
 	world.player.face_destination(wall.global_position+Vector3.UP)
 	equip(1)
 
@@ -61,6 +70,7 @@ func stop() -> void:
 	GameState.combat_authorized = false
 	for shot in shots: shot.mesh.queue_free()
 	shots.clear()
+	if is_instance_valid(pad): pad.queue_free()
 	if is_instance_valid(wall):
 		wall.queue_free()
 		wall = null
@@ -85,7 +95,10 @@ func model(kind: int) -> MeshInstance3D:
 	return obj
 
 func equip(kind: int) -> void:
+	if swing > 0: reset_swing()
 	gear = kind
+	if world.player.rig.field_pose:
+		world.player.rig.field_pose.armed = gear != 0
 	requested = false
 	world.player.set_meta("armed",gear != 0)
 	for child in held.get_children(): child.queue_free()
@@ -109,10 +122,42 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	info.visible = available()
 	sight.visible = info.visible and gear > 0
-	info.text = "[U] Start practice" if not active else "[U] End   [Z] Grenade %d   [X] Rocket %d   [0] Holster   •   %s" % [rounds[1],rounds[2],["Unarmed","Grenade","Rocket"][gear]]
+	info.text = "[U] Start practice" if not active else "[U] End   [Z] Grenade %d   [X] Rocket %d   [0] Holster   •   %s" % [rounds[1],rounds[2],["Strike crate · %d" % strikes,"Grenade","Rocket"][gear]]
+
+func reset_swing() -> void:
+	swing = 0
+	world.player.rig.field_pose.gesture = ""
+	world.player.rig.field_pose.amount = 0
+
+
+func step_swing(delta: float) -> void:
+	var previous := swing
+	swing = maxf(0,swing-delta)
+	world.player.rig.field_pose.amount = sin(PI*swing/0.4)
+	# Resolve contact once, even if one physics tick spans the whole window.
+	if previous > 0.2 and swing <= 0.2 and is_instance_valid(pad):
+		var hand: Vector3 = world.player.global_position+Vector3.UP*0.6
+		var toward := pad.global_position-hand
+		var forward: Vector3 = -world.player.rig.global_basis.z
+		if toward.length() < 1.7 and forward.dot(toward.normalized()) > 0.62:
+			var hit := trace(hand,pad.global_position)
+			if hit.get("collider") == pad:
+				strikes += 1
+				pad.apply_central_impulse(forward*18+Vector3.UP*3)
+				AudioManager.play_sfx("res://assets/audio/sfx/wood_door_close.wav",true,-12)
+	if swing <= 0: reset_swing()
+
 
 func fire() -> void:
-	if not active or not GameState.combat_authorized or not available() or cooldown > 0 or gear == 0 or rounds[gear] <= 0: return
+	if not active or not GameState.combat_authorized or not available() or cooldown > 0 or (gear != 0 and rounds[gear] <= 0): return
+	if gear == 0:
+		if HealthSystem.stamina < 8: return
+		HealthSystem.consume_stamina(8)
+		swing = 0.4
+		cooldown = 0.52
+		world.player.rig.rotation.y = world.player.camera_pivot.rotation.y
+		world.player.rig.field_pose.gesture = "strike"
+		return
 	var cam := get_viewport().get_camera_3d()
 	if not cam: return
 	var start: Vector3 = world.player.global_position+Vector3.UP*1.35
@@ -142,6 +187,7 @@ func _physics_process(delta: float) -> void:
 		stop()
 		return
 	cooldown = maxf(0,cooldown-delta)
+	if swing > 0: step_swing(delta)
 	if requested:
 		requested = false
 		fire()

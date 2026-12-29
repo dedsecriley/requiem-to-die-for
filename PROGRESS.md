@@ -309,3 +309,6 @@ Four named residents use the existing ambient and rig systems with sitting, walk
 
 ### Station conversations
 Inés and Luz exchange short subtitled lines with facial cues and interruptions for danger or direct interaction. 11 practice checks and 41 island checks passed.
+
+### Practice contact
+Unarmed click spends stamina and resolves a single forward contact against the practice crate. Uses existing strike gesture, movable props and audio. 13 practice and six impact checks passed.
