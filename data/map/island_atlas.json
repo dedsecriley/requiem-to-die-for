@@ -1,0 +1,377 @@
+{
+  "regions": [
+    {
+      "id": "all",
+      "name": "Isla Libre",
+      "center": [
+        0,
+        0
+      ],
+      "height": 2400
+    },
+    {
+      "id": "north",
+      "name": "Northern Highlands",
+      "center": [
+        0,
+        -400
+      ],
+      "height": 1100
+    },
+    {
+      "id": "coast",
+      "name": "Southern Coast",
+      "center": [
+        0,
+        420
+      ],
+      "height": 1000
+    },
+    {
+      "id": "east",
+      "name": "Eastern District",
+      "center": [
+        620,
+        0
+      ],
+      "height": 1100
+    },
+    {
+      "id": "west",
+      "name": "Western District",
+      "center": [
+        -620,
+        0
+      ],
+      "height": 1100
+    }
+  ],
+  "categories": {
+    "transport": {
+      "label": "Transport",
+      "color": "#376e7a"
+    },
+    "nature": {
+      "label": "Nature",
+      "color": "#52754c"
+    },
+    "service": {
+      "label": "Services",
+      "color": "#b36c36"
+    },
+    "landmark": {
+      "label": "Landmarks",
+      "color": "#9a654c"
+    }
+  },
+  "nodes": [
+    [
+      -920,
+      180
+    ],
+    [
+      -620,
+      180
+    ],
+    [
+      -310,
+      80
+    ],
+    [
+      0,
+      80
+    ],
+    [
+      310,
+      80
+    ],
+    [
+      620,
+      180
+    ],
+    [
+      920,
+      180
+    ],
+    [
+      -620,
+      -240
+    ],
+    [
+      -310,
+      -480
+    ],
+    [
+      0,
+      -620
+    ],
+    [
+      310,
+      -480
+    ],
+    [
+      620,
+      -240
+    ],
+    [
+      -310,
+      470
+    ],
+    [
+      0,
+      620
+    ],
+    [
+      310,
+      470
+    ],
+    [
+      0,
+      -240
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      11,
+      5
+    ],
+    [
+      2,
+      12
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      13,
+      14
+    ],
+    [
+      14,
+      4
+    ],
+    [
+      3,
+      15
+    ],
+    [
+      15,
+      9
+    ],
+    [
+      7,
+      15
+    ],
+    [
+      15,
+      11
+    ]
+  ],
+  "pois": [
+    {
+      "id": "island_harbor",
+      "name": "West Harbor",
+      "category": "transport",
+      "region": "west",
+      "position": [
+        -911,
+        189
+      ]
+    },
+    {
+      "id": "island_market",
+      "name": "Mercado del Valle",
+      "category": "service",
+      "region": "west",
+      "position": [
+        -611,
+        189
+      ]
+    },
+    {
+      "id": "island_crossroads",
+      "name": "Valley Crossroads",
+      "category": "transport",
+      "region": "west",
+      "position": [
+        -301,
+        89
+      ]
+    },
+    {
+      "id": "island_station",
+      "name": "Central Coach Stop",
+      "category": "transport",
+      "region": "coast",
+      "position": [
+        9,
+        89
+      ]
+    },
+    {
+      "id": "island_workshop",
+      "name": "East Workshop",
+      "category": "service",
+      "region": "east",
+      "position": [
+        319,
+        89
+      ]
+    },
+    {
+      "id": "island_east_stop",
+      "name": "East Coach Stop",
+      "category": "transport",
+      "region": "east",
+      "position": [
+        629,
+        189
+      ]
+    },
+    {
+      "id": "island_light",
+      "name": "Eastern Lookout",
+      "category": "landmark",
+      "region": "east",
+      "position": [
+        929,
+        189
+      ]
+    },
+    {
+      "id": "island_farm",
+      "name": "Highland Farm",
+      "category": "landmark",
+      "region": "west",
+      "position": [
+        -611,
+        -231
+      ]
+    },
+    {
+      "id": "island_ridge",
+      "name": "Cedar Ridge",
+      "category": "nature",
+      "region": "north",
+      "position": [
+        -301,
+        -471
+      ]
+    },
+    {
+      "id": "island_north_stop",
+      "name": "Mountain Coach Stop",
+      "category": "transport",
+      "region": "north",
+      "position": [
+        9,
+        -611
+      ]
+    },
+    {
+      "id": "island_summit",
+      "name": "Cloud Hill",
+      "category": "nature",
+      "region": "north",
+      "position": [
+        319,
+        -471
+      ]
+    },
+    {
+      "id": "island_plaza",
+      "name": "East Plaza",
+      "category": "landmark",
+      "region": "east",
+      "position": [
+        629,
+        -231
+      ]
+    },
+    {
+      "id": "island_cove",
+      "name": "Sheltered Cove",
+      "category": "nature",
+      "region": "coast",
+      "position": [
+        -301,
+        479
+      ]
+    },
+    {
+      "id": "island_south_stop",
+      "name": "South Coach Stop",
+      "category": "transport",
+      "region": "coast",
+      "position": [
+        9,
+        629
+      ]
+    },
+    {
+      "id": "island_beach",
+      "name": "South Beach",
+      "category": "nature",
+      "region": "coast",
+      "position": [
+        319,
+        479
+      ]
+    },
+    {
+      "id": "island_chapel",
+      "name": "Hill Chapel",
+      "category": "landmark",
+      "region": "north",
+      "position": [
+        9,
+        -231
+      ]
+    }
+  ]
+}

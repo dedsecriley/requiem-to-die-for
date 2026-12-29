@@ -200,6 +200,16 @@ func _enter(id: String, restoring := false) -> void:
 		MissionManager.set_objective("Chapter I complete")
 		GameState.set_mode(GameState.PlayerMode.MENU)
 		hud.show_title_card("CHAPTER I COMPLETE", "THE WAR WITHIN", 86400)
+		var explore := Button.new()
+		explore.text = "Explore Isla Libre"
+		hud.add_child(explore)
+		explore.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		explore.offset_left = -130
+		explore.offset_right = 130
+		explore.offset_top = -96
+		explore.offset_bottom = -48
+		explore.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main/island_exploration.tscn"))
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif stage == "choice":
 		_seat_clinic()
 		var focus := Vector3(70,1.14,0)

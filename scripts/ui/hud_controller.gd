@@ -153,7 +153,9 @@ func show_loading_screen(title_text: String, status_text: String, duration_sec: 
 
 func bind_navigation(world: Node) -> void:
 	navigation.world = world
-	navigation.groves = world.details.get_node("Coast").grove_origins
+	if not world.has_method("atlas_profile"):
+		navigation.groves = world.details.get_node("Coast").grove_origins
+	navigation.configure_profile()
 	add_child(navigation)
 	navigation.close_requested.connect(_close_map)
 	_refresh_navigation()
@@ -269,7 +271,7 @@ func _process(delta: float) -> void:
 			var here := navigation.live_position()
 			if here.is_finite():
 				var place := navigation.catalog.nearest(here, navigation.is_chapter_map())
-				_place_label.text = str(place.get("name", "Puerto Solís"))
+				_place_label.text = str(place.get("name", "Isla Libre" if navigation._is_island() else "Puerto Solís"))
 	if _launch_timer > 0.0:
 		_launch_timer -= delta
 		if _launch_timer <= 0.0 and _launch_overlay:

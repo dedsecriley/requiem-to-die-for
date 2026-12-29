@@ -39,6 +39,7 @@ var story_flags: Dictionary = {
 }
 
 var npc_familiarity: Dictionary = {}
+var atlas_state: Dictionary = {}
 
 ## The War Within — Persistent Humanity & Regression state (single source of truth).
 var humanity: int = 25
@@ -97,6 +98,7 @@ func serialize() -> Dictionary:
 		"business_state": business_state.duplicate(true),
 		"story_flags": story_flags.duplicate(true),
 		"npc_familiarity": npc_familiarity.duplicate(true),
+		"atlas_state": atlas_state.duplicate(true),
 		"humanity": humanity,
 		"regression": regression,
 		"processed_morality_events": processed_morality_events.duplicate(true),
@@ -120,6 +122,9 @@ func deserialize(data: Dictionary) -> void:
 		story_flags = data["story_flags"].duplicate(true)
 	if data.has("npc_familiarity"):
 		npc_familiarity = data["npc_familiarity"].duplicate(true)
+
+	var maps: Variant = data.get("atlas_state", {})
+	atlas_state = maps.duplicate(true) if maps is Dictionary else {}
 
 	# Backward-compatible morality deserialization (older 1.0/1.1 saves load safely with defaults)
 	humanity = clampi(int(data.get("humanity", 25)), 0, 100)

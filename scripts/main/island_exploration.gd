@@ -1,0 +1,178 @@
+extends Node3D
+## Optional 1976 fictional island survey, isolated from campaign saves.
+const Terrain := preload("res://scripts/world/island_terrain.gd")
+const Geo := preload("res://scripts/world/island_geography.gd")
+const Catalog := preload("res://scripts/ui/atlas_catalog.gd")
+const Player := preload("res://scripts/character/player_controller.gd")
+const Rig := preload("res://scripts/character/character_rig.gd")
+const Sedan := preload("res://scripts/vehicle/classic_vehicle.gd")
+const START := Vector2(9,89)
+var player: CharacterBody3D
+var mateo_car: VehicleBody3D
+var terrain: Node3D
+var catalog := Catalog.new(Geo.PATH)
+var _last_player := Vector2.INF
+var _last_car := Vector2.INF
+var _last_safe := START
+var _campaign_state: Dictionary
+var _campaign_mission: Dictionary
+var _campaign_health: Dictionary
+var _campaign_hour: float
+var _campaign_mode: int
+@onready var hud: CanvasLayer = $HUD
+
+func atlas_profile() -> String: return "island"
+func navigation_goal() -> Dictionary: return {}
+
+func _ready() -> void:
+	_campaign_state = GameState.serialize()
+	_campaign_mission = MissionManager.serialize()
+	_campaign_health = HealthSystem.serialize()
+	_campaign_hour = TimeWeatherManager.time_of_day_hours
+	_campaign_mode = GameState.player_mode
+	AudioManager.stop_all()
+	GameState.combat_authorized = false
+	MissionManager.active_mission_id = "island_exploration"
+	MissionManager.current_phase = MissionManager.Phase.GAMEPLAY
+	terrain = Terrain.new()
+	add_child(terrain)
+	terrain.stream_at(START,START)
+	player = CharacterBody3D.new()
+	player.set_script(Player)
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.35
+	shape.height = 1.75
+	_collision(player,shape,Vector3(0,0.88,0))
+	player.position = _ground(START,0.2)
+	add_child(player)
+	var rig := Node3D.new()
+	rig.set_script(Rig)
+	rig.character_id = "char_wilhelm"
+	rig.model_path = "res://assets/kits/cast/wilhelm.glb"
+	player.attach_rig(rig)
+	mateo_car = VehicleBody3D.new()
+	mateo_car.set_script(Sedan)
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.86,1.12,4.55)
+	_collision(mateo_car,box,Vector3(0,0.88,0))
+	mateo_car.position = _ground(Vector2(1,80),0.65)
+	mateo_car.rotation.y = PI/2
+	add_child(mateo_car)
+	mateo_car.attach_model("res://assets/vehicles/mateo_sedan_1974.glb")
+	player.register_interactable(mateo_car)
+	player.interaction_prompt_changed.connect(hud.show_interaction_prompt)
+	_build_landmarks()
+	hud.bind_navigation(self)
+	hud.dismiss_intro()
+	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
+	MissionManager.set_objective("Survey Isla Libre · M opens the atlas")
+	player.face_destination(mateo_car.position)
+
+func _collision(parent: Node3D, shape: Shape3D, offset: Vector3) -> void:
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	col.position = offset
+	parent.add_child(col)
+
+func _ground(p: Vector2, offset := 0.0) -> Vector3:
+	return Vector3(p.x,terrain.geography.height(p)+offset,p.y)
+
+func _xz(p: Vector3) -> Vector2: return Vector2(p.x,p.z)
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(player) or not is_instance_valid(mateo_car): return
+	var driving: bool = mateo_car.is_occupied
+	var actor: Node3D = mateo_car if driving else player
+	var p := _xz(actor.global_position)
+	var c := _xz(mateo_car.global_position)
+	if not Geo.is_land(p) or actor.global_position.y < -1.0:
+		terrain.stream_at(_last_safe,c if not driving else _last_safe)
+		actor.global_position = _ground(_last_safe,0.7)
+		if driving:
+			mateo_car.linear_velocity = Vector3.ZERO
+			mateo_car.angular_velocity = Vector3.ZERO
+			mateo_car.rotation = Vector3(0,mateo_car.rotation.y,0)
+		else:
+			player.velocity = Vector3.ZERO
+		p = _last_safe
+	elif actor.global_position.y >= 2.0:
+		_last_safe = p
+	if terrain._key(p) != terrain._key(_last_player if _last_player.is_finite() else p+Vector2(512,0)) or terrain._key(c) != terrain._key(_last_car if _last_car.is_finite() else c+Vector2(512,0)):
+		terrain.stream_at(p,c)
+		_last_player = p
+		_last_car = c
+	hud.set_vehicle_camera_hud(driving and mateo_car.camera_mode == Sedan.CameraMode.COCKPIT,mateo_car.get_speed_kmh(),mateo_car.current_gear,mateo_car.damage_pct)
+
+func can_travel_to(id: String, discovered: Dictionary) -> bool:
+	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or GameState.combat_authorized or CinematicDirector.is_playing or CinematicDirector.is_previewing():
+		return false
+	var dest := catalog.find_poi(id,true)
+	if dest.is_empty() or dest.category != "transport" or not discovered.has(id):
+		return false
+	var here := _xz(player.global_position)
+	for p in catalog.pois:
+		if p.category == "transport" and p.id != id and discovered.has(str(p.id)) and here.distance_to(catalog.point(p,true)) <= 22:
+			return not terrain.geography.roads.route(here,catalog.point(dest,true)).points.is_empty()
+	return false
+
+func travel_to(id: String, discovered: Dictionary) -> bool:
+	if not can_travel_to(id,discovered): return false
+	var dest := catalog.point(catalog.find_poi(id,true),true)
+	var leg: Dictionary = terrain.geography.roads.route(_xz(player.global_position),dest)
+	terrain.stream_at(dest,_xz(mateo_car.global_position))
+	player.global_position = _ground(dest,0.5)
+	player.velocity = Vector3.ZERO
+	_last_safe = dest
+	TimeWeatherManager.advance_time(0.12 + leg.distance / 26000.0)
+	return true
+
+func _build_landmarks() -> void:
+	for p in catalog.pois:
+		var at := catalog.point(p,true)
+		var base := Node3D.new()
+		base.position = _ground(at + Vector2(5,3))
+		add_child(base)
+		var color := catalog.category_color(p.category)
+		_box(base,Vector3(0,1.5,0),Vector3(0.3,3,0.3),Color("#e2d2ab"))
+		_box(base,Vector3(0,2.75,0),Vector3(3.8,0.8,0.18),color)
+		var sign_text := Label3D.new()
+		sign_text.text = p.name
+		sign_text.position = Vector3(0,2.75,0.11)
+		sign_text.font_size = 48
+		sign_text.pixel_size = 0.008
+		sign_text.modulate = Color.WHITE
+		sign_text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		base.add_child(sign_text)
+		if p.category == "transport" or p.category == "service":
+			_box(base,Vector3(4,1.4,0),Vector3(4,2.8,3),Color("#bfad88"))
+			_box(base,Vector3(4,2.95,0),Vector3(4.6,0.35,3.6),Color("#a06647"))
+		elif p.category == "landmark":
+			_box(base,Vector3(4,2,0),Vector3(2,4,2),Color("#d7c29a"))
+			_box(base,Vector3(4,4.3,0),Vector3(2.5,0.6,2.5),color)
+
+func _box(parent: Node3D, pos: Vector3, dimensions: Vector3, color: Color) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = dimensions
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	box.material = mat
+	mesh.mesh = box
+	body.add_child(mesh)
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	_collision(body,shape,Vector3.ZERO)
+	parent.add_child(body)
+
+func return_to_title() -> void:
+	get_tree().change_scene_to_file("res://scenes/main/chapter_one.tscn")
+
+func _exit_tree() -> void:
+	if not _campaign_state.is_empty():
+		GameState.deserialize(_campaign_state)
+		MissionManager.deserialize(_campaign_mission)
+		HealthSystem.deserialize(_campaign_health)
+		TimeWeatherManager.time_of_day_hours = _campaign_hour
+		GameState.set_mode(_campaign_mode)

@@ -6,8 +6,8 @@ var regions: Array = []
 var categories: Dictionary = {}
 var pois: Array = []
 
-func _init() -> void:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+func _init(path: String = PATH) -> void:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if parsed is Dictionary:
 		regions = parsed.get("regions", [])
 		categories = parsed.get("categories", {})

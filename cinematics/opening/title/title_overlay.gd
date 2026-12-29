@@ -5,6 +5,8 @@ extends CanvasLayer
 
 signal start_requested
 signal skip_requested
+signal exploration_requested
+var _explore_button: Button
 
 var is_title_active: bool = false
 var _eyelid_rect: ColorRect = null
@@ -134,6 +136,13 @@ func _build_layers() -> void:
 	_prompt_lbl.add_theme_font_size_override("font_size", 18)
 	_prompt_lbl.modulate = Color(0.851, 0.824, 0.753, 0.88)
 	vbox.add_child(_prompt_lbl)
+	_explore_button = Button.new()
+	_explore_button.text = "Explore Isla Libre [I]"
+	_explore_button.hide()
+	vbox.add_child(_explore_button)
+
+func enable_exploration() -> void:
+	_explore_button.show()
 
 
 func set_eyelid_state(open_amount: float, vignette: float = 0.55, blackout: float = 0.0) -> void:
@@ -169,6 +178,15 @@ func _input(event: InputEvent) -> void:
 	if not visible or _debounce_timer > 0.0:
 		return
 	if is_title_active:
+		if _explore_button.visible:
+			var select_island: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_I
+			if event is InputEventMouseButton or event is InputEventScreenTouch:
+				select_island = event.pressed and _explore_button.get_global_rect().has_point(event.position)
+			if select_island:
+				is_title_active = false
+				get_viewport().set_input_as_handled()
+				exploration_requested.emit()
+				return
 		var pressed := false
 		if event is InputEventKey and event.pressed and not event.echo:
 			pressed = true
