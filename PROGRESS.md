@@ -276,3 +276,6 @@ Latest headless integration: Community Bonds 40/40 (10,690 ms elapsed with fixed
 
 ### Gameplay mechanics organization
 The mechanics work now lives on one cumulative development branch, `gameplay-mechanics`. The [mechanics index](docs/mechanics/README.md) links the numbered design/QA documents and implementation tests. Mechanic 01 is retained in full; its design document was relocated into the index. Runtime scene/script paths are unchanged.
+
+### Overnight — landing input
+Player controller retains a jump for 120 ms across ordinary landings. Blocked actions, pause, mode changes and restore clear it. Node validation and 85 headless physics checks passed.

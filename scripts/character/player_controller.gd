@@ -45,6 +45,7 @@ var _gravity: float = 9.81
 var _step_timer: float = 0.0
 var _fall_peak_y: float = 0.0
 var _was_on_floor: bool = true
+var _jump_buffer := 0.0
 var _jump_takeoff_timer: float = 0.0
 var _land_recover_timer: float = 0.0
 var _col_shape: CollisionShape3D = null
@@ -52,6 +53,8 @@ var _pending_mouse_capture: bool = false
 
 
 func _ready() -> void:
+	GameState.state_restored.connect(_clear_jump)
+	GameState.mode_changed.connect(_clear_jump)
 	floor_max_angle = deg_to_rad(42.0)
 	floor_snap_length = 0.25
 	collision_layer = 2
@@ -125,6 +128,8 @@ func activate_camera() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		_clear_jump()
 	if what != NOTIFICATION_APPLICATION_FOCUS_IN and what != NOTIFICATION_WM_WINDOW_FOCUS_IN:
 		return
 	if not _pending_mouse_capture or OS.has_feature("web"):
@@ -222,12 +227,28 @@ func _apply_crouch_collider() -> void:
 		camera_pivot.position.y = 1.15 if is_crouching else 1.58
 
 
+func _clear_jump(_mode: int = -1) -> void:
+	_jump_buffer = 0.0
+
+
+func _jump_ready(delta: float, pressed: bool, grounded: bool, blocked: bool) -> bool:
+	if blocked:
+		_clear_jump()
+		return false
+	_jump_buffer = 0.12 if pressed else maxf(0.0, _jump_buffer - delta)
+	if grounded and _jump_buffer > 0.0:
+		_clear_jump()
+		return true
+	return false
+
+
 func _physics_process(delta: float) -> void:
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
 
 	# Smooth seated / sleeping state (press movement or E to stand cleanly)
 	if _active_anchor != null:
+		_clear_jump()
 		HealthSystem.recover_stamina(22.0, delta)
 		var exit_input := Input.get_action_strength("move_forward") + Input.get_action_strength("move_backward") + Input.get_action_strength("move_left") + Input.get_action_strength("move_right")
 		if exit_input > 0.35 or Input.is_action_just_pressed("jump"):
@@ -279,10 +300,12 @@ func _physics_process(delta: float) -> void:
 			elif fall_dist > 0.65:
 				_land_recover_timer = 0.22
 		velocity.y = 0.0
-		if Input.is_action_just_pressed("jump") and not is_crouching and not community_carrying and _land_recover_timer <= 0.0 and HealthSystem.stamina >= 10.0:
-			velocity.y = jump_velocity
-			_jump_takeoff_timer = 0.14
-			HealthSystem.consume_stamina(10.0)
+
+	var blocked := in_water or is_crouching or community_carrying or _land_recover_timer > 0.0 or HealthSystem.stamina < 10.0
+	if _jump_ready(delta, Input.is_action_just_pressed("jump"), is_on_floor(), blocked):
+		velocity.y = jump_velocity
+		_jump_takeoff_timer = 0.14
+		HealthSystem.consume_stamina(10.0)
 
 	_was_on_floor = is_on_floor()
 
