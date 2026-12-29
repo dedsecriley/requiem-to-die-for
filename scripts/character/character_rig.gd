@@ -60,7 +60,7 @@ func load_model(path: String) -> void:
 		_facial_ctrl.bind_modular(_skeleton, model_path.get_file().get_basename())
 		field_pose = preload("res://scripts/character/field_pose.gd").new()
 		_skeleton.add_child(field_pose)
-		if model_path.ends_with("_field.glb"):
+		if model_path.ends_with("_field.glb") and not _model_root.find_child("WilhelmHelmet", true, false):
 			var helmet := preload("res://cinematics/opening/environment/m1_helmet_1968.glb").instantiate() as Node3D
 			var attachment := BoneAttachment3D.new()
 			attachment.bone_name = "Head"
@@ -119,6 +119,9 @@ func play_animation(anim_name: String, blend_sec: float = 0.18, speed_scale: flo
 	var target := anim_name
 	if model_path.begins_with("res://assets/kits/cast/"):
 		match target:
+			"Idle":
+				if model_path.get_file() in ["wilhelm.glb", "wilhelm_field.glb"]:
+					target = "Idle_Neutral"
 			"FastWalk": target = "Walk"
 			"Jog": target = "Run"
 			"Sprint": target = "Sprint" if model_path.ends_with("_field.glb") else "Run"

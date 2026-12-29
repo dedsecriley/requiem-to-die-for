@@ -1457,12 +1457,12 @@
       "id": "kit_wilhelm",
       "path": "assets/kits/cast/wilhelm.glb",
       "type": "3d_model_glb",
-      "source": "Ultimate Modular Men- Feb 2022 / Casual_Hoodie (civilian clips and wardrobe colors)",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
+      "source": "Ultimate Modular Men- Feb 2022 / Casual_Hoodie (civilian clips and wardrobe colors) with original Wilhelm portrait mesh and generated portrait texture",
+      "author": "Quaternius and Requiem to Die For studio",
+      "license": "CC0 1.0 base and project additions (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 1199720,
-      "sha256": "82bb88ce4984b311b3eb01e0153ff9b033daa3f00ec1a61ab48e7fd17efbf76e"
+      "bytes": 4788616,
+      "sha256": "2779c3675d87855a9aea79d9ddc142d5ecd74f7ab3378888abcb285ca44e0545"
     },
     {
       "id": "kit_driver",
@@ -2643,12 +2643,12 @@
       "id": "kit_wilhelm_field",
       "path": "assets/kits/cast/wilhelm_field.glb",
       "type": "3d_model_glb",
-      "source": "Ultimate Modular Men- Feb 2022 / Adventurer uniform, Casual_Hoodie head, keyed motions",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
+      "source": "Ultimate Modular Men- Feb 2022 / Adventurer uniform, keyed motions with original Wilhelm portrait mesh and generated portrait texture and studio-modeled fitted M1 helmet with procedural cover",
+      "author": "Quaternius and Requiem to Die For studio",
+      "license": "CC0 1.0 base and project additions (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 1462488,
-      "sha256": "38cb749ba8aa780178f09978c1f69c72cd330f9bb75e8b75436f67ffa1c05981"
+      "bytes": 5510560,
+      "sha256": "17b0fecfe5adfafe5ef4255c0ec8790b7c5cdd1d162d2c3ea5a999aed0fd7ac7"
     },
     {
       "id": "kit_squad_field",
