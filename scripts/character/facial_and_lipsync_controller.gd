@@ -62,7 +62,7 @@ func bind_modular(skel: Skeleton3D, model: String) -> void:
 	head_mesh = null
 	_cornea = null
 	_skin = null
-	if model not in ["driver", "wilhelm", "wilhelm_field", "mateo", "elena", "attendant"]:
+	if not model.begins_with("solis_") and model not in ["driver", "wilhelm", "wilhelm_field", "mateo", "elena", "attendant"]:
 		return
 	_features.clear()
 	_feature_centers.clear()
@@ -127,6 +127,9 @@ func bind(mesh: MeshInstance3D, skel: Skeleton3D = null) -> void:
 			_cornea = ShaderMaterial.new()
 			_cornea.shader = preload("res://scripts/character/portrait_eye.gdshader")
 			mesh.set_surface_override_material(surface, _cornea)
+		elif material is StandardMaterial3D and material.resource_name.begins_with("Solis"):
+			_skin = preload("res://scripts/character/solis_cast.gd").skin(material)
+			mesh.set_surface_override_material(surface, _skin)
 		elif material is StandardMaterial3D and material.resource_name == "Portrait":
 			_skin = ShaderMaterial.new()
 			_skin.shader = preload("res://scripts/character/portrait_skin.gdshader")

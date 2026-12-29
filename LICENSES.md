@@ -97,3 +97,9 @@ The embedded HarborKnit texture in the civilian Wilhelm revision is original pro
 The fitted helmet mesh, retaining band and procedural leaf-pattern cloth inside `assets/kits/cast/wilhelm_field.glb` are original studio additions under the Wilhelm project terms above.
 
 The embedded Harbor knit and Jungle cotton fabric atlases, including pocket detailing and seams, are original procedural Game Studio work under the Wilhelm project terms above.
+
+## Puerto Solís ensemble
+
+The 23 `assets/kits/cast/solis_*.glb` models use the project's Quaternius Ultimate Modular Men and Women rig donors (CC0 1.0). The facial topology, shape keys and fitted helmet geometry come from the studio's Wilhelm models. The studio created the character variations, wardrobe treatments, hairstyles, accessories and shader bindings. The original fictional portrait atlases `solis.png` and `solis_field.png` were generated with OpenAI image generation for this project. Project terms apply to these additions. No separate redistribution license is granted for them.
+
+Run `python tools/build_solis_cast.py` from the project root with NumPy installed to rebuild the GLBs and their registry entries. Keep the source rigs and the two PNGs. Godot applies the atlas, eye, mouth and clothing shaders when the character rig loads. A standalone GLB viewer shows the fallback materials.

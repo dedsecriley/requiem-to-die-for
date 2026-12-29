@@ -48,7 +48,11 @@ func load_model(path: String) -> void:
 	_model_root = packed.instantiate()
 	if path.begins_with("res://assets/kits/cast/"):
 		_model_root.rotation.y = PI
-		if character_id in ["char_wilhelm","opening_wilhelm","char_wilhelm_memory"]:
+		if path.get_file().begins_with("solis_"):
+			var role := path.get_file().get_basename().trim_prefix("solis_")
+			var height: float = preload("res://scripts/character/solis_cast.gd").HEIGHTS[role]
+			_model_root.scale = Vector3.ONE * (height / 1.822)
+		elif character_id in ["char_wilhelm","opening_wilhelm","char_wilhelm_memory"]:
 			_model_root.scale = Vector3.ONE * (1.78 / 1.866)
 	add_child(_model_root)
 	_anim_player = _find_node_of_type(_model_root, AnimationPlayer)
@@ -57,6 +61,8 @@ func load_model(path: String) -> void:
 	_head_mesh = null
 	_index_meshes(_model_root)
 	if model_path.begins_with("res://assets/kits/cast/") and _skeleton:
+		if model_path.get_file().begins_with("solis_"):
+			preload("res://scripts/character/solis_cast.gd").dress(_skeleton)
 		_facial_ctrl.bind_modular(_skeleton, model_path.get_file().get_basename())
 		field_pose = preload("res://scripts/character/field_pose.gd").new()
 		_skeleton.add_child(field_pose)

@@ -26,8 +26,8 @@ var night_light: OmniLight3D
 func build(level: Node) -> void:
 	world = level
 	mateo = world.mateo_companion.rig
-	visitor = _actor("char_antagonist", "attendant")
-	customer = _actor("char_graviera_customer", "driver")
+	visitor = _actor("char_antagonist", "solis_visitor")
+	customer = _actor("char_graviera_customer", "solis_customer")
 	door = world.get_node("WilhelmDoor")
 	taxi = world.get_node("CoastalTerminal/ArrivalTaxi")
 	bag = world.wilhelm_rig.get_node("CanvasDuffel")
@@ -166,7 +166,7 @@ func _build_shop() -> void:
 			world._add_prop(self,"res://assets/kits/market/"+fruit+".glb",Vector3(-11.58+0.22*(j%3),1.13,z+0.2*(j/3)-0.1),j*30,0.19)
 	for z in [68.5,72,74]:
 		world._add_prop(self,HOME+"Bookcase_Books.glb",Vector3(-16.8,0.08,z),90,0.68)
-	shopkeeper = _actor("shop_assistant","market")
+	shopkeeper = _actor("shop_assistant","solis_assistant")
 	shopkeeper.position = Vector3(-12.5,0.08,69)
 	shopkeeper.rotation_degrees.y = -90
 	shopkeeper.play_animation("Interact")

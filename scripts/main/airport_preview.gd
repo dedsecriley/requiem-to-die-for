@@ -111,14 +111,14 @@ func _process(delta: float) -> void:
 func _stage_reunion() -> void:
 	var greeter := preload("res://scripts/character/character_rig.gd").new()
 	greeter.character_id = "airport_greeter"
-	greeter.model_path = "res://assets/kits/cast/mateo.glb"
+	greeter.model_path = "res://assets/kits/cast/solis_greeter.glb"
 	greeter.position = Vector3(-5.0, 0.05, -1.15)
 	greeter.rotation_degrees.y = -90
 	add_child(greeter)
 	greeter.play_animation("Wave")
 	var traveler := preload("res://scripts/character/character_rig.gd").new()
 	traveler.character_id = "airport_traveler"
-	traveler.model_path = "res://assets/kits/cast/traveler.glb"
+	traveler.model_path = "res://assets/kits/cast/solis_traveler.glb"
 	traveler.position = Vector3(-3.5, 0.05, -1.15)
 	traveler.rotation_degrees.y = 90
 	add_child(traveler)

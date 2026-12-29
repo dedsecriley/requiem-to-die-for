@@ -279,3 +279,9 @@ Reshaped civilian and field bind meshes and matched the helmet and finger pivots
 ## Wilhelm gameplay face and jump
 
 Removed the baked rim light from the jaw and softened ear shading in the portrait shader. Both outfits now jump from neutral with controlled joint rotations, shin-following shoes and blended landing compression. Inspected both profiles and jump and landing poses in Godot 4.8. Both rig checks passed including shoe alignment through four pose samples. Headless Chapter I completed 70 lines over 121 accelerated frames (16.70 ms mean, 46.94 ms peak). This run wrote the default chapter preview save.
+
+## Chapter I ensemble
+
+Built 15 civilian roles, a separate memory figure and seven squad variants for the modular Chapter I scenes. Used the character bible, four turnaround sheets and two original generated portrait atlases. The cast shares facial topology and 62-bone rig conventions with individual proportions, clothing, hair and accessories. The legacy campaign retains its original story rigs.
+
+Godot 4.8 verified 23 unique portraits with 14 facial targets, blink, speech and finite idle, walk and run poses. Both Wilhelm variants passed. Inspected the Godot face and body sheets, airport, therapy, reunion, visitor and customer shots. Rechecked the visitor after fixing crown clipping. The graphical accelerated run including visitor captures completed 70 lines and five missions over 121 frames (25.18 ms mean, 230.21 ms peak). The headless full-opening path completed 70 lines (121 accelerated chapter frames, 16.51 ms mean, 33.82 ms peak). Headless shutdown retained a metal_drop.wav playback and stream. The final graphical run exited cleanly. All chapter runs used disposable save directories.

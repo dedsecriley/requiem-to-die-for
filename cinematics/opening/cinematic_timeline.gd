@@ -373,7 +373,7 @@ func _spawn_cast_and_helicopters() -> void:
 		sol.name = "SquadSoldier_%d" % i
 		sol.set_script(CharacterRigScript)
 		sol.set("character_id", "squad_soldier_%d" % i)
-		sol.set("model_path", "res://assets/kits/cast/squad_field.glb")
+		sol.set("model_path", "res://assets/kits/cast/solis_squad_%d_field.glb" % i)
 		sol.position = sp["pos"]
 		sol.rotation_degrees.y = float(sp["rot"])
 		add_child(sol)
