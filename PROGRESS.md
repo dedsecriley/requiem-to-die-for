@@ -1,5 +1,34 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Merged hospital and navigation branches, review fixes, and exit-leak cleanup
+
+Merged `chapter-hospital` (`7f7abbb`) and `chapter-navigation` (`40217fc`) into `main`. Resolved all three P1 and three P2 findings from the independent review:
+- Focus-gain mouse capture retry in `player_controller.gd` and focus-guarded settings close in `hud_controller.gd` (`f69f3a5`).
+- `refresh_interaction_prompt()` on HUD restore and settings close so prompts do not stay hidden (`f69f3a5`).
+- Null guards for hospital props, seat modifiers, skeletons, signal disconnects, and bone indices in `chapter_sets.gd` (`f69f3a5`).
+- `AudioManager.stop_all()` scoped to managed channels with `stop_tree_audio()` exposed for teardown (`87c731b`).
+- Segment-vs-collider validation with player clearance, blocked-target resolution, no-route map feedback, shared scene layout/cache keys, and closed hospital geometry in `navigation_data.gd` and `navigation_map.gd`, plus segment regression checks in `tests/run_chapter_navigation.gd` (`5a30534`).
+- Headless audio mixer drain and detached HUD cleanup in all four test suites (`4c77eea`), plus `stop_tree_audio()` in `tests/run_chapter_navigation.gd`, bringing headless exit leaks to zero across `run_navigation.gd`, `run_chapter_navigation.gd`, `run_tests.gd`, `run_campaign_tests.gd`, and `run_physics_tests.gd`.
+
+### Verification on `main`
+- `node tools/validate_project.mjs`: passed (116 dialogue lines checked).
+- `tests/run_navigation.gd`: 0 failures, 0 exit leaks.
+- `tests/run_chapter_navigation.gd`: 0 failures, 0 exit leaks (includes garage-pier segment check, legacy vs Chapter I layout separation, and closed-hospital no-route check).
+- `tests/run_tests.gd`: 63 passed, 0 failed, 0 exit leaks.
+- `tests/run_campaign_tests.gd`: 53 passed, 0 failed, 0 exit leaks.
+- `tests/run_physics_tests.gd`: 80 passed, 0 failed, 0 exit leaks.
+- `tests/run_chapter_one.gd --walk --drive --motion`: all 5 missions, 64 + 6 beach lines, `CH01_COMPLETE: true`; rebuilt `build/chapter01.pck`.
+
+### Parallel Worktree & Conflict-Avoidance Notes
+- Merged branches (safe to base new worktrees from `origin/main` or prune when no longer needed):
+  - `chapter-taxi` (`92fc2d9`) — merged into `main`.
+  - `chapter-hospital` (`f6e6bea`) — merged at `7f7abbb`.
+  - `chapter-navigation` (`a9c7ec5`) — merged at `40217fc`.
+- Always create new feature worktrees from the latest `main` (`origin/main`) rather than older branch tips, and assign disjoint files per parallel agent.
+- Avoid concurrent edits to `PROGRESS.md` in feature branches; record final integration summaries on `main` after merging to prevent merge-conflict markers.
+- Keep `AudioManager.stop_all()` scoped to managed channels; call `AudioManager.stop_tree_audio()` only in teardown/exit paths.
+- When changing navigation layouts or interior geometry (`chapter_sets.gd`, `puerto_solis.gd`), update the shared layout in `navigation_data.gd` and verify with `tests/run_chapter_navigation.gd`.
+
 ## Chapter I navigation and doorway guidance
 
 Added `scripts/ui/navigation_data.gd` with exact world-grid floorplans, interior dividers, doorway thresholds, room labels, cardinal compass helpers, and a cached grid-based A* obstacle-avoidance router for the airport terminal, Wilhelm's bungalow (front door, kitchen opening, bedroom opening), Dr. Ruiz's clinic (open south doorway), and Warsaw Motor Works (North/South bays around the center pier). Local routes (`<= 42 m`) use a `0.75 m` XZ grid with wall/fixture clearance padding, paved-surface cost preferences (keeping approaches on sidewalks and walkways), line-of-sight string-pulling, and doorway threshold crossing detection. Longer trips combine local A* ends with the highway corridor. Chapter I extra landmarks (Colmado Navarro shop, beach path, Mateo's spare room, and hospital) appear when active on the expanded `M` map.

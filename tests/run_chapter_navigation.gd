@@ -270,6 +270,7 @@ func _run() -> void:
 			"map keeps the destination pin when no route exists")
 
 	root.get_node("AudioManager").stop_all()
+	root.get_node("AudioManager").stop_tree_audio()
 	# Fixed-FPS frames advance faster than the audio mixer. Let it release stopped streams.
 	for _step in 20:
 		OS.delay_msec(10)
