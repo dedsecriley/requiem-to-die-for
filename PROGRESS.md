@@ -271,3 +271,7 @@ Replaced the oversized prop on Wilhelm with a head-weighted shell, rolled edge, 
 ## Wilhelm clothing detail
 
 Added separate front and rear cloth panels for both outfits, hoodie pouch and shorts stitching, field jacket flaps, placket, back yoke, and trouser hems. Captured idle, reverse, walk and run poses and the airport taxi sequence. Both rigs passed and the five-mission run completed 70 dialogue beats over 121 accelerated frames (16.52 ms mean, 24.83 ms peak). Godot reported one resource at shutdown.
+
+## Wilhelm proportions
+
+Reshaped civilian and field bind meshes and matched the helmet and finger pivots. Wilhelm uses the neutral stance for idle. Inspected front, profile, walk and run in Godot. Both rig checks passed. The accelerated chapter run reached all 70 dialogue beats over 121 frames at 16.52 ms mean and 25.96 ms peak.

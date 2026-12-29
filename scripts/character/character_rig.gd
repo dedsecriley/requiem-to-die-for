@@ -119,6 +119,9 @@ func play_animation(anim_name: String, blend_sec: float = 0.18, speed_scale: flo
 	var target := anim_name
 	if model_path.begins_with("res://assets/kits/cast/"):
 		match target:
+			"Idle":
+				if model_path.get_file() in ["wilhelm.glb", "wilhelm_field.glb"]:
+					target = "Idle_Neutral"
 			"FastWalk": target = "Walk"
 			"Jog": target = "Run"
 			"Sprint": target = "Sprint" if model_path.ends_with("_field.glb") else "Run"
