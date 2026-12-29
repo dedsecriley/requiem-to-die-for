@@ -133,3 +133,7 @@ The accompanying solis_phone, solis_coffee_table, solis_bench, solis_cafe, solis
 ## Workshop spanner
 
 `assets/props/shop_spanner.glb` is original project artwork generated with Blender by `tools/forge_spanner.py`. Project rights reserved. No third-party components.
+
+## Field boot sounds
+
+The eight `assets/audio/sfx/field_walk_0.wav` through `field_walk_3.wav` and `field_run_0.wav` through `field_run_3.wav` effects are original project foley synthesized by `tools/audio/field_boots.py`. Project rights reserved. No third-party samples.

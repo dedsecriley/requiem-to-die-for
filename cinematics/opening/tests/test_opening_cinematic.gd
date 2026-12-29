@@ -88,11 +88,18 @@ func _run() -> void:
 		"The get-up clip holds its last frame during the lift")
 
 	inst.is_running = false
+	inst.advance_to_time(15.0)
+	_assert(not inst._sfx_steps.playing,"No boot sound before first heel contact")
 	inst.advance_to_time(16.71)
+	var first_boot = inst._sfx_steps.stream
+	_assert(inst._sfx_steps.playing and first_boot.resource_path.ends_with("field_walk_0.wav"),"First walk contact")
 	var shooter: Dictionary = inst._squad_soldiers[1]
 	_assert(shooter.rifle.visible and shooter.node._current_anim == "Idle_Gun_Pointing", "Rifleman stays armed")
 	_assert(shooter.muzzle.light_energy > 0 and inst._gun_audio.playing, "Burst and muzzle flash coincide")
+	inst.advance_to_time(18.1)
+	_assert(inst._sfx_steps.stream != first_boot,"Alternate boot texture on next heel")
 	inst.advance_to_time(26.95)
+	_assert(inst._sfx_steps.stream.resource_path.contains("field_run_"),"Sprint uses quicker boot contacts")
 	_assert(inst._huey_crash.visible and not inst._wreck.visible, "Crash approach")
 	inst.advance_to_time(27.25)
 	var impact = inst._mortar_events[0]

@@ -3531,6 +3531,94 @@
       "status": "integrated",
       "bytes": 122416,
       "sha256": "523b73edc11674129ee9ae52978b2d75e2842bbf141fcd290f224ae57ebdfa4a"
+    },
+    {
+      "id": "field_run_0",
+      "path": "assets/audio/sfx/field_run_0.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 13244,
+      "sha256": "fb323e93c7f9bc9336929677cb9534e291ea6d2ff6131a9defbb76062438c98a"
+    },
+    {
+      "id": "field_run_1",
+      "path": "assets/audio/sfx/field_run_1.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 13244,
+      "sha256": "32b2270871ae7ca153d7748cb4965675d90cf031d7682dd6556432bd6bfed4eb"
+    },
+    {
+      "id": "field_run_2",
+      "path": "assets/audio/sfx/field_run_2.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 13244,
+      "sha256": "dec6c16486a3b0cdf52c5a9dbe0f2c5d8b3cc3f607d4c728fb9e0eccf3dc3684"
+    },
+    {
+      "id": "field_run_3",
+      "path": "assets/audio/sfx/field_run_3.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 13244,
+      "sha256": "45ee8ba9b765a441553dc38da1d6db5d98bf918f451eb5c60c1999cc0c06e689"
+    },
+    {
+      "id": "field_walk_0",
+      "path": "assets/audio/sfx/field_walk_0.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 18764,
+      "sha256": "e0dce6e602bd566d3840a2249c820cf4066f8181ba81913df9b9fc07c8982a05"
+    },
+    {
+      "id": "field_walk_1",
+      "path": "assets/audio/sfx/field_walk_1.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 18764,
+      "sha256": "556bc68361ae46697c0d7e3cb2b6ce2127a3c21f075c396df28795522c7d7dc7"
+    },
+    {
+      "id": "field_walk_2",
+      "path": "assets/audio/sfx/field_walk_2.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 18764,
+      "sha256": "2521cb2ecd1d20cae8811d7f95bb7159510ab7ef8885e822d2755e8b9c99a8af"
+    },
+    {
+      "id": "field_walk_3",
+      "path": "assets/audio/sfx/field_walk_3.wav",
+      "type": "audio_wav",
+      "source": "tools/audio/field_boots.py",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 18764,
+      "sha256": "3c0b87cc7a3fc9598a594159b98dfa7174624e68fa6c4795769289f015e50090"
     }
   ]
 }

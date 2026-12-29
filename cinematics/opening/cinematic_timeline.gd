@@ -238,13 +238,22 @@ func _collapse_cover(seconds: float) -> void:
 		hinge.rotation.z = signf(hinge.position.x) * 1.52 * smoothstep(delay,delay+0.38,seconds)
 
 
-func _stride(distance: float, length: float) -> void:
-	var step := floori(distance / length)
-	if step == _last_stride:
+const BOOT_ORDER := [0,1,2,3,1,0,3,2,0,3,1,2]
+
+
+func _stride(step: int, running: bool) -> void:
+	var key := step+100 if running else step
+	if step < 0 or key == _last_stride:
 		return
-	_last_stride = step
-	_sfx_steps.pitch_scale = 0.91 + 0.065 * sin(step * 4.3)
-	_play_stream(_sfx_steps, "res://assets/audio/sfx/footstep_walk.wav", -9.0 + sin(step * 2.4))
+	_last_stride = key
+	var variant: int = BOOT_ORDER[step % BOOT_ORDER.size()]
+	var gait := "run" if running else "walk"
+	var db := -11.0 if running else -15.0
+	# Pull the boots back when the edit cuts away from Wilhelm.
+	if (elapsed >= 15.6 and elapsed < 18.25) or (elapsed >= 25 and elapsed < 28.65):
+		db -= 9.0
+	_sfx_steps.pitch_scale = 1.0 + 0.026*sin(step*4.3)
+	_play_stream(_sfx_steps,"res://assets/audio/sfx/field_%s_%d.wav"%[gait,variant],db+0.8*sin(step*2.4))
 
 
 func _build_log() -> void:
@@ -980,9 +989,14 @@ func _update_sequence_3(t: float) -> void:
 
 	# Wilhelm takes cautious armed tactical steps forward (-Z: 0 -> -4.5m) surveying the burning valley
 	var wz := -sp * 4.5
-	_stride(-wz,0.68)
 	_wilhelm.position = Vector3(0.0, 0.0, wz)
-	_wilhelm.call("play_animation", "SquadAdvanceRifle", 0.30, 0.55)
+	# Both heels reach the ground at 1/8 and 5/8 of the source cycle.
+	var cycles := -wz/1.50
+	_wilhelm.play_animation("SquadAdvanceRifle",0.0)
+	var walk: AnimationPlayer = _wilhelm._anim_player
+	walk.speed_scale = 0
+	walk.seek(fposmod(cycles,1.0)*walk.current_animation_length,true)
+	_stride(floori((cycles-0.125)*2.0),false)
 
 	if t >= 15.6 and t < 18.25:
 		_cam.fov = 38
@@ -1011,7 +1025,7 @@ func _run_pose(distance: float, airborne: bool) -> void:
 	distance += 0.26
 	_sample_stride(_wilhelm,distance)
 	if not airborne:
-		_stride(distance,1.28)
+		_stride(floori(distance/1.28),true)
 
 
 func _update_sequence_4(t: float) -> void:

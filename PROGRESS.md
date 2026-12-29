@@ -379,3 +379,7 @@ The imported left wrist to last middle-finger joint spans about 97% of the forea
 ## Ground contact and collision
 
 Added per-foot ground probes, leg IK, pelvis adjustment and slope alignment for Wilhelm and following Mateo during gameplay. Grounded movement checks overhead and forward clearance before stepping onto low static surfaces. Added movable prop masks and local collision boxes for outdoor benches and café sets. The packed Godot test climbed a 16 cm curb, stopped at the taller wall, measured 16 cm between ankles across the edge and 5.63 cm on the slope, and verified table, bench and crate contacts. Inspected both poses on RTX 3060. Physics 80 checks, interior 161 checks, Flores 20 routes, chapter skip/replay with jump and validation passed. Headless 60-frame sample took 141.962 ms during concurrent tests. Scripted cinematic movement remains separate.
+
+## Opening valley footsteps
+
+Replaced the repeated opening footstep with four original damp-ground walking contacts and four running variants. Matched the advance clip and sound to the same distance clock, with heel contacts at 1/8 and 5/8 cycle. Lowered off-camera cues and retained airborne silence. The accelerated headless check reported resources in use on exit. An early pack launch overlapped export and failed to load resources. After export finished, all 86 opening checks passed cleanly on the RTX 3060 with dummy audio. Project validation passed. The isolated sound preview uses a regular cadence. Actual cadence varies with travel speed. No live speaker listening test.
