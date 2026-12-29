@@ -178,3 +178,9 @@ The first line now opens on both men. Mateo's reverse gives him headroom. A rubb
 ### Shared seated leg correction
 
 The modular cast's foot controls are rooted independently. The seated modifier now carries them with each knee before any ward-specific floor adjustment. A Godot pose check preserved both knee-to-foot offsets for Wilhelm, Mateo and Elena. Reviewed the clinic, hospital two-shot, Mateo's headroom and closing window. The 960×540 silent Vulkan recording build/M05-Seated-Conversation.mp4 covers ten lines and the ending in 860 frames at 24 fps. It includes concurrent ward dressing changes. Both full routes passed with 70 lines. Headless motion averaged 1.75 ms per loop and the graphical capture averaged 36.24 ms including capture waits. Mouse grab and resource shutdown warnings remain. Validation and pack export passed.
+
+### Mission 05 hospital lighting and fixtures
+
+Added a mechanical wall clock, fitted the door hardware and chart flush to their supports, and paired cooler daylight with warm room light. All changes use runtime geometry and materials. The conversation and ending retain their dialogue and timing.
+
+Validation, diff check and pack export passed. Both full routes reached CH01_COMPLETE with 70 lines. Mean loop times were 2.34 ms headless (20,330 iterations) and 52.10 ms with capture waits (1,377 iterations). X11 reported six mouse grab errors. The Vulkan recording in build/M05-Hospital-Final.mp4 covers the ten lines, shutter, Graviera and window at 1280×720, 24 fps with audio. A concurrent modular_seat.gd edit was present during recording. Repeated the scene with the committed seat script in isolation and inspected build/M05-Hospital-Stills/ for seat contact, headroom and unobstructed faces. That run reached completion in 796 iterations averaging 12.76 ms. Godot reported two leaked instances and one resource on shutdown.

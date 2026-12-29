@@ -246,11 +246,11 @@ func _build_hospital() -> void:
 		_box(Vector3(44.55,y,164.06),Vector3(0.16,0.03,0.04),trim)
 	_ward_prop("res://assets/kits/clinic/FirstAidKit.glb",Vector3(44.55,1.06,164.4),90,0.23)
 	# Paper observation chart clipped to the footboard, facing the aisle.
-	_box(Vector3(45.61,0.96,162.64),Vector3(0.26,0.36,0.02),oak)
-	_box(Vector3(45.61,0.96,162.628),Vector3(0.23,0.33,0.004),ivory)
-	_box(Vector3(45.61,1.115,162.62),Vector3(0.11,0.04,0.014),trim)
+	_box(Vector3(45.61,0.96,162.6425),Vector3(0.26,0.36,0.02),oak)
+	_box(Vector3(45.61,0.96,162.6305),Vector3(0.23,0.33,0.004),ivory)
+	_box(Vector3(45.61,1.115,162.6215),Vector3(0.11,0.04,0.014),trim)
 	for row in 8:
-		_box(Vector3(45.61,1.055-row*0.03,162.625),Vector3(0.19,0.003,0.002),mint)
+		_box(Vector3(45.61,1.055-row*0.03,162.6275),Vector3(0.19,0.003,0.002),mint)
 	var cup := MeshInstance3D.new()
 	var enamel := CylinderMesh.new()
 	enamel.top_radius = 0.043
@@ -268,15 +268,17 @@ func _build_hospital() -> void:
 	for i in 7:
 		_box(Vector3(43.85,3,163.45+i*0.29),Vector3(0.02,0.1,0.02),trim)
 	# Door across the room in Mateo's reverse.
-	_box(Vector3(50.75,1.21,162.15),Vector3(0.14,2.22,1.24),trim)
-	_box(Vector3(50.66,1.18,162.15),Vector3(0.05,2.16,1.12),oak)
-	_box(Vector3(50.62,1.72,162.15),Vector3(0.04,0.48,0.55),mint)
-	_box(Vector3(50.59,1.04,162.55),Vector3(0.1,0.05,0.19),ivory)
+	_box(Vector3(50.74,1.21,162.15),Vector3(0.12,2.22,1.24),trim)
+	_box(Vector3(50.655,1.18,162.15),Vector3(0.05,2.16,1.12),oak)
+	_box(Vector3(50.61,1.72,162.15),Vector3(0.04,0.48,0.55),mint)
+	_box(Vector3(50.58,1.04,162.55),Vector3(0.1,0.05,0.19),ivory)
+	# A mechanical ward clock on the upper plaster, clear of Mateo's silhouette.
+	_ward_clock(Vector3(50.8,1.72,165.05),ivory,trim)
 	for pos in [Vector3(46,2.18,166.25),Vector3(46.7,2.7,162)]:
 		var light := OmniLight3D.new()
 		light.position = pos
 		light.omni_range = 6
-		light.light_color = Color("fff0da")
+		light.light_color = Color("e6f4ff") if pos.z > 164 else Color("ffe2bb")
 		light.light_energy = 1.65
 		add_child(light)
 
@@ -310,3 +312,27 @@ func _fit_ward_feet(rig: Skeleton3D, surface: float) -> void:
 		pose.origin = knee + Vector3(0,0,0.04)
 		pose.origin.y = rig.to_local(Vector3(0,surface,0)).y + 0.023
 		rig.set_bone_global_pose(foot,pose)
+
+
+func _ward_clock(mount: Vector3, face: Color, rim: Color) -> void:
+	# Local +Y of the cylinders points out from the east wall.
+	for layer in 2:
+		var disc := CylinderMesh.new()
+		disc.top_radius = 0.19 if layer == 0 else 0.17
+		disc.bottom_radius = disc.top_radius
+		disc.height = 0.05 if layer == 0 else 0.006
+		var body := MeshInstance3D.new()
+		body.mesh = disc
+		body.rotation.z = PI / 2
+		body.position = mount + Vector3.LEFT * (0.025 if layer == 0 else 0.053)
+		body.material_override = world._make_mat(rim if layer == 0 else face)
+		add_child(body)
+	var center := mount + Vector3.LEFT * 0.058
+	for hour in 12:
+		var angle := hour * TAU / 12
+		var offset := Vector3.UP.rotated(Vector3.RIGHT,angle) * 0.145
+		_box(center+offset,Vector3(0.004,0.028,0.01),rim).rotation.x = angle
+	for angle in [-PI/3,PI/3]:
+		var length := 0.086 if angle < 0 else 0.125
+		var offset := Vector3.UP.rotated(Vector3.RIGHT,angle) * length / 2
+		_box(center+offset,Vector3(0.004,length,0.012),Color("243433")).rotation.x = angle
