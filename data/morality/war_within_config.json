@@ -1,0 +1,336 @@
+{
+  "schema_version": "1.0.0",
+  "system_name": "The War Within — Humanity and Regression",
+  "setting": "1976_puerto_solis",
+  "defaults": {
+    "starting_humanity": 25,
+    "starting_regression": 0,
+    "min_value": 0,
+    "max_value": 100
+  },
+  "humanity_actions": {
+    "help_dona_rosa_produce": {
+      "points": 12,
+      "ethics_delta": 5,
+      "community_delta": 6,
+      "npc_relationship_key": "community",
+      "npc_relationship_delta": 6,
+      "default_reward": "reward_wicker_fruit_basket",
+      "delivery_mode": "handover",
+      "notification": "Doña Rosa will remember this.",
+      "journal_entry": "Helped Doña Rosa unload and carry her morning produce at the market.",
+      "rumour_scope": "market_neighborhood"
+    },
+    "help_tomas_delivery": {
+      "points": 10,
+      "ethics_delta": 4,
+      "community_delta": 5,
+      "npc_relationship_key": "community",
+      "npc_relationship_delta": 5,
+      "default_reward": "reward_hibiscus_tea_juice",
+      "delivery_mode": "handover",
+      "notification": "Community trust has increased.",
+      "journal_entry": "Assisted Tomás with a supply delivery at Café Solís.",
+      "rumour_scope": "market_neighborhood"
+    },
+    "assist_stranded_motorist": {
+      "points": 10,
+      "ethics_delta": 4,
+      "community_delta": 5,
+      "npc_relationship_key": "community",
+      "npc_relationship_delta": 5,
+      "business_reputation_delta": 6,
+      "default_reward": "reward_thank_you_letter",
+      "delivery_mode": "doorstep",
+      "notification": "Community trust has increased.",
+      "journal_entry": "Stopped on the coastal road to assist a stranded motorist.",
+      "rumour_scope": "coastal_road"
+    },
+    "return_lost_belongings": {
+      "points": 8,
+      "ethics_delta": 4,
+      "community_delta": 4,
+      "npc_relationship_key": "community",
+      "npc_relationship_delta": 4,
+      "default_reward": "reward_homemade_meal",
+      "delivery_mode": "doorstep",
+      "notification": "A gift has been left at your doorstep.",
+      "journal_entry": "Returned lost personal belongings to their owner in Puerto Solís.",
+      "rumour_scope": "market_neighborhood"
+    },
+    "repair_disadvantaged_vehicle": {
+      "points": 12,
+      "ethics_delta": 6,
+      "community_delta": 6,
+      "npc_relationship_key": "mateo",
+      "npc_relationship_delta": 4,
+      "business_reputation_delta": 8,
+      "default_reward": "reward_workshop_spare_parts",
+      "delivery_mode": "workshop",
+      "notification": "Community trust has increased.",
+      "journal_entry": "Repaired a working family's vehicle at fair terms at Warsaw Motor Works.",
+      "rumour_scope": "workshop_district"
+    },
+    "resolve_confrontation_peacefully": {
+      "points": 14,
+      "ethics_delta": 6,
+      "community_delta": 5,
+      "npc_relationship_key": "elena",
+      "npc_relationship_delta": 5,
+      "default_reward": "reward_mangoes_guavas_bananas",
+      "delivery_mode": "doorstep",
+      "notification": "Community trust has increased.",
+      "journal_entry": "De-escalated a tense confrontation without resorting to force.",
+      "rumour_scope": "market_neighborhood"
+    },
+    "spare_surrendered_opponent": {
+      "points": 15,
+      "ethics_delta": 7,
+      "community_delta": 3,
+      "npc_relationship_key": "elena",
+      "npc_relationship_delta": 6,
+      "default_reward": "reward_thank_you_letter",
+      "delivery_mode": "doorstep",
+      "notification": "Restraint was remembered.",
+      "journal_entry": "Spared a surrendered opponent instead of escalating violence.",
+      "rumour_scope": "harbor_district"
+    }
+  },
+  "regression_actions": {
+    "intimidation": {
+      "points": 10,
+      "ethics_delta": -5,
+      "community_delta": -5,
+      "mateo_delta": -3,
+      "severity": 1,
+      "irreversible_consequence": "",
+      "notification": "Wilhelm's reliance on force has deepened.",
+      "journal_entry": "Used intimidation instead of peaceful persuasion.",
+      "rumour_scope": "market_neighborhood"
+    },
+    "extortion": {
+      "points": 15,
+      "ethics_delta": -8,
+      "community_delta": -8,
+      "mateo_delta": -5,
+      "severity": 2,
+      "irreversible_consequence": "consequence_extortion_resentment",
+      "notification": "Wilhelm's reliance on force has deepened.",
+      "journal_entry": "Coerced payment through extortion.",
+      "rumour_scope": "market_neighborhood"
+    },
+    "unprovoked_assault": {
+      "points": 20,
+      "ethics_delta": -10,
+      "community_delta": -10,
+      "mateo_delta": -7,
+      "severity": 3,
+      "irreversible_consequence": "consequence_assault_reputation",
+      "notification": "Wilhelm's reliance on force has deepened.",
+      "journal_entry": "Struck someone without provocation.",
+      "rumour_scope": "market_neighborhood"
+    },
+    "kill_innocent_npc": {
+      "points": 35,
+      "ethics_delta": -20,
+      "community_delta": -20,
+      "mateo_delta": -15,
+      "severity": 4,
+      "irreversible_consequence": "consequence_innocent_blood",
+      "notification": "Wilhelm's reliance on force has deepened.",
+      "journal_entry": "Took an innocent life — a line that cannot be uncrossed.",
+      "rumour_scope": "puerto_solis_wide"
+    },
+    "serious_betrayal": {
+      "points": 40,
+      "ethics_delta": -22,
+      "community_delta": -15,
+      "mateo_delta": -20,
+      "severity": 4,
+      "irreversible_consequence": "consequence_broken_trust",
+      "notification": "Wilhelm's reliance on force has deepened.",
+      "journal_entry": "Committed a serious betrayal against someone who trusted Wilhelm.",
+      "rumour_scope": "puerto_solis_wide"
+    }
+  },
+  "excluded_action_types": [
+    "self_defense",
+    "scripted_event",
+    "authorized_wartime",
+    "cinematic_preview",
+    "weapon_handling",
+    "nightmare",
+    "psychological_distress",
+    "trauma_memory"
+  ],
+  "humanity_thresholds": [
+    {
+      "tier": 0,
+      "min": 0,
+      "max": 19,
+      "label": "Distant Stranger",
+      "benefits": []
+    },
+    {
+      "tier": 1,
+      "min": 20,
+      "max": 39,
+      "label": "Quiet Neighbor",
+      "benefits": ["warm_greetings"]
+    },
+    {
+      "tier": 2,
+      "min": 40,
+      "max": 59,
+      "label": "Trusted Civilian",
+      "benefits": ["warm_greetings", "neighbor_gifts", "workshop_referrals"]
+    },
+    {
+      "tier": 3,
+      "min": 60,
+      "max": 79,
+      "label": "Pillar of Calle de las Palmas",
+      "benefits": ["warm_greetings", "neighbor_gifts", "workshop_referrals", "optional_assistance"]
+    },
+    {
+      "tier": 4,
+      "min": 80,
+      "max": 100,
+      "label": "Heart of Puerto Solís",
+      "benefits": ["warm_greetings", "neighbor_gifts", "workshop_referrals", "optional_assistance", "complimentary_services"]
+    }
+  ],
+  "regression_thresholds": [
+    {
+      "tier": 0,
+      "min": 0,
+      "max": 19,
+      "label": "Civilian Restraint",
+      "weapon_handling_speed_bonus": 0.0,
+      "reload_speed_bonus": 0.0,
+      "projectile_damage_multiplier": 1.0,
+      "permitted_abilities": []
+    },
+    {
+      "tier": 1,
+      "min": 20,
+      "max": 39,
+      "label": "Hardened Reflexes",
+      "weapon_handling_speed_bonus": 0.05,
+      "reload_speed_bonus": 0.0,
+      "projectile_damage_multiplier": 1.0,
+      "permitted_abilities": []
+    },
+    {
+      "tier": 2,
+      "min": 40,
+      "max": 59,
+      "label": "Muscle Memory",
+      "weapon_handling_speed_bonus": 0.10,
+      "reload_speed_bonus": 0.10,
+      "projectile_damage_multiplier": 1.0,
+      "permitted_abilities": []
+    },
+    {
+      "tier": 3,
+      "min": 60,
+      "max": 79,
+      "label": "Field Conditioning",
+      "weapon_handling_speed_bonus": 0.15,
+      "reload_speed_bonus": 0.10,
+      "projectile_damage_multiplier": 1.0,
+      "permitted_abilities": ["tactical_shoulder_brace", "rapid_target_acquisition"]
+    },
+    {
+      "tier": 4,
+      "min": 80,
+      "max": 100,
+      "label": "Cold Efficiency",
+      "weapon_handling_speed_bonus": 0.20,
+      "reload_speed_bonus": 0.15,
+      "projectile_damage_multiplier": 1.0,
+      "permitted_abilities": ["tactical_shoulder_brace", "rapid_target_acquisition", "controlled_burst_discipline"]
+    }
+  ],
+  "rewards": {
+    "reward_wicker_fruit_basket": {
+      "label": "Doña Rosa's Wicker Fruit Basket",
+      "description": "A woven 1976 wicker basket packed with ripe Puerto Solís mangoes, guavas, and sweet bananas.",
+      "type": "consumable",
+      "health_restore": 18.0,
+      "stamina_restore": 35.0,
+      "prop_glb": "res://assets/props/prop_fruit_basket_1976.glb",
+      "delivery_mode": "handover",
+      "prohibited_substance": false
+    },
+    "reward_mangoes_guavas_bananas": {
+      "label": "Fresh Mangoes, Guavas & Bananas",
+      "description": "Sun-ripened coastal fruit wrapped in brown market paper.",
+      "type": "consumable",
+      "health_restore": 14.0,
+      "stamina_restore": 28.0,
+      "prop_glb": "res://assets/props/prop_fruit_basket_1976.glb",
+      "delivery_mode": "doorstep",
+      "prohibited_substance": false
+    },
+    "reward_homemade_meal": {
+      "label": "Homemade Arroz con Gandules",
+      "description": "A warm clay dish of homemade Puerto Solís rice and pigeon peas wrapped in a clean linen cloth.",
+      "type": "consumable",
+      "health_restore": 28.0,
+      "stamina_restore": 45.0,
+      "prop_glb": "res://assets/props/prop_homemade_meal_1976.glb",
+      "delivery_mode": "doorstep",
+      "prohibited_substance": false
+    },
+    "reward_hibiscus_tea_juice": {
+      "label": "Cold Hibiscus Tea & Fresh Fruit Juice",
+      "description": "Chilled flor de jamaica tea and pressed guava juice in glass bottles — no alcohol or caffeine.",
+      "type": "consumable",
+      "health_restore": 12.0,
+      "stamina_restore": 40.0,
+      "prop_glb": "res://assets/props/prop_hibiscus_tea_1976.glb",
+      "delivery_mode": "handover",
+      "prohibited_substance": false
+    },
+    "reward_workshop_spare_parts": {
+      "label": "Box of 1970s Workshop Spare Parts",
+      "description": "Belts, gaskets, spark plugs, and brass fittings donated to Warsaw Motor Works.",
+      "type": "workshop",
+      "health_restore": 0.0,
+      "stamina_restore": 0.0,
+      "business_reputation_bonus": 5,
+      "prop_glb": "",
+      "delivery_mode": "workshop",
+      "prohibited_substance": false
+    },
+    "reward_complimentary_repair": {
+      "label": "Complimentary Vehicle Service Voucher",
+      "description": "Neighboring garage trade credit covering a full tune-up and body repair for Mateo's sedan.",
+      "type": "workshop",
+      "health_restore": 0.0,
+      "stamina_restore": 0.0,
+      "vehicle_repair": true,
+      "prop_glb": "",
+      "delivery_mode": "workshop",
+      "prohibited_substance": false
+    },
+    "reward_thank_you_letter": {
+      "label": "Handwritten Thank-You Letter",
+      "description": "A fountain-pen note on cream stationery thanking Wilhelm for his kindness on Calle de las Palmas.",
+      "type": "keepsake",
+      "health_restore": 0.0,
+      "stamina_restore": 0.0,
+      "prop_glb": "res://assets/props/prop_thank_you_letter_1976.glb",
+      "delivery_mode": "doorstep",
+      "prohibited_substance": false
+    }
+  },
+  "rumour_network": {
+    "market_neighborhood": ["npc_dona_rosa", "npc_tomas", "npc_neighbor_01", "npc_neighbor_02"],
+    "coastal_road": ["npc_neighbor_02", "npc_fisherman", "char_mateo"],
+    "workshop_district": ["npc_fisherman", "char_mateo", "npc_dona_rosa"],
+    "harbor_district": ["npc_fisherman", "char_mateo"],
+    "puerto_solis_wide": ["npc_dona_rosa", "npc_tomas", "npc_neighbor_01", "npc_neighbor_02", "npc_fisherman", "char_mateo"]
+  }
+}

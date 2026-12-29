@@ -1,13 +1,17 @@
 extends Node3D
 ## Contextual ambient NPC controller (shopkeepers, neighbors, security) with weighted dialogue
-## cooldowns and strict enforcement of the combat authorization rule.
+## cooldowns, witness/memory-driven morality reactions, and strict enforcement of the combat
+## authorization rule. Essential mission NPCs remain accessible so the campaign never softlocks.
 
 @export var npc_id: String = "npc_civilian"
 @export var display_name: String = "Neighbor"
 @export var ambient_pool_id: String = "civilian_greetings"
 @export var interaction_verb: String = "Greet"
+@export var is_essential_mission_npc: bool = false
 
 var rig: Node3D = null
+var last_stance: String = "neutral"
+var last_service_refused: bool = false
 
 
 func _ready() -> void:
@@ -32,37 +36,83 @@ func can_interact() -> bool:
 
 
 func get_interaction_prompt() -> String:
+	var stance := MoralityManager.get_npc_stance(npc_id)
+	if stance == "avoidant" and not is_essential_mission_npc:
+		return "[E] Speak to %s (Guarded)" % display_name
 	return "[E] %s %s" % [interaction_verb, display_name]
 
 
 func interact(player: Node3D) -> void:
-	# Face Wilhelm courteously
+	# Face Wilhelm courteously (or turn cautiously if avoidant)
 	var to_p := player.global_position - global_position
 	to_p.y = 0.0
 	if to_p.length() > 0.1 and rig:
 		rig.rotation.y = atan2(to_p.x, to_p.z) + PI
 		rig.call("play_animation", "Converse")
 
-	var ex := DialogueManager.pick_ambient_exchange(ambient_pool_id, npc_id)
-	if npc_id == "npc_dona_rosa":
-		if ex.is_empty():
-			return
-		GameState.set_flag("talked_to_dona_rosa", true)
-		GameState.adjust_relationship("community", 2)
-		var duration := DialogueManager.play_line(ex.dialogue_id, rig)
-		var serial := AudioManager.voice_serial
-		await get_tree().create_timer(duration, false).timeout
-		if serial == AudioManager.voice_serial and is_instance_valid(player) and not CinematicDirector.is_playing:
-			DialogueManager.play_line(ex.dialogue_id + "_reply", player.get("rig"))
-		return
+	last_stance = MoralityManager.get_npc_stance(npc_id)
+	last_service_refused = MoralityManager.can_npc_refuse_optional_service(npc_id, is_essential_mission_npc)
 	var hud := get_tree().root.find_child("HUD", true, false)
+
+	# High regression witnessed/heard by this NPC -> guarded or refusal of optional service
+	if last_service_refused:
+		if hud and hud.has_method("show_ambient_exchange"):
+			hud.call(
+				"show_ambient_exchange",
+				"%s: I've heard what happened, Wilhelm. I'm not looking for trouble—please move along." % display_name,
+				"I understand. I'll leave you in peace."
+			)
+		return
+
+	if last_stance == "guarded":
+		if hud and hud.has_method("show_ambient_exchange"):
+			hud.call(
+				"show_ambient_exchange",
+				"%s: Folks on Calle de las Palmas are uneasy lately, Wilhelm. Keep things quiet, alright?" % display_name,
+				"Fair enough. I don't want to make anyone uneasy."
+			)
+		return
+
+	# Vertical Slice: Doña Rosa's produce assistance & wicker fruit basket handover
+	if npc_id == "npc_dona_rosa":
+		GameState.set_flag("talked_to_dona_rosa", true)
+		if not MoralityManager.has_processed_event("favor_dona_rosa_produce_01"):
+			GameState.set_flag("dona_rosa_produce_requested", true)
+			if hud and hud.has_method("show_ambient_exchange"):
+				hud.call(
+					"show_ambient_exchange",
+					"Doña Rosa: Wilhelm! If you have a moment, that heavy mango crate beside my stand is too much for my back this morning.",
+					"Of course, Doña Rosa—let me lift it onto the counter for you."
+				)
+			return
+		elif GameState.pending_rewards.has("reward_wicker_fruit_basket"):
+			if hud and hud.has_method("show_ambient_exchange"):
+				hud.call(
+					"show_ambient_exchange",
+					"Doña Rosa: Don't forget the wicker fruit basket I set on the counter for you—fresh mangoes, guavas, and bananas.",
+					"Thank you kindly, Doña Rosa. I'll pick it up right now."
+				)
+			return
+		elif last_stance == "warm":
+			if hud and hud.has_method("show_ambient_exchange"):
+				hud.call(
+					"show_ambient_exchange",
+					"Doña Rosa: Thank you again for helping with the crates, Wilhelm. I've been telling my brother's delivery drivers about your workshop with Mateo.",
+					"That means a great deal to both of us, Doña Rosa."
+				)
+			return
+
+	var ex := DialogueManager.pick_ambient_exchange(ambient_pool_id, npc_id)
 	if not ex.is_empty() and hud and hud.has_method("show_ambient_exchange"):
 		hud.call("show_ambient_exchange", "%s: %s" % [display_name, str(ex["npc_line"])], str(ex["wilhelm_reply"]))
 		if npc_id == "npc_tomas":
 			GameState.set_flag("talked_to_tomas", true)
 			GameState.adjust_relationship("community", 2)
 	elif hud and hud.has_method("show_ambient_exchange"):
-		hud.call("show_ambient_exchange", "%s: Enjoy the breeze today, Wilhelm." % display_name, "Thank you—you too.")
+		if last_stance == "warm":
+			hud.call("show_ambient_exchange", "%s: Good to see you, Wilhelm. The neighborhood feels steadier with you back." % display_name, "Thank you—I appreciate that.")
+		else:
+			hud.call("show_ambient_exchange", "%s: Enjoy the breeze today, Wilhelm." % display_name, "Thank you—you too.")
 
 
 func attempt_offensive_combat() -> bool:

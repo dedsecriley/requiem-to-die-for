@@ -12,7 +12,7 @@ func get_slot_path(slot: String = DEFAULT_SLOT) -> String:
 func save_game(slot: String = DEFAULT_SLOT, extra_world_state: Dictionary = {}) -> bool:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	var payload := {
-		"schema_version": "1.1.0",
+		"schema_version": "1.2.0",
 		"timestamp": Time.get_datetime_string_from_system(true),
 		"game_state": GameState.serialize(),
 		"mission_state": MissionManager.serialize(),
@@ -45,6 +45,12 @@ func load_game(slot: String = DEFAULT_SLOT) -> Dictionary:
 		return {}
 	for key in ["relationships", "business_state", "story_flags", "npc_familiarity"]:
 		if not data.game_state.get(key, {}) is Dictionary:
+			return {}
+	for dict_key in ["processed_morality_events", "npc_moral_memories", "reward_ledger"]:
+		if data.game_state.has(dict_key) and not data.game_state[dict_key] is Dictionary:
+			return {}
+	for arr_key in ["pending_rewards", "claimed_rewards", "narrative_consequences"]:
+		if data.game_state.has(arr_key) and not data.game_state[arr_key] is Array:
 			return {}
 	if not data.mission_state.get("completed_missions", []) is Array:
 		return {}

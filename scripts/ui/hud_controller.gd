@@ -42,6 +42,12 @@ var _controls_panel: PanelContainer
 var _credits_panel: PanelContainer
 var _content_warning_panel: PanelContainer
 var _accessibility_panel: PanelContainer
+var _journal_panel: PanelContainer
+var _journal_summary_label: Label
+var _journal_rewards_box: VBoxContainer
+var _morality_note_panel: PanelContainer
+var _morality_note_label: Label
+var _morality_note_timer: float = 0.0
 var _mission_complete_panel: PanelContainer
 var _completion := preload("res://scripts/ui/completion_panel.gd").new()
 
@@ -89,6 +95,10 @@ func _ready() -> void:
 	HealthSystem.stamina_changed.connect(_on_stamina_changed)
 	TimeWeatherManager.time_changed.connect(_on_time_changed)
 	GameState.mode_changed.connect(_on_player_mode_changed)
+	MoralityManager.notification_requested.connect(show_morality_notification)
+	MoralityManager.morality_changed.connect(_on_morality_state_changed)
+	MoralityManager.reward_claimed.connect(_on_reward_ledger_changed)
+	MoralityManager.reward_consumed.connect(_on_reward_consumed_ui)
 	_apply_accessibility_ui()
 	_on_player_mode_changed(GameState.player_mode)
 
@@ -164,7 +174,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("hud_toggle") and GameState.player_mode != GameState.PlayerMode.MENU:
 		_hud_hidden = not _hud_hidden
 		_on_player_mode_changed(GameState.player_mode)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_J and _is_gameplay_mode() and not CinematicDirector.is_playing:
+		toggle_journal()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("pause_menu") and GameState.player_mode != GameState.PlayerMode.MENU:
+		if _journal_panel and _journal_panel.visible:
+			toggle_journal()
+			return
 		_accessibility_panel.visible = not _accessibility_panel.visible
 		if _accessibility_panel.visible:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -238,6 +254,13 @@ func _process(delta: float) -> void:
 		_toast_timer -= delta
 		if _toast_timer <= 0.0:
 			_ambient_toast_panel.visible = false
+
+	if _morality_note_timer > 0.0 and _morality_note_panel:
+		_morality_note_timer -= delta
+		if _morality_note_timer <= 0.0:
+			_morality_note_panel.visible = false
+		elif not AccessibilityManager.reduced_motion and _morality_note_timer < 0.75:
+			_morality_note_panel.modulate.a = clampf(_morality_note_timer / 0.75, 0.0, 1.0)
 
 
 func _make_card_style(bg_col: Color, border_col: Color = Color(0.88, 0.62, 0.24, 0.45)) -> StyleBoxFlat:
@@ -388,6 +411,8 @@ func _build_ui() -> void:
 	_build_credits_modal()
 	_build_content_warning()
 	_build_accessibility_menu()
+	_build_journal_panel()
+	_build_morality_notification()
 	_build_mission_complete_panel()
 	_build_loading_overlay()
 	_build_launch_overlay()
@@ -1031,3 +1056,168 @@ func dismiss_intro() -> void:
 	_toast_timer = 0.0
 	for panel in [_launch_overlay, _loading_overlay, _home_screen, _content_warning_panel]:
 		panel.hide()
+
+
+func _exit_tree() -> void:
+	if MoralityManager.notification_requested.is_connected(show_morality_notification):
+		MoralityManager.notification_requested.disconnect(show_morality_notification)
+	if MoralityManager.morality_changed.is_connected(_on_morality_state_changed):
+		MoralityManager.morality_changed.disconnect(_on_morality_state_changed)
+	if MoralityManager.reward_claimed.is_connected(_on_reward_ledger_changed):
+		MoralityManager.reward_claimed.disconnect(_on_reward_ledger_changed)
+	if MoralityManager.reward_consumed.is_connected(_on_reward_consumed_ui):
+		MoralityManager.reward_consumed.disconnect(_on_reward_consumed_ui)
+
+
+func _build_morality_notification() -> void:
+	# Restrained, non-arcade notification bar (no glowing icons, no flashing bars)
+	_morality_note_panel = PanelContainer.new()
+	_morality_note_panel.name = "MoralityNotificationPanel"
+	_morality_note_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_morality_note_panel.offset_left = -210
+	_morality_note_panel.offset_top = 16
+	_morality_note_panel.offset_right = 210
+	_morality_note_panel.offset_bottom = 52
+	_morality_note_panel.visible = false
+	_morality_note_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_morality_note_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.07, 0.09, 0.13, 0.84), Color(0.76, 0.68, 0.52, 0.35)))
+	add_child(_morality_note_panel)
+
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 14)
+	m.add_theme_constant_override("margin_right", 14)
+	m.add_theme_constant_override("margin_top", 6)
+	m.add_theme_constant_override("margin_bottom", 6)
+	_morality_note_panel.add_child(m)
+
+	_morality_note_label = Label.new()
+	_morality_note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_morality_note_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_morality_note_label.modulate = Color(0.90, 0.87, 0.80, 0.96)
+	m.add_child(_morality_note_label)
+
+
+func show_morality_notification(message: String) -> void:
+	if message.is_empty() or not _morality_note_panel or not _morality_note_label:
+		return
+	var font_px := int(round(14.0 * AccessibilityManager.subtitle_scale))
+	_morality_note_label.add_theme_font_size_override("font_size", font_px)
+	_morality_note_label.text = message
+	_morality_note_panel.modulate.a = 1.0
+	_morality_note_panel.visible = true
+	_morality_note_timer = 4.6
+
+
+func _build_journal_panel() -> void:
+	_journal_panel = _make_modal("Wilhelm's Journal — The War Within (1976)", Vector2(620, 470))
+	var vbox: VBoxContainer = _journal_panel.get_node("Margin/Box")
+
+	_journal_summary_label = Label.new()
+	_journal_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_journal_summary_label.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(_journal_summary_label)
+
+	var sep := Label.new()
+	sep.text = "Physical Gifts & Provisions"
+	sep.modulate = Color(0.92, 0.76, 0.42, 1.0)
+	sep.add_theme_font_size_override("font_size", 14)
+	vbox.add_child(sep)
+
+	_journal_rewards_box = VBoxContainer.new()
+	_journal_rewards_box.add_theme_constant_override("separation", 6)
+	vbox.add_child(_journal_rewards_box)
+
+	var btn_close := Button.new()
+	btn_close.text = "Close Journal [J]"
+	btn_close.pressed.connect(toggle_journal)
+	vbox.add_child(btn_close)
+
+
+func toggle_journal() -> void:
+	if not _journal_panel:
+		return
+	_journal_panel.visible = not _journal_panel.visible
+	if _journal_panel.visible:
+		if _ambient_toast_panel:
+			_ambient_toast_panel.visible = false
+		_refresh_journal()
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif not OS.has_feature("web") and _is_gameplay_mode() and DisplayServer.window_is_focused():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_refresh_navigation()
+
+
+func _refresh_journal() -> void:
+	if not _journal_summary_label or not _journal_rewards_box:
+		return
+	var s := MoralityManager.get_journal_summary()
+	var h_tier: Dictionary = s.get("humanity_tier", {})
+	var r_tier: Dictionary = s.get("regression_tier", {})
+	var mods: Dictionary = s.get("combat_modifiers", {})
+	var choices: Array = s.get("choices", [])
+	var cons: Array = s.get("consequences", [])
+
+	var choice_text := "None recorded yet."
+	if not choices.is_empty():
+		var recent := choices.slice(maxi(0, choices.size() - 5), choices.size())
+		choice_text = "• " + "\n• ".join(recent)
+
+	var cons_text := "None." if cons.is_empty() else ", ".join(cons)
+	_journal_summary_label.text = (
+		"Humanity: %d / 100 — %s\n" % [int(s["humanity"]), str(h_tier.get("label", ""))]
+		+ "Regression: %d / 100 — %s\n" % [int(s["regression"]), str(r_tier.get("label", ""))]
+		+ "Combat Conditioning (when authorized): Handling +%.0f%% | Reload +%.0f%% | Authorized: %s\n\n" % [
+			float(mods.get("weapon_handling_speed_bonus", 0.0)) * 100.0,
+			float(mods.get("reload_speed_bonus", 0.0)) * 100.0,
+			"Yes" if bool(mods.get("combat_authorized", false)) else "No",
+		]
+		+ "Recent Choices:\n%s\n\n" % choice_text
+		+ "Lasting Consequences: %s" % cons_text
+	)
+
+	for ch in _journal_rewards_box.get_children():
+		ch.queue_free()
+
+	var ledger: Dictionary = s.get("reward_ledger", {})
+	if ledger.is_empty():
+		var empty_lbl := Label.new()
+		empty_lbl.text = "No gifts or provisions recorded yet."
+		empty_lbl.add_theme_font_size_override("font_size", 13)
+		_journal_rewards_box.add_child(empty_lbl)
+		return
+
+	for rid in ledger.keys():
+		var item: Dictionary = ledger[rid]
+		var cnt := int(item.get("count", 0))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var lbl := Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.add_theme_font_size_override("font_size", 13)
+		lbl.text = "%s (x%d)" % [str(item.get("label", rid)), cnt]
+		row.add_child(lbl)
+		if str(item.get("type", "")) == "consumable" and cnt > 0:
+			var btn := Button.new()
+			btn.text = "Consume (+%.0f HP / +%.0f Stam)" % [float(item.get("health_restore", 0.0)), float(item.get("stamina_restore", 0.0))]
+			var reward_key := str(rid)
+			btn.pressed.connect(func() -> void:
+				MoralityManager.consume_reward(reward_key)
+				_refresh_journal()
+			)
+			row.add_child(btn)
+		_journal_rewards_box.add_child(row)
+
+
+func _on_morality_state_changed(_h: int, _r: int, _eid: String, _act: String) -> void:
+	if _journal_panel and _journal_panel.visible:
+		_refresh_journal()
+
+
+func _on_reward_ledger_changed(_rid: String, _mode: String) -> void:
+	if _journal_panel and _journal_panel.visible:
+		_refresh_journal()
+
+
+func _on_reward_consumed_ui(_rid: String, _hg: float, _sg: float) -> void:
+	if _journal_panel and _journal_panel.visible:
+		_refresh_journal()

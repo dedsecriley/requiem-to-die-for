@@ -13,6 +13,7 @@ const HingedDoorScript := preload("res://scripts/world/hinged_door.gd")
 const MovablePropScript := preload("res://scripts/world/movable_prop.gd")
 const RestStationScript := preload("res://scripts/world/rest_station.gd")
 const InteractionAnchorScript := preload("res://scripts/world/interaction_anchor.gd")
+const CommunityFavorScript := preload("res://scripts/world/community_favor_interactable.gd")
 
 var player: CharacterBody3D = null
 var wilhelm_rig: Node3D = null
@@ -22,6 +23,9 @@ var hud_ref: Node = null
 var _epilogue_triggered: bool = false
 var _truck_station: Node3D = null
 var _parts_station: Node3D = null
+var dona_rosa_crate: Node3D = null
+var dona_rosa_basket: Node3D = null
+var doorstep_gift: Node3D = null
 signal checkpoint_reached
 signal epilogue_requested
 const VIEWPOINT := Vector3(0.0, 0.0, 222.0)
@@ -156,7 +160,8 @@ func checkpoint_state() -> Dictionary:
 func restore_world_state(world_data: Dictionary) -> void:
 	if hud_ref and hud_ref.has_method("show_interaction_prompt"):
 		hud_ref.call("show_interaction_prompt", "")
-	call(MissionManager.runtime().entry)
+	if MissionManager.runtime().has("entry"):
+		call(MissionManager.runtime().entry)
 	for body in [player, mateo_companion, mateo_car]:
 		var pose: Variant = world_data.get(str(body.name), [])
 		if pose is Array and pose.size() == 4:
@@ -172,6 +177,9 @@ func restore_world_state(world_data: Dictionary) -> void:
 	TimeWeatherManager.time_of_day_hours = float(world_data.get("hour", 14.5))
 	TimeWeatherManager.advance_time(0)
 	TimeWeatherManager.set_weather(int(world_data.get("weather", 0)))
+	for favor_node in [dona_rosa_crate, dona_rosa_basket, doorstep_gift]:
+		if favor_node and is_instance_valid(favor_node) and favor_node.has_method("sync_visual_state"):
+			favor_node.call("sync_visual_state")
 
 
 func _process(delta: float) -> void:
@@ -285,6 +293,47 @@ func _spawn_cast_and_vehicles() -> void:
 	_spawn_ambient_npc("npc_neighbor_01", "Neighbor", "civilian_greetings", "Greet", "res://assets/kits/cast/solis_neighbor.glb", Vector3(13.0, 0.16, 20.5), 0.0)
 	_spawn_ambient_npc("npc_neighbor_02", "Puerto Solís Resident", "civilian_greetings", "Greet", "res://assets/kits/cast/solis_resident.glb", Vector3(25.5, 0.16, 21.0), 15.0)
 	_spawn_ambient_npc("npc_fisherman", "Harbor Fisherman", "civilian_greetings", "Talk to", "res://assets/kits/cast/solis_fisherman.glb", Vector3(11.0, 0.0, 148.5), -65.0)
+
+	# 5b. The War Within — Doña Rosa Produce Assistance & Physical Fruit Basket Vertical Slice
+	dona_rosa_crate = Node3D.new()
+	dona_rosa_crate.name = "DonaRosaProduceCrate"
+	dona_rosa_crate.set_script(CommunityFavorScript)
+	dona_rosa_crate.set("kind", "produce_favor")
+	dona_rosa_crate.set("event_id", "favor_dona_rosa_produce_01")
+	dona_rosa_crate.set("action_type", "help_dona_rosa_produce")
+	dona_rosa_crate.set("npc_id", "npc_dona_rosa")
+	dona_rosa_crate.set("reward_id", "reward_wicker_fruit_basket")
+	dona_rosa_crate.set("prompt_text", "[E] Help Doña Rosa Unload Produce Crate")
+	dona_rosa_crate.set("unloaded_position", Vector3(17.7, 0.86, 30.5))
+	dona_rosa_crate.position = Vector3(16.6, 0.05, 31.2)
+	add_child(dona_rosa_crate)
+	dona_rosa_crate.call("attach_prop", "res://assets/props/prop_produce_crate_1976.glb")
+	dona_rosa_crate.call("sync_visual_state")
+	player.call("register_interactable", dona_rosa_crate)
+
+	dona_rosa_basket = Node3D.new()
+	dona_rosa_basket.name = "DonaRosaFruitBasketPickup"
+	dona_rosa_basket.set_script(CommunityFavorScript)
+	dona_rosa_basket.set("kind", "reward_pickup")
+	dona_rosa_basket.set("reward_id", "reward_wicker_fruit_basket")
+	dona_rosa_basket.set("prompt_text", "[E] Accept Doña Rosa's Wicker Fruit Basket")
+	dona_rosa_basket.position = Vector3(18.3, 0.86, 30.5)
+	add_child(dona_rosa_basket)
+	dona_rosa_basket.call("attach_prop", "res://assets/props/prop_fruit_basket_1976.glb")
+	dona_rosa_basket.call("sync_visual_state")
+	player.call("register_interactable", dona_rosa_basket)
+
+	doorstep_gift = Node3D.new()
+	doorstep_gift.name = "WilhelmDoorstepGift"
+	doorstep_gift.set_script(CommunityFavorScript)
+	doorstep_gift.set("kind", "reward_pickup")
+	doorstep_gift.set("reward_id", "reward_homemade_meal")
+	doorstep_gift.set("prompt_text", "[E] Pick Up Doorstep Gift")
+	doorstep_gift.position = Vector3(34.1, 0.12, 4.35)
+	add_child(doorstep_gift)
+	doorstep_gift.call("attach_prop", "res://assets/props/prop_homemade_meal_1976.glb")
+	doorstep_gift.call("sync_visual_state")
+	player.call("register_interactable", doorstep_gift)
 
 	# 6. Mission 02 Interactive Workshop & Parts Stations
 	_truck_station = Node3D.new()
