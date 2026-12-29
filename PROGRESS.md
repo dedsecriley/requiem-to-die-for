@@ -345,3 +345,6 @@ Godot headless daily simulation and project validation passed. Native visual che
 
 ### Verify real time and encounter inputs through a full bystander dispute
 Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Prevent stacked stamina recovery and clear guard and dodge on interruption
+Godot headless daily simulation and project validation passed. Native visual check pending.

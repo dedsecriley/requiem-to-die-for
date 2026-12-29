@@ -337,6 +337,7 @@ func _observe_idle(delta: float) -> void:
 
 var wear := 0.0
 var street_step := Vector3.ZERO
+var exerting := false
 var street_lock := 0.0
 
 func _physics_process(delta: float) -> void:
@@ -436,11 +437,11 @@ func _physics_process(delta: float) -> void:
 		if community_carrying:
 			target_speed = minf(target_speed,walk_speed)
 		target_speed *= mobility_mult
-	else:
+	elif not exerting:
 		HealthSystem.recover_stamina(16.0 if velocity.length() < 0.3 else 9.0, delta)
 
-	if not wants_sprint and not in_water:
-		HealthSystem.recover_stamina(12.0 if move_dir.length() < 0.1 else 6.0, delta)
+	if not wants_sprint and not in_water and not exerting and move_dir.length() > 0.1:
+		HealthSystem.recover_stamina(6.0, delta)
 
 	var desired_vel := move_dir * target_speed * (1.0-wear*0.25)
 	street_lock = maxf(0,street_lock-delta)

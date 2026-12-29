@@ -90,6 +90,7 @@ func fight() -> void:
 	if not enabled: return
 	take(rival)
 	other.rig.field_pose.collapse = 0
+	other.rig.field_pose.amount = 0
 	other.busy = false
 	other.rig.field_pose.gesture = ""
 	other.hear_danger(rival.position,15)
@@ -117,6 +118,7 @@ func finish() -> void:
 			actor._act("Idle")
 	hero.street_step = Vector3.ZERO
 	hero.street_lock = 0
+	hero.exerting = false
 	action = ""
 	windup = 0
 	guard = false
@@ -156,6 +158,7 @@ func resolve() -> void:
 	if action=="shove": approach(rival,rival.position+hero.position.direction_to(rival.position),0.35)
 	if balance<=0:
 		return_goods()
+		hero.exerting = false
 		set_stage("down",3.4,"Raúl is down. Step back.")
 		fatigue = 20
 
@@ -168,6 +171,10 @@ func step_fight(delta: float) -> void:
 		return
 	var pose = hero.rig.field_pose
 	guard = Input.is_physical_key_pressed(KEY_Z) and windup<=0 and HealthSystem.stamina>=6 and hero.street_lock<=0
+	hero.exerting = guard or windup>0
+	if guard:
+		HealthSystem.consume_stamina(3*delta)
+		face(hero,rival)
 	if windup>0:
 		windup = maxf(0,windup-delta)
 		var u := 1-windup/duration
@@ -182,7 +189,7 @@ func step_fight(delta: float) -> void:
 	if stage!="fight": return
 	if stagger>0:
 		stagger -= delta
-		rival.rig.field_pose.collapse = 0.135*minf(1,stagger*5)
+		rival.rig.field_pose.collapse = 0.135*clampf(stagger*5,0,1)
 		return
 	rival.rig.field_pose.collapse = 0
 	face(rival,hero)
@@ -191,9 +198,10 @@ func step_fight(delta: float) -> void:
 		remaining = maxf(remaining,0.55)
 		return
 	rival._act("Idle")
-	pose_hit(rival,"strike",1-absf(remaining)/0.6)
+	pose_hit(rival,"strike",0.5-remaining/1.1)
 	if remaining<=0:
 		remaining = 1.65
+		rival.rig.field_pose.amount = 0
 		if action=="dodge" and windup>0: return
 		if guard: HealthSystem.consume_stamina(12)
 		else:
@@ -221,6 +229,8 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	if fatigue>0:
+		if fmod(fatigue,5)<delta and not hero._active_anchor:
+			AudioManager.play_sfx("res://assets/audio/sfx/field_breathing.wav",false,-22)
 		fatigue = maxf(0,fatigue-delta*(5 if hero._active_anchor else 1))
 		hero.wear = fatigue/20
 	if not enabled: return

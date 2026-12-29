@@ -92,6 +92,20 @@ func run() -> void:
 	check(s.balance==58 and s.stagger>0,"heavy")
 	s.step_fight(0.1)
 	check(s.balance==58,"single hit")
+	s.step_fight(0.6)
+	for i in 6: await physics_frame
+	var prior_health = h.health
+	var prior_stamina = h.stamina
+	press(KEY_Z)
+	s.remaining = 0
+	s.step_fight(0.02)
+	check(s.guard and w.player.exerting and h.health==prior_health and h.stamina<prior_stamina,"guard")
+	press(KEY_Z,false)
+	s.attack("dodge")
+	check(w.player.street_step.length()>0,"dodge")
+	s.enable(false)
+	check(not w.player.exerting and w.player.street_step==Vector3.ZERO and not s.rival.busy,"interrupt")
+	s.enable(true)
 	s.finish()
 	s.incident("demand")
 	s.comply()
