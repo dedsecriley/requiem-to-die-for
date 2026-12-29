@@ -174,3 +174,7 @@ Added a paper chart on the footboard and an enamel cup on the locker using runti
 ### Mission 05 hospital seating and sightlines
 
 The first line now opens on both men. Mateo's reverse gives him headroom. A rubber-topped step supports Wilhelm's shoes, and a hospital-only pose adjustment aligns the independent foot bones with the knee positions until the sequence finishes. Replaced the luminous panel with tinted glass, a courtyard parapet and licensed coastal palms. Inspected both seats from opposite sides and floor level. A Vulkan checkpoint run completed ten lines and all ending shots in 796 iterations at 12.95 ms mean including capture waits. The verbose shutdown trace identified market_square.wav outside the ward. Review footage is in build/Hospital-Final.mp4.
+
+### Shared seated leg correction
+
+The modular cast's foot controls are rooted independently. The seated modifier now carries them with each knee before any ward-specific floor adjustment. A Godot pose check preserved both knee-to-foot offsets for Wilhelm, Mateo and Elena. Reviewed the clinic, hospital two-shot, Mateo's headroom and closing window. The 960×540 silent Vulkan recording build/M05-Seated-Conversation.mp4 covers ten lines and the ending in 860 frames at 24 fps. It includes concurrent ward dressing changes. Both full routes passed with 70 lines. Headless motion averaged 1.75 ms per loop and the graphical capture averaged 36.24 ms including capture waits. Mouse grab and resource shutdown warnings remain. Validation and pack export passed.
