@@ -234,6 +234,21 @@ func _build_hospital() -> void:
 		_box(Vector3(44.55,y,164.095),Vector3(0.61,0.23,0.03),Color("bc9268"))
 		_box(Vector3(44.55,y,164.06),Vector3(0.16,0.03,0.04),trim)
 	_ward_prop("res://assets/kits/clinic/FirstAidKit.glb",Vector3(44.55,1.06,164.4),90,0.23)
+	# Paper observation chart clipped to the footboard, facing the aisle.
+	_box(Vector3(45.61,0.96,162.64),Vector3(0.26,0.36,0.02),oak)
+	_box(Vector3(45.61,0.96,162.628),Vector3(0.23,0.33,0.004),ivory)
+	_box(Vector3(45.61,1.115,162.62),Vector3(0.11,0.04,0.014),trim)
+	for row in 8:
+		_box(Vector3(45.61,1.055-row*0.03,162.625),Vector3(0.19,0.003,0.002),mint)
+	var cup := MeshInstance3D.new()
+	var enamel := CylinderMesh.new()
+	enamel.top_radius = 0.043
+	enamel.bottom_radius = 0.035
+	enamel.height = 0.105
+	cup.mesh = enamel
+	cup.material_override = world._make_mat(ivory)
+	cup.position = Vector3(44.78,1.1125,164.24)
+	add_child(cup)
 	# Gather the curtain beside the head of the bed, behind the final camera.
 	_box(Vector3(43.85,3.1,164),Vector3(0.05,0.1,4),trim)
 	for i in 22:
