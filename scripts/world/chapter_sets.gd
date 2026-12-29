@@ -185,6 +185,7 @@ func _ward_prop(path: String, base: Vector3, yaw: float, height: float) -> void:
 
 
 func _build_hospital() -> void:
+	CinematicDirector.sequence_started.connect(_stage_ward)
 	var ivory := Color("e6e1ce")
 	var mint := Color("759e94")
 	var trim := Color("406563")
@@ -204,10 +205,14 @@ func _build_hospital() -> void:
 	_box(Vector3(46,3,167.4),Vector3(3.2,0.3,0.2),ivory)
 	var pane := _box(Vector3(46,1.865,167.46),Vector3(3.2,1.97,0.04),Color("badeea"))
 	var glass := StandardMaterial3D.new()
-	glass.emission_enabled = true
-	glass.emission = Color("bce0ed")
-	glass.albedo_color = Color("536d74")
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glass.albedo_color = Color(0.69,0.85,0.9,0.23)
 	pane.material_override = glass
+	for tree in [Vector3(47.1,0,172),Vector3(51.5,0,174)]:
+		_ward_prop("res://assets/kits/coast/PalmTree_4.glb",tree,tree.x*13,3.6)
+	_box(Vector3(49,0.46,170),Vector3(12,0.92,0.22),ivory)
+	_box(Vector3(49,0.96,170),Vector3(12.1,0.08,0.32),oak)
 	for x in [44.4,45.2,46.8,47.6]:
 		_box(Vector3(x,1.865,167.31),Vector3(0.055,1.97,0.12),trim)
 	for i in 6:
@@ -227,6 +232,12 @@ func _build_hospital() -> void:
 	for z in [162.68,164.8]:
 		_box(Vector3(45.61,0.95,z),Vector3(1.08,0.48,0.055),trim)
 		_box(Vector3(45.61,1.01,z),Vector3(0.97,0.28,0.06),oak)
+	# Rubber-topped step between the mattress and the visitor's chair.
+	_box(Vector3(46.48,0.495,163.78),Vector3(0.48,0.05,0.61),trim)
+	_box(Vector3(46.48,0.53,163.78),Vector3(0.46,0.02,0.59),Color("343936"))
+	for x in [46.29,46.67]:
+		for z in [163.53,164.03]:
+			_box(Vector3(x,0.285,z),Vector3(0.035,0.37,0.035),trim)
 	_ward_prop(HOME+"Chair_1.glb",Vector3(47.4,0.1,164),-115,0.94)
 	_box(Vector3(44.55,0.55,164.4),Vector3(0.67,0.9,0.58),oak)
 	_box(Vector3(44.55,1.03,164.4),Vector3(0.72,0.06,0.62),ivory)
@@ -261,10 +272,41 @@ func _build_hospital() -> void:
 	_box(Vector3(50.66,1.18,162.15),Vector3(0.05,2.16,1.12),oak)
 	_box(Vector3(50.62,1.72,162.15),Vector3(0.04,0.48,0.55),mint)
 	_box(Vector3(50.59,1.04,162.55),Vector3(0.1,0.05,0.19),ivory)
-	for pos in [Vector3(46,2.35,166.85),Vector3(46.7,2.7,162)]:
+	for pos in [Vector3(46,2.18,166.25),Vector3(46.7,2.7,162)]:
 		var light := OmniLight3D.new()
 		light.position = pos
 		light.omni_range = 6
 		light.light_color = Color("fff0da")
 		light.light_energy = 1.65
 		add_child(light)
+
+
+func _stage_ward(sequence: String) -> void:
+	if sequence != "chapter_hospital":
+		return
+	var beats: Array = CinematicDirector.current_sequence.beats
+	# Establish the relative heights before cutting to the speaker reverses.
+	beats[0].camera = {"position":[46.65,1.53,161.45],"look_at":[46.65,1.17,164],
+		"end_position":[46.65,1.53,161.7],"fov":46}
+	for beat in beats.slice(1):
+		if beat.actors[0].actor_id == mateo.character_id:
+			beat.camera.fov = 43
+			beat.camera.look_at[1] = 1.23
+	for person in [world.wilhelm_rig,mateo]:
+		var seat: SkeletonModifier3D = person._seat
+		var fit := _fit_ward_feet.bind(person._skeleton,0.54 if person == world.wilhelm_rig else 0.1)
+		seat.modification_processed.connect(fit)
+		CinematicDirector.sequence_finished.connect(
+			func(_id, _skipped): seat.modification_processed.disconnect(fit), CONNECT_ONE_SHOT)
+
+
+# Foot bones are children of Root, so bending the knees alone leaves the
+# shoes at the standing origin. Align each ankle to its seated knee.
+func _fit_ward_feet(rig: Skeleton3D, surface: float) -> void:
+	for side in [".L",".R"]:
+		var knee := rig.get_bone_global_pose(rig.find_bone("LowerLeg"+side)).origin
+		var foot := rig.find_bone("Foot"+side)
+		var pose := rig.get_bone_global_pose(foot)
+		pose.origin = knee + Vector3(0,0,0.04)
+		pose.origin.y = rig.to_local(Vector3(0,surface,0)).y + 0.023
+		rig.set_bone_global_pose(foot,pose)
