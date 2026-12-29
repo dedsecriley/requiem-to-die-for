@@ -1,5 +1,11 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## Chapter I flyover and title revision
+
+The three airborne Hueys now use the new Blender model with independent main and tail rotor animation. The descending aircraft meets the wreck at 27 seconds. Tree placement allows clearance for the huts, ruins, crowns and crash path. The playable coast uses trunk colliders on the individual trees and clustered groves. The title at 52 seconds plays the existing piano score with a surf fade. The studio catalog contains 279 assets.
+
+Reviewed `build/Chapter-I-Opening-Review.mp4` at 1280×720 and 24 FPS. The 1,560-frame RTX 3060 capture averaged 1.20 ms CPU and 8.25 ms GPU rendering per frame. The title peaked at −10.4 dBFS. The 52 opening checks and 53 campaign checks passed. The rebuilt package completed all five missions with 70 dialogue lines, the jump and taxi clearance checks. Godot reported two live objects and one resource at shutdown.
+
 ## Chapter I vehicle and performance revision
 
 The new taxi and sedan bodies use the supplied Quaternius car pack. Four rolling wheels are visible in the travel shots, and the test drive uses the same wheel geometry with Godot physics. The taxi stays on the street outside the café. The player walks from the sidewalk to the front door. Added the house frontage, furnished Mateo’s shop and dining area, and cleared vegetation out of the bedroom.

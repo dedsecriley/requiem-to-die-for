@@ -1,7 +1,7 @@
 /**
  * Requiem to Die For — Original Opening Cinematic Audio Synthesizer (Node.js)
  * Generates peak-limited (-1.5 dBFS) 44.1kHz 16-bit WAV cues in cinematics/opening/audio/:
- *   - cello_requiem_motif.wav (original D-minor solo cello & low drone for Sequence 6 Title Reveal)
+ *   - cello_requiem_motif.wav (archived D-minor cello and drone cue)
  *   - heartbeat_tinnitus.wav (muffled heartbeat + gentle tinnitus decay for Sequence 1)
  *   - huey_rotor_loop.wav (authentic 2-blade UH-1 Huey rhythmic blade-slap loop)
  *   - battlefield_ambience.wav (distant muffled rain, valley wind & low rumbles)

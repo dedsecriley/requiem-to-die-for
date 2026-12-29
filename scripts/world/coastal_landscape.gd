@@ -48,11 +48,25 @@ func _road_paint() -> void:
 	stripe.free()
 
 
-func _grove_mesh() -> ArrayMesh:
+func _grove_mesh(poses: Array) -> ArrayMesh:
 	# Combine the source cluster's 32 parts once, retaining the three materials.
 	var cluster := GROVE.instantiate()
+	var trunks := StaticBody3D.new()
+	trunks.name = "GroveTrunks"
+	add_child(trunks)
 	var surfaces := {}
 	for part in cluster.get_children():
+		if part.name.begins_with("Trunk_"):
+			var bounds: AABB = part.mesh.get_aabb()
+			for pose in poses:
+				var shape := CylinderShape3D.new()
+				var size: float = pose.basis.get_scale().x
+				shape.radius = bounds.size.x * size * 0.5
+				shape.height = bounds.size.y * size
+				var collider := CollisionShape3D.new()
+				collider.shape = shape
+				collider.position = pose * (part.transform * bounds.get_center())
+				trunks.add_child(collider)
 		var material: Material = part.mesh.surface_get_material(0)
 		if not surfaces.has(material):
 			surfaces[material] = SurfaceTool.new()
@@ -102,7 +116,7 @@ func _plant_verges() -> void:
 		_shrub_patch(scrub, spot)
 	for pose in trees:
 		grove_origins.append(pose.origin)
-	_batch("Windbreaks", _grove_mesh(), trees, true)
+	_batch("Windbreaks", _grove_mesh(trees), trees, true)
 	_batch("SeaGrape", _mound(Color("516c35")), scrub.slice(0, scrub.size(), 3))
 	_batch("CoastalGrass", _leaf_fan(), scrub)
 	_batch("DuneGrass", _leaf_fan(), scrub.slice(1, scrub.size(), 4).map(func(t: Transform3D) -> Transform3D:

@@ -30,7 +30,15 @@ func check_landscape(coast: Node3D) -> void:
 		if absf(pos.x) < 9 or (pos.z >= 134 and pos.z <= 156 and pos.x < 28):
 			clear = false
 	check(clear, "groves leave the driving lanes and workshop apron clear")
-	check(coast.find_children("*", "CollisionObject3D", true, false).is_empty(), "scenery adds no road obstacles")
+	var trunks := coast.get_node("GroveTrunks")
+	check(trunks.get_child_count() == trees.instance_count * 3, "one collider per grove trunk")
+	var road_clear := true
+	for trunk in trunks.get_children():
+		var center: Vector3 = trunk.position
+		var radius: float = trunk.shape.radius
+		if absf(center.x) - radius < 6.0 or (center.z >= 134 and center.z <= 156 and center.x - radius < 25):
+			road_clear = false
+	check(road_clear, "trunk colliders leave the highway and workshop apron clear")
 
 
 func _run() -> void:

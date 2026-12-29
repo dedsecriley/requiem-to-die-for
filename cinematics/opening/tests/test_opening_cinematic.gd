@@ -34,6 +34,7 @@ func _run() -> void:
 		"res://cinematics/opening/environment/crater_mud_berm.glb",
 		"res://cinematics/opening/environment/burning_hut_ruin.glb",
 		"res://cinematics/opening/environment/uh1_huey_wreckage.glb",
+		"res://assets/kits/vehicles/valley_huey.glb",
 	]:
 		_assert(ResourceLoader.exists(asset_path), "Required 3D asset must exist: %s" % asset_path)
 
@@ -77,9 +78,28 @@ func _run() -> void:
 	for c in checks:
 		inst.call("advance_to_time", float(c[0]))
 		_assert(int(inst.get("current_sequence")) == int(c[1]), "Time %.1fs must be Sequence %d" % [c[0], c[1]])
+		if float(c[0]) == 19.0:
+			for key in ["_huey_a", "_huey_b", "_huey_crash"]:
+				var aircraft: Node3D = inst.get(key)
+				var main := aircraft.find_child("MainRotor", true, false) as Node3D
+				var tail := aircraft.find_child("TailRotor", true, false) as Node3D
+				_assert(main != null and not is_zero_approx(main.rotation.y), key + " main rotor turns")
+				_assert(tail != null and not is_zero_approx(tail.rotation.x), key + " tail rotor turns")
 		if float(c[0]) == 33.0:
+			_assert(not inst.get("_huey_crash").visible, "Falling aircraft clears the wreckage shot")
 			var w_rifle: Node3D = inst.get("_wilhelm_rifle")
 			_assert(w_rifle != null and w_rifle.visible, "Wilhelm's M16A1 rifle must be visible in his hands while running in Sequence 4")
+
+	var trees := get_nodes_in_group("opening_trees")
+	var clear := not trees.is_empty()
+	for tree in trees:
+		for building in inst.HUTS + inst.RUINS:
+			if tree.position.distance_to(building) < 9.5:
+				clear = false
+	_assert(clear, "Tree crowns clear the huts and ruins")
+	var score: AudioStreamPlayer = inst.get("_title_music")
+	_assert(score.playing and score.stream.resource_path.ends_with("warsaw_soft_piano.wav"), "Piano plays at title reveal")
+	_assert(not inst.get("_sfx_heartbeat").playing, "Heartbeat stops at title reveal")
 
 	# 5. Verify Quality Profiles (LOW, MEDIUM, HIGH)
 	var qm: Node = inst.get("_quality_mgr")
@@ -94,6 +114,7 @@ func _run() -> void:
 	inst.opening_finished.connect(func(_s: bool) -> void: finished_flag[0] = true)
 	inst.call("skip_to_title_or_exit")
 	_assert(finished_flag[0] == true, "Skipping from Title Screen must emit opening_finished")
+	_assert(not score.playing and not inst.get("_sfx_ambience").playing, "Title audio stops on exit")
 
 	inst.queue_free()
 	print("Requiem to Die For Opening Cinematic Tests: %d passed, %d failed." % [_passed, _failed.size()])

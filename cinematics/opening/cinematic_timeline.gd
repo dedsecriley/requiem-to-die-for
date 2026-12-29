@@ -6,13 +6,19 @@ extends Node3D
 ##         sandbag bunkers, blast craters, burning hut ruins, downed Huey wreckage, 3 airborne Hueys, mortar blasts
 ## 25-43s: Armed two-handed TacticalStaggerRifle -> TacticalSprintRifle down muddy trail + multi-cam tracking
 ## 43-52s: JumpOverLogRifle hurdle leap -> concealed pit trap collapse + screaming FACS climax -> hard cut to black
-## 52-60s: Silence -> original D-minor solo cello motif -> Interactive Distressed Title Screen
+## 52-60s: Silence -> piano and surf -> Interactive Distressed Title Screen
 
 signal opening_finished(skipped: bool)
 
 const CharacterRigScript := preload("res://scripts/character/character_rig.gd")
 const QualityManagerScript := preload("res://cinematics/opening/quality_manager.gd")
 const TitleOverlayScript := preload("res://cinematics/opening/title/title_overlay.gd")
+
+const HUEY := "res://assets/kits/vehicles/valley_huey.glb"
+const HUTS := [Vector3(10.8, 0.0, -26.5), Vector3(-10.6, 0.0, -48.5)]
+const RUINS := [Vector3(-8.8, 0.0, -19.5), Vector3(9.2, 0.0, -38.5), Vector3(-8.6, 0.0, -61.5)]
+const WRECK := Vector3(7.4, 0.0, -51.0)
+const IMPACT_TIME := 27.0
 
 var elapsed: float = 0.0
 var is_running: bool = false
@@ -32,6 +38,7 @@ var _mortar_events: Array[Dictionary] = []
 var _huey_a: Node3D = null
 var _huey_b: Node3D = null
 var _huey_crash: Node3D = null
+var _wreck: Node3D
 var _crash_smoke: CPUParticles3D = null
 var _mud_splash: CPUParticles3D = null
 var _trap_node: Node3D = null
@@ -45,7 +52,7 @@ var _sfx_heartbeat: AudioStreamPlayer = null
 var _sfx_huey: AudioStreamPlayer = null
 var _sfx_steps: AudioStreamPlayer = null
 var _sfx_climax: AudioStreamPlayer = null
-var _music_cello: AudioStreamPlayer = null
+var _title_music: AudioStreamPlayer = null
 
 var _seq_entered := {}
 
@@ -120,7 +127,7 @@ func _on_title_start_pressed() -> void:
 func _finish(skipped: bool) -> void:
 	is_running = false
 	_set_lowpass_cutoff(18000.0)
-	for p in [_breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax, _music_cello]:
+	for p in [_breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax, _title_music]:
 		if p and is_instance_valid(p):
 			p.stop()
 	opening_finished.emit(skipped)
@@ -238,7 +245,7 @@ func _build_vietnam_valley() -> void:
 		_spawn_glb("res://cinematics/opening/environment/crater_mud_berm.glb", c_pos, c_pos.z * 7.0)
 
 	# 3 Charred Burning Hut Ruins w/ glowing ember rafters, flickering firelight & ember plumes
-	for r_pos in [Vector3(-8.8, 0.0, -19.5), Vector3(9.2, 0.0, -38.5), Vector3(-8.6, 0.0, -61.5)]:
+	for r_pos in RUINS:
 		_spawn_glb("res://cinematics/opening/environment/burning_hut_ruin.glb", r_pos, r_pos.x * 6.0)
 		_add_smoke_plume(r_pos + Vector3(0.0, 1.8, 0.0), 22, Color(0.11, 0.11, 0.12, 0.55))
 		_add_ember_sparks(r_pos + Vector3(0.0, 0.9, 0.0), 16)
@@ -252,21 +259,23 @@ func _build_vietnam_valley() -> void:
 		_fire_lights.append(fl)
 
 	# 2 Weathered Stilt Jungle Huts + smoke
-	for hpos in [Vector3(10.8, 0.0, -26.5), Vector3(-10.6, 0.0, -48.5)]:
+	for hpos in HUTS:
 		_spawn_glb("res://cinematics/opening/environment/vietnam_jungle_hut.glb", hpos, hpos.x * 4.0)
 		_add_smoke_plume(hpos + Vector3(0.0, 3.2, 0.0), 14, Color(0.15, 0.15, 0.16, 0.45))
 
 	# Downed Battle-Damaged UH-1 Huey Wreckage burning in the midfield
-	var wreck := _spawn_glb("res://cinematics/opening/environment/uh1_huey_wreckage.glb", Vector3(7.4, 0.0, -51.0), -34.0)
-	if wreck:
-		_add_smoke_plume(Vector3(7.4, 2.0, -51.0), 26, Color(0.09, 0.09, 0.10, 0.65))
-		_add_ember_sparks(Vector3(7.4, 1.4, -51.0), 20)
+	_wreck = _spawn_glb("res://cinematics/opening/environment/uh1_huey_wreckage.glb", WRECK, -34.0)
+	if _wreck:
+		var smoke := _add_smoke_plume(WRECK + Vector3.UP * 2.0, 26, Color(0.09, 0.09, 0.10, 0.65))
+		smoke.reparent(_wreck)
+		_add_ember_sparks(WRECK + Vector3.UP * 1.4, 20).reparent(_wreck)
 		var wl := OmniLight3D.new()
 		wl.position = Vector3(7.2, 2.2, -50.8)
 		wl.light_color = Color(1.0, 0.42, 0.12)
 		wl.light_energy = 3.4
 		wl.omni_range = 16.0
 		add_child(wl)
+		wl.reparent(_wreck)
 		_fire_lights.append(wl)
 
 	# Timed Distant Mortar Blast Events (amber flash + mud-debris fountain)
@@ -293,13 +302,20 @@ func _build_vietnam_valley() -> void:
 		_dropped_trap_rifle.visible = false
 
 	# Mixed canopy and low cover from the supplied nature kit.
+	var planted: Array[Vector3] = []
 	for i in range(48):
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var tx := side * (8.2 + fmod(float(i) * 5.3, 22.0))
 		var tz := 6.0 - float(i) * 2.35
 		var tree := "res://assets/kits/coast/PalmTree_4.glb" if i % 3 == 0 else "res://assets/kits/nature/CommonTree_1.gltf"
-		var t_inst := _spawn_glb(tree, Vector3(tx, 0.0, tz), tx * 13.0)
+		var spot := Vector3(tx, 0.0, tz)
+		# Allow for the widest crown, the roof overhang and the descending tail.
+		if not _tree_clear(spot, planted):
+			continue
+		var t_inst := _spawn_glb(tree, spot, tx * 13.0)
 		if t_inst:
+			planted.append(spot)
+			t_inst.add_to_group("opening_trees")
 			var sc := 0.88 + fmod(absf(tz) * 0.07, 0.44)
 			t_inst.scale = Vector3.ONE * sc * (2.6 if i % 3 == 0 else 1.7)
 
@@ -394,9 +410,9 @@ func _spawn_cast_and_helicopters() -> void:
 	_mud_splash.emitting = false
 
 	# 3 Sculpted UH-1 Huey Helicopters (2 overhead flyby down valley, 1 banking crash trailing dark smoke)
-	_huey_a = _spawn_glb("res://cinematics/opening/environment/uh1_huey_1970s.glb", Vector3(-28.0, 13.5, -18.0), -35.0)
-	_huey_b = _spawn_glb("res://cinematics/opening/environment/uh1_huey_1970s.glb", Vector3(-38.0, 17.5, -34.0), -30.0)
-	_huey_crash = _spawn_glb("res://cinematics/opening/environment/uh1_huey_1970s.glb", Vector3(24.0, 17.0, -48.0), 42.0)
+	_huey_a = _spawn_glb(HUEY, Vector3(-28.0, 13.5, -18.0), -35.0)
+	_huey_b = _spawn_glb(HUEY, Vector3(-38.0, 17.5, -34.0), -30.0)
+	_huey_crash = _spawn_glb(HUEY, Vector3(24.0, 17.0, -48.0), 42.0)
 	if _huey_crash:
 		_crash_smoke = _add_smoke_plume(Vector3(0.0, 1.5, -2.0), 28, Color(0.10, 0.10, 0.11, 0.78))
 		_crash_smoke.reparent(_huey_crash, false)
@@ -523,7 +539,7 @@ func _build_audio_players() -> void:
 	_sfx_huey = _mk_audio("Vehicles")
 	_sfx_steps = _mk_audio("CharacterFoley")
 	_sfx_climax = _mk_audio("VocalPerformance")
-	_music_cello = _mk_audio("CinematicMusic")
+	_title_music = _mk_audio("CinematicMusic")
 
 
 func _mk_audio(bus_name: String) -> AudioStreamPlayer:
@@ -531,6 +547,18 @@ func _mk_audio(bus_name: String) -> AudioStreamPlayer:
 	p.bus = bus_name
 	add_child(p)
 	return p
+
+
+func _tree_clear(spot: Vector3, planted: Array[Vector3]) -> bool:
+	for building in HUTS + RUINS:
+		if spot.distance_to(building) < 9.5:
+			return false
+	if spot.distance_to(WRECK) < 12.0 or (spot.x > 0.0 and absf(spot.z - WRECK.z) < 12.0):
+		return false
+	for other in planted:
+		if spot.distance_to(other) < 8.5:
+			return false
+	return true
 
 
 func _spawn_glb(path: String, pos: Vector3, rot_y_deg: float) -> Node3D:
@@ -571,15 +599,15 @@ func _add_smoke_plume(pos: Vector3, amt: int, col: Color) -> CPUParticles3D:
 	return cp
 
 
-func _spin_huey_rotors(huey: Node3D, delta: float) -> void:
+func _spin_huey_rotors(huey: Node3D, t: float) -> void:
 	if not huey:
 		return
 	var mr := huey.find_child("MainRotor", true, false)
 	if mr:
-		mr.rotate_y(delta * 26.0)
+		mr.rotation.y = fmod(t * 32.0, TAU)
 	var tr := huey.find_child("TailRotor", true, false)
 	if tr:
-		tr.rotate_x(delta * 42.0)
+		tr.rotation.x = fmod(t * 58.0, TAU)
 
 
 func _update_battlefield_actors_and_fx(t: float) -> void:
@@ -605,16 +633,24 @@ func _update_battlefield_actors_and_fx(t: float) -> void:
 		else:
 			light.light_energy = 0.0
 
+	for aircraft in [_huey_a, _huey_b, _huey_crash]:
+		_spin_huey_rotors(aircraft, t)
+	if _wreck:
+		_wreck.visible = t >= IMPACT_TIME
+
 	# 3. Continuous airborne UH-1 Huey gunships sweeping down the valley across Sequences 2-5
 	if t >= 7.0 and t < 52.0:
 		var hp := (t - 7.0) / 38.0
 		if _huey_a:
-			_huey_a.position = Vector3(-24.0 + hp * 52.0, 12.5 + sin(t * 0.7) * 1.1, -12.0 - hp * 78.0)
+			_huey_a.position = Vector3(-24.0 + hp * 52.0, 14.0 + sin(t * 0.7) * 0.45, -12.0 - hp * 78.0)
 		if _huey_b:
-			_huey_b.position = Vector3(-34.0 + hp * 48.0, 16.5 + cos(t * 0.6) * 1.0, -24.0 - hp * 82.0)
-	if _huey_crash and t >= 13.0 and t < 52.0:
-		var cp := clampf((t - 13.0) / 14.0, 0.0, 1.0)
-		_huey_crash.position = Vector3(24.0 - cp * 15.5, maxf(1.1, 17.5 - cp * cp * 16.8), -44.0 - cp * 14.0)
+			_huey_b.position = Vector3(-34.0 + hp * 48.0, 16.5 + cos(t * 0.6) * 0.45, -24.0 - hp * 82.0)
+	if _huey_crash:
+		_huey_crash.visible = t >= 13.0 and t < IMPACT_TIME
+	if _huey_crash and _huey_crash.visible:
+		var cp := (t - 13.0) / (IMPACT_TIME - 13.0)
+		_huey_crash.position = Vector3(24.0, 17.5, -44.0).lerp(WRECK, cp)
+		_huey_crash.position.y = 17.5 - cp * cp * 17.0
 		_huey_crash.rotation_degrees.z = 10.0 + cp * 46.0
 		_huey_crash.rotation_degrees.x = -8.0 - cp * 22.0
 
@@ -666,9 +702,6 @@ func _process(delta: float) -> void:
 	if not is_running:
 		return
 	elapsed += delta
-	_spin_huey_rotors(_huey_a, delta)
-	_spin_huey_rotors(_huey_b, delta)
-	_spin_huey_rotors(_huey_crash, delta)
 	advance_to_time(elapsed)
 
 
@@ -768,7 +801,7 @@ func _update_sequence_3(t: float) -> void:
 	# Sweeping establishing battlefield crane shot behind armed Wilhelm revealing Hueys, bunkers, soldiers & fire
 	_cam.fov = lerpf(46.0, 54.0, sp)
 	_cam.global_position = Vector3(1.1 + sp * 2.4, 1.65 + sp * 2.1, wz + 2.8 + sp * 1.8)
-	_cam.look_at(Vector3(0.8, 1.8 - sp * 0.3, -36.0), Vector3.UP)
+	_cam.look_at(Vector3(-1.4, 1.8 + 5.3 * sin(p * PI), -36.0), Vector3.UP)
 
 
 func _update_sequence_4(t: float) -> void:
@@ -892,4 +925,10 @@ func _enter_sequence_6() -> void:
 			p.stop()
 	_title_ui.call("set_eyelid_state", 0.0, 1.0, 1.0)
 	_title_ui.call("show_title_screen")
-	_play_stream(_music_cello, "res://cinematics/opening/audio/cello_requiem_motif.wav", -3.0)
+	_set_lowpass_cutoff(18000.0)
+	_play_stream(_title_music, "res://assets/audio/music/warsaw_soft_piano.wav", 1.0)
+	_play_stream(_sfx_ambience, "res://assets/audio/ambience/coastal_waves.wav", -20.0)
+	var fade := create_tween()
+	fade.tween_property(_sfx_ambience, "volume_db", -4.0, 2.0)
+	fade.tween_interval(11.0)
+	fade.tween_property(_sfx_ambience, "volume_db", -60.0, 2.0)

@@ -61,7 +61,26 @@ func _add_prop(parent: Node3D, glb_path: String, pos: Vector3, rot_y_deg: float 
 	inst.rotation_degrees.y = rot_y_deg
 	inst.scale = Vector3.ONE * scale_f
 	parent.add_child(inst)
+	if glb_path.ends_with("/CommonTree_1.gltf"):
+		_add_trunk(inst, 0.34, 3.2)
+	elif glb_path.ends_with("/PalmTree_4.glb"):
+		_add_trunk(inst, 0.12, 2.1)
+	elif glb_path.ends_with("/prop_palm_realistic.glb"):
+		_add_trunk(inst, 0.23, 3.6)
 	return inst
+
+
+func _add_trunk(tree: Node3D, radius: float, height: float) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Trunk"
+	tree.add_child(body)
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	collider.position.y = height * 0.5
+	body.add_child(collider)
 
 
 func street_car(parent: Node3D, body: String, pos: Vector3, yaw: float) -> Node3D:

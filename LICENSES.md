@@ -76,6 +76,10 @@ The source catalog lists other packs for review. The Animated FPS Guns folder la
 
 The Realistic Car Pack (November 2018) supplies the Taxi and NormalCar1 bodies under CC0 1.0. The chapter uses original procedural wheel assemblies. The food pack also supplies bread, plates, oranges and apples. The house pack supplies the carpet. The conversion recipe is in the studio workspace at `projects/requiem/work/chapter_one_street.py`.
 
+## Opening helicopter
+
+The studio created `assets/kits/vehicles/valley_huey.glb` in Blender 5.3 using original geometry and materials. Requiem to Die For may modify and distribute the model with the game. The source is in `game-studio/projects/requiem/work/valley_huey.blend` and the generator is in `tools/blender/build_valley_huey.py`.
+
 The additional Sonniss cues use recordings by Pole Position Production, Justsoundeffects, Jake Fielding, UberDuo, David Dumais, Mechanical Wave and InMotionAudio. The registry records the individual files and excerpt times. The original supplied running, scream, heartbeat and title cues remain in the opening.
 
 The source archive and duplicate batches are in art/inbox. The game uses only the edited cues.

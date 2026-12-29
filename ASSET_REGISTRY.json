@@ -1,13 +1,24 @@
 {
   "schema_version": "1.1.0",
   "project": "Requiem to Die For",
-  "last_updated": "2026-12-28",
+  "last_updated": "2026-12-29",
   "voice_status": {
     "offline_neural_ogg_count": 114,
     "engine": "Rhasspy Piper Neural TTS (en_US ONNX: ryan, amy, joe); Chapter I preview: Joe and Bryce; chapter voices John and Kathleen",
     "web_fallback": "Browser Web Speech API (window.speechSynthesis via JavaScriptBridge)"
   },
   "assets": [
+    {
+      "id": "valley_huey",
+      "path": "assets/kits/vehicles/valley_huey.glb",
+      "type": "3d_model_glb",
+      "source": "tools/blender/build_valley_huey.py (Blender 5.3)",
+      "author": "Requiem to Die For studio",
+      "license": "Original studio asset",
+      "status": "integrated",
+      "bytes": 440912,
+      "sha256": "2532a01b325852c2b47d91a85d93dbb9dce5d448e99dce71619a2db50e6c081f"
+    },
     {
       "id": "bldg_cafe_solis",
       "path": "assets/architecture/bldg_cafe_solis.glb",
