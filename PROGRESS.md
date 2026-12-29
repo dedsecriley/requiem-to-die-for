@@ -294,3 +294,6 @@ Count two separate stationary visits beside the same neighbor, then acknowledge 
 
 ### Overnight — missing tide
 One quiet chance per 24-second on-foot stop using AudioManager. Restores ambience after four seconds or on context switch. Fixed the first observer resetting the roll timer. 25 overnight and 85 physics checks passed.
+
+### Living world — local routines
+Extended AmbientNPC with short work routes, proximity attention, morning jogging, weather returns and bounded danger reactions. Living world checks, overnight 25 and community 40 passed headless.

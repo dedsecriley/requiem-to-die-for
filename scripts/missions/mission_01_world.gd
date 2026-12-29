@@ -447,6 +447,8 @@ func _spawn_ambient_npc(npc_id: String, dname: String, pool_id: String, verb: St
 	rig.rotation_degrees.y = rot_y
 	npc.add_child(rig)
 	npc.set("rig", rig)
+	var routes := {"npc_neighbor_01": Vector3(0,0,3.5), "npc_fisherman": Vector3(0,0,-4.0), "npc_tomas": Vector3(0.7,0,0), "npc_dona_rosa": Vector3(-0.6,0,0)}
+	npc.start_day(player,routes.get(npc_id,Vector3(0.6,0,0)))
 	player.call("register_interactable", npc)
 
 

@@ -28,7 +28,7 @@ func observe_wait(delta: float) -> void:
 
 
 func can_interact() -> bool:
-	return GameState.player_mode == GameState.PlayerMode.ON_FOOT
+	return alarm <= 0 and GameState.player_mode == GameState.PlayerMode.ON_FOOT
 
 
 func get_interaction_prompt() -> String:
@@ -45,6 +45,8 @@ func offers_practice() -> bool:
 
 
 func interact(player: Node3D) -> void:
+	if not can_interact(): return
+	_greeting = 6.0
 	# Face Wilhelm courteously (or turn cautiously if avoidant)
 	var to_p := player.global_position - global_position
 	to_p.y = 0.0
@@ -125,3 +127,95 @@ func interact(player: Node3D) -> void:
 func attempt_offensive_combat() -> bool:
 	# Hard canonical rule: NPCs cannot initiate offensive combat before player authorization.
 	return GameState.can_npc_initiate_combat()
+
+
+# Local work routes stay close to mission contacts. Stop simulation in cutscenes.
+var walker: Node3D
+var home: Vector3
+var route := Vector3.ZERO
+var activity := "Idle"
+var alarm := 0.0
+var danger := Vector3.ZERO
+var _rest := 0.0
+var _returning := false
+var _look := 0.0
+var _greeting := 0.0
+
+func start_day(actor: Node3D, offset: Vector3) -> void:
+	walker = actor
+	home = global_position
+	route = offset
+	_rest = 1.0 + float(npc_id.hash() % 50) / 10.0
+	_look = _rest * 0.04
+	GameState.state_restored.connect(_reset_day)
+
+func _reset_day() -> void:
+	global_position = home
+	alarm = 0.0
+	_greeting = 0
+	_returning = false
+	_rest = 2.0
+	_act("Idle")
+
+func _act(next: String) -> void:
+	if activity != next:
+		activity = next
+		if rig:
+			rig.play_animation(next)
+
+func hear_danger(source: Vector3, reach: float) -> void:
+	if global_position.distance_to(source) <= reach and is_visible_in_tree():
+		danger = source
+		alarm = 4.0 + float(npc_id.hash() % 4)
+		_returning = true
+		_rest = 0
+		_greeting = 0
+
+func _clear_path(a: Vector3, b: Vector3) -> bool:
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a,b,1|4|8|16)).is_empty()
+
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(walker) or not is_visible_in_tree() or GameState.player_mode not in [GameState.PlayerMode.ON_FOOT,GameState.PlayerMode.IN_VEHICLE]:
+		return
+	var near := walker.global_position - global_position
+	if near.length_squared() > 6400 and alarm <= 0:
+		return
+	_look -= delta
+	_greeting = maxf(0,_greeting-delta)
+	if _look <= 0:
+		_look = 0.28
+		if walker.get_meta("armed",false) and near.length() < 12.0 and _clear_path(global_position+Vector3.UP*1.4, walker.global_position+Vector3.UP*1.4):
+			hear_danger(walker.global_position,12.0)
+	alarm = maxf(0,alarm-delta)
+	var fleeing := alarm > 0
+	if not fleeing and (_greeting > 0 or near.length() < 3.2):
+		if rig and near.length() > 0.2:
+			rig.rotation.y = atan2(-near.x,-near.z)
+		_act("Converse")
+		return
+	_rest = maxf(0,_rest-delta)
+	var hour := TimeWeatherManager.time_of_day_hours
+	var closed := hour < 6 or hour >= 20 or TimeWeatherManager.is_wet_weather()
+	if closed:
+		_returning = true
+	if not fleeing and _rest > 0:
+		_act("OpenPalmExplain" if not closed and route.length() < 2 else "Idle")
+		return
+	var goal := home if _returning else home+route
+	if fleeing:
+		var away := global_position - danger
+		away.y = 0
+		goal = home + (away.normalized() if away.length() > 0.01 else Vector3.RIGHT)*7
+	goal.y = global_position.y
+	var direction := global_position.direction_to(goal)
+	if global_position.distance_to(goal) < 0.14 or not _clear_path(global_position+Vector3.UP*0.75,global_position+Vector3.UP*0.75+direction*0.55):
+		_act("Idle")
+		if not fleeing:
+			_returning = not _returning
+			_rest = 3.0 + float(npc_id.hash()%6)
+		return
+	if rig:
+		rig.rotation.y = atan2(-direction.x,-direction.z)
+	var jog := fleeing or (hour < 9 and route.length() > 2)
+	_act("Jog" if jog else "Walk")
+	global_position = global_position.move_toward(goal,delta*(3.0 if jog else 1.15))
