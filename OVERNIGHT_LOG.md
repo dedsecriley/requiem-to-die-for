@@ -1,6 +1,71 @@
-# Morning review — Requiem to Die For
+# Morning review — nature and daily life
 
-## Latest local build — island practice and daily life
+Local branch `feat/overnight-nature-daily-life` starts at `2dda883` on the previous overnight branch. No remote updates or merges. Local main remains at c2452b0. This is a playable station-scale prototype. The island uses session-only conditions and a separate ₡40 wallet. The campaign retains its own clock, weather, mission state, health and combat permissions.
+
+## Five-minute tour
+
+Run Godot 4.8 with `godot --path . -- --island` or select **Explore Isla Libre**. Stay near Central Coach Stop. The awning is near map coordinates (6, 94), about six metres from spawn. Keep HUD visible, close the atlas and stand on foot for controls.
+
+| Control | Expected result |
+| --- | --- |
+| Hold N | Advance world time at 24×, about 5.2 seconds per game hour. Movement and physics stay real time. Watch dusk from 17 to 19 and dawn from 5 to 7. |
+| Y | Cycle clear, overcast, light rain, fog, heavy rain, wind. Allow several seconds for blending. The automatic forecast resumes after two simulated hours. |
+| Walk over (9,88) | In sustained rain, look for a small reflective puddle and ripple. Watch the dog, cat and crows by the stall. Run nearby or trigger a practice blast to scatter them. |
+| E beside covered bench at (8,93) | Sit. Move or press Space to stand. E also greets a nearby resident. |
+| 5 / 6 / 7 | Take soup, hibiscus tea or medicine while still, seated or standing. Wait three seconds. Running cancels the benefit and spends the serving. Refill under the awning when a supply runs out. |
+| 8 in debug | Set fever to maximum. Wait eight seconds near a neighbor for a cough. Exposure, cold and exhaustion also build the fictional condition. Rest under cover, warm up with tea or soup, or take medicine. Hold N to observe recovery. |
+| I | Enable optional incidents. I again dismisses the event. Sitting, entering the car or switching to U practice ends street mode. A random event check runs after 12 seconds, then every 22–46 seconds while idle nearby. |
+| 1 / 2 / 3 / 4 in debug | With I enabled and no active incident, trigger an argument, demand, pickpocket or stall theft. Stay within 25 metres of Raúl. Toggle I off and on between tests. |
+| P / run / click | At a close demand pay up to ₡8, escape beyond 26 metres or fight. A pickpocket takes up to ₡6. Catch up after the bump within 12 seconds or intervene in the chase. Mar pursues stolen produce. |
+| Left / right mouse | Intervene within three metres of Raúl during a dispute, demand or chase. Light and heavy strikes require close range and clear contact. |
+| G / hold Z / X | Shove, guard and step back in a player fight. Watch stamina. Withdraw beyond 14 metres to disengage. Guard stops stamina recovery. Rest seated to reduce wear. |
+| U | Separate weapons practice. Z and X select grenade and rocket here. See earlier notes below. |
+
+## What changed
+
+- TimeWeatherManager drives six blended states, forecast timing, sunlight, lamp thresholds, sky, windows, road wetness and fog. IslandTerrain animates canopy vertices. StationOutdoors adds runtime awning, produce, wires, laundry, leaves, moths, rain and three puddles. StationAnimal uses the existing danger hook for five procedural animals.
+- HealthSystem and PlayerController handle needs, stamina penalties, condition recovery and collision-based dodging. FieldPose and DailyGestures provide arm and head motions, props, steam, breath and cough cues. Fever tint respects screen distortion and reduced motion settings.
+- AmbientNPC routes residents to the counter at 07–08, 12–13 and 18–19. Mar sweeps in the morning. Look for bags, umbrellas, a seated afternoon break, watch and collar gestures, yawning, and a late visit. Mario retains his bicycle route. Direct conversation and danger can interrupt routines.
+- StationConflict owns the local encounter and uses the existing authorization, impact, audio, health and pose systems. Arguments progress through a shove, alternating blows and dispersal. Intervention switches to close combat with short local hit pauses, stagger, knockdown and temporary wear. Residents withdraw or call for help. Darkness raises demand probability while nearby lamps and crowds lower it. No new external assets.
+- Earlier local work included in the bundle covers the fictional valley memory (22.5 seconds of running), workshop continuity, four Dr. Ruiz responses and a 3.6-second terminal walk. Recorded native clinic lines are pending.
+
+## Verification and limits
+
+Godot 4.8 passed all twelve runners below, including physics 85/85, menu 27/27, atlas 41/41 and community 40/40. Project validation checked 120 lines. The final headless logs had no reported errors or warnings.
+
+From the project root on Linux, use fresh profiles to avoid changing saves.
+
+```bash
+node tools/validate_project.mjs
+for suite in run_daily run_practice run_physics_tests run_overnight run_living_world run_island_atlas run_impacts run_menu_flow run_airport_audio run_community_bonds; do
+  XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --fixed-fps 60 --script "res://tests/$suite.gd" || exit 1
+done
+XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --fixed-fps 60 --script res://tests/run_chapter_one.gd -- --skip --replay
+XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --fixed-fps 60 --script res://tests/run_chapter_resume.gd -- --resume
+```
+
+The daily runner checks midnight, lamps, rain, drying, shelter, alarm, lunch, real N/Y/I/1 input, a full dispute, servings, illness recovery, combat authorization, single-hit timing, guard, dodge, interruption, payment, theft, wallet recovery and campaign weather restoration. Scripted close-range cases position actors directly. These checks do not prove long-path navigation or visual quality. Godot standalone --check-only could not resolve project autoloads, so validation used the loaded project and headless scene runs.
+
+No native display or GPU was available. Inspect shadows, puddle height, particle clipping, hand placement, posture and HUD spacing on hardware. Wet surfaces use material highlights. Rain is a local emitter with approximate cover. Animal and pedestrian paths are short and may snag or clip. This is one stall, one recurring rival and a small cast. Meal visits have no purchase economy. Cold and illness are gameplay abstractions. The cough uses a temporary gasp. Bespoke cough and sneeze recordings, smoking extras, deforming coat cloth, hygiene simulation, bruising and dirt materials, true indoor spaces, a full crowd and citywide crime persistence remain open. No measured graphical frame rate.
+
+## Feature history
+
+Generated with `git log --oneline 2dda883..HEAD` before the handoff commit. Run the same command to include the handoff itself.
+
+```
+4abdf79 Animate sagging wires, leaves and wind postures and respect reduced motion during fever
+34b6aa0 Prevent stacked stamina recovery and clear guard and dodge on interruption
+e90280b Verify real time and encounter inputs through a full bystander dispute
+6743bf1 Weight street events by light and crowds and resolve demands, pickpockets and stall chases
+d5a0c25 Add opt-in station disputes and stamina-based close combat with stagger and recovery
+f99330d Schedule station meals, sweeping, rain shelter, shopping and evening routines
+f3e98ba Link hunger, exposure and gradual recovery to standing and seated servings
+6964875 Add wet station scenery, wind and weather-responsive strays and crows
+eca0b09 Drive island lighting and forecasts from the shared clock with 24x time advance
+```
+
+
+## Previous local build — island practice and daily life
 
 On `feat/overnight-mechanics-and-quirks` only. Launch **Explore Isla Libre** from the title or use `godot --path . -- --island`. Stay near Central Coach Stop for the practice targets. No push, merge or main edit.
 

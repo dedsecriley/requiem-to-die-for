@@ -351,3 +351,6 @@ Godot headless daily simulation and project validation passed. Native visual che
 
 ### Animate sagging wires, leaves and wind postures and respect reduced motion during fever
 Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Nature review checkpoint
+All twelve runners listed in OVERNIGHT_LOG.md passed with isolated profiles, including the island daily input sequence. No rendered performance measurements available. No remote changes.
