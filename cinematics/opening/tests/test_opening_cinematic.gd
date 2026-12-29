@@ -105,16 +105,37 @@ func _run() -> void:
 	_assert(inst._log_bounds.size.y > 0.6,"Hurdle uses imported trunk bounds")
 	var feet := {}
 	var sk: Skeleton3D = inst._rise_skeleton
+	var ankle_errors := []
 	var sample := func():
 		for side in [".L",".R"]:
+			var shin := sk.find_bone("LowerLeg"+side)
+			var boot := sk.find_bone("Foot"+side)
+			var offset := sk.get_bone_global_rest(shin).affine_inverse()*sk.get_bone_global_rest(boot).origin
+			var expected := sk.get_bone_global_pose(shin)*offset
+			ankle_errors.append(expected.distance_to(sk.get_bone_global_pose(boot).origin))
 			feet[side] = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Foot"+side)).origin
 	wilhelm.field_pose.modification_processed.connect(sample)
-	inst.advance_to_time(32.03)
-	await process_frame
-	var planted: Vector3 = feet[".L"]
-	inst.advance_to_time(32.1)
-	await process_frame
-	_assert(planted.distance_to(feet[".L"]) < 0.015,"Planted boot stays within 1.5 cm")
+	for time in [7.1,7.9,8.4,8.9,9.4,10.1,10.55,10.9,11.4,12.1]:
+		inst.advance_to_time(time)
+		await process_frame
+		if time == 10.55:
+			_assert(carried.global_transform.is_equal_approx(ground.global_transform),"No jump when taking the rifle")
+			for side in [".L",".R"]:
+				var knee := sk.get_bone_global_pose(sk.find_bone("LowerLeg"+side))
+				_assert(knee.origin.y > 0.04,"Knee stays above soil "+side)
+	for shot_time in [12.0,12.6,13.2,13.8,14.4,14.99]:
+		inst.advance_to_time(shot_time)
+		_assert(inst._cam.is_position_in_frustum(Vector3(0,1.2,0)),"Keep Wilhelm framed during shoulder transition")
+	_assert(ankle_errors.max() < 0.002,"Recovery boots follow the shin within 2 mm")
+	_assert(get_nodes_in_group("valley_ponds").size() == 5,"Five rebuilt rain ponds")
+	for side in [".R",".L"]:
+		var start := 32.05 if side == ".R" else 32.38
+		inst.advance_to_time(start)
+		await process_frame
+		var planted: Vector3 = feet[side]
+		inst.advance_to_time(start+0.07)
+		await process_frame
+		_assert(planted.y < 0.065 and planted.distance_to(feet[side]) < 0.015,"Planted boot stays within 1.5 cm "+side)
 	var clears := true
 	for frame in 61:
 		inst.advance_to_time(44.45+frame/60.0)
@@ -122,6 +143,7 @@ func _run() -> void:
 		for ankle in feet.values():
 			if absf(ankle.z-inst._log_bounds.get_center().z) < 0.51:
 				clears = clears and ankle.y > inst._log_bounds.end.y+0.07
+	_assert(ankle_errors.max() < 0.002,"Running and hurdle boots follow shin endpoints")
 	_assert(clears,"Both boots clear the trunk through takeoff and landing")
 	wilhelm.field_pose.modification_processed.disconnect(sample)
 

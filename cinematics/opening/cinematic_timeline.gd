@@ -329,7 +329,7 @@ func _build_vietnam_valley() -> void:
 	]:
 		_spawn_glb("res://cinematics/opening/environment/sandbag_bunker_1968.glb", b_cfg[0], float(b_cfg[1]))
 
-	# 5 Sculpted Blast Craters with muddy rainwater puddles & splintered charred tree stumps
+	# Rain hollows along the trail shoulders.
 	for c_pos in [
 		Vector3(3.6, 0.0, -9.5),
 		Vector3(-4.0, 0.0, -23.5),
@@ -337,7 +337,12 @@ func _build_vietnam_valley() -> void:
 		Vector3(-3.9, 0.0, -63.0),
 		Vector3(4.1, 0.0, -71.5),
 	]:
-		_spawn_glb("res://cinematics/opening/environment/crater_mud_berm.glb", c_pos, c_pos.z * 7.0)
+		var pond := _spawn_glb("res://cinematics/opening/environment/valley_pond.glb",c_pos,c_pos.z*7.0)
+		var surface := pond.find_child("RainSurface",true,false) as MeshInstance3D
+		var water := ShaderMaterial.new()
+		water.shader = preload("res://cinematics/opening/vfx/pond.gdshader")
+		surface.material_override = water
+		pond.add_to_group("valley_ponds")
 
 	# 3 Charred Burning Hut Ruins w/ glowing ember rafters, flickering firelight & ember plumes
 	for r_pos in RUINS:
@@ -389,9 +394,9 @@ func _build_vietnam_valley() -> void:
 
 
 	# Ground M16A1 lying in the mud beside Wilhelm at t=0..11.2s before he grabs it, plus pit-rim dropped rifle
-	_ground_rifle = _spawn_glb("res://assets/weapons/m16a1_service_rifle_1968.glb", Vector3(0.36, 0.05, -0.32), -24.0)
+	_ground_rifle = _spawn_glb("res://assets/weapons/m16a1_service_rifle_1968.glb", Vector3(0.195, 0.055, -0.51), 52.0)
 	if _ground_rifle:
-		_ground_rifle.rotation_degrees.z = 78.0
+		_ground_rifle.rotation_degrees.z = -84.0
 	_dropped_trap_rifle = _spawn_glb("res://assets/weapons/m16a1_service_rifle_1968.glb", Vector3(0.42, 0.06, -80.96), 32.0)
 	if _dropped_trap_rifle:
 		_dropped_trap_rifle.rotation_degrees.z = 82.0
@@ -604,7 +609,10 @@ func _sync_two_hand_rifle(rifle: Node3D, skel: Skeleton3D) -> void:
 	if rifle == _wilhelm_rifle and _ground_rifle and current_sequence == 2:
 		var lift: float = _wilhelm.field_pose.lift
 		rifle.global_basis = _ground_rifle.global_basis.slerp(rifle.global_basis, lift)
-		rifle.global_position = pos_r + Vector3.DOWN * 0.08 * (1.0 - lift) + (rifle.global_position - pos_r) * lift
+		# Use the identical world transform on the transfer frame.
+		var anchor := _ground_rifle.to_global(Vector3(0,0,0.045))+Vector3.UP*0.14
+		rifle.global_position = pos_r + (_ground_rifle.global_position-anchor).lerp(-rifle.global_basis.z*0.095-Vector3.UP*0.055,lift)
+		rifle.global_transform = _ground_rifle.global_transform.interpolate_with(rifle.global_transform,smoothstep(0.0,0.09,lift))
 
 
 func _create_mortar_event(trigger_t: float, pos: Vector3) -> void:
@@ -875,11 +883,12 @@ func advance_to_time(t: float) -> void:
 	if current_sequence < 6:
 		_wilhelm.field_pose.armed = _wilhelm_rifle.visible
 		if current_sequence != 2:
+			_wilhelm.field_pose.recovery = -1.0
 			_wilhelm.field_pose.pickup = 0.0
 			_wilhelm.field_pose.brace = 0.0
-		_wilhelm.field_pose.jump = clampf(_wilhelm.position.y / 0.86, 0.0, 1.0)
-		_wilhelm.field_pose.hurdle_reach = smoothstep(45.04,45.27,t)*(1.0-smoothstep(45.4,45.62,t))
-		_wilhelm.field_pose.landing = smoothstep(45.22,45.37,t)*(1.0-smoothstep(45.37,45.61,t))
+		_wilhelm.field_pose.jump = clampf(_wilhelm.position.y / 0.708, 0.0, 1.0)
+		_wilhelm.field_pose.hurdle_reach = smoothstep(45.0,45.22,t)*(1.0-smoothstep(45.4,45.62,t))
+		_wilhelm.field_pose.landing = smoothstep(45.29,45.41,t)*(1.0-smoothstep(45.41,45.65,t))
 		if t < 25 or t >= 47.5:
 			_wilhelm.field_pose.stride_phase = -1.0
 		_wilhelm.field_pose.fall = smoothstep(47.5, 48.4, t)
@@ -929,15 +938,16 @@ func _update_sequence_2(t: float) -> void:
 	# Sample the recovery on the cinematic clock so skipping and replay match.
 	var rise := clampf((t - 7.25) / 3.0, 0.0, 1.0)
 	_rise_player.seek(GET_UP.length * rise, true)
+	_wilhelm.field_pose.recovery = rise
 	var lift := smoothstep(10.55, 12.1, t)
 	var reach := smoothstep(9.43, 10.55, t) * (1.0 - lift)
 	_wilhelm.field_pose.brace = smoothstep(7.55, 8.0, t) * (1.0 - smoothstep(8.75, 9.3, t))
 	_wilhelm.field_pose.pickup = reach
 	_wilhelm.field_pose.lift = lift
 	if _ground_rifle:
-		var grip := _ground_rifle.global_position
-		_wilhelm.field_pose.grip_target = _rise_skeleton.to_local(grip + Vector3(0, 0.08, 0))
-		_wilhelm.field_pose.support_target = _rise_skeleton.to_local(grip + Vector3(-0.12, 0.08, -0.25))
+		var grip := _ground_rifle.to_global(Vector3(0,0,0.045))
+		_wilhelm.field_pose.grip_target = _rise_skeleton.to_local(grip + Vector3.UP*0.14)
+		_wilhelm.field_pose.support_target = _rise_skeleton.to_local(_ground_rifle.to_global(Vector3(0,0,-0.24)) + Vector3.UP*0.14)
 	var armed_now := t >= 10.55
 	if _wilhelm_rifle:
 		_wilhelm_rifle.visible = armed_now
@@ -945,14 +955,14 @@ func _update_sequence_2(t: float) -> void:
 		_ground_rifle.visible = not armed_now
 
 	# Smooth FP -> Over-the-Shoulder Third-Person camera transition
-	var cam_fp := Vector3(2.15, 0.82, 1.42)
+	var cam_fp := Vector3(2.15, 0.82, -1.04).lerp(Vector3(1.42,0.23,-1.24),reach)
 	var cam_ots := Vector3(1.05, 1.65, 2.75)
-	var follow := smoothstep(11.0, 15.0, t)
+	var follow := smoothstep(11.8, 15.0, t)
 	_cam.fov = lerpf(52.0, 46.0, follow)
 	_cam.global_position = cam_fp.lerp(cam_ots, follow)
 	_cam.global_position.y += smoothstep(8.0, 10.25, t) * (1.0 - follow) * 0.75
-	var focus := Vector3(0.0, 0.26 + 0.72 * smoothstep(8.0, 10.25, t) - reach * 0.52, 0.15)
-	_cam.look_at(focus.lerp(Vector3(-0.4, 1.25, -14.0), follow), Vector3.UP)
+	var focus := Vector3(0.0, 0.26 + 0.72 * smoothstep(8.0, 10.25, t) - reach * 0.52, 0.15 - reach*0.47)
+	_cam.look_at(focus.lerp(Vector3(-0.12, 1.16, -0.85), follow), Vector3.UP)
 
 
 func _update_sequence_3(t: float) -> void:
@@ -997,8 +1007,8 @@ func _sample_stride(actor: Node3D, distance: float) -> void:
 
 
 func _run_pose(distance: float, airborne: bool) -> void:
-	# Align the left heel strike to the landing, 72.45 m along the run.
-	distance += 0.51
+	# Align the left heel strike to the landing, 72.70 m along the run.
+	distance += 0.26
 	_sample_stride(_wilhelm,distance)
 	if not airborne:
 		_stride(distance,1.28)
@@ -1019,7 +1029,7 @@ func _update_sequence_4(t: float) -> void:
 	# Integrate the acceleration, cruise, then two seconds of braking before the log.
 	var accel := minf(local_t,4)
 	var brake := maxf(0,local_t-16)
-	var distance := accel*(1.6+0.3125*accel)+4.1*maxf(local_t-4,0)-0.43*brake*brake
+	var distance := accel*(1.6+0.285*accel)+3.88*maxf(local_t-4,0)-0.115*brake*brake
 	var wz := -4.5-distance
 	var wx := 0.21*sin(p*TAU)
 	_wilhelm.position = Vector3(wx,0,wz)
@@ -1059,11 +1069,13 @@ func _update_sequence_5(t: float) -> void:
 		if _dropped_trap_rifle:
 			_dropped_trap_rifle.visible = false
 		_collapse_cover(0.0)
-		var wz := -71.58 - local_t*(10.22/4.5)
+		# Carry speed across the obstacle, then shorten the recovery strides.
+		var slow := clampf(local_t-2.35,0,1.1)
+		var wz := -69.32-3.42*local_t+0.826704545*slow*slow+1.81875*maxf(local_t-3.45,0)
 		# Timed to put the apex directly above the trunk at -76 m.
-		var apex := (-_log_bounds.get_center().z-71.58)/(10.22/4.5)
-		var air := clampf(local_t-apex+0.42,0,0.84)
-		var arc_y := 4.905*air*(0.84-air)
+		var apex := (-_log_bounds.get_center().z-69.32)/3.42
+		var air := clampf(local_t-apex+0.38,0,0.76)
+		var arc_y := 4.905*air*(0.76-air)
 		_wilhelm.position = Vector3(0,arc_y,wz)
 		_mud_splash.position = Vector3(0,0.06,wz+0.18)
 		_mud_splash.emitting = arc_y <= 0

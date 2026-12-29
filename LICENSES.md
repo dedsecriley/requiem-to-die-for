@@ -115,3 +115,7 @@ The studio generated the aircraft cabin ambience (`assets/audio/ambience/solis_c
 ## Valley opening effects
 
 The studio generated `assets/audio/sfx/valley_impact.wav` and `assets/audio/sfx/valley_burst.wav` with OpenAI Sound for this project. Project terms apply. No separate redistribution license is granted.
+
+## Valley rain pond
+
+The studio made `cinematics/opening/environment/valley_pond.glb` in Blender from original geometry and materials. The editable source and build script are in the game-studio repository at `projects/requiem/work/valley_pond.blend` and `projects/requiem/work/valley_pond.py`. Project terms apply.
