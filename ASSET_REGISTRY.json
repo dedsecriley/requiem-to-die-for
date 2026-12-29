@@ -9,6 +9,17 @@
   },
   "assets": [
     {
+      "id": "solis_jet",
+      "path": "assets/kits/vehicles/solis_jet.glb",
+      "type": "3d_model_glb",
+      "source": "game-studio/projects/requiem/work/solis_jet.py and solis_jet.blend",
+      "author": "Requiem to Die For studio",
+      "license": "Original project asset",
+      "status": "integrated",
+      "bytes": 1032244,
+      "sha256": "ad9a5d8f5e79f226084006ef1c9a1564d6e8ba823c59d4534f2ad0498ad68993"
+    },
+    {
       "id": "wilhelm_lay_to_idle",
       "path": "assets/kits/cast/wilhelm_lay_to_idle.tres",
       "type": "animation",

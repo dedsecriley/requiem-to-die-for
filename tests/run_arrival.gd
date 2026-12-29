@@ -12,6 +12,7 @@ func _run() -> void:
 	await scene_changed
 	var game := current_scene
 	var rig = game._mission_scene.wilhelm_rig
+	assert(game.flight.jet.get_child(0).scene_file_path == "res://assets/kits/vehicles/solis_jet.glb")
 	director.set_process(false)
 	for skip_at in [0,1,2,3,4]:
 		if skip_at > 0:
@@ -32,6 +33,8 @@ func _run() -> void:
 		assert(rig.get_node("CanvasDuffel").visible and rig._facial_ctrl.closed_lids == 0)
 		assert(game.flight_shot == "" and not game.aircraft.playing)
 	print("Arrival skip, replay and handoff passed")
+	# Allow the mixer to consume the rapid replay transitions before teardown.
+	await create_timer(0.3).timeout
 	root.get_node("AudioManager").stop_tree_audio()
 	current_scene.queue_free()
 	await create_timer(0.25).timeout

@@ -54,24 +54,7 @@ func _ready() -> void:
 	light.position = Vector3(-0.28,1.6,-0.6)
 	light.light_color = Color("ffe6c6")
 	light.light_energy = 1.7
-	# Twin jet with swept wings, painted cheatline and tricycle gear.
-	_part(jet,Vector3.ZERO,Vector3(28,3.65,3.65),IVORY,true)
-	_part(jet,Vector3(0,0.23,0),Vector3(27.7,0.72,3.72),TEAL,true)
-	_part(jet,Vector3(0,-0.14,0),Vector3(27.9,0.18,3.7),GOLD,true)
-	_part(jet,Vector3(11.5,0.54,0),Vector3(2.4,0.57,2.12),RUBBER,true)
-	_part(jet,Vector3(-10.6,2,0),Vector3(2.9,5.1,0.32),TEAL).rotation.z = 0.39
-	_part(jet,Vector3(-11.22,3.51,0),Vector3(2.94,0.42,0.34),GOLD).rotation.z = 0.39
-	for side in [-1,1]:
-		for i in range(-11,14):
-			var x := i*0.68
-			_part(jet,Vector3(x,0.3,side*1.82*sqrt(1-x*x/196)),Vector3(0.32,0.41,0.2),RUBBER,true)
-		_part(jet,Vector3(-2,-0.57,side*6),Vector3(3.7,0.28,13.4),IVORY).rotation.y = -side*0.39
-		_part(jet,Vector3(-11,1,side*2.45),Vector3(2,0.16,5.6),IVORY).rotation.y = -side*0.36
-		_part(jet,Vector3(1,-1.45,side*4),Vector3(4.2,1.6,1.6),TEAL,true)
-		_part(jet,Vector3(2.77,-1.45,side*4),Vector3(0.46,1.14,1.14),RUBBER,true)
-	for gear in [Vector3(-1,0,2),Vector3(-1,0,-2),Vector3(9,0,0)]:
-		_part(jet,gear+Vector3(0,-1.75,0),Vector3(0.14,2.1,0.14),Color.GRAY)
-		_part(jet,gear+Vector3(0,-2.8,0),Vector3(0.94,0.94,0.59),RUBBER,true)
+	jet.add_child(preload("res://assets/kits/vehicles/solis_jet.glb").instantiate())
 	_part(strip,Vector3(0,-0.1,0),Vector3(550,0.2,36),Color("454349"))
 	_part(strip,Vector3(0,-0.22,0),Vector3(550,0.3,220),Color("969256"))
 	for i in range(-12,13):

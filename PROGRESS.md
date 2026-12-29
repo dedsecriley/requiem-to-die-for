@@ -307,3 +307,7 @@ Dry run verified 67 story lines and six market lines including Wilhelm’s repli
 Cut a 2.4 m shaft into the valley, hinged the earthen cover and reframed the fall. Footsteps now follow distance traveled and pause during the hurdle. After the title, Wilhelm wakes in a window seat, a twin jet lands and he walks through arrivals to the existing taxi objective. The cabin, airliner and runway are runtime geometry. Reused project audio and the existing cast.
 
 Inspected Vulkan frames at 800×450 on RTX 3060. Godot 4.8 passed 61 opening checks and the arrival skip, replay and handoff test with disposable saves. The accelerated headless chapter replay completed five missions and 70 lines in 124 frames (16.69 ms mean, 35.54 ms peak). This measures the test run, not graphical gameplay. Audio timing was checked programmatically without a listening pass.
+
+## Aero Solís landing model
+
+Replaced the primitive exterior with the original game-studio jet (8173a19). Retained the separate cabin and landing trajectory. Gear and flaps remain deployed throughout the shot. Verified the exterior in Godot Vulkan at 960×540 and checked the imported scene path in the arrival test. Project validation and arrival skip/replay passed. The accelerated headless chapter finished 70 lines in 124 frames (16.66 ms mean, 33.78 ms peak) and reported one resource still in use at shutdown. The focused test and graphical run exited cleanly.
