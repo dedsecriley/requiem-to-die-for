@@ -228,7 +228,7 @@ func _spawn_cast_and_vehicles() -> void:
 	player.call("attach_rig", wilhelm_rig)
 
 	# 2. Mateo Navarro (Companion AI + Rig)
-	mateo_companion = Node3D.new()
+	mateo_companion = CharacterBody3D.new()
 	mateo_companion.name = "MateoCompanion"
 	mateo_companion.set_script(CompanionAIScript)
 	mateo_companion.position = Vector3(11.0, 0.0, 22.5)
@@ -268,10 +268,10 @@ func _spawn_cast_and_vehicles() -> void:
 	_spawn_story_actor("char_security_01", "res://assets/characters/char_security_01.glb", Vector3(-4.5, 0.0, -1.5), 20.0)
 
 	# 5. Interactive Ambient NPCs (Doña Rosa, Tomás, Neighbors, Mission 02 Fisherman)
-	_spawn_ambient_npc("npc_dona_rosa", "Doña Rosa", "market_dona_rosa", "Talk to", "res://assets/kits/cast/solis_rosa.glb", Vector3(18.0, 0.0, 31.0), 180.0)
-	_spawn_ambient_npc("npc_tomas", "Tomás", "cafe_tomas", "Talk to", "res://assets/kits/cast/solis_tomas.glb", Vector3(31.0, 0.0, 31.0), 180.0)
-	_spawn_ambient_npc("npc_neighbor_01", "Neighbor", "civilian_greetings", "Greet", "res://assets/kits/cast/solis_neighbor.glb", Vector3(13.0, 0.0, 20.5), 0.0)
-	_spawn_ambient_npc("npc_neighbor_02", "Puerto Solís Resident", "civilian_greetings", "Greet", "res://assets/kits/cast/solis_resident.glb", Vector3(25.5, 0.0, 21.0), 15.0)
+	_spawn_ambient_npc("npc_dona_rosa", "Doña Rosa", "market_dona_rosa", "Talk to", "res://assets/kits/cast/solis_rosa.glb", Vector3(18.0, 0.16, 31.0), 180.0)
+	_spawn_ambient_npc("npc_tomas", "Tomás", "cafe_tomas", "Talk to", "res://assets/kits/cast/solis_tomas.glb", Vector3(31.0, 0.16, 31.0), 180.0)
+	_spawn_ambient_npc("npc_neighbor_01", "Neighbor", "civilian_greetings", "Greet", "res://assets/kits/cast/solis_neighbor.glb", Vector3(13.0, 0.16, 20.5), 0.0)
+	_spawn_ambient_npc("npc_neighbor_02", "Puerto Solís Resident", "civilian_greetings", "Greet", "res://assets/kits/cast/solis_resident.glb", Vector3(25.5, 0.16, 21.0), 15.0)
 	_spawn_ambient_npc("npc_fisherman", "Harbor Fisherman", "civilian_greetings", "Talk to", "res://assets/kits/cast/solis_fisherman.glb", Vector3(11.0, 0.0, 148.5), -65.0)
 
 	# 6. Mission 02 Interactive Workshop & Parts Stations

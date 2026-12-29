@@ -19,7 +19,16 @@ var landing := 0.0
 var gesture := ""
 var amount := 0.0
 var nod := 0.0
-var sleeping := false
+var swing := 0.0
+var cover: MeshInstance3D
+var sleeping := false:
+	set(value):
+		sleeping = value
+		if sleeping and not cover:
+			cover = _bedspread()
+			get_skeleton().add_child(cover)
+		if cover:
+			cover.visible = value
 var breath_time := 0.0
 
 
@@ -36,6 +45,7 @@ func reset() -> void:
 	gesture = ""
 	amount = 0.0
 	sleeping = false
+	swing = 0.0
 	landing = 0.0
 	jump = 0.0
 	crouch = 0.0
@@ -52,11 +62,16 @@ func _process_modification() -> void:
 	pose.origin.y -= crouch * 0.34 + landing * 0.075
 	if sleeping:
 		pose.origin.y = 0.83
-		pose.basis = Basis.IDENTITY
+		pose.basis = Basis(Vector3.UP,0.09)
 		pose.origin.z = 0.02 + sin(breath_time * 2.2) * 0.006
 	pose.origin.y -= pickup * 0.435
 	pose.basis = Basis(Vector3.RIGHT, pickup * 1.21 - fall * 0.45 + landing * 0.14 + jump * 0.35) * pose.basis
 	rig.set_bone_global_pose(body,pose)
+	if sleeping:
+		var head_id := rig.find_bone("Head")
+		var resting := rig.get_bone_global_pose(head_id)
+		resting.basis = Basis(Vector3.UP,-0.42) * Basis(Vector3.RIGHT,0.12) * resting.basis
+		rig.set_bone_global_pose(head_id,resting)
 	if nod != 0:
 		var head := rig.find_bone("Head")
 		var neck := rig.get_bone_global_pose(head)
@@ -66,7 +81,8 @@ func _process_modification() -> void:
 	for side in [".L",".R"]:
 		var sign_x := 1.0 if side == ".L" else -1.0
 		if sleeping:
-			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest+Vector3(0.23*sign_x,-0.42,0.07),Vector3(sign_x,-0.1,-1))
+			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest + (Vector3(0.29,-0.44,0.01) if sign_x > 0 else Vector3(-0.29,-0.41,0.01)),Vector3(sign_x,-0.3,-1))
+			_close_hand(rig,side,0.28)
 		elif gesture != "" and amount > 0.0:
 			var wrist := rig.get_bone_global_pose(rig.find_bone("Wrist"+side)).origin
 			var hand := chest + Vector3(sign_x*0.18,-0.15,0.36)
@@ -75,9 +91,11 @@ func _process_modification() -> void:
 				"meal": hand = chest + Vector3(sign_x*0.15,-0.20,0.32)
 				"shock": hand = chest + Vector3(sign_x*0.22,-0.25,0.35)
 				"reach": hand = chest + Vector3(sign_x*0.25,0.23,0.34)
-				"strike": hand = chest + Vector3(-0.28,0.17,0.34) if side == ".R" else wrist
+				"strike": hand = chest + Vector3(-0.32,0.34,0.15).lerp(Vector3(-0.08,0.025,0.55),swing) if side == ".R" else wrist
 				"work": hand = chest + Vector3(sign_x*0.14,-0.24,0.41)
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,wrist.lerp(hand,amount),Vector3(sign_x,-1,-0.4))
+			if gesture == "strike" and side == ".R":
+				_close_hand(rig,side,amount)
 		elif brace > 0.0 and side == ".L":
 			var wrist := rig.get_bone_global_pose(rig.find_bone("Wrist.L")).origin
 			_bend(rig,"UpperArm.L","LowerArm.L","Wrist.L",wrist.lerp(Vector3(0.37,0.09,-0.47),brace),Vector3(1,0,-1))
@@ -128,10 +146,17 @@ func _process_modification() -> void:
 			var hip := rig.get_bone_global_pose(rig.find_bone("UpperLeg"+side)).origin
 			var foot := Vector3(hip.x,0.07,0.09)
 			if sleeping:
-				foot = Vector3(hip.x,0.04,0.07)
+				foot = Vector3(hip.x+sign_x*0.072,0.083 if sign_x > 0 else 0.035,0.03)
 			if pickup > 0.0:
 				foot = Vector3(sign_x * 0.2, 0.07, 0.06 if side == ".L" else -0.24)
-			_bend(rig,"UpperLeg"+side,"LowerLeg"+side,"",foot,Vector3(0,0,1))
+			_bend(rig,"UpperLeg"+side,"LowerLeg"+side,"",foot,Vector3(sign_x*1.3 if sleeping else 0.0,0,1))
+			if sleeping:
+				var shin := rig.find_bone("LowerLeg"+side)
+				var ankle_id := rig.find_bone("Foot"+side)
+				var ankle := rig.get_bone_global_rest(ankle_id)
+				ankle.origin = rig.get_bone_global_pose(shin)*(rig.get_bone_global_rest(shin).affine_inverse()*ankle.origin)
+				ankle.basis = Basis(Vector3.UP,sign_x*0.38)*Basis(Vector3.RIGHT,0.25)*ankle.basis
+				rig.set_bone_global_pose(ankle_id,ankle)
 
 
 func _close_hand(rig: Skeleton3D, side: String, weight: float) -> void:
@@ -228,3 +253,37 @@ func _run_leg(rig: Skeleton3D, side: String) -> void:
 	var tuck_basis := Basis(Vector3.RIGHT,0.14 if left else 0.75)*rig.get_bone_global_rest(id).basis
 	shoe.basis = shoe.basis.slerp(tuck_basis,smoothstep(0.0,0.7,jump))
 	rig.set_bone_global_pose(id,shoe)
+
+
+# Local +Y runs from the footboard toward the pillow. The hem wraps the mattress.
+func _bedspread() -> MeshInstance3D:
+	var fabric := SurfaceTool.new()
+	fabric.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in 49:
+		var y := -0.19 + row*0.025
+		for col in 41:
+			var x := (col-20)*0.029
+			var side := smoothstep(0.26,0.54,absf(x))
+			var edge := smoothstep(0.55,0.58,absf(x))
+			var height := 0.209 + 0.055*exp(-pow((y-0.42)/0.24,2.0))
+			height += 0.057*exp(-pow((y-0.07)/0.10,2.0))
+			height -= 0.022*cos(15*x+0.6)*(1.0-smoothstep(0.65,0.94,y))
+			height = lerpf(height,-0.093,side) - edge*0.17
+			height += 0.008*sin(42*x+5*y)+0.005*sin(24*y-8*x)
+			height += smoothstep(0.92,1.01,y)*0.018
+			height -= (1.0-smoothstep(-0.19,-0.055,y))*0.28*(1.0-side)
+			fabric.set_color(Color("e3bb88") if row in [43,46] else Color("69332b"))
+			fabric.add_vertex(Vector3(x,y+0.016*sin(12*x),height))
+			if col and row:
+				var i := row*41+col
+				for index in [i-42,i-1,i,i-42,i,i-41]:
+					fabric.add_index(index)
+	fabric.generate_normals()
+	var cloth := StandardMaterial3D.new()
+	cloth.vertex_color_use_as_albedo = true
+	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cloth.roughness = 0.96
+	var result := MeshInstance3D.new()
+	result.mesh = fabric.commit()
+	result.material_override = cloth
+	return result

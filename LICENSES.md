@@ -129,3 +129,7 @@ The fitted scene `assets/kits/home/wilhelm_home.glb` combines original project c
 The solis_radio, solis_frame, solis_sofa, solis_armchair and solis_dining_chair GLBs under assets/props are original project models made in Blender 5.3. They retain the project’s existing terms. Source recipes and Blender scenes are in game-studio/projects/requiem/work/wilhelm_home. The frame displays the existing registered home-screen landscape at runtime.
 
 The accompanying solis_phone, solis_coffee_table, solis_bench, solis_cafe, solis_mangoes and solis_panel_truck models are original project assets under the same terms. The café assembly reuses the project’s dining chairs. See neighborhood.py and prop_tools.py in the same Studio folder.
+
+## Workshop spanner
+
+`assets/props/shop_spanner.glb` is original project artwork generated with Blender by `tools/forge_spanner.py`. Project rights reserved. No third-party components.

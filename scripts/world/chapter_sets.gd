@@ -40,15 +40,8 @@ func build(level: Node) -> void:
 	visitor_car = world.street_car(self, Cars.SEDAN, Vector3(3, 0.05, 137), 180)
 	customer_car = world.street_car(self, Cars.SEDAN, Vector3(8, 0.05, 149), 90)
 	shutter = _box(Vector3(13.4, 2.0, 145), Vector3(0.15, 4, 13), Color("647678"))
-	wrench = Node3D.new()
+	wrench = preload("res://assets/props/shop_spanner.glb").instantiate()
 	add_child(wrench)
-	var steel := Color("89979c")
-	for part in [[Vector3(0,0.19,0), Vector3(0.035,0.38,0.024)],
-			[Vector3(0,0.38,0), Vector3(0.11,0.04,0.024)],
-			[Vector3(-0.043,0.42,0), Vector3(0.025,0.06,0.024)],
-			[Vector3(0.043,0.42,0), Vector3(0.025,0.06,0.024)]]:
-		var mesh := _box(part[0],part[1],steel)
-		mesh.reparent(wrench, false)
 	storm = GPUParticles3D.new()
 	storm.amount = 1400
 	storm.lifetime = 1.4

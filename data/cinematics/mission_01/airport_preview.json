@@ -68,7 +68,7 @@
           "rotation_y_deg": -137,
           "animation": "Idle",
           "expression": "reflective",
-          "glasses": true,
+          "glasses": false,
           "visible": true
         },
         {

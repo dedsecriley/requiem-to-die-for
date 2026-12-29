@@ -11,7 +11,7 @@ class Station extends Node3D:
 		if activities.shutters.has(key):
 			return "[E] Close louvers" if activities.state.get(key,false) else "[E] Open louvers"
 		if key == "glasses":
-			return "[E] Wardrobe · Put away glasses" if activities.state.get(key,true) else "[E] Wardrobe · Wear glasses"
+			return "[E] Wardrobe · Put away glasses" if activities.state.get(key,false) else "[E] Wardrobe · Wear glasses"
 		return "[E] "+caption
 	func can_interact() -> bool:
 		if key.begins_with("eat"):
@@ -116,7 +116,7 @@ func anchor(title: String, pos: Vector3, exit: Vector3, bed := false) -> void:
 	seat.anchor_kind = Anchor.AnchorKind.BED if bed else Anchor.AnchorKind.SOFA
 	seat.heals_on_rest = bed
 	seat.rotation.y = PI if bed else 0
-	seat.sit_offset = Vector3(0,0.64,-0.85) if bed else Vector3(0,0,-0.28)
+	seat.sit_offset = Vector3(0,0.59,-0.85) if bed else Vector3(0,0,-0.28)
 	seat.exit_offset = -exit if bed else exit
 	register(seat,pos)
 
@@ -142,8 +142,8 @@ func apply_state() -> void:
 			slat.rotation_degrees.x = 72 if state.get(key,false) else 0
 	for key in food:
 		food[key].visible = state.get(key,false)
-	GameState.set_flag("wilhelm_glasses_equipped", state.get("glasses",true))
-	world.wilhelm_rig.set_glasses_visible(state.get("glasses",true))
+	GameState.set_flag("wilhelm_glasses_equipped", state.get("glasses",false))
+	world.wilhelm_rig.set_glasses_visible(state.get("glasses",false))
 
 func use(item: Station) -> void:
 	var key := item.key
@@ -152,7 +152,7 @@ func use(item: Station) -> void:
 		state[key] = not state.get(key,false)
 		AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-10)
 	elif key == "glasses":
-		state.glasses = not state.get(key,true)
+		state.glasses = not state.get(key,false)
 		text = "Glasses on" if state.glasses else "Glasses put away"
 	elif key.begins_with("wash"):
 		text = "Washed hands"

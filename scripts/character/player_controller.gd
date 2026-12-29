@@ -168,8 +168,12 @@ func enter_interaction_anchor(anchor: Node3D) -> void:
 		if rig:
 			rig.rotation.x = PI/2
 			if rig.get("field_pose"):
+				rig.set_seated(false)
+				rig.field_pose.reset()
 				rig.field_pose.sleeping = true
-			rig.call("play_animation", "Sleep", 0.25, 1.0)
+				rig.set_glasses_visible(false)
+				rig.set_expression("asleep")
+			rig.call("play_animation", "Idle" if rig.get("field_pose") else "Sleep", 0.25, 1.0)
 		if bool(anchor.get("heals_on_rest")):
 			HealthSystem.rest_and_recover()
 		interaction_prompt_changed.emit("[E] Stand Up from Bed")
@@ -204,6 +208,8 @@ func exit_interaction_anchor() -> void:
 		rig.rotation.x = 0
 		if rig.get("field_pose"):
 			rig.field_pose.sleeping = false
+			rig.set_glasses_visible(GameState.get_flag("wilhelm_glasses_equipped"))
+			rig.set_expression("neutral")
 		rig.call("play_animation", "SitExit", 0.15, 1.1)
 		if rig.has_method("set_seated"):
 			rig.set_seated(false,0.35,0.28 if rise else 0.0,rig.to_local(seated_at))

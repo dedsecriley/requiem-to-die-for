@@ -31,7 +31,7 @@ func _ready() -> void:
 	_mission_scene.player.global_position = Vector3(-2.6, 0.05, 0.5)
 	_mission_scene.player.visible = true
 	_mission_scene.get_node("char_taxi_driver").rotation_degrees.y = 127
-	_mission_scene.wilhelm_rig.set_glasses_visible(true)
+	_mission_scene.wilhelm_rig.set_glasses_visible(false)
 	_mission_scene.mateo_companion.visible = false
 	_mission_scene.wilhelm_rig.add_child(preload("res://scripts/character/duffel.gd").new())
 	aircraft = AudioStreamPlayer.new()

@@ -23,7 +23,7 @@ const TASKS := {
 	"clinic": [Vector3(70,0.1,5), "Enter Dr. Ruiz’s clinic",Vector3(66,0.1,11)],
 	"exit": [Vector3(70,0.1,5), "Leave the clinic",Vector3(69,0.1,1.7)],
 	"shop": [Vector3(-9,0.05,71), "Greet Mateo at the shop",Vector3(-7,0.05,62)],
-	"beach": [Vector3(-11,0.05,103), "Walk along the beach with Mateo",Vector3(-10,0.05,73)],
+	"beach": [Vector3(-11,0.05,103), "Walk along the beach with Mateo",Vector3(-8.0,0.05,73)],
 	"spare": [Vector3(13,0.1,119), "Rest in the spare room",Vector3(11.85,0.1,115)],
 	"clean": [Vector3(11.5,0.1,142), "Organize the workshop",Vector3(10,0.05,143)],
 	"inspect": [Vector3(12.4,0.1,146.8), "Inspect the customer’s vehicle"],
@@ -126,6 +126,8 @@ func _reset_performances() -> void:
 	_mission_scene.get_node("char_wilhelm_memory").field_pose.reset()
 	for rig in actors.values():
 		rig.field_pose.reset()
+		if rig == actors[W]:
+			rig.set_glasses_visible(interiors.state.get("glasses",false))
 		rig.set_gaze_target(null)
 		rig.set_expression("neutral")
 		if rig == actors[W] or rig == actors[M] or rig == actors[E]:
@@ -539,7 +541,7 @@ func _scene() -> void:
 		"ride":
 			_travel(sets.taxi,[Vector3(3.45,0.05,1),Vector3(2.4,0.05,23.8),Vector3(31,0.05,23.8),Vector3(40,0.05,23.8)],beats)
 		"nightmare":
-			_lie_down(Vector3(39.4,0.74,-0.72))
+			_lie_down(Vector3(39.4,0.69,-0.72))
 			beats.append(_shot("sleep",Vector3(38.2,2.05,0.3),Vector3(39.4,0.78,-1.62),3.5,Vector3(38.3,1.8,-0.25)))
 			var memory: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/cinematics/mission_01/opening_memory.json"))
 			for i in [0,2,4]:
@@ -576,7 +578,7 @@ func _scene() -> void:
 				beats.append(_shot("dinner",Vector3(9.8,1.52,115.55),Vector3(10,1.04,118),5,Vector3(9.3,1.65,115.95)))
 			else:
 				_apply_lighting_preset("predawn_bedroom")
-				_lie_down(Vector3(14,0.74,119.88))
+				_lie_down(Vector3(14,0.69,119.88))
 				_place(M,Vector3(11.63,0.1,118),90)
 				beats.append(_shot("clear_table",Vector3(9.5,1.7,115.5),Vector3(11,1.15,118),3))
 				beats.append(_shot("night",Vector3(12.1,1.85,119.4),Vector3(14,0.78,119),5,Vector3(12.65,1.55,119.8)))
@@ -589,8 +591,11 @@ func _scene() -> void:
 func _lie_down(feet: Vector3) -> void:
 	_place(W,feet,180)
 	actors[W].rotation.x = PI/2
+	actors[W].set_glasses_visible(false)
+	actors[W].set_seated(false)
+	actors[W].field_pose.reset()
 	actors[W].field_pose.sleeping = true
-	actors[W].set_expression("fatigue")
+	actors[W].set_expression("asleep")
 
 
 func _gesture(rig: Node3D, action: String, hold: float) -> void:
@@ -716,7 +721,8 @@ func _follow_hand() -> void:
 		return
 	var skeleton: Skeleton3D = actors[W]._skeleton
 	var wrist := skeleton.get_bone_global_pose(skeleton.find_bone("Wrist.R"))
-	sets.wrench.global_position = skeleton.to_global(wrist.origin + Vector3(0,0,0.055))
+	sets.wrench.global_position = skeleton.to_global(wrist.origin + wrist.basis.y.normalized()*0.065)
+	sets.wrench.rotation.z = lerpf(0.42,-1.36,actors[W].field_pose.swing)
 
 
 func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
@@ -726,9 +732,10 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 		var car: Node3D = sets.taxi if stage == "ride" else ride_car
 		var from: Vector3 = beat.route[0]
 		var to: Vector3 = beat.route[1]
+		player.hide()
+		_mission_scene.mateo_companion.hide()
 		if stage == "ride":
 			_mission_scene.get_node("char_taxi_driver").hide()
-			player.hide()
 		car.visible = id != "taxi_route_1"
 		car.global_position = from
 		car.rotation.y = atan2(to.x-from.x,to.z-from.z)
@@ -797,25 +804,34 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 			actors[W].set_expression("concern")
 		"strike":
 			sets.wrench.show()
-			sets.wrench.position = Vector3(11.25,1.2,144)
-			_gesture(actors[W],"strike",0.5)
-			sets.wrench.rotation.z = 0.6
+			var pose = actors[W].field_pose
+			pose.gesture = "strike"
+			pose.amount = 0.0
+			pose.swing = 0.0
+			_follow_hand()
 			trip = create_tween()
-			trip.tween_property(sets.wrench,"rotation:z",-1.7,0.55)
-			trip.parallel().tween_property(actors[W],"rotation:y",deg_to_rad(-105),0.55)
-			trip.parallel().tween_property(actors[W],"global_position:x",11.24,0.55)
-			trip.tween_property(actors[C],"rotation:z",PI/2,0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			trip.parallel().tween_property(actors[C],"global_position:y",0.24,0.6)
-			trip.parallel().tween_property(actors[C],"global_position:x",12.8,0.6)
+			trip.tween_property(pose,"amount",1.0,0.52).set_trans(Tween.TRANS_SINE)
+			trip.parallel().tween_property(actors[W],"rotation:y",deg_to_rad(-74),0.52)
+			trip.tween_property(pose,"swing",1.0,0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			trip.parallel().tween_property(actors[W],"rotation:y",deg_to_rad(-98),0.26)
+			trip.parallel().tween_property(actors[W],"global_position:x",11.38,0.26)
+			trip.tween_property(actors[C],"rotation:z",PI/2,0.63).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			trip.parallel().tween_property(actors[C],"global_position:y",0.24,0.63)
+			trip.parallel().tween_property(actors[C],"global_position:x",12.8,0.63)
+			trip.parallel().tween_property(pose,"amount",0.12,0.65)
 		"wrench":
-			actors[C].rotation.z = PI/2
 			actors[W].field_pose.gesture = ""
-			sets.wrench.position = Vector3(11.99,0.63,144.85)
-			sets.wrench.rotation.z = 0.4
+			actors[W].field_pose.amount = 0
+			# Release from the last sampled palm position. Lay the broad face flat.
+			var landing := Vector3(11.99,0.132,144.85)
 			trip = create_tween()
-			trip.tween_property(sets.wrench,"position:y",0.115,0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			trip.parallel().tween_property(sets.wrench,"rotation:z",PI/2,0.32)
+			trip.tween_property(sets.wrench,"position:y",landing.y,0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			trip.parallel().tween_property(sets.wrench,"position:x",landing.x,0.4)
+			trip.parallel().tween_property(sets.wrench,"position:z",landing.z,0.4)
+			trip.parallel().tween_property(sets.wrench,"rotation",Vector3(PI/2,0.28,-PI/2),0.4)
 			trip.tween_callback(AudioManager.play_sfx.bind("res://assets/audio/sfx/metal_drop.wav",false,0))
+			trip.tween_property(sets.wrench,"position:y",landing.y+0.026,0.065).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			trip.tween_property(sets.wrench,"position:y",landing.y,0.075).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		"shock":
 			actors[W].set_expression("distressed")
 			actors[W].play_animation("Idle")

@@ -16,6 +16,7 @@ const EXPRESSION_PROFILES := {
 	"serious_open": {"BrowFurrow": 0.32, "Frown": 0.20},
 	"determined_calm": {"BrowFurrow": 0.28, "Smile": 0.08},
 	"concern": {"BrowUp": 0.35, "BrowFurrow": 0.45, "Frown": 0.25},
+	"asleep": {"Blink_L": 1.0, "Blink_R": 1.0},
 	"fatigue": {"BrowFurrow": 0.22, "Frown": 0.22, "Blink_L": 0.22, "Blink_R": 0.22},
 	"sadness": {"BrowUp": 0.30, "BrowFurrow": 0.35, "Frown": 0.48},
 	"fear": {"BrowUp": 0.65, "BrowFurrow": 0.40, "Distressed": 0.55},

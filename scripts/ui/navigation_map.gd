@@ -274,6 +274,8 @@ func _draw_floorplans(is_chapter_one: bool, active_door: Vector2) -> void:
 	for entry in NavData.floorplan_floors(is_chapter_one):
 		var fill := FLOOR_GARAGE if entry.kind == "garage" else FLOOR_INTERIOR
 		_patch(entry.rect, fill)
+	for block in NavData.CLINIC_BLOCK:
+		_patch(block, Color("94785d"))
 	if not is_chapter_one:
 		for block in NavData.LEGACY_BLOCKS:
 			if block.position.x > 10.0 and block.position.y > 8.0 and block.position.y < 50.0:

@@ -16,13 +16,17 @@ static func _furniture(rects: Array) -> Array:
 const STREETS := [
 	Flores.STREET,
 	Rect2(-5.5, -5.0, 11.0, 240.0), # Main Avenue & Coastal Highway
-	Rect2(-5.0, 21.0, 54.0, 10.0),  # Calle de las Palmas
+	Rect2(-5.0, 21.0, 91.0, 10.0),  # Calle de las Palmas
 ]
 
+const CLINIC_WALK := Rect2(68.5,5.5,3,12.9)
+const CLINIC_COURT := Rect2(64,5.5,12,7)
+const CLINIC_BLOCK := [Rect2(49,4,10,7),Rect2(81,4,10,7)]
 const SIDEWALKS := [
+	CLINIC_WALK, CLINIC_COURT, Rect2(52.5,11,3,7.4), Rect2(84.5,11,3,7.4),
 	Flores.WALK,
-	Rect2(5.5, 18.4, 39.5, 3.2),    # North sidewalk along Calle de las Palmas
-	Rect2(5.5, 30.4, 39.5, 3.2),    # South sidewalk along Calle de las Palmas
+	Rect2(5.5, 18.4, 80.5, 3.2),    # North sidewalk along Calle de las Palmas
+	Rect2(5.5, 30.4, 80.5, 3.2),    # South sidewalk along Calle de las Palmas
 	Rect2(37.45, 7.75, 2.1, 11.5),  # Walkway from sidewalk to bungalow porch
 	Rect2(32.7, 4.15, 4.6, 2.1),    # Bungalow front porch
 	Rect2(5.5, 134.0, 19.0, 22.0),  # Warsaw Motor Works apron
@@ -40,7 +44,6 @@ const LEGACY_BLOCKS := [
 	Rect2(14.5, 33.0, 7.0, 5.0),    # Open-air market
 	Rect2(26.5, 34.5, 10.0, 7.0),   # Café Solís
 	Rect2(11.5, 138.0, 11.0, 14.0), # Warsaw Motor Works garage
-	Rect2(53.0, 18.0, 12.0, 12.0),  # Legacy block
 ]
 
 ## Detailed floor rects (drawn under walls so interiors read cleanly when zoomed)
@@ -213,6 +216,15 @@ static func fixtures(chapter: bool) -> Array:
 
 static func _collider_rects(include_chapter_one: bool) -> Array[Rect2]:
 	var rects: Array[Rect2] = []
+	for fixture in [Rect2(73.675,6.15,0.65,1.9),Rect2(64.75,4.63,1.5,0.84),Rect2(73.75,4.63,1.5,0.84)]:
+		rects.append(fixture.grow(PLAYER_CLEARANCE))
+	for x in [65.25,74.75]:
+		rects.append(Rect2(x-0.1,6.1,0.2,0.2).grow(PLAYER_CLEARANCE))
+	for x in [61.5,78.5]:
+		for z in [-5,1,8,16]:
+			rects.append(Rect2(x-0.43,z-0.43,0.86,0.86).grow(PLAYER_CLEARANCE))
+	for block in CLINIC_BLOCK:
+		rects.append(block.grow(PLAYER_CLEARANCE))
 	for seg in floorplan_walls(include_chapter_one):
 		var a: Vector2 = seg[0]
 		var b: Vector2 = seg[1]

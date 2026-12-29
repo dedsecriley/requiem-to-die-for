@@ -105,7 +105,7 @@ func _build_terrain_and_ocean() -> void:
 	# Main Avenue & Scenic Coastal Highway asphalt
 	_add_static_box(self, Vector3(0.0, 0.02, 115.0), Vector3(11.0, 0.06, 240.0), mat_asphalt, true, "dry_asphalt")
 	# Cross street (Calle de las Palmas)
-	_add_static_box(self, Vector3(22.0, 0.02, 26.0), Vector3(54.0, 0.06, 10.0), mat_asphalt, true, "dry_asphalt")
+	_add_static_box(self, Vector3(40.5, 0.02, 26.0), Vector3(91.0, 0.06, 10.0), mat_asphalt, true, "dry_asphalt")
 
 
 func _plant(parent: Node3D, species: String, pos: Vector3, size_factor: float, yaw: float) -> void:
@@ -271,6 +271,45 @@ func _build_therapist_clinic() -> void:
 	_add_prop(root, "res://assets/props/solis_armchair.glb", Vector3(71.4, 0.1, -0.6), -60.0 if use_modular_cast else 45.0)
 
 
+func _clinic_street(root: Node3D) -> void:
+	const Plan = preload("res://scripts/ui/navigation_data.gd")
+	var paving := _make_mat(Color("b29f86"),0.93)
+	var jade := _make_mat(Color("24635c"))
+	var cream := _make_mat(Color("ffefcb"))
+	var earth := _make_mat(Color("837342"))
+	var clay := _make_mat(Color("b96543"))
+	for rect in [Plan.CLINIC_COURT,Rect2(68.5,12.5,3,5.9),Rect2(52.5,11,3,7.4),Rect2(84.5,11,3,7.4)]:
+		var center: Vector2 = rect.get_center()
+		_add_static_box(root,Vector3(center.x,0.04,center.y),Vector3(rect.size.x,0.08,rect.size.y),paving)
+	for lot in Plan.CLINIC_BLOCK:
+		var center: Vector2 = lot.get_center()
+		var at := Vector3(center.x,0,center.y)
+		_add_prop(root,"res://assets/architecture/bldg_cafe_solis.glb",at)
+		_add_static_box(root,at+Vector3.UP*2.1,Vector3(lot.size.x,4.2,lot.size.y),cream).hide()
+	for x in [61.5,78.5]:
+		_add_static_box(root,Vector3(x,0.025,5),Vector3(4.9,0.05,26.7),earth,false)
+		for z in [-5,1,8,16]:
+			_plant(root,"CommonTree_1",Vector3(x,0.05,z),1.25,x*z)
+			_plant(root,"Bush_Common",Vector3(x+0.9,0.05,z+1),0.85,z*12)
+	for x in [65.5,74.5]:
+		_add_static_box(root,Vector3(x,0.18,5.05),Vector3(1.5,0.36,0.84),clay)
+		_plant(root,"Bush_Common",Vector3(x,0.36,5.05),0.8,x)
+		_add_prop(root,"res://assets/architecture/prop_palm_realistic.glb",Vector3(x,0,15.5),x*7)
+		_add_prop(root,"res://assets/architecture/prop_streetlamp_1976.glb",Vector3(x,0.16,19.1))
+	_add_prop(root,"res://assets/props/solis_bench.glb",Vector3(74,0.08,7.1),-90)
+	_add_static_box(root,Vector3(74,0.47,7.1),Vector3(0.65,0.78,1.9),cream).hide()
+	# Deep painted gallery shades the waiting area and frames the entrance.
+	_add_static_box(root,Vector3(70,3.07,5.17),Vector3(10.2,0.18,2.56),jade)
+	_add_static_box(root,Vector3(70,2.85,6.4),Vector3(10.2,0.32,0.1),jade,false)
+	for x in [65.25,74.75]:
+		_add_static_box(root,Vector3(x,1.52,6.2),Vector3(0.2,3,0.2),cream)
+	_street_label(root,"CONSULTORIO   •   DRA. ELENA RUIZ",Vector3(70,2.85,6.46),0.0036)
+	for x in range(47,85,6):
+		_add_static_box(root,Vector3(x,0.055,26),Vector3(2.8,0.008,0.11),cream,false)
+	for i in 10:
+		_add_static_box(root,Vector3(70,0.056,22+i*0.88),Vector3(3,0.008,0.43),cream,false)
+
+
 func _build_neighborhood_and_shops() -> void:
 	preload("res://scripts/world/las_flores.gd").new().build(self)
 	var root := Node3D.new()
@@ -284,8 +323,9 @@ func _build_neighborhood_and_shops() -> void:
 
 	# Raised concrete sidewalks & curbs along Calle de las Palmas (clear pedestrian paths)
 	for z in [20.0,32.0]:
-		_add_static_box(root, Vector3(25.25,0.08,z), Vector3(39.5,0.16,3.2), mat_sidewalk,true,"concrete")
+		_add_static_box(root, Vector3(45.75,0.08,z), Vector3(80.5,0.16,3.2), mat_sidewalk,true,"concrete")
 
+	_clinic_street(root)
 	var crowd := AudioStreamPlayer3D.new()
 	crowd.name = "MarketAmbience"
 	crowd.bus = "Ambience"
@@ -424,13 +464,13 @@ func dress_airport() -> void:
 	for side in [-1,1]:
 		var at: float = side*5.7
 		_add_static_box(terminal, Vector3(at,2.62,-0.6), Vector3(2.15,0.48,0.08), teal, false)
-		_airport_label(terminal, "ADUANA" if side < 0 else "TAXIS  →", Vector3(at,2.62,-0.54),0.004)
+		_street_label(terminal, "ADUANA" if side < 0 else "TAXIS  →", Vector3(at,2.62,-0.54),0.004)
 		for post in [-0.8,0.8]:
 			_add_static_box(terminal, Vector3(at+post,3.1,-0.6), Vector3(0.04,0.5,0.04), amber, false)
 		for j in 3:
 			_add_static_box(terminal, Vector3(side*(4.75+j*0.65),0.065,0.75),Vector3(0.57,0.025,0.16),amber,false)
-	_airport_label(terminal, "AEROPUERTO DE PUERTO SOLÍS", Vector3(-2, 3.42, 0.66), 0.006)
-	_airport_label(terminal, "LLEGADAS  /  ARRIVALS", Vector3(4.65, 3.42, 0.66), 0.004)
+	_street_label(terminal, "AEROPUERTO DE PUERTO SOLÍS", Vector3(-2, 3.42, 0.66), 0.006)
+	_street_label(terminal, "LLEGADAS  /  ARRIVALS", Vector3(4.65, 3.42, 0.66), 0.004)
 	for i in range(-6, 7):
 		_add_static_box(terminal, Vector3(i, 1.7, -5), Vector3(0.95, 3.4, 0.1), glass)
 		_add_static_box(terminal, Vector3(i + 0.5, 1.7, -5), Vector3(0.06, 3.4, 0.14), cream)
@@ -441,7 +481,7 @@ func dress_airport() -> void:
 		_add_static_box(terminal, Vector3(x, 1.2, -4.86), Vector3(5, 0.09, 0.1), amber)
 
 
-func _airport_label(parent: Node, caption: String, pos: Vector3, scale_per_pixel: float) -> void:
+func _street_label(parent: Node, caption: String, pos: Vector3, scale_per_pixel: float) -> void:
 	var label := Label3D.new()
 	label.text = caption
 	label.font_size = 72

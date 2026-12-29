@@ -31,7 +31,7 @@ var business_state: Dictionary = {
 }
 
 var story_flags: Dictionary = {
-	"wilhelm_glasses_equipped": true,
+	"wilhelm_glasses_equipped": false,
 	"talked_to_dona_rosa": false,
 	"talked_to_tomas": false,
 	"agreed_to_visit_workshop": false,

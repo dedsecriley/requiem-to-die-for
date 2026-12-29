@@ -3520,6 +3520,17 @@
       "status": "integrated",
       "bytes": 723944,
       "sha256": "4da805c5f4d842167bbd53d52e0b2fd80614db755e29a7ce387423197eb6b2f6"
+    },
+    {
+      "id": "shop_spanner",
+      "path": "assets/props/shop_spanner.glb",
+      "type": "3d_model_glb",
+      "source": "tools/forge_spanner.py (Blender 5.3)",
+      "author": "Requiem to Die For project",
+      "license": "Original project asset (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 122416,
+      "sha256": "523b73edc11674129ee9ae52978b2d75e2842bbf141fcd290f224ae57ebdfa4a"
     }
   ]
 }
