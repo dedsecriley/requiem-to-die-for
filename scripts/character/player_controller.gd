@@ -27,6 +27,7 @@ var spring_arm: SpringArm3D = null
 var player_camera: Camera3D = null
 var fp_camera: Camera3D = null
 
+var community_carrying := false
 var locomotion_state: int = LocomotionState.IDLE
 var current_surface: String = "dry_asphalt"
 var is_crouching: bool = false
@@ -278,14 +279,14 @@ func _physics_process(delta: float) -> void:
 			elif fall_dist > 0.65:
 				_land_recover_timer = 0.22
 		velocity.y = 0.0
-		if Input.is_action_just_pressed("jump") and not is_crouching and _land_recover_timer <= 0.0 and HealthSystem.stamina >= 10.0:
+		if Input.is_action_just_pressed("jump") and not is_crouching and not community_carrying and _land_recover_timer <= 0.0 and HealthSystem.stamina >= 10.0:
 			velocity.y = jump_velocity
 			_jump_takeoff_timer = 0.14
 			HealthSystem.consume_stamina(10.0)
 
 	_was_on_floor = is_on_floor()
 
-	var wants_sprint := Input.is_action_pressed("sprint") and move_dir.length() > 0.1 and not is_crouching and HealthSystem.can_sprint()
+	var wants_sprint := Input.is_action_pressed("sprint") and move_dir.length() > 0.1 and not is_crouching and not community_carrying and HealthSystem.can_sprint()
 	var target_speed := 0.0
 	if move_dir.length() > 0.1 and _land_recover_timer <= 0.18:
 		if in_water:
@@ -299,6 +300,8 @@ func _physics_process(delta: float) -> void:
 			target_speed = walk_speed
 		else:
 			target_speed = jog_speed
+		if community_carrying:
+			target_speed = minf(target_speed,walk_speed)
 		target_speed *= mobility_mult
 	else:
 		HealthSystem.recover_stamina(16.0 if velocity.length() < 0.3 else 9.0, delta)

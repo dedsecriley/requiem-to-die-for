@@ -59,6 +59,8 @@ func _load_world() -> void:
 			if _mission_scene.has_method("bind_hud"):
 				_mission_scene.call("bind_hud", hud)
 			_mission_scene.checkpoint_reached.connect(_save_checkpoint)
+			_mission_scene.community_progressed.connect(_save_community_checkpoint)
+			MoralityManager.reward_consumed.connect(func(_id: String,_hp: float,_stamina: float): _save_community_checkpoint())
 			_mission_scene.epilogue_requested.connect(_begin_epilogue)
 
 
@@ -230,3 +232,8 @@ func _apply_lighting_preset(preset_name: String) -> void:
 			env.fog_enabled = true
 			env.fog_light_color = Color(0.88, 0.68, 0.52)
 			env.fog_density = 0.003
+
+## Optional deeds may create a stable on-foot checkpoint without advancing the main objective.
+func _save_community_checkpoint() -> void:
+	if GameState.player_mode == GameState.PlayerMode.ON_FOOT and MissionManager.current_phase == MissionManager.Phase.GAMEPLAY and not CinematicDirector.is_playing and not CinematicDirector.is_previewing():
+		_save_checkpoint()

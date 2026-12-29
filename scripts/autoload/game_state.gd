@@ -3,6 +3,7 @@ extends Node
 
 enum PlayerMode { MENU, CINEMATIC, ON_FOOT, IN_VEHICLE }
 
+signal state_restored
 signal mode_changed(new_mode: int)
 signal relationship_changed(character_key: String, new_value: int)
 signal flag_changed(flag_name: String, value: Variant)
@@ -150,3 +151,4 @@ func deserialize(data: Dictionary) -> void:
 	if cons is Array:
 		for c in cons:
 			narrative_consequences.append(str(c))
+	state_restored.emit()

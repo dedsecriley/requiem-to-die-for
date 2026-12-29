@@ -1254,20 +1254,30 @@ func _build_journal_panel() -> void:
 	_journal_panel = _make_modal("Wilhelm's Journal — The War Within (1976)", Vector2(620, 470))
 	var vbox: VBoxContainer = _journal_panel.get_node("Margin/Box")
 
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size.y = 300
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	vbox.add_child(scroll)
+	var entries := VBoxContainer.new()
+	entries.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(entries)
+
 	_journal_summary_label = Label.new()
 	_journal_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_journal_summary_label.add_theme_font_size_override("font_size", 13)
-	vbox.add_child(_journal_summary_label)
+	entries.add_child(_journal_summary_label)
 
 	var sep := Label.new()
 	sep.text = "Physical Gifts & Provisions"
 	sep.modulate = Color(0.92, 0.76, 0.42, 1.0)
 	sep.add_theme_font_size_override("font_size", 14)
-	vbox.add_child(sep)
+	entries.add_child(sep)
 
 	_journal_rewards_box = VBoxContainer.new()
 	_journal_rewards_box.add_theme_constant_override("separation", 6)
-	vbox.add_child(_journal_rewards_box)
+	entries.add_child(_journal_rewards_box)
 
 	var btn_close := Button.new()
 	btn_close.text = "Close Journal [J]"
@@ -1315,11 +1325,13 @@ func _refresh_journal() -> void:
 			float(mods.get("reload_speed_bonus", 0.0)) * 100.0,
 			"Yes" if bool(mods.get("combat_authorized", false)) else "No",
 		]
+		+ ("%s\n\n" % str(s.get("community_favor","")) if not str(s.get("community_favor","")).is_empty() else "")
 		+ "Recent Choices:\n%s\n\n" % choice_text
 		+ "Lasting Consequences: %s" % cons_text
 	)
 
 	for ch in _journal_rewards_box.get_children():
+		_journal_rewards_box.remove_child(ch)
 		ch.queue_free()
 
 	var ledger: Dictionary = s.get("reward_ledger", {})

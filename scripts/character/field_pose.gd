@@ -2,6 +2,7 @@ extends SkeletonModifier3D
 ## The modular rig faces local +Z. Apply gestures and balance after locomotion.
 ## The lower leg has no ankle child, so use the shin length for its end point.
 var armed := false
+var community_carry := false
 var crouch := 0.0
 var pickup := 0.0
 var brace := 0.0
@@ -51,6 +52,10 @@ func _process_modification() -> void:
 		var sign_x := 1.0 if side == ".L" else -1.0
 		if sleeping:
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest+Vector3(0.23*sign_x,-0.42,0.07),Vector3(sign_x,-0.1,-1))
+		elif community_carry:
+			# Support a small wooden crate with both wrists; locomotion still animates the legs.
+			var hand := chest + Vector3(sign_x * 0.28,-0.22,0.42)
+			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-1,-0.4))
 		elif gesture != "" and amount > 0.0:
 			var wrist := rig.get_bone_global_pose(rig.find_bone("Wrist"+side)).origin
 			var hand := chest + Vector3(sign_x*0.18,-0.15,0.36)

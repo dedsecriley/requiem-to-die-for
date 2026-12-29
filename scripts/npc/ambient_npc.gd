@@ -10,6 +10,7 @@ extends Node3D
 @export var is_essential_mission_npc: bool = false
 
 var rig: Node3D = null
+var community_delivery: Node
 var last_stance: String = "neutral"
 var last_service_refused: bool = false
 
@@ -36,6 +37,9 @@ func interact(player: Node3D) -> void:
 	last_stance = MoralityManager.get_npc_stance(npc_id)
 	last_service_refused = MoralityManager.can_npc_refuse_optional_service(npc_id, is_essential_mission_npc)
 	var hud := get_tree().root.find_child("HUD", true, false)
+
+	if npc_id == "npc_tomas" and is_instance_valid(community_delivery) and community_delivery.request(player):
+		return
 
 	# High regression witnessed/heard by this NPC -> guarded or refusal of optional service
 	if last_service_refused:
@@ -88,7 +92,7 @@ func interact(player: Node3D) -> void:
 	var ex := DialogueManager.pick_ambient_exchange(ambient_pool_id, npc_id)
 	if not ex.is_empty() and hud and hud.has_method("show_ambient_exchange"):
 		hud.call("show_ambient_exchange", "%s: %s" % [display_name, str(ex["npc_line"])], str(ex["wilhelm_reply"]))
-		if npc_id == "npc_tomas":
+		if npc_id == "npc_tomas" and not GameState.get_flag("talked_to_tomas",false):
 			GameState.set_flag("talked_to_tomas", true)
 			GameState.adjust_relationship("community", 2)
 	elif hud and hud.has_method("show_ambient_exchange"):

@@ -64,9 +64,11 @@ func _ready() -> void:
 	sets.door.position.z = 4.15
 	sets.door.open_angle_deg = -95
 	player._interactables.clear()
-	for node_name in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift"]:
+	for node_name in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","npc_neighbor_01","npc_neighbor_02","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift","CafeRefreshmentPickup"]:
 		if _mission_scene.has_node(node_name):
 			player.register_interactable(_mission_scene.get_node(node_name))
+	for endpoint in [_mission_scene.community_delivery.pickup,_mission_scene.community_delivery.drop]:
+		player.register_interactable(endpoint)
 	sedan.can_sleep = false
 	ride_car = _mission_scene.street_car(sets,Sets.Cars.SEDAN,Vector3.ZERO,0)
 	ride_car.hide()
@@ -811,3 +813,8 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 			_apply_lighting_preset("afternoon_coast")
 			AudioManager.stop_music()
 			AudioManager.play_ambience("res://assets/audio/ambience/monsoon_rain.wav")
+
+func _save_community_checkpoint() -> void:
+	# Do not overwrite a Chapter I checkpoint with the inherited legacy save format.
+	if TASKS.has(stage) and stage not in ["road","return"] and GameState.player_mode == GameState.PlayerMode.ON_FOOT and MissionManager.current_phase == MissionManager.Phase.GAMEPLAY and not CinematicDirector.is_playing and not CinematicDirector.is_previewing():
+		_save_stage()

@@ -40,3 +40,6 @@ Run `XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --fixed-fps 60 --scrip
 
 ### Title and pause menus
 Run on a disposable save profile: `XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --fixed-fps 60 --script tests/run_menu_flow.gd`. Verify title/any-key, empty Continue, settings persistence/live backdrop, content notice, opening/arrival freeze, movement freeze, nested atlas, manual records, cancelled exit, title return and load. Manually review at 1280×720, 1920×1080 and smaller window sizes; check logo readability, keyboard/controller focus, title artwork crop, optional diorama composition, settings scroll, pause contrast and audio continuity. Verify web export separately; fullscreen and vsync are desktop settings.
+
+### Community Bonds — Mechanic 01
+`XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --fixed-fps 60 --script tests/run_community_bonds.gd`. Verify optional request, paused choice/cancel, peaceful and coercive branches, G return and pickup, carry pose/movement, checkpoint restore, earned/forfeited refreshments, one-time consumption, direct/nearby/blocked/unaware witnesses, sourced report, authorization-safe future combat stats, no side quest override of the main objective. See docs/mechanics/01-community-bonds.md.
