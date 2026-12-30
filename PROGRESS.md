@@ -354,3 +354,6 @@ Godot headless daily simulation and project validation passed. Native visual che
 
 ### Nature review checkpoint
 All twelve runners listed in OVERNIGHT_LOG.md passed with isolated profiles, including the island daily input sequence. No rendered performance measurements available. No remote changes.
+
+### Connect island weapons to wrist poses, civilian hits, injury and flight
+Godot 4.8 headless impact, practice and daily tests passed. Includes civilian blast check. Injuries are temporary, essential characters protected. Hand and particle visuals need graphical QA.

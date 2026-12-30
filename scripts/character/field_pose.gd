@@ -8,6 +8,8 @@ var aiming := false
 var recoil := 0.0
 var cycling := false
 var pedal := 0.0
+var throwing := false
+var toss := 0.0
 var armed := false
 var community_carry := false
 var crouch := 0.0
@@ -151,6 +153,12 @@ func _process_modification() -> void:
 			palm.basis = Basis(Quaternion.IDENTITY.slerp(grip_rotation, pickup)) * palm.basis
 			rig.set_bone_global_pose(wrist_id,palm)
 			_close_hand(rig,side,smoothstep(0.85,1.0,pickup+lift))
+		elif throwing:
+			var hand := chest + Vector3(sign_x*0.22,-0.14,0.26)
+			if side==".R":
+				hand += Vector3(-0.05,0.54*sin(PI*toss),-0.38*sin(TAU*toss))
+			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-0.65,-0.4))
+			if side==".R": _close_hand(rig,side,1-smoothstep(0.45,0.65,toss))
 		elif armed:
 			var hand := chest + (Vector3(-0.075,-0.12,0.47) if side == ".L" else Vector3(-0.14,-0.11,0.19))
 			if aiming:

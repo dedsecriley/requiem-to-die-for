@@ -29,7 +29,7 @@ func _ready() -> void:
 	sight.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sight.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sight.hide()
-	world.player.camera_pivot.add_child(held)
+	add_child(held)
 	held.position = Vector3(0.32,-0.24,-0.55)
 	held.hide()
 	GameState.mode_changed.connect(_mode)
@@ -43,7 +43,7 @@ func available() -> bool:
 
 func begin() -> void:
 	if world.street.enabled: world.street.enable(false)
-	if active or not available(): return
+	if active or not available() or world.player._active_anchor: return
 	active = true
 	GameState.combat_authorized = true
 	rounds = [0,6,4]
@@ -99,12 +99,29 @@ func equip(kind: int) -> void:
 	if swing > 0: reset_swing()
 	gear = kind
 	if world.player.rig.field_pose:
-		world.player.rig.field_pose.armed = gear != 0
+		var pose = world.player.rig.field_pose
+		pose.armed = gear==2
+		pose.aiming = gear==2
+		pose.throwing = gear==1
+		pose.toss = 0
+		pose.recoil = 0
 	requested = false
 	world.player.set_meta("armed",gear != 0)
 	for child in held.get_children(): child.queue_free()
 	held.visible = kind > 0
-	if kind > 0: held.add_child(model(kind))
+	if kind > 0:
+		var item := model(kind)
+		held.add_child(item)
+		var decor = preload("res://scripts/world/station_outdoors.gd")
+		if kind==1:
+			decor.part(held,Vector3(0,0.096,0),Vector3(0.045,0.048,0.08),Color("#40443a"))
+		else:
+			item.position.y = 0.095
+			for z in [-0.35,0.34]:
+				decor.part(held,Vector3(0,0.095,z),Vector3(0.17,0.17,0.065),Color("#323836"))
+			for z in [0,-0.27]:
+				decor.part(held,Vector3(0,0,z),Vector3(0.06,0.16,0.07),Color("#463629"))
+			decor.part(held,Vector3(0,0.21,-0.18),Vector3(0.035,0.09,0.03),Color("#292924"))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not available(): return
@@ -121,7 +138,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		requested = true
 
 func _process(_delta: float) -> void:
-	info.visible = available()
+	if gear>0:
+		var player = world.player
+		var pose = player.rig.field_pose
+		pose.toss = clampf(1-cooldown/0.6,0,1) if cooldown>0 else 0.0
+		pose.recoil = clampf((cooldown-0.36)*4,0,1)
+		player.rig.rotation.y = player.camera_pivot.rotation.y
+		var sk: Skeleton3D = player.rig._skeleton
+		held.global_basis = player.camera_pivot.global_basis
+		held.global_position = sk.to_global(sk.get_bone_global_pose(sk.find_bone("Wrist.R")).origin)
+		if player.is_first_person:
+			held.global_position = player.camera_pivot.to_global(Vector3(0.24,-0.25,-0.56+pose.recoil*0.06))
+		held.visible = rounds[gear]>0 and (gear!=1 or cooldown<0.12)
+	info.visible = available() and not world.street.enabled
 	sight.visible = info.visible and gear > 0
 	info.text = "[U] Start practice" if not active else "[U] End   [Z] Grenade %d   [X] Rocket %d   [0] Holster   •   %s" % [rounds[1],rounds[2],["Strike crate · %d" % strikes,"Grenade","Rocket"][gear]]
 
@@ -139,6 +168,13 @@ func step_swing(delta: float) -> void:
 	world.player.rig.field_pose.swing = 1.0 - smoothstep(0.2, 0.4, swing)
 	# Resolve contact once, even if one physics tick spans the whole window.
 	if previous > 0.2 and swing <= 0.2 and is_instance_valid(pad):
+		for npc in world.get_children():
+			if not npc.has_method("take_impact"): continue
+			var offset: Vector3 = npc.position-world.player.position
+			if offset.length()<1.65 and -world.player.rig.global_basis.z.dot(offset.normalized())>0.58 and trace(world.player.position+Vector3.UP,npc.position+Vector3.UP).is_empty():
+				npc.take_impact(world.player.position,28)
+				alert(world.player.position)
+				break
 		var hand: Vector3 = world.player.global_position+Vector3.UP*0.6
 		var toward := pad.global_position-hand
 		var forward: Vector3 = -world.player.rig.global_basis.z
@@ -169,6 +205,8 @@ func fire() -> void:
 	var target: Vector3 = aim.get("position",cam.global_position+ray*70)
 	var velocity := start.direction_to(target)*(12.0 if gear == 1 else 29.0)
 	if gear == 1: velocity.y += 3.9
+	alert(start)
+	AudioManager.play_sfx("res://assets/audio/sfx/"+("metal_drop.wav" if gear==1 else "valley_burst.wav"),true,-12)
 	var mesh := model(gear)
 	add_child(mesh)
 	mesh.global_position = start
@@ -201,6 +239,14 @@ func _physics_process(delta: float) -> void:
 		if s.kind == 1: s.v.y -= 10*delta
 		var dest: Vector3 = pos+s.v*delta
 		var hit := trace(pos,dest)
+		for npc in world.get_children():
+			if not npc.has_method("take_impact") or npc.down>0: continue
+			var center: Vector3 = npc.position+Vector3.UP*0.95
+			var closest := Geometry3D.get_closest_point_to_segment(center,pos,dest)
+			var diff := closest-center
+			if absf(diff.y)<0.83 and Vector2(diff.x,diff.z).length()<0.37 and hit.is_empty():
+				hit = {"position":closest,"normal":-s.v.normalized()}
+				break
 		if not hit.is_empty():
 			dest = hit.position+hit.normal*0.06
 			if s.kind == 1: s.v = s.v.bounce(hit.normal)*0.42
@@ -211,3 +257,7 @@ func _physics_process(delta: float) -> void:
 				FX.blast(world,dest,4.8 if s.kind == 1 else 6.0)
 			s.mesh.queue_free()
 			shots.remove_at(i)
+
+func alert(source: Vector3) -> void:
+	for npc in world.get_children():
+		if npc.has_method("hear_danger"): npc.hear_danger(source,32)

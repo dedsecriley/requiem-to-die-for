@@ -6,9 +6,9 @@ static func burst(world: Node3D, point: Vector3, blood: bool) -> void:
 	var particles := CPUParticles3D.new()
 	particles.emitting = false
 	particles.one_shot = true
-	particles.amount = 9 if blood else 34
+	particles.amount = 19 if blood else 34
 	particles.explosiveness = 1.0
-	particles.lifetime = 0.35 if blood else 1.35
+	particles.lifetime = 0.58 if blood else 1.35
 	particles.direction = Vector3.UP
 	particles.spread = 78
 	particles.gravity = Vector3.DOWN * (9.0 if blood else 1.2)
@@ -17,7 +17,7 @@ static func burst(world: Node3D, point: Vector3, blood: bool) -> void:
 	var mesh := SphereMesh.new()
 	mesh.radial_segments = 8
 	mesh.rings = 4
-	mesh.radius = 0.024 if blood else 0.32
+	mesh.radius = 0.032 if blood else 0.32
 	mesh.height = mesh.radius*2
 	var material := StandardMaterial3D.new()
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -49,7 +49,7 @@ static func blast(world: Node3D, center: Vector3, radius: float) -> void:
 		if obj.has_method("hear_danger"):
 			obj.hear_danger(center,24)
 		var target: Vector3 = obj.global_position
-		if obj is CharacterBody3D or obj.has_method("trigger_collapse"):
+		if obj.has_method("take_impact") or obj is CharacterBody3D or obj.has_method("trigger_collapse"):
 			target += Vector3.UP
 		var diff := target-center
 		var power := clampf(1.0-diff.length()/radius,0,1)
@@ -62,7 +62,9 @@ static func blast(world: Node3D, center: Vector3, radius: float) -> void:
 		var hit := world.get_world_3d().direct_space_state.intersect_ray(query)
 		if not hit.is_empty() and hit.collider != obj:
 			continue
-		if obj == world.get("player"):
+		if obj.has_method("take_impact"):
+			obj.take_impact(center,power*105)
+		elif obj == world.get("player"):
 			if HealthSystem.apply_damage(power*42,"blast",diff.normalized()):
 				obj._impact_left = 0.18
 				burst(world,target,true)
