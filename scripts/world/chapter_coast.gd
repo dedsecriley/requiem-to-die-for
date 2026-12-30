@@ -11,6 +11,8 @@ var _focus := Vector2.INF
 var _parked := Vector2.INF
 var _rescan := 0.0
 var _safe := Vector3(0, 0.8, 232)
+var _isla_sign: Node3D = null
+var _causeway_gate: Node3D = null
 
 static func connect_roads(network, island):
 	var first: int = network.nodes.size()
@@ -80,6 +82,8 @@ func _bridge(town):
 			var slab = town._add_static_box(self,mid - Vector3.UP * 0.27,Vector3(7.7,0.46,a.distance_to(b)+0.1),concrete,false)
 			slab.rotation.x = slope
 	for side in [-1,1]:
+		var sign_holder := Node3D.new()
+		add_child(sign_holder)
 		var sign := Label3D.new()
 		sign.text = "ISLA LIBRE" if side == 1 else "PUERTO SOLÍS"
 		sign.position = Vector3(4.9 * side, 2.4, 240)
@@ -87,9 +91,28 @@ func _bridge(town):
 		sign.font_size = 64
 		sign.pixel_size = 0.005
 		sign.outline_size = 8
-		add_child(sign)
-		town._add_static_box(self,sign.position - Vector3.UP * 1.2,Vector3(0.12,2.4,0.12),concrete)
-		town._add_static_box(self,sign.position + Vector3(0,0,0.09 * side),Vector3(3,0.7,0.12),town._make_mat(Color("20554a")))
+		sign_holder.add_child(sign)
+		town._add_static_box(sign_holder,sign.position - Vector3.UP * 1.2,Vector3(0.12,2.4,0.12),concrete)
+		town._add_static_box(sign_holder,sign.position + Vector3(0,0,0.09 * side),Vector3(3,0.7,0.12),town._make_mat(Color("20554a")))
+		if side == 1:
+			_isla_sign = sign_holder
+	_causeway_gate = town._add_static_box(self, Vector3(0.0, 0.9, 236.0), Vector3(8.2, 1.8, 0.35), town._make_mat(Color("#7a5c3c")))
+	_sync_isla_gate()
+	GameState.flag_changed.connect(func(f: String, _v: Variant):
+		if f in ["isla_libre_unlocked", "mission_01_completed"]:
+			_sync_isla_gate()
+	)
+
+
+func _sync_isla_gate() -> void:
+	var unlocked := GameState.is_isla_libre_unlocked()
+	if is_instance_valid(_isla_sign):
+		_isla_sign.visible = unlocked
+	if is_instance_valid(_causeway_gate):
+		_causeway_gate.visible = not unlocked
+		var sb := _causeway_gate.get_node_or_null("StaticBody3D")
+		if sb:
+			sb.collision_layer = 0 if unlocked else 1
 
 # Keep collision and doors synchronous on restore. Instantiate each resident or
 # animal once, ahead of the player's arrival, one rig per process frame.
@@ -108,8 +131,8 @@ func _update_stream():
 	var actor: Node3D = player.active_vehicle if is_instance_valid(player.active_vehicle) else player
 	var p := _xz(actor.global_position)
 	var c := _xz(mateo_car.global_position)
-	if get_parent().stage == "complete" and GameState.player_mode in [GameState.PlayerMode.ON_FOOT,GameState.PlayerMode.IN_VEHICLE]:
-		var text := "Explore Isla Libre  ·  Follow the highway north to Puerto Solís" if actor.position.z > END.y else "Explore Puerto Solís  ·  Take the coastal highway south to Isla Libre"
+	if get_parent().stage == "complete" and GameState.is_isla_libre_unlocked() and GameState.player_mode in [GameState.PlayerMode.ON_FOOT,GameState.PlayerMode.IN_VEHICLE]:
+		var text := "Explore Isla Libre  ·  Bus, Train, or Highway north to Puerto Solís" if actor.position.z > END.y else "Explore Puerto Solís  ·  Bus, Train, or Highway south to Isla Libre"
 		if MissionManager.current_objective != text:
 			MissionManager.set_objective(text)
 	if actor.global_position.z > 255 and actor.global_position.y < -2.0:

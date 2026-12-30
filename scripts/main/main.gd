@@ -19,6 +19,7 @@ var _menu_cam_time: float = 0.0
 var solis_atmosphere: Node3D = null
 var solis_daily_life: Node = null
 var solis_neighborhood_doors: Node3D = null
+var inter_island_transit: Node3D = null
 
 
 func _ready() -> void:
@@ -76,6 +77,9 @@ func _load_world() -> void:
 			solis_neighborhood_doors = preload("res://scripts/world/solis_neighborhood_doors.gd").new()
 			solis_neighborhood_doors.setup(_mission_scene, hud)
 			add_child(solis_neighborhood_doors)
+			inter_island_transit = preload("res://scripts/world/inter_island_transit.gd").new()
+			inter_island_transit.setup(_mission_scene, hud)
+			add_child(inter_island_transit)
 
 
 func _on_start_mission_01() -> void:
@@ -196,6 +200,10 @@ func _on_cinematic_finished(_sequence_id: String, _skipped: bool) -> void:
 		_save_checkpoint()
 	elif finished == "epilogue":
 		MissionManager.set_phase(MissionManager.Phase.COMPLETE)
+		if MissionManager.active_mission_id == "mission_01":
+			GameState.unlock_isla_libre()
+			if hud and hud.has_method("show_morality_notification"):
+				hud.show_morality_notification("Isla Libre unlocked — 1976 Regional Bus & Coastal Train now active.")
 		_save_checkpoint()
 	elif not finished.is_empty():
 		MissionManager.set_checkpoint("prologue")

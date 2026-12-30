@@ -31,7 +31,6 @@ func _ready() -> void:
 	opening_pause.resume_requested.connect(_resume_opening)
 	opening_pause.leave_requested.connect(func(destination: String): opening_pause.leave(get_tree(), destination))
 	_title_ui.pause_requested.connect(_pause_opening)
-	_title_ui.enable_exploration()
 	_title_ui.exploration_requested.connect(_enter_island)
 
 func _enter_island() -> void:

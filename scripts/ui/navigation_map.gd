@@ -298,6 +298,8 @@ func set_expanded(value: bool) -> void:
 
 
 func set_atlas_scope(scope: String) -> void:
+	if scope == "island" and not _is_island() and not GameState.is_isla_libre_unlocked():
+		return
 	if scope not in ["town", "island"] or scope == atlas_scope:
 		return
 	atlas_scope = scope
@@ -317,15 +319,21 @@ func set_atlas_scope(scope: String) -> void:
 
 
 func _sync_scope_ui() -> void:
+	var isla_open := _is_island() or GameState.is_isla_libre_unlocked()
+	if not isla_open and atlas_scope == "island":
+		atlas_scope = "town"
 	var cat := _active_catalog()
 	if _atlas_title_label:
 		_atlas_title_label.text = "ISLA LIBRE ATLAS" if _viewing_island() else "PUERTO SOLÍS ATLAS"
 	if _scope_town_btn and _scope_island_btn:
 		_scope_town_btn.disabled = (atlas_scope == "town")
+		_scope_island_btn.visible = isla_open
 		_scope_island_btn.disabled = (atlas_scope == "island")
 	if _region_select:
 		_region_select.clear()
 		for r in cat.regions:
+			if str(r.id) == "isla_libre" and not isla_open:
+				continue
 			_region_select.add_item(r.name)
 		_region_select.select(0)
 	if _category_select:
@@ -336,7 +344,8 @@ func _sync_scope_ui() -> void:
 		_category_select.select(0)
 	if _region_travel_btn:
 		var target_reg := "puerto_solis" if _is_island() else "isla_libre"
-		_region_travel_btn.text = "Board Coach to Puerto Solís" if _is_island() else "Board Coach to Isla Libre"
+		_region_travel_btn.visible = isla_open
+		_region_travel_btn.text = "Board Bus/Train to Puerto Solís" if _is_island() else "Board Bus/Train to Isla Libre"
 		_region_travel_btn.disabled = not _can_travel_region(target_reg)
 
 
@@ -1041,7 +1050,9 @@ func _draw() -> void:
 
 	# Header
 	var hdr_px := int(round(13.0 * ui_scale))
-	_label(area.position + Vector2(9.0 * ui_scale, -8.0 * ui_scale), ("ISLA LIBRE   /   76   [Tab: Town]" if _viewing_island() else "PUERTO SOLÍS   /   76   [Tab: Island]") if expanded else ("M  ·  " + region_name()), PAPER, hdr_px)
+	var isla_open_hdr := _is_island() or GameState.is_isla_libre_unlocked()
+	var hdr_title := ("ISLA LIBRE   /   76   [Tab: Town]" if _viewing_island() else ("PUERTO SOLÍS   /   76   [Tab: Island]" if isla_open_hdr else "PUERTO SOLÍS   /   76")) if expanded else ("M  ·  " + region_name())
+	_label(area.position + Vector2(9.0 * ui_scale, -8.0 * ui_scale), hdr_title, PAPER, hdr_px)
 	var north_txt := "↑ N"
 	_label(Vector2(area.end.x - _label_width(north_txt, hdr_px) - 9.0 * ui_scale, area.position.y - 8.0 * ui_scale), north_txt, GOLD, hdr_px)
 

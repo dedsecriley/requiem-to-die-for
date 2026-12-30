@@ -91,6 +91,10 @@ func _ready() -> void:
 		for door_act in solis_neighborhood_doors.doors:
 			if is_instance_valid(door_act):
 				player.register_interactable(door_act)
+	if is_instance_valid(inter_island_transit):
+		for transit_stop in inter_island_transit.stops:
+			if is_instance_valid(transit_stop):
+				player.register_interactable(transit_stop)
 	sedan.can_sleep = false
 	ride_car = _mission_scene.street_car(sets,Sets.Cars.SEDAN,Vector3.ZERO,0)
 	ride_car.hide()
@@ -263,6 +267,7 @@ func _enter(id: String, restoring := false) -> void:
 		if prior not in MissionManager.completed_missions:
 			MissionManager.completed_missions.append(prior)
 	if stage == "complete":
+		GameState.unlock_isla_libre()
 		if restoring and saved_chapter.get("exploring",false):
 			# Seed terrain streaming before the completion menu's first frame.
 			player.global_position = _vector(saved_chapter.position)

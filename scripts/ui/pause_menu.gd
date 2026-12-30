@@ -318,7 +318,7 @@ func show_section(page := "main", message := "") -> void:
 			var daily := _get_daily_controller(scene)
 			var cond_card := _add_card("Field Condition", "Hunger, thirst, warmth, and provisions are managed here — never cluttering the HUD.")
 			if not free_roam:
-				cond_card.add_child(T.label("Survival needs activate automatically during post-Chapter-I Free Roam and on Isla Libre.", 18, T.MUTED))
+				cond_card.add_child(T.label("Survival needs activate automatically during Free Roam after Mission 1.", 18, T.MUTED))
 			else:
 				var h := HealthSystem
 				var state_tag := "Fever" if h.fever >= 0.7 else ("Chills" if h.fever > 0.35 else ("Warm" if h.warmth > 0.0 else "Steady"))
@@ -362,7 +362,7 @@ func show_section(page := "main", message := "") -> void:
 				pb.disabled = not can_sandbox
 				act_card.add_child(pb)
 			else:
-				act_card.add_child(T.label("Practice Range is available in Isla Libre and post-Chapter-I Puerto Solís free roam.", 17, T.MUTED))
+				act_card.add_child(T.label("Opt-in activities unlock during Free Roam after Mission 1.", 17, T.MUTED))
 			if street:
 				var s_active := bool(street.get("enabled"))
 				var sb := T.button("End Street Events" if s_active else "Enable Opt-In Street Events", func():

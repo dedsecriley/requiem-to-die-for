@@ -1,6 +1,8 @@
 extends Control
-## First launch / confirmed New Game: real threaded resource preparation, no simulated progress.
-## Only the main thread instantiates the scene; a held input cannot leak into the next scene.
+## Launch sequence controller:
+## 1. Full-screen "Retrograde Studios Presents" splash (zero UI clutter; completely freed after).
+## 2. Full-page AAA legal & content disclaimer (fictional work + player discretion precaution).
+## 3. Clean silent threaded preload into the Nightmare Loading Scene (zero Ready/Menu/Settings UI).
 const T := preload("res://scripts/ui/menu_theme.gd")
 const SCENE := "res://scenes/main/chapter_one.tscn"
 const MENU := "res://scenes/main/title_screen.tscn"
@@ -12,25 +14,24 @@ const WARM := [
 	"res://assets/kits/cast/solis_squad_6_field.glb",
 	"res://assets/kits/vehicles/valley_huey.glb", "res://assets/kits/nature/CommonTree_1.gltf",
 	"res://assets/kits/coast/PalmTree_4.glb", "res://assets/kits/nature/Fern_1.gltf",
-	"res://assets/kits/nature/Bush_Common.gltf", "res://assets/audio/ambience/valley_rain.wav",
-	"res://assets/audio/sfx/field_breathing.wav"]
+	"res://assets/kits/nature/Bush_Common.gltf", "res://assets/audio/ambience/valley_rain.wav"]
+
 static var confirmed_new_game := false
 static var warm_handoff: Array[Resource] = []
+
+var stage := "splash" # "splash" -> "disclaimer" -> "loading"
 var _confirmed := false
 var _leaving := false
 var _failed := false
 var _requests: Array[String] = []
 var _warm_resources: Array[Resource] = []
 var _scene: PackedScene
-var _elapsed := 0.0
-var _fade := 0.0
-var _presentation_skipped := false
-var _status: Label
-var _begin: Button
-var _back: Button
-var _progress: ProgressBar
-var _card: VBoxContainer
-var _curtain: ColorRect
+var _stage_time := 0.0
+var _splash_layer: Control = null
+var _disclaimer_layer: Control = null
+var _disclaimer_prompt: Label = null
+var _error_label: Label = null
+
 
 func _ready() -> void:
 	_confirmed = confirmed_new_game
@@ -42,155 +43,230 @@ func _ready() -> void:
 	GameState.set_mode(GameState.PlayerMode.MENU)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	theme = T.make_theme()
+
 	var bg := ColorRect.new()
-	bg.color = Color("#101413")
+	bg.color = Color("#0c0f0e")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	_card = VBoxContainer.new()
-	_card.custom_minimum_size.x = 370
-	_card.alignment = BoxContainer.ALIGNMENT_CENTER
-	_card.add_theme_constant_override("separation", 9)
-	center.add_child(_card)
+
+	_error_label = _label("", 20, T.MUTED)
+	_error_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_error_label.hide()
+	add_child(_error_label)
+
+	_build_splash()
+
+
+func _label(value: String, px: int, tint: Color) -> Label:
+	var label := T.label(value, px, tint)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return label
+
+
+func _build_splash() -> void:
+	stage = "splash"
+	_stage_time = 0.0
+	_splash_layer = CenterContainer.new()
+	_splash_layer.name = "RetrogradeStudiosSplash"
+	_splash_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_splash_layer.modulate.a = 1.0 if AccessibilityManager.reduced_motion else 0.0
+	add_child(_splash_layer)
+
+	var box := VBoxContainer.new()
+	box.custom_minimum_size.x = 620
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 12)
+	_splash_layer.add_child(box)
+
 	var emblem := TextureRect.new()
 	emblem.texture = preload("res://assets/ui/identity/retrograde_emblem.svg")
-	emblem.custom_minimum_size = Vector2(144,144)
+	emblem.custom_minimum_size = Vector2(168, 168)
 	emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_card.add_child(emblem)
-	_card.add_child(_label("Retrograde Studio", 53, T.IVORY))
-	_card.add_child(_label("presents", 22, T.COPPER))
-	var line := ColorRect.new()
-	line.color = Color(T.COPPER,0.55)
-	line.custom_minimum_size = Vector2(98,1)
-	line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_card.add_child(line)
-	_status = _label("Preparing the nightmare…", 19, T.MUTED)
-	_card.add_child(_status)
-	_progress = ProgressBar.new()
-	_progress.custom_minimum_size.y = 5
-	_progress.show_percentage = false
-	_progress.add_theme_stylebox_override("background", T.style(Color("#27312f")))
-	_progress.add_theme_stylebox_override("fill", T.style(T.COPPER))
-	_card.add_child(_progress)
-	_begin = T.button("Begin Chapter I", _confirm, 25)
-	_begin.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_begin.disabled = true
-	_begin.visible = not _confirmed
-	_card.add_child(_begin)
-	_back = T.button("Main menu / Settings", _go_menu, 21)
-	_back.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_card.add_child(_back)
+	box.add_child(emblem)
+
+	box.add_child(_label("Retrograde Studios", 58, T.IVORY))
+	var rule := ColorRect.new()
+	rule.color = Color(T.COPPER, 0.65)
+	rule.custom_minimum_size = Vector2(128, 1)
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(rule)
+	box.add_child(_label("Presents", 25, T.COPPER))
+
+
+func _show_disclaimer() -> void:
+	# Completely unload the studio splash so it can never remain visible or reappear.
+	if is_instance_valid(_splash_layer):
+		_splash_layer.queue_free()
+		_splash_layer = null
 	if _confirmed:
-		_card.add_child(_label("E · Skip studio presentation", 18, T.MUTED))
+		_begin_loading()
+		return
+	stage = "disclaimer"
+	_stage_time = 0.0
+
+	_disclaimer_layer = CenterContainer.new()
+	_disclaimer_layer.name = "LegalDisclaimerScreen"
+	_disclaimer_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_disclaimer_layer.modulate.a = 1.0 if AccessibilityManager.reduced_motion else 0.0
+	add_child(_disclaimer_layer)
+
+	var col := VBoxContainer.new()
+	col.custom_minimum_size = Vector2(780, 0)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 20)
+	_disclaimer_layer.add_child(col)
+
+	col.add_child(_label("NOTICE & CONTENT DISCLAIMER", 34, T.COPPER))
+	var rule := ColorRect.new()
+	rule.color = Color(T.COPPER, 0.45)
+	rule.custom_minimum_size = Vector2(220, 1)
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(rule)
+
+	var fiction := T.label(
+		"Requiem to Die For is a work of fiction set in a fictional 1976 coastal setting. "
+		+ "All characters, organizations, locations, and events depicted in this game are entirely fictional. "
+		+ "Any resemblance to real persons, living or dead, places, organizations, or actual events is purely coincidental.",
+		21, T.IVORY
+	)
+	fiction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fiction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(fiction)
+
+	var precaution := T.label(
+		"PLAYER DISCRETION ADVISED: This experience contains mature dramatic themes, fictional wartime memories, "
+		+ "sudden audio and visual effects, and depictions of combat stress. Please play at your own precaution.",
+		20, Color("#d9c2a3")
+	)
+	precaution.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	precaution.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(precaution)
+
+	var spacer := Control.new()
+	spacer.custom_minimum_size.y = 18
+	col.add_child(spacer)
+
+	_disclaimer_prompt = _label("Click Anywhere or Press Any Key to Continue", 22, T.IVORY)
+	col.add_child(_disclaimer_prompt)
+
+
+func acknowledge_disclaimer() -> void:
+	if stage != "disclaimer" or _leaving:
+		return
+	AccessibilityManager.update_setting("content_warnings_acknowledged", true)
 	if not _confirmed:
-		_card.add_child(_label("Contains fictional war imagery and sudden sounds.", 18, T.MUTED))
-		_back.grab_focus()
-	_curtain = ColorRect.new()
-	_curtain.color = Color("#101413")
-	_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_curtain)
+		SaveManager.reset_campaign()
+	if is_instance_valid(_disclaimer_layer):
+		_disclaimer_layer.queue_free()
+		_disclaimer_layer = null
+		_disclaimer_prompt = null
+	_begin_loading()
+
+
+func _begin_loading() -> void:
+	stage = "loading"
+	_stage_time = 0.0
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	for path in WARM:
 		if OpeningLoads.request(path):
 			_requests.append(path)
 		else:
-			_fail("Unable to prepare the opening. Return to the main menu and retry.")
+			_fail("Unable to prepare the opening. Returning to menu…")
 			break
 
-func _label(value: String, px: int, tint: Color) -> Label:
-	var label := T.label(value,px,tint)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return label
 
 func _process(delta: float) -> void:
-	if _leaving or _card == null:
+	if _leaving or _failed:
 		return
-	_elapsed += delta
-	_curtain.color.a = 0.0 if AccessibilityManager.reduced_motion else 1.0-smoothstep(0.0,0.65,_elapsed)
-	if _failed:
-		return
-	if _scene == null:
-		var progress := 0.0
-		var all_ready := true
-		for path in _requests:
-			var reported: Array = []
-			var state := OpeningLoads.status(path,reported)
-			if state in [ResourceLoader.THREAD_LOAD_FAILED,ResourceLoader.THREAD_LOAD_INVALID_RESOURCE]:
-				_fail("Opening assets could not be loaded. Return to the main menu and retry.")
-				return
-			if state != ResourceLoader.THREAD_LOAD_LOADED:
-				all_ready = false
-			progress += 1.0 if state == ResourceLoader.THREAD_LOAD_LOADED else (float(reported[0]) if not reported.is_empty() else 0.0)
-		_progress.value = 100.0*progress/maxi(1,_requests.size())
-		if all_ready:
-			for path in _requests:
-				var loaded := OpeningLoads.take(path)
-				if loaded == null:
-					_fail("An opening asset could not be read. Return to the main menu and retry.")
-					return
-				_warm_resources.append(loaded)
-				if path == SCENE:
-					_scene = loaded as PackedScene
-			_requests.clear()
+	_stage_time += delta
+	match stage:
+		"splash":
+			if is_instance_valid(_splash_layer):
+				if AccessibilityManager.reduced_motion:
+					_splash_layer.modulate.a = 1.0
+					if _stage_time >= 1.6:
+						_show_disclaimer()
+				else:
+					if _stage_time < 0.55:
+						_splash_layer.modulate.a = smoothstep(0.0, 0.55, _stage_time)
+					elif _stage_time < 2.25:
+						_splash_layer.modulate.a = 1.0
+					elif _stage_time < 2.8:
+						_splash_layer.modulate.a = 1.0 - smoothstep(2.25, 2.8, _stage_time)
+					else:
+						_show_disclaimer()
+		"disclaimer":
+			if is_instance_valid(_disclaimer_layer):
+				_disclaimer_layer.modulate.a = 1.0 if AccessibilityManager.reduced_motion else smoothstep(0.0, 0.5, _stage_time)
+			if is_instance_valid(_disclaimer_prompt):
+				_disclaimer_prompt.modulate.a = 0.65 + 0.35 * sin(_stage_time * 2.6) if not AccessibilityManager.reduced_motion else 1.0
+		"loading":
 			if _scene == null:
-				_fail("Opening scene is unavailable. Return to the main menu and retry.")
-				return
-			_status.text = "Ready" if not _confirmed else "Entering the nightmare…"
-			_begin.disabled = false
-			if not _confirmed and not _begin.has_focus():
-				_begin.grab_focus()
-	if _scene != null and _confirmed and (_elapsed >= 1.8 or _presentation_skipped):
-		# Short creative studio beat, not a fabricated loading duration; E can bypass it.
-		_fade += delta
-		_curtain.color.a = 1.0 if AccessibilityManager.reduced_motion else smoothstep(0.0,0.48,_fade)
-		if AccessibilityManager.reduced_motion or _fade >= 0.48:
-			_enter()
+				var all_ready := true
+				for path in _requests:
+					var state := OpeningLoads.status(path)
+					if state in [ResourceLoader.THREAD_LOAD_FAILED, ResourceLoader.THREAD_LOAD_INVALID_RESOURCE]:
+						_fail("Opening assets could not be loaded.")
+						return
+					if state != ResourceLoader.THREAD_LOAD_LOADED:
+						all_ready = false
+				if all_ready:
+					for path in _requests:
+						var loaded := OpeningLoads.take(path)
+						if loaded == null:
+							_fail("An opening asset could not be read.")
+							return
+						_warm_resources.append(loaded)
+						if path == SCENE:
+							_scene = loaded as PackedScene
+					_requests.clear()
+					if _scene == null:
+						_fail("Opening scene is unavailable.")
+						return
+					_enter()
 
-func _unhandled_input(event: InputEvent) -> void:
-	if (event.is_action_pressed("cinematic_skip") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E)) and _begin != null:
-		if _confirmed:
-			_presentation_skipped = true
-		elif not _begin.disabled:
-			_confirm()
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_cancel"):
-		_go_menu()
-		get_viewport().set_input_as_handled()
 
-func _confirm() -> void:
-	if _scene == null or _leaving or _confirmed:
+func _input(event: InputEvent) -> void:
+	if _leaving or _failed:
 		return
-	AccessibilityManager.update_setting("content_warnings_acknowledged",true)
-	SaveManager.reset_campaign()
-	_confirmed = true
-	_presentation_skipped = true
-	_begin.hide()
-	_status.text = "Entering the nightmare…"
+	var triggered := false
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		triggered = true
+	elif event is InputEventKey and event.pressed and not event.echo:
+		triggered = true
+	elif event is InputEventJoypadButton and event.pressed:
+		triggered = true
+	if not triggered:
+		return
+	if stage == "disclaimer" and _stage_time >= 0.35:
+		acknowledge_disclaimer()
+		get_viewport().set_input_as_handled()
+
 
 func _enter() -> void:
 	if _leaving:
 		return
 	_leaving = true
-	# Keep resource references alive until the deferred scene transition completes.
 	warm_handoff = _warm_resources
 	var err := get_tree().change_scene_to_packed(_scene)
 	if err != OK:
 		warm_handoff = []
 		_leaving = false
-		_fail("Opening could not start. Return to the main menu and retry.")
+		_fail("Opening could not start.")
+
 
 func _fail(message: String) -> void:
 	_failed = true
-	_status.text = message
-	_progress.hide()
-	_begin.disabled = true
-	_back.grab_focus()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if is_instance_valid(_error_label):
+		_error_label.text = message
+		_error_label.show()
+
 
 func _go_menu() -> void:
-	if _leaving: return
+	if _leaving:
+		return
 	_leaving = true
 	get_tree().change_scene_to_file.call_deferred(MENU)
 

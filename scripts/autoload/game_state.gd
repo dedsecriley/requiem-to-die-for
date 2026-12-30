@@ -37,6 +37,7 @@ var story_flags: Dictionary = {
 	"talked_to_tomas": false,
 	"agreed_to_visit_workshop": false,
 	"mission_01_completed": false,
+	"isla_libre_unlocked": false,
 }
 
 var npc_familiarity: Dictionary = {}
@@ -61,6 +62,19 @@ func set_mode(new_mode: int) -> void:
 		return
 	player_mode = new_mode
 	mode_changed.emit(new_mode)
+
+
+func is_isla_libre_unlocked() -> bool:
+	if bool(story_flags.get("isla_libre_unlocked", false)) or bool(story_flags.get("mission_01_completed", false)):
+		return true
+	if MissionManager and MissionManager.completed_missions.has("mission_01"):
+		return true
+	return false
+
+
+func unlock_isla_libre() -> void:
+	set_flag("mission_01_completed", true)
+	set_flag("isla_libre_unlocked", true)
 
 
 func set_flag(flag_name: String, value: Variant) -> void:
