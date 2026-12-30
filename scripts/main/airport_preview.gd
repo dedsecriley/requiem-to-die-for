@@ -127,14 +127,15 @@ func _arrival_motion() -> void:
 	var beat_id := str(flight_beat.get("id", ""))
 	if beat_id == "terminal_exit":
 		var u := clampf(t/3.6,0,1)
-		# Short deceleration at the doors. Sample the walking cycle by distance.
+		# Short deceleration at the doors. Keep Walk animation running naturally.
 		var end := maxf(0,u-0.8)
 		var distance := 3.75*(u-2.5*end*end)/0.9
 		rig.global_position.z = -3.25+distance
 		var animation: AnimationPlayer = rig._anim_player
-		if animation and animation.current_animation_length > 0:
-			animation.speed_scale = 0
-			animation.seek(fposmod(distance/1.5,1.0)*animation.current_animation_length,true)
+		if animation:
+			animation.speed_scale = 1.0
+		if rig.current_animation != "Walk":
+			rig.play_animation("Walk", 0.12, 1.0)
 		var heel := floori(distance/0.75)
 		if heel != exit_step and heel < 5:
 			exit_step = heel
