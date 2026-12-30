@@ -30,19 +30,25 @@ void fragment(){
 		if(abs(site.z-section.x) < section.y) discard;
 	}
 	float raw = texture(screen_depth,SCREEN_UV).r;
-	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-	vec3 ndc = vec3(SCREEN_UV,raw)*2.-1.;
-	#else
-	vec3 ndc = vec3(SCREEN_UV*2.-1.,raw);
-	#endif
-	vec4 back = INV_PROJECTION_MATRIX*vec4(ndc,1.);
-	float depth = max(0.,VERTEX.z-back.z/max(back.w,.00001));
+	float depth = 40.0;
+	if (raw > 0.00001) {
+		#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		vec3 ndc = vec3(SCREEN_UV,raw)*2.-1.;
+		#else
+		vec3 ndc = vec3(SCREEN_UV*2.-1.,raw);
+		#endif
+		vec4 back = INV_PROJECTION_MATRIX*vec4(ndc,1.);
+		if (abs(back.w) > 0.0001) {
+			depth = clamp(VERTEX.z - back.z / back.w, 0.0, 80.0);
+		}
+	}
 	float ripple = sin(site.x*1.9+seconds*1.7+sin(site.z*2.1))*cos(site.z*3.5+seconds*2.);
 	float breaker = 1.-smoothstep(.14,.86,depth+.13*ripple-.8*crest);
 	vec3 sea = mix(vec3(.055,.38,.34),vec3(.008,.094,.159),1.-exp(-depth*.18));
 	float foam = clamp(breaker*(.72+.28*ripple),0.,1.);
-	ALBEDO = mix(sea,vec3(.84,.94,.91),foam);
-	NORMAL = normalize(NORMAL+vec3(.034*ripple,.014*sin(site.x+seconds),0.));
-	ROUGHNESS = .19+.48*foam;
+	ALBEDO = clamp(mix(sea,vec3(.84,.94,.91),foam), vec3(0.0), vec3(1.0));
+	vec3 n = NORMAL+vec3(.034*ripple,.014*sin(site.x+seconds),0.);
+	if (length(n) > 0.001) NORMAL = normalize(n);
+	ROUGHNESS = clamp(.19+.48*foam, .19, .95);
 	ALPHA = clamp(.35+depth*.14+foam,.35,.99);
 }

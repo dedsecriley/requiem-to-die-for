@@ -19,12 +19,13 @@ vec3 rock_normal_at(vec3 p, vec3 weights) {
 	return texture(rock_normal,p.zy).rgb * weights.x + texture(rock_normal,p.xz).rgb * weights.y + texture(rock_normal,p.xy).rgb * weights.z;
 }
 void fragment() {
-	vec3 base = pow(COLOR.rgb,vec3(2.2));
+	vec3 base = pow(max(COLOR.rgb, vec3(0.0001)), vec3(2.2));
 	ROUGHNESS = .97;
 	ALBEDO = base;
 	if (COLOR.a > .001) {
-		vec3 w = pow(abs(slope),vec3(4.0));
-		w /= max(.001,dot(w,vec3(1.0)));
+		vec3 a = abs(slope);
+		vec3 w = (a * a) * (a * a);
+		w /= max(.001, dot(w, vec3(1.0)));
 		vec3 p = site*.095;
 		vec3 rock = cliff_at(p,w);
 		float blend = smoothstep(.06,.98,COLOR.a + (rock.g-.28)*.32);
@@ -32,7 +33,8 @@ void fragment() {
 		ROUGHNESS = mix(.97,rock_roughness_at(p,w).r,blend);
 		vec2 bump = rock_normal_at(p,w).rg * 2.0 - 1.0;
 		vec3 jitter = vec3(bump.yx,0.0)*w.z + vec3(0.0,bump.yx)*w.x + vec3(bump.x,0.0,bump.y)*w.y;
-		NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX) * jitter * blend * .38);
+		vec3 n = NORMAL + mat3(VIEW_MATRIX) * jitter * blend * .38;
+		if (length(n) > 0.001) NORMAL = normalize(n);
 	}
 	float beach = UV.y*(1.-smoothstep(tide+.08,tide+.58,site.y));
 	float wet = max(UV.x,beach);

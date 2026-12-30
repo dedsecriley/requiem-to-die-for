@@ -237,6 +237,10 @@ func _apply_climb(rig: Skeleton3D) -> void:
 		if climb_targets.has("Foot"+side):
 			var target := rig.to_local(climb_targets["Foot"+side])
 			_bend(rig,"UpperLeg"+side,"LowerLeg"+side,"",foot.lerp(target,climb_weight),Vector3(sign_x*0.2,0,1))
+		else:
+			# Natural suspended leg posture when hanging on a zipline without foothold targets.
+			_pitch(rig,"UpperLeg"+side,(-0.20 if side == ".L" else -0.10)*climb_weight)
+			_pitch(rig,"LowerLeg"+side,(0.58 if side == ".L" else 0.44)*climb_weight)
 		ankle.origin = rig.get_bone_global_pose(shin)*offset
 		rig.set_bone_global_pose(foot_id,ankle)
 
