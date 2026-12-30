@@ -97,10 +97,10 @@ func _build_wheels() -> void:
 		w.wheel_rest_length = 0.22
 		w.suspension_travel = 0.28
 		w.suspension_stiffness = 42.0
-		w.damping_compression = 1.6
-		w.damping_relaxation = 2.0
+		w.damping_compression = 2.15
+		w.damping_relaxation = 2.65
 		w.wheel_friction_slip = 3.2
-		w.wheel_roll_influence = 0.14
+		w.wheel_roll_influence = 0.12
 
 		var mesh := MeshInstance3D.new()
 		var cyl := CylinderMesh.new()
@@ -499,7 +499,7 @@ func _find_safe_exit_position(required_side := 0.0) -> Vector3:
 		var candidate := global_position + global_basis.x*side
 		var floor_ray := PhysicsRayQueryParameters3D.create(candidate+Vector3.UP*1.8,candidate-Vector3.UP*2.3,1,exclude)
 		var hit := space.intersect_ray(floor_ray)
-		if hit.is_empty() or hit.normal.y < .7: continue
+		if hit.is_empty() or hit.normal.y < .7 or hit.position.y > global_position.y + 0.4: continue
 		var foot: Vector3 = hit.position+Vector3.UP*.04
 		var q := PhysicsShapeQueryParameters3D.new()
 		q.shape = capsule
@@ -616,15 +616,16 @@ func _physics_process(delta: float) -> void:
 			wheel_visual.position = wheel_visual.position.lerp(correction,1.0-exp(-delta*24))
 
 	# Impact detection (staged damage + occupant injury on severe collisions)
-	var speed_mps := linear_velocity.length()
-	var decel_spike := _last_speed_mps - speed_mps
+	# Vertical suspension travel and landings are not frontal impacts.
+	var ground_speed := linear_velocity.slide(Vector3.UP).length()
+	var decel_spike := _last_speed_mps - ground_speed
 	if decel_spike > 7.5 and _impact_cooldown <= 0.0 and get_contact_count() > 0:
 		_impact_cooldown = 0.8
 		var dmg := clampf((decel_spike - 6.0) * 5.0, 6.0, 45.0)
 		apply_vehicle_damage(dmg)
 		if is_occupied and decel_spike > 11.0:
 			HealthSystem.apply_damage(clampf(dmg * 0.6, 5.0, 30.0), "vehicle_collision")
-	_last_speed_mps = speed_mps
+	_last_speed_mps = ground_speed
 
 	if transitioning or not is_occupied or GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
 		engine_force = 0.0
