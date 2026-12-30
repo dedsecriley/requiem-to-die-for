@@ -3973,6 +3973,24 @@
       "author": "Requiem to Die For studio",
       "license": "Original Project Asset (existing rig license unchanged)",
       "status": "integrated; graphical review pending"
+    },
+    {
+      "id": "stage2_climb_training_tower",
+      "path": "scripts/world/climb_training.gd",
+      "type": "runtime_mesh_and_collision",
+      "source": "Original timber platform, ladder rungs, rails and rope cylinder with matching collision",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated; graphical review pending"
+    },
+    {
+      "id": "stage2_climb_rung_contacts",
+      "path": "scripts/world/climb_route.gd",
+      "type": "runtime_procedural_animation",
+      "source": "Original world-space alternating hand and foot targets, field_pose.gd analytic IK on existing licensed rig",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset (existing rig license unchanged)",
+      "status": "integrated; graphical review pending"
     }
   ]
 }

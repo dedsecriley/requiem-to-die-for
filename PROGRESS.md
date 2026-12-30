@@ -483,3 +483,32 @@ Branch: `feat/modern-world-2026`, created locally at `3763e8ca1a0500e8cc7d530327
 Water test exercises the live island scene, bounded surface lookup, equilibrium, lack of forced shoreline reset, movement, dive, breath depletion and recovery, atlas prompt restoration, pose-channel reset, and swimming-to-walking across the actual sloping seabed. Godot 60 FPS water run logged shutdown resource warnings despite exit 0. Native graphic display unavailable (no DISPLAY/Xvfb); no visual fidelity or GPU FPS claim. `node tools/validate_project.mjs` verified 116 dialogue lines; diff whitespace clean.
 
 **Still pending:** boat buoyancy/vehicle water damage, dock ladder and climbing anchor system, moving vehicle exits, cockpit, authored swimming stroke clips, underwater rendering, visual effects, verified coastal ramp visuals, full save/reload of swimming breath and fatigue. Legacy recovery for unsafe land vehicles and out-of-world void remains, as does explicit coach travel. Full 2026 migration and Vietnam-memory redesign await protagonist decision; era-independent work can continue. All other planned new systems remain outstanding. No source repository modification.
+
+## 2026-12-30 — Open World 2.0, checkpoint 2: ladder and rope traversal
+
+Continued `feat/modern-world-2026` from water checkpoint `7ae60a2`. The user has cloned `game-studio` locally on Windows at `C:\Users\comet\Downloads\Requiem-Antigravity\Requiem\game-studio`; environment discovery lists only the managed Linux workspace, not the user's Windows desktop. The folder is not mounted here and a GitHub API retry still returned 404. Requested an authorized asset ZIP or attached Windows environment; no new external assets accessed or claimed. Existing project materials/rig retained. No canon changes or pushes.
+
+- Added `scripts/world/climb_route.gd` reusable bounded authored path, endpoint proximity and sight checks, one occupant, separate ascent/descent speeds, distance-based stamina, and fixed-rung hand/foot target generation. After a short mount approach, physics sweeps the actual character capsule along the route; no transform snap. Obstruction blocks advancement and prompts the player to reverse or release.
+- A climb state in player_controller arbitrates other movement/combat, clears weapons and pose channels, supports [E] mount/release and W/S climb or descend. Release restores gravity; top and bottom dismounts retain actual world position and normal collision. Full input remapping/controller-specific prompts are still pending.
+- Added an original 3.2 m timber practice tower near the Isla Libre starting stop, with a collision-backed deck, rails, ladder and a fixed anchored rope on separate approach points. Rope is a constrained static route, not deformable rope simulation. This is a playable pilot, not a full mountain or roof network.
+- Existing field_pose uses alternating world-space rung targets, smooth contact transitions and reach-clamped two-bone IK; blend out at the deck. Visual hand contact, rope grasp, and body motion need graphical animation review. Contextual HUD and controls panel updated, combat strip hidden during climbing. Original runtime geometry/pose recorded in registry/licenses.
+- No imported GLB updates. Headless editor import completed without script errors. `node tools/validate_project.mjs` verified 116 dialogue lines; whitespace validation clean. No DISPLAY or Xvfb, so graphics inspection and frame-rate certification remain unavailable.
+
+**Actual test results** on Godot 4.8 stable; isolated APPDATA/XDG_DATA_HOME, all baseline suites exit 0:
+
+| Suite | Result |
+|---|---|
+| run_combat_and_vehicles_tests.gd | 9191 passed / 0 failed |
+| run_tests.gd | 63 passed / 0 failed |
+| run_morality_tests.gd | 72 passed / 0 failed |
+| run_hud_atlas.gd | 37/37 |
+| run_island_atlas.gd | 41/41 |
+| run_menu_flow.gd | 28/28 |
+| run_flores.gd | 20 room routes, 0 failures |
+| run_wilhelm_rig.gd | both variants passed (9 and 21 clips); no total printed |
+| run_water_traversal.gd | 21/21 during climbing integration |
+| run_climb_traversal.gd | 29/29 separately at fixed FPS 30, 60 and 120 with final collision geometry |
+
+Climbing test exercises live island mount acceptance/rejection, no initial position jump, contact targets, occupied route, bounded speed, stamina, held position, obstruction handling, physical deck dismount, walking to rope, controlled descent, release, grounded return and pose cleanup. The initial deck assertion was corrected to release ascent input when the route ends, because continued W is ordinary walking after a completed dismount. No actual rendered animation quality or target-hardware FPS measurements claimed.
+
+**Next:** extend validated routes to mountain/rooftop paths, zipline and constrained grapple, including authored dismounts and moving physics. Continue vessel and cockpit work, economy and narrative modernization per master plan. Asset import remains blocked until the authorized checkout or export is accessible.

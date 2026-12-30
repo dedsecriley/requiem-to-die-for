@@ -106,6 +106,7 @@ func _ready() -> void:
 	fleet.gazebo(self,_ground(START+Vector2(-16,18)))
 	player.interaction_prompt_changed.connect(hud.show_interaction_prompt)
 	_build_landmarks()
+	preload("res://scripts/world/climb_training.gd").build(self,player,_ground(START+Vector2(-27,24)),terrain.geography.height)
 	hud.bind_navigation(self)
 	hud.dismiss_intro()
 	GameState.set_mode(GameState.PlayerMode.ON_FOOT)

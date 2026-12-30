@@ -154,3 +154,7 @@ The eight `assets/audio/sfx/field_walk_0.wav` through `field_walk_3.wav` and `fi
 ## Stage 2 water traversal (2026-12-30)
 
 The runtime Puerto Solís beach ramp mesh and collision in `scripts/world/puerto_solis.gd` and the procedural treading pose in `scripts/character/field_pose.gd` are Original Project Assets. They reuse existing project materials and the previously licensed character rig, respectively. No new third-party asset binaries were imported. The proposed private `shiven24k/game-studio` collection is not currently accessible from the workspace; its inclusion and licensing are unverified. The new inventory utility reports candidate files and does not infer permission.
+
+## Stage 2 climbing pilot (2026-12-30)
+
+The timber practice tower, collision-backed deck, fixed ladder and fixed rope in `scripts/world/climb_training.gd` are Original Project Assets generated as Godot meshes. The authored climb route and alternating grip/foot trajectories in `scripts/world/climb_route.gd` and associated procedural pose in `scripts/character/field_pose.gd` are original code using the previously licensed rig. No external asset binaries are included in this checkpoint.

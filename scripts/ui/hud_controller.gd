@@ -910,7 +910,7 @@ func _build_controls_modal() -> void:
 	var txt := Label.new()
 	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	txt.text = (
-		"ON FOOT:  [WASD] Move · [Alt] Walk · [C] Crouch · [Shift] Sprint · [Space] Jump\n"
+		"ON FOOT:  [WASD] Move · [Alt] Walk · [C] Crouch · [Shift] Sprint · [Space] Jump\nCLIMB: [E] Mount/release · [W/S] Up/down\nSWIM: [C] Dive · [Space] Surface\n"
 		+ "CAMERA:   [Mouse] Orbit · [Q] Switch Shoulder · [V] First-Person / Cockpit View\n"
 		+ "WORLD:    [E] Interact / Talk / Open Door / Enter Car · [F] Exit Car\n"
 		+ "VEHICLE:  [Space] Handbrake · [R] 1976 AM Radio · [L] Headlights · [K] Wipers\n"
@@ -1391,7 +1391,7 @@ func _refresh_combat_hud() -> void:
 	_combat_hud_panel.hide()
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing or _hud_hidden or _pause_active or navigation.expanded or _journal_panel.visible or _accessibility_panel.visible or not is_instance_valid(navigation.world): return
 	var p: Variant = navigation.world.get("player")
-	if not is_instance_valid(p) or not p.get("weapons") or not p.get("melee") or p.get("swimming"): return
+	if not is_instance_valid(p) or not p.get("weapons") or not p.get("melee") or p.get("swimming") or is_instance_valid(p.get("climbing_route")): return
 	if p.weapons.index == 0 and p.melee.state == 0 and not is_instance_valid(p.melee.lock_target): return
 	_combat_hud_label.text = p.weapons.hud_text()
 	_combat_hud_panel.show()
