@@ -446,8 +446,23 @@ func _physics_process(delta: float) -> void:
 		else:
 			target_speed = jog_speed
 		target_speed *= mobility_mult
+	# Work against gravity depends on direction. Traversing a contour costs
+	# no extra stamina. Charge for actual ascent, never pushing into a wall.
+	var effort := 0.0
+	if is_on_floor() and target_speed > 0.0:
+		var normal := get_floor_normal()
+		var grade := -move_dir.dot(normal) / maxf(normal.y, .01)
+		var climb := smoothstep(.12, .91, grade)
+		target_speed *= 1.0 - .48 * climb
+		if grade < -.12:
+			friction_mult *= 1.0 - .25 * smoothstep(.12, .91, -grade)
+		effort = maxf(0.0, get_real_velocity().y) * 3.5 * climb
 	if not wants_sprint and melee.state == 0:
-		HealthSystem.recover_stamina(12.0 if move_dir.length() < 0.1 else 6.0, delta)
+		var recovery := 12.0 if move_dir.length() < 0.1 else 6.0
+		HealthSystem.recover_stamina(maxf(0.0,recovery-effort), delta)
+		effort = maxf(0.0,effort-recovery)
+	if effort > 0.0:
+		HealthSystem.consume_stamina(effort * delta)
 
 	var desired_vel := move_dir * target_speed * float(melee.mobility())
 	if melee.state == 1: desired_vel = Vector3.ZERO

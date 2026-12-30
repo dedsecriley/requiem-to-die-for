@@ -23,3 +23,14 @@ Review the report before sharing it. It contains filenames, hashes and candidate
 ## Checkpoint 5 • Sierra del Viento
 
 Open Isla Libre in Godot 4.8. Use Mountain Coach Stop (9, -611). Walk east toward the first amber post at (40, -624), follow the line to (440, -704) and walk back. Capture the trail entrance, steepest bend and top at sunrise and midday. Check the tread against the foot bones, gravel/grass boundary, tiling and transitions at x=256. Check camera and terrain visibility when driving in from Cloud Hill. Keep all existing roads intact. If an approach feels too steep, adjust trail_z or the grade in highlands.gd, preserving road clearance. Inspect grass/stone joins on both sides of the trail. Run tests/run_highlands.gd and all traversal suites before committing. For local asset upgrades, inventory game-studio, review rights and prefer matching licensed highland foliage. Keep its source checkout read-only.
+
+## Living island geography 5.1–5.3
+
+Work in feat/living-island-geography. Keep Stage 4 deferred. Use Godot 4.8 stable with a disposable user data directory. Do not push.
+
+1. Reimport from the project root with `godot --headless --editor --path . --quit`. Run `godot --path . -- --island` with the graphical renderer. Review console messages for shader errors. Inspect a palm near the coast and a leafy grove near X -54, Z -505. Confirm the base stays fixed in wind, leaf colors and brightness look natural and the player cannot walk through a trunk or solid rock. Shrubs should allow passage.
+2. Follow the 21 amber posts from X 40, Z -624 to the summit X 440, Z -704. Jog both ways. Look for foot sliding, changes in speed on a contour, camera clipping and holes near X 256. Test variable frame rates. Inspect lighting at noon and dusk. Compare visual bounds to Debug > Visible Collision Shapes. Record exact XYZ and a screenshot for any mismatch.
+3. Drive from the training yard across chunk boundaries, turn around, then reload. Check the parked car, range, tower, gazebo, coach stops and path clearance. Capture profiler frame times during chunk loads and GPU cost for distant foliage. Investigate sustained stutter before increasing density. Collision is synchronous and distance culling currently works per batch.
+4. After fixes, run `godot --headless --fixed-fps 60 --path . --script tests/run_ridge_walk.gd` and repeat with run_island_flora.gd and run_highlands.gd. Inspect logs for ERROR even on success. Keep new art registered. Record changes and real measurements in PROGRESS.md.
+
+Linux preview reproduction uses both run_highlands.gd and run_island_flora.gd with `-- --export-relief` after each script path, followed by `blender -b -P tools/render_highlands.py`. Re-export both before rendering. Blender uses separate lighting, flat ocean and simplified materials. It omits roads, posts, HUD and gameplay actors.

@@ -38,9 +38,9 @@ func _run() -> void:
 			var mesh: Mesh = body.get_child(0).mesh
 			for surface in mesh.get_surface_count():
 				var arrays := mesh.surface_get_arrays(surface)
-				for j in arrays[Mesh.ARRAY_VERTEX].size():
+				for j in arrays[Mesh.ARRAY_INDEX]:
 					var v: Vector3 = arrays[Mesh.ARRAY_VERTEX][j]+body.position
 					var c: Color = arrays[Mesh.ARRAY_COLOR][j]
-					file.store_buffer(PackedFloat32Array([v.x,-v.z,v.y,c.r,c.g,c.b,surface]).to_byte_array())
+					file.store_buffer(PackedFloat32Array([v.x,-v.z,v.y,c.r,c.g,c.b,c.a]).to_byte_array())
 		file.close()
 	quit(1 if failures else 0)

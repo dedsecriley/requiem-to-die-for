@@ -1,5 +1,6 @@
 extends RefCounted
 ## Sierra del Viento. Coordinates are shared by atlas, terrain and survey posts.
+const DETAIL: Image = preload("res://assets/environment/isla/viento_detail.png")
 const START := 40.0
 const END := 440.0
 const RISE := 226.0
@@ -26,6 +27,16 @@ static func relief(p: Vector2) -> float:
 	var west := 1.0-smoothstep(0,1,Vector2((x-92)/243,(z+765)/142).length())
 	var natural := inland * maxf(maxf(245*ridge,147*spur),102*west) * (1.0+0.145*fold)
 	var distance := distance_to_trail(p)
+	# Band-limited gullies fade out before the path, road and coast.
+	var uv := (p + Vector2(192,960)) / 4.0
+	if natural > 1.0 and distance > 18.0 and uv.x >= 0 and uv.x < 256 and uv.y >= 0 and uv.y < 128:
+		var ix := floori(uv.x)
+		var iz := floori(uv.y)
+		var u := uv.x - ix
+		var a := lerpf(DETAIL.get_pixel(ix,iz).r, DETAIL.get_pixel(ix+1,iz).r, u)
+		var b := lerpf(DETAIL.get_pixel(ix,iz+1).r, DETAIL.get_pixel(ix+1,iz+1).r, u)
+		var detail := lerpf(a,b,uv.y-iz) - 128.0/255.0
+		natural += detail * 28.0 * smoothstep(1,48,natural) * smoothstep(18,56,distance)
 	if distance >= 66.0: return natural
 	var t := clampf((x-START)/(END-START),0,1)
 	var profile := RISE * (0.8*t+0.2*smoothstep(0,1,t))

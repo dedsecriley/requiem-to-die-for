@@ -526,3 +526,32 @@ Deferred checkpoint 4 per request. Added procedural relief with three connected 
 Godot 4.8 editor import and 116-line project validation passed. Isolated 60 fixed FPS headless suites all exited 0. Combat 9191, core 63, morality 72 (resource still in use at exit), HUD 37, island 41, menu 28, Flores 20 routes, both Wilhelm rigs 9/21 clips, water 21, climbing 29, zipline 16. Highlands 1423/1423 including 201 trail collision and slope samples, elevation and 1020 road samples. Initial seven road overlaps corrected. Maximum measured trail grade 32.725 degrees. This tests ray hits, not continuous player movement.
 
 Blender Cycles 1280x720 terrain preview inspected after revising the cliff outline. Reproduce from root with godot --headless --path . --script tests/run_highlands.gd -- --export-relief then blender -b -P tools/render_highlands.py on Linux. Preview uses exported Godot triangles, vertex colors and rock diffuse with separate Blender lighting, excluding vegetation, roads and props. No graphical Godot playback or GPU performance measurement. Blocky material transitions, close-up vegetation, trail walking and distance visibility remain visual QA work. No Windows-only assets imported.
+
+## 2026-12-30 — Living island geography 5.1–5.3
+
+Branched from bcc1b78. Stage 4 remains deferred. Preserved the setting, story, missions, training areas, 21 trail posts and existing water system. Integrated six normalized CC0 GLBs from Quaternius, KayKit and Kenney and a derived Cosindra relief field. Blender 4.3.2 built these assets. The registry now contains 378 file entries. Unverified and restricted model packs were excluded.
+
+Added overlapping mountain-pass and valley detail outside the path, an indexed 4–8 m terrain grid with shared chunk edges, smooth normals and blended triplanar rock. The road corridor index matches the existing graph at 1,700 probes. Replaced sphere decorations with seeded batches, distance culling, root-weighted wind, trunk and rock convex hulls and slope-aligned soft undergrowth. Positions follow actual triangle interpolation. Uphill speed and stamina recovery depend on heading and actual ascent. Downhill traction is reduced. These movement changes apply to grounded player locomotion throughout the game. No new river, water, weather or vehicle mechanics in this pass.
+
+Godot 4.8 stable editor import and headless island launch completed. Project validation passed for 116 dialogue lines. Isolated APPDATA and XDG_DATA_HOME per suite. Final results with zero failures:
+
+| Suite | Result |
+|---|---|
+| combat_and_vehicles_tests | 9,191 passed |
+| tests | 63 passed, shutdown warnings for one CanvasItem RID and two ObjectDB instances |
+| morality_tests | 72 passed |
+| hud_atlas | 37/37 |
+| island_atlas | 41/41 |
+| menu_flow | 28/28 |
+| flores | 20 room routes |
+| wilhelm_rig | both variants passed, 9 and 21 clips |
+| highlands | 1,423/1,423, maximum sampled trail slope 32.721 degrees |
+| island_flora | 26,738/26,738, including terrain rays below 8,334 placements |
+| ridge_walk | 720/720 grounded ticks at fixed 60 FPS, +16.36 m X, +10.54 m Y, 0.016 m maximum lateral error |
+| climb_traversal | 29/29 |
+| water_traversal | 21/21 |
+| zipline | 16/16 |
+| footing | zero failures, including repeat at fixed 60 FPS |
+| physics_tests | 80 passed |
+
+The initial headless MultiMesh transform readback returned identity. The test now observes the submitted transforms directly and independently probes ground with convex obstacles disabled. Corrected the terrain shader sampler mismatch and checked final logs. The final vegetation run streamed 26 chunks synchronously in 815 ms on the test host, including 2,337 trees, 399 rocks and 5,598 understory instances. This is startup work, not frame time. Profile chunk crossings on target hardware. The test walk covers a single ridge segment and the remainder has ray-based coverage. Blender Cycles renders inspected at 1280×720 using Godot terrain and placements. No graphical Godot display available. Wind, lighting, culling transitions, full trail feel and GPU performance remain manual QA items in ANTIGRAVITY_QA.md.

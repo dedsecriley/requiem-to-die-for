@@ -7,6 +7,32 @@ const BOUNDS := Rect2(-1536,-1024,3072,2048)
 var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 var roads := ROAD.new(data.nodes, data.edges, 180.0)
 
+# Index all road segments within the 18 m grading corridor once. Atlas
+# routing still uses the full graph, including distant approach segments.
+var _nearby: Dictionary = {}
+
+func _init() -> void:
+	for edge in roads.edges:
+		var a: Vector2 = roads.nodes[edge[0]]
+		var b: Vector2 = roads.nodes[edge[1]]
+		var box := Rect2(a,Vector2.ZERO).expand(b).grow(18.0)
+		for x in range(floori(box.position.x/64),floori(box.end.x/64)+1):
+			for z in range(floori(box.position.y/64),floori(box.end.y/64)+1):
+				var key := Vector2i(x,z)
+				if not _nearby.has(key): _nearby[key] = []
+				_nearby[key].append([a,b])
+
+func road_point(p: Vector2) -> Vector2:
+	var best := Vector2.INF
+	var limit := 18.0 * 18.0
+	for pair in _nearby.get(Vector2i((p/64).floor()),[]):
+		var q := Geometry2D.get_closest_point_to_segment(p,pair[0],pair[1])
+		var d := p.distance_squared_to(q)
+		if d < limit:
+			limit = d
+			best = q
+	return best
+
 static func base_height(p: Vector2) -> float:
 	var r := Vector2(p.x / 1380.0, p.y / 940.0).length()
 	var ridge := 32.0 + 12.0 * sin(p.x * 0.006) * cos(p.y * 0.009) + 15.0 * cos(p.x * 0.003 + p.y * 0.004)
@@ -14,9 +40,9 @@ static func base_height(p: Vector2) -> float:
 
 func height(p: Vector2) -> float:
 	var h := base_height(p)
-	var q := roads.snap(p)
-	if q.distance < 18.0:
-		h = lerpf(base_height(q.point), h, smoothstep(6.0, 18.0, q.distance))
+	var q := road_point(p)
+	if q.is_finite():
+		h = lerpf(base_height(q), h, smoothstep(6.0, 18.0, p.distance_to(q)))
 	return h
 
 static func is_land(p: Vector2) -> bool:

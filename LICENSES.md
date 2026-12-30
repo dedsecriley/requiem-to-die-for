@@ -165,3 +165,15 @@ The split rear railing in scripts/world/climb_training.gd and the frames, cable,
 
 ## Sierra del Viento
 Rock Face by Greg Zaal (photography) and Dario Barresi (processing), [Poly Haven](https://polyhaven.com/a/rock_face), [CC0](https://polyhaven.com/license). Original 1K JPEG diffuse, OpenGL normal and roughness maps in assets/textures/pbr/rock_face. All three downloads matched the file API checksums. The ridge height function, segmented slope materials and trail posts are original procedural project work.
+
+## Isla Libre vegetation and terrain detail (5.1–5.3)
+
+The following files in `assets/environment/isla/` were normalized, recolored and vertex-painted with `tools/build_island_flora.py`. The user supplied the packs with CC0 1.0 Universal dedications. See https://creativecommons.org/publicdomain/zero/1.0/.
+
+- Quaternius, Ultimate Nature Pack (Jun 2019), OBJ sources for CommonTree_1.glb, CommonTree_4.glb, PalmTree_1.glb and Plant_3.glb.
+- Kay Lousberg, KayKit Forest Nature Pack 1.0 FREE, glTF source for Bush_1_A_Color1.glb.
+- Kenney, Nature Kit 2.1, GLB source for rock_largeA.glb.
+
+Cosindra 6 Free Heightmaps supplied the mountain-pass and river-valley inputs for viento_detail.png. The pack README allows personal and commercial projects without attribution and prohibits resale or standalone redistribution of the files. Only the combined, downsampled local deviations are included in the game. Original maps are excluded.
+
+The island terrain and vegetation scripts, placement, collision generation and wind and ground shaders are original project work. The cliff textures retain the previously documented Poly Haven license.
