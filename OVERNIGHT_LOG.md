@@ -1,3 +1,20 @@
+# Neighborhoods and Highland Farm · review build
+
+In Godot 4.8 import the extracted Requiem/project.godot, wait for import, press F5 and choose **Explore Isla Libre**. See the Island playtest section below for controls. Use a separate directory to keep your old checkout intact.
+
+- Walk toward the café southeast of Central Coach Stop (approximately 25, 98) or follow the road past the cyclist to a home. Look for E at the front. Entering loads a walkable interior in first person. The front door behind you returns you to your previous view. V changes camera. Coach travel, street combat and weapon practice are unavailable inside.
+- Homes have a living area, bedroom, shower and toilet, books and food. E at the bed rests two game hours. E at the shower reduces fatigue. E at the bread table packs a serving. The kitchen counter displays readings. E switches the tap, refrigerator, AC and stove. Let the soup reach 78°C and turn off the stove to pack one serving. Use 5 to eat. Opening the fridge while cool grants one drink. A filled sink drains when switched off. Food claims last for this session. Appliance temperatures and switches reset on unloading the room.
+- Open M and mark Highland Farm (-611, -231). Look for a windmill, well, barn, silo, water tower, chicken coop, pasture and pumpkin rows. Enter the barn from the south. Use E beside the table for produce. Near the station, market, eastern stop and farm, approach a calm dog for E. Wildlife grazes, walks and reacts to nearby noise. Nearby residents use the existing greeting, alarm, injury and routine logic.
+- Easter egg hint — find the fish sign at West Harbor. Ask for the special at the middle counter. Return for a different reply.
+- Outdoor census at construction is 66 area residents plus the five named station regulars. They activate by distance. The island has 114 entry points with eight room categories. Floor plans and cast members repeat. Interiors load separately from the exterior and generally represent one floor. Farm outbuildings other than the barn are scenery. The animated cow, deer, horse, donkey and dogs use imported clips. Cats and crows retain their procedural models. People have local routes, not full family or work simulations.
+- The faucet, basin, burner, heat, cold storage, AC and steam are simplified real-time simulations. There is no building-wide plumbing, structural fire spread or detailed appliance door animation. No physical electrical grid, full fluid solver or crop economy. No recorded voice for the new exchanges. Distant crowd and GPU performance, asset orientation, camera clipping and all individual door approaches still need a graphical playtest.
+
+Godot 4.8 headless checks for this expansion include run_village (41 checks including all eight room types, kitchen, interaction cleanup and sushi), run_island_atlas, run_daily, run_living_world, run_physics_tests, run_menu_flow, run_practice and run_impacts. Also run node tools/validate_project.mjs. Example with a fresh profile on Linux:
+
+    XDG_DATA_HOME=$(mktemp -d) godot --headless --fixed-fps 60 --script tests/run_village.gd
+
+Selected user-supplied CC0 models are listed in ASSET_REGISTRY.json and LICENSES.md. The train, tank and unrelated gun assets were left out of residential scenes. The uploaded character and animal models use their native animation clips.
+
 # Island playtest · 30 December
 
 Use **Godot 4.8**. Extract the entire project ZIP to a new directory, import project.godot, let the editor finish importing, and press F5. Choose **Explore Isla Libre**. New Game opens the scripted chapter, where the weather and combat follow story rules. This is source, not an exported Windows executable.
