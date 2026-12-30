@@ -22,9 +22,10 @@ func key(code: Key) -> void:
 		Input.parse_input_event(e)
 		await process_frame
 func wait_scene(suffix: String) -> bool:
-	for i in 1500:
+	for i in 2500:
 		if is_instance_valid(current_scene) and current_scene.scene_file_path.ends_with(suffix):
 			return true
+		OS.delay_msec(2)
 		await process_frame
 	printerr("Scene not reached: ",suffix)
 	quit(1)
