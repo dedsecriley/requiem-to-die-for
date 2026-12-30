@@ -253,6 +253,7 @@ func _open_pause() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	AudioManager.enter_pause_music()
 	pause_menu.show_section()
 	_refresh_navigation()
 
@@ -269,6 +270,7 @@ func _resume_pause() -> void:
 		_close_map()
 	_pause_active = false
 	pause_menu.hide()
+	AudioManager.exit_pause_music()
 	get_tree().paused = false
 	process_mode = _pause_previous_process
 	if not OS.has_feature("web") and DisplayServer.window_is_focused():

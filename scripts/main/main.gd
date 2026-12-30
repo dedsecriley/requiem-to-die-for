@@ -16,6 +16,9 @@ var connected_highway := false
 var _mission_scene: Node = null
 var _opening_scene: Node = null
 var _menu_cam_time: float = 0.0
+var solis_atmosphere: Node3D = null
+var solis_daily_life: Node = null
+var solis_neighborhood_doors: Node3D = null
 
 
 func _ready() -> void:
@@ -64,6 +67,15 @@ func _load_world() -> void:
 			_mission_scene.community_progressed.connect(_save_community_checkpoint)
 			MoralityManager.reward_consumed.connect(func(_id: String,_hp: float,_stamina: float): _save_community_checkpoint())
 			_mission_scene.epilogue_requested.connect(_begin_epilogue)
+			solis_atmosphere = preload("res://scripts/world/solis_atmosphere.gd").new()
+			solis_atmosphere.setup(self, _mission_scene, world_env, sun_light)
+			add_child(solis_atmosphere)
+			solis_daily_life = preload("res://scripts/world/solis_daily_life.gd").new()
+			solis_daily_life.setup(self, _mission_scene, hud)
+			add_child(solis_daily_life)
+			solis_neighborhood_doors = preload("res://scripts/world/solis_neighborhood_doors.gd").new()
+			solis_neighborhood_doors.setup(_mission_scene, hud)
+			add_child(solis_neighborhood_doors)
 
 
 func _on_start_mission_01() -> void:

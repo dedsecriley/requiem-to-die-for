@@ -4754,7 +4754,43 @@
       "status": "integrated",
       "bytes": 511,
       "sha256": "62e57bfe77fad4f0bb2669a90016e83818288813f9b1f7dbb59521f3d0ceb3da"
+    },
+    {
+      "id": "music_pause_sanctuary_cc0",
+      "name": "Pause Sanctuary (Acoustic Ambient)",
+      "category": "audio_music",
+      "path": "assets/audio/music/pause_sanctuary_cc0.mp3",
+      "source": "Internet Archive \u2014 The Dust That Rises (Daniel William Lawrence, trimmed 2:15 excerpt)",
+      "license": "CC0-1.0",
+      "url": "https://archive.org/details/the-dust-that-rises-full-album"
+    },
+    {
+      "id": "music_radio_folk_1976_cc0",
+      "name": "Radio Esperanza \u2014 Acoustic Folk 1976",
+      "category": "audio_music",
+      "path": "assets/audio/music/radio_folk_1976_cc0.mp3",
+      "source": "Internet Archive \u2014 Ghostman Blues (Daniel William Lawrence, trimmed 2:15 excerpt)",
+      "license": "CC0-1.0",
+      "url": "https://archive.org/details/ghostman-blues-full-album"
+    },
+    {
+      "id": "music_radio_bossa_1976_cc0",
+      "name": "Radio Sol\u00eds FM \u2014 Coastal Bossa 1976",
+      "category": "audio_music",
+      "path": "assets/audio/music/radio_bossa_1976_cc0.mp3",
+      "source": "Internet Archive \u2014 water-bossa-music-169547.mp3 (cl0udn0te)",
+      "license": "CC0-1.0",
+      "url": "https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi"
+    },
+    {
+      "id": "music_radio_lounge_1976_cc0",
+      "name": "Puerto AM \u2014 Evening Lounge 1976",
+      "category": "audio_music",
+      "path": "assets/audio/music/radio_lounge_1976_cc0.mp3",
+      "source": "Internet Archive \u2014 lovely-morning-90-199840.mp3 (cl0udn0te)",
+      "license": "CC0-1.0",
+      "url": "https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi"
     }
   ],
-  "total_assets": 440
+  "total_assets": 444
 }

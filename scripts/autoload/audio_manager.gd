@@ -1,7 +1,19 @@
 extends Node
 ## Centralized audio playback for music, ambience, SFX, and voice with safe peak limiting.
 
+const PAUSE_MUSIC_PATH := "res://assets/audio/music/pause_sanctuary_cc0.mp3"
+const RADIO_STATIONS: Array[Dictionary] = [
+	{"id": "off", "name": "Radio Off", "path": ""},
+	{"id": "solis_1976", "name": "Radio Puerto Solís 1976", "path": "res://assets/audio/music/puerto_solis_radio_1976.wav"},
+	{"id": "bossa_fm", "name": "Radio Solís FM — Coastal Bossa", "path": "res://assets/audio/music/radio_bossa_1976_cc0.mp3"},
+	{"id": "esperanza_folk", "name": "Radio Esperanza — Acoustic Folk", "path": "res://assets/audio/music/radio_folk_1976_cc0.mp3"},
+	{"id": "puerto_lounge", "name": "Puerto AM — Evening Lounge", "path": "res://assets/audio/music/radio_lounge_1976_cc0.mp3"},
+]
+
+signal radio_station_changed(station_idx: int, station_name: String)
+
 var _music_player: AudioStreamPlayer
+var _pause_music_player: AudioStreamPlayer
 var _ambience_player: AudioStreamPlayer
 var voice_serial := 0
 var _voice_player: AudioStreamPlayer
@@ -9,16 +21,30 @@ var _sfx_player: AudioStreamPlayer
 
 var _quiet_left := 0.0
 var _normal_db := 0.0
+var _pause_active := false
+var _saved_music_db := -6.0
+var _saved_ambience_db := -10.0
+var current_radio_station: int = 0
 var current_music_cue: String = ""
 var current_ambience_cue: String = ""
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameState.mode_changed.connect(_end_quiet)
 	GameState.state_restored.connect(_end_quiet)
 	_music_player = AudioStreamPlayer.new()
 	_music_player.bus = "Music"
 	add_child(_music_player)
+
+	_pause_music_player = AudioStreamPlayer.new()
+	_pause_music_player.bus = "Music"
+	_pause_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	_pause_music_player.finished.connect(func() -> void:
+		if _pause_active and _pause_music_player.stream:
+			_pause_music_player.play()
+	)
+	add_child(_pause_music_player)
 
 	_ambience_player = AudioStreamPlayer.new()
 	_ambience_player.bus = "Ambience"
@@ -31,6 +57,62 @@ func _ready() -> void:
 	_sfx_player = AudioStreamPlayer.new()
 	_sfx_player.bus = "SFX"
 	add_child(_sfx_player)
+
+
+func enter_pause_music() -> void:
+	if _pause_active or DisplayServer.get_name() == "headless":
+		return
+	_pause_active = true
+	if _music_player and _music_player.playing:
+		_saved_music_db = _music_player.volume_db
+		_music_player.volume_db = -42.0
+	if _ambience_player and _ambience_player.playing:
+		_saved_ambience_db = _ambience_player.volume_db
+		_ambience_player.volume_db = -36.0
+	if ResourceLoader.exists(PAUSE_MUSIC_PATH):
+		var stream: AudioStream = load(PAUSE_MUSIC_PATH)
+		if stream:
+			if stream is AudioStreamMP3:
+				(stream as AudioStreamMP3).loop = true
+			_pause_music_player.stream = stream
+			_pause_music_player.volume_db = -26.0
+			_pause_music_player.play()
+			var tw := create_tween()
+			tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+			tw.tween_property(_pause_music_player, "volume_db", -11.0, 0.55)
+
+
+func exit_pause_music() -> void:
+	if not _pause_active:
+		return
+	_pause_active = false
+	if _pause_music_player:
+		_pause_music_player.stop()
+		_pause_music_player.stream = null
+	if _music_player and _music_player.playing:
+		_music_player.volume_db = _saved_music_db
+	if _ambience_player and _ambience_player.playing:
+		_ambience_player.volume_db = _saved_ambience_db
+
+
+func set_radio_station(idx: int) -> String:
+	current_radio_station = posmod(idx, RADIO_STATIONS.size())
+	var st: Dictionary = RADIO_STATIONS[current_radio_station]
+	var path := str(st["path"])
+	if path.is_empty():
+		stop_music()
+	else:
+		play_music(path, -7.0)
+	radio_station_changed.emit(current_radio_station, str(st["name"]))
+	return str(st["name"])
+
+
+func cycle_radio_station() -> String:
+	return set_radio_station((current_radio_station + 1) % RADIO_STATIONS.size())
+
+
+func get_radio_station_name() -> String:
+	return str(RADIO_STATIONS[clampi(current_radio_station, 0, RADIO_STATIONS.size() - 1)]["name"])
 
 
 func play_music(resource_path: String, fade_db: float = -4.0) -> void:
@@ -54,6 +136,10 @@ func stop_music() -> void:
 	if _music_player:
 		_music_player.stop()
 		_music_player.stream = null
+	if _pause_music_player:
+		_pause_active = false
+		_pause_music_player.stop()
+		_pause_music_player.stream = null
 
 
 func try_quiet(roll: float) -> void:

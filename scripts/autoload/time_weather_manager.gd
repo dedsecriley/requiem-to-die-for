@@ -13,6 +13,7 @@ var time_scale_hours_per_sec: float = 0.008 # ~1 game hour every 2 minutes
 var current_weather: int = Weather.CLEAR
 var clock_paused: bool = false
 var fast_clock_active: bool = false
+var pause_fast_clock: bool = false
 
 
 static func weather_targets(w: int) -> Vector4:
@@ -68,7 +69,7 @@ func _process(delta: float) -> void:
 		fast_clock_active = false
 		return
 	var in_play := GameState.player_mode == GameState.PlayerMode.ON_FOOT or GameState.player_mode == GameState.PlayerMode.IN_VEHICLE
-	fast_clock_active = in_play and Input.is_physical_key_pressed(KEY_N)
+	fast_clock_active = in_play and (pause_fast_clock or Input.is_physical_key_pressed(KEY_N))
 	# Drive climate/wetness on real-time delta so weather transitions happen smoothly within ~1s.
 	var targets := weather_targets(current_weather)
 	climate = climate.lerp(targets, 1.0 - exp(-maxf(delta, 0.0) * 2.2))
@@ -79,7 +80,8 @@ func _process(delta: float) -> void:
 
 func advance_time(delta_hours: float) -> void:
 	time_of_day_hours = fposmod(time_of_day_hours + delta_hours, 24.0)
-	if MissionManager.active_mission_id == "island_exploration":
+	var in_play := GameState.player_mode == GameState.PlayerMode.ON_FOOT or GameState.player_mode == GameState.PlayerMode.IN_VEHICLE
+	if MissionManager.active_mission_id == "island_exploration" or (in_play and not CinematicDirector.is_playing):
 		forecast -= delta_hours
 		if forecast <= 0:
 			set_weather((current_weather + randi_range(1, 5)) % 6)

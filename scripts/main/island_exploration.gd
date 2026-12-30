@@ -114,7 +114,7 @@ func _ready() -> void:
 	hud.dismiss_intro()
 	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
 	if not campaign_integrated or MissionManager.current_objective.is_empty():
-		MissionManager.set_objective("Explore Isla Libre   ·   M Map   ·   N Wait   ·   Y Weather")
+		MissionManager.set_objective("Explore Isla Libre")
 	player.face_destination(mateo_car.position)
 	if campaign_integrated:
 		save_island_checkpoint()
@@ -468,7 +468,7 @@ func _needs(delta: float) -> void:
 	var cold: bool = not cover and (clock.daylight()<0.25 or clock.climate.y>0.65) and h.warmth<=0
 	player.rig.field_pose.stoop = h.fever*0.15+player.wear*0.16+(0.024*sin(Time.get_ticks_msec()*0.033) if cold else 0.0)
 	haze.material.set_shader_parameter("heat",smoothstep(0.6,1,h.fever)*0.26)
-	condition.visible = $Practice.available() and not $Practice.active and not street.enabled
+	condition.visible = false
 	haze.visible = $Practice.available() and AccessibilityManager.screen_distortion_enabled and not AccessibilityManager.reduced_motion
 	condition.text = "%s   %s\nFood %d%%    Water %d%%" % [clock.phase_name(),"Fever" if h.fever>=0.7 else ("Chills" if cold or h.fever>0.35 else ("Warm" if h.warmth>0 else "")),roundi(100-h.hunger*100),roundi(100-h.thirst*100)]
 	if not street.enabled and h.fever>0.48 and condition.visible and serving.timer<=0:
