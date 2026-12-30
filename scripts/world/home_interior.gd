@@ -146,9 +146,9 @@ func kitchen() -> void:
 	for i in [-5.16,-3.55,-1.92,-1.18]:
 		furnish("Kitchen_3Drawers",Vector3(i,0,-4.35),0.56,Vector3(0.57,0.9,0.62))
 		item("Kitchen_Cabinet1",Vector3(i,1.85,-4.53),0.54)
-	item("Apple",Vector3(-1.94,1,-4.29),0.16)
-	item("Orange",Vector3(-1.71,1,-4.38),0.18)
-	item("Banana",Vector3(-1.3,1.04,-4.3),0.17)
+	item("Apple",Vector3(-1.94,0.90,-4.29),0.16)
+	item("Orange",Vector3(-1.71,0.90,-4.38),0.18)
+	item("Banana",Vector3(-1.3,0.90,-4.3),0.17)
 	item("CookingPot_Soup",Vector3(-4.4,1.07,-4.34),0.17)
 	item("Houseplant_1",Vector3(-6.1,0,-2.4),1.3)
 	flame = OmniLight3D.new()
@@ -253,7 +253,7 @@ func business() -> void:
 	for x in [-4.6,4.6]:
 		furnish("Table2",Vector3(x,0,1),0.93,Vector3(1.3,0.77,2.6))
 		if kind=="market":
-			for i in 4: item("Apple",Vector3(x,0.85,i*0.4+0.3),0.18)
+			for i in 4: item("Apple",Vector3(x,0.77,i*0.4+0.3),0.18)
 		elif kind=="workshop":
 			var spare = preload("res://assets/props/spare_parts_crate.glb").instantiate()
 			spare.position = Vector3(x,0.79,1)
@@ -291,7 +291,7 @@ func fittings() -> void:
 	for i in 4:
 		var level := 0.25+0.41*i
 		Decor.part(self,Vector3(-5.9,level,-3.817),Vector3(0.71,0.025,0.09),Color("#d0e8e7"))
-		item("Orange" if i%2 else "Apple",Vector3(-5.9,level+0.044,-3.817),0.096)
+		item("Orange" if i%2 else "Apple",Vector3(-5.9,level+0.013,-3.817),0.096)
 	Decor.part(fridge_hinge,Vector3(0.386,0.98,0.03),Vector3(0.77,1.92,0.07),Color("#e3e4ce"))
 	Decor.part(fridge_hinge,Vector3(0.66,1.13,0.11),Vector3(0.045,0.47,0.045),Color("#413931"))
 	add_child(oven_hinge)

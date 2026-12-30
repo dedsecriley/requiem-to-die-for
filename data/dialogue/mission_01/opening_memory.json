@@ -14,7 +14,7 @@
       "facial_expression": "recovery_breath",
       "gesture": "awaken_sheet_grip",
       "camera_ref": "cam_bedroom_closeup",
-      "audio_resource": "res://assets/audio/voices/m01_open_001.ogg",
+      "audio_resource": "",
       "localization_key": "M01_OPEN_001",
       "cinematic_event_trigger": "awakening_beat_1"
     },
@@ -30,7 +30,7 @@
       "facial_expression": "relief",
       "gesture": "exhale_calm",
       "camera_ref": "cam_bedroom_closeup",
-      "audio_resource": "res://assets/audio/voices/m01_open_002.ogg",
+      "audio_resource": "",
       "localization_key": "M01_OPEN_002",
       "cinematic_event_trigger": "awakening_beat_2"
     }

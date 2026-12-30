@@ -54,7 +54,7 @@ func _explode() -> void:
 		var target: Node3D = result.collider
 		if seen.has(target.get_instance_id()) or not target.has_method("receive_combat_hit"): continue
 		if not target.is_sparring_target and not GameState.combat_authorized: continue
-		var sight := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*.10,target.global_position+Vector3.UP*.8,1|4,[shooter.get_rid(),target.get_rid()])
+		var sight := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*.10,target.global_position+Vector3.UP*.8,1|4|8|16,[shooter.get_rid(),target.get_rid()])
 		if not space.intersect_ray(sight).is_empty(): continue
 		seen[target.get_instance_id()] = true
 		var weight := 1.0-clampf(global_position.distance_to(target.global_position+Vector3.UP*.8)/sphere.radius,0,1)

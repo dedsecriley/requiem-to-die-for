@@ -18,7 +18,7 @@ var sway := Vector3.ZERO
 
 func _ready() -> void:
 	collision_layer = 2
-	collision_mask = 1|2|4|16
+	collision_mask = 1 | 2 | 4 | 8 | 16
 	var col := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.height = 1.7

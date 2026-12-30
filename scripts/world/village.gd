@@ -1,6 +1,20 @@
 extends Node3D
 ## Island additions use the same terrain sampling, NPC controller and E prompt.
 const Decor = preload("res://scripts/world/station_outdoors.gd")
+const CANONICAL_MODELS := {
+	"Apple": "res://assets/kits/market/Apple.glb",
+	"Banana": "res://assets/kits/market/Banana.glb",
+	"Bread": "res://assets/kits/market/Bread.glb",
+	"Orange": "res://assets/kits/market/Orange.glb",
+	"Plate": "res://assets/kits/market/Plate.glb",
+	"Bed_Single": "res://assets/kits/home/Bed_Single.glb",
+	"Bookcase_Books": "res://assets/kits/home/Bookcase_Books.glb",
+	"Carpet_1": "res://assets/kits/home/Carpet_1.glb",
+	"Couch_Medium1": "res://assets/kits/home/Couch_Medium1.glb",
+	"Desk": "res://assets/kits/home/Desk.glb",
+	"Houseplant_1": "res://assets/kits/home/Houseplant_1.glb",
+	"Table_RoundSmall": "res://assets/kits/home/Table_RoundSmall.glb",
+}
 var world
 var doors: Array[Node3D] = []
 var farm := Vector2(-611,-231)
@@ -49,7 +63,8 @@ func action(parent: Node3D,pos: Vector3,label: String,callback: Callable) -> Act
 	return a
 
 static func model(parent: Node3D,id: String,pos: Vector3,factor: float,yaw := 0.0) -> Node3D:
-	var node: Node3D = load("res://assets/village/"+id+".glb").instantiate()
+	var path: String = CANONICAL_MODELS.get(id, "res://assets/village/"+id+".glb")
+	var node: Node3D = load(path).instantiate()
 	node.name = id
 	node.scale = Vector3.ONE*factor
 	node.rotation.y = yaw

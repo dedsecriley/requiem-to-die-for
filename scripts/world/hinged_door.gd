@@ -18,7 +18,7 @@ func _ready() -> void:
 
 	var body := StaticBody3D.new()
 	body.collision_layer = 16 # Layer 5: DoorsAndHinges
-	body.collision_mask = 1 | 2 | 3 | 4
+	body.collision_mask = 1 | 2 | 4 | 8 | 16 # StaticEnv, Characters, Vehicles, DynamicProps, DoorsAndHinges
 	panel = body
 	body.position = Vector3(width/2, 1.05, 0.0)
 	_pivot.add_child(body)
@@ -61,7 +61,7 @@ func _physics_process(delta: float) -> void:
 	var angle := move_toward(_pivot.rotation.y,_target_angle,minf(0.07,swing_speed*delta))
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = panel.get_child(1).shape
-	query.collision_mask = 2
+	query.collision_mask = 2 | 4 | 8 # Block swing against characters, vehicles, dynamic props
 	query.transform = global_transform * Transform3D(Basis(Vector3.UP,angle),Vector3.ZERO) * panel.transform
 	if get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
 		_pivot.rotation.y = angle

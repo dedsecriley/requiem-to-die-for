@@ -3943,28 +3943,6 @@
       "sha256": "59696e6890651efc48e97a271d8895ed8e5987f47d4e1701bc81c4d0e660b633"
     },
     {
-      "id": "village_Apple",
-      "path": "assets/village/Apple.glb",
-      "type": "model_glb",
-      "source": "User-supplied Ultimate Food Pack - Oct 2019/OBJ/Apple.obj",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
-      "status": "integrated",
-      "bytes": 33360,
-      "sha256": "1cb690cd9e905f12a4291ee783abbf5bfe01621ace0810025a8df6529bc46027"
-    },
-    {
-      "id": "village_Banana",
-      "path": "assets/village/Banana.glb",
-      "type": "model_glb",
-      "source": "User-supplied Ultimate Food Pack - Oct 2019/OBJ/Banana.obj",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
-      "status": "integrated",
-      "bytes": 19868,
-      "sha256": "fd07710e2f329172706fdf48575904eb1b202895426aef79ae40a52f20e36e0f"
-    },
-    {
       "id": "village_Barn",
       "path": "assets/village/Barn.glb",
       "type": "model_glb",
@@ -4031,50 +4009,6 @@
       "sha256": "1f16d775961bfaf838b1ccb1437b8f3f085426a7c72a008b86e0d2b91ae70593"
     },
     {
-      "id": "village_Bed_Single",
-      "path": "assets/village/Bed_Single.glb",
-      "type": "model_glb",
-      "source": "User-supplied Ultimate House Interior Pack - June 2020/OBJ/Bed_Single.obj",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
-      "status": "integrated",
-      "bytes": 20616,
-      "sha256": "81456b5fa52d37e13e9322eb19ea4b8a4ee9dde53e6bc0b82b4b68a944133135"
-    },
-    {
-      "id": "village_Bookcase_Books",
-      "path": "assets/village/Bookcase_Books.glb",
-      "type": "model_glb",
-      "source": "User-supplied Furniture Pack - March 2019/OBJ/Bookcase_Books.obj",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
-      "status": "integrated",
-      "bytes": 533804,
-      "sha256": "ca7d4091ee471e2dc546704d7cbf67cbc6c5330bdbf8602580e343b0be76abf1"
-    },
-    {
-      "id": "village_Bread",
-      "path": "assets/village/Bread.glb",
-      "type": "model_glb",
-      "source": "User-supplied Ultimate Food Pack - Oct 2019/OBJ/Bread.obj",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
-      "status": "integrated",
-      "bytes": 19684,
-      "sha256": "87211f10c1b18207cefaa8781a0097639077b16519c1e3bbc0ccf54c57f2970c"
-    },
-    {
-      "id": "village_Carpet_1",
-      "path": "assets/village/Carpet_1.glb",
-      "type": "model_glb",
-      "source": "User-supplied Ultimate House Interior Pack - June 2020/OBJ/Carpet_1.obj",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
-      "status": "integrated",
-      "bytes": 5244,
-      "sha256": "b0aa5972fb4d5e7497fa64b0708cb01d0a81da5a7a406ba8f7885e49a91ca60b"
-    },
-    {
       "id": "village_Carrot",
       "path": "assets/village/Carrot.glb",
       "type": "model_glb",
@@ -4139,17 +4073,6 @@
       "status": "integrated",
       "bytes": 14864,
       "sha256": "ae93567162107fc36d321e3aea1d1b4539d412439485312244178c6db5903c57"
-    },
-    {
-      "id": "village_Couch_Medium1",
-      "path": "assets/village/Couch_Medium1.glb",
-      "type": "model_glb",
-      "source": "User-supplied Ultimate House Interior Pack - June 2020/OBJ/Couch_Medium1.obj",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
-      "status": "integrated",
-      "bytes": 22160,
-      "sha256": "30192cfb7597770d11a80ee6d8b2fdd33baf39acd676abd3c9b32c896fea9136"
     },
     {
       "id": "village_Cow",
@@ -4260,17 +4183,6 @@
       "status": "integrated",
       "bytes": 2013688,
       "sha256": "19a3ee311cbec9f0dfb5fc5038c1c49455c7d76a14e7678c61978672e3bddf25"
-    },
-    {
-      "id": "village_Desk",
-      "path": "assets/village/Desk.glb",
-      "type": "model_glb",
-      "source": "User-supplied Furniture Pack - March 2019/OBJ/Desk.obj",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
-      "status": "integrated",
-      "bytes": 110700,
-      "sha256": "a13838278dc18a8bc0543a53b56a1a2f945ed2283fe1e46c66f1698a941defb4"
     },
     {
       "id": "village_Donkey",
@@ -4526,17 +4438,6 @@
       "sha256": "0588334842feae74a257dea69983db37088da2e97d76beb4a2ecbe6afdb81e26"
     },
     {
-      "id": "village_Houseplant_1",
-      "path": "assets/village/Houseplant_1.glb",
-      "type": "model_glb",
-      "source": "User-supplied Ultimate House Interior Pack - June 2020/OBJ/Houseplant_1.obj",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
-      "status": "integrated",
-      "bytes": 9676,
-      "sha256": "f3f6dd201fcf2334954f6bfedaf7dfac8331afff681796168aa9c997a1ab11c0"
-    },
-    {
       "id": "village_Husky",
       "path": "assets/village/Husky.glb",
       "type": "model_glb",
@@ -4625,28 +4526,6 @@
       "sha256": "53193790160758bf582aa77be7e49e65d4fdb322b1651661006e997b18530cb1"
     },
     {
-      "id": "village_Orange",
-      "path": "assets/village/Orange.glb",
-      "type": "model_glb",
-      "source": "User-supplied Ultimate Food Pack - Oct 2019/OBJ/Orange.obj",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
-      "status": "integrated",
-      "bytes": 15872,
-      "sha256": "d99dc6e02c65a78af85c7469624a568e90e891f63e0bc7820b95b86e31426beb"
-    },
-    {
-      "id": "village_Plate",
-      "path": "assets/village/Plate.glb",
-      "type": "model_glb",
-      "source": "User-supplied Ultimate Food Pack - Oct 2019/OBJ/Plate.obj",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
-      "status": "integrated",
-      "bytes": 9308,
-      "sha256": "415d8a502a0a1de3c830acd327ad285567a60a78b97f116655bc9281cf6e095f"
-    },
-    {
       "id": "village_Pumpkin",
       "path": "assets/village/Pumpkin.glb",
       "type": "model_glb",
@@ -4689,17 +4568,6 @@
       "status": "integrated",
       "bytes": 66500,
       "sha256": "2c3d5be7222a6aa1fbbddf5344bae1ef004204c7ba8597a8649ddd3906c8606d"
-    },
-    {
-      "id": "village_Table_RoundSmall",
-      "path": "assets/village/Table_RoundSmall.glb",
-      "type": "model_glb",
-      "source": "User-supplied Ultimate House Interior Pack - June 2020/OBJ/Table_RoundSmall.obj",
-      "author": "Quaternius",
-      "license": "CC0 1.0 Universal",
-      "status": "integrated",
-      "bytes": 18192,
-      "sha256": "dbebd7c43eaee944deba260e5c03adaf03601b56a34635c210bb4df0408238f1"
     },
     {
       "id": "village_WaterTower",
@@ -4757,5 +4625,5 @@
       "sha256": "ff548039650fcfccddd8ad59fce92609abf23781c5b4de42a1f443401071e9f9"
     }
   ],
-  "total_assets": 441
+  "total_assets": 429
 }
