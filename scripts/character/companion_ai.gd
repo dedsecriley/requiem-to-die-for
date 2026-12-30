@@ -58,7 +58,10 @@ func _physics_process(delta: float) -> void:
 	var actual := get_real_velocity().slide(Vector3.UP)
 	if rig and actual.length() > 0.15:
 		rig.rotation.y = lerp_angle(rig.rotation.y,atan2(actual.x,actual.z)+PI,minf(1,8*delta))
-		rig.call("play_animation","Sprint" if actual.length() > 4.0 else "Walk")
+		var speed_now := actual.length()
+		var gait := "Sprint" if speed_now > 4.4 else ("Jog" if speed_now > 2.1 else "Walk")
+		var stride := 5.8 if gait == "Sprint" else (3.0 if gait == "Jog" else 1.5)
+		rig.call("play_animation",gait,0.18,clampf(speed_now/stride,0.55,1.4))
 	elif rig:
 		rig.call("play_animation","Idle")
 

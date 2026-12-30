@@ -638,9 +638,9 @@ func _update_locomotion_state_and_rig(delta: float, horiz_vel: Vector3, in_water
 		locomotion_state = LocomotionState.CROUCH if is_crouching else LocomotionState.IDLE
 	elif is_crouching:
 		locomotion_state = LocomotionState.CROUCH
-	elif spd < 2.1:
+	elif spd < (2.0 if locomotion_state == LocomotionState.JOG else 2.25):
 		locomotion_state = LocomotionState.WALK
-	elif spd < 4.5:
+	elif spd < (4.25 if locomotion_state == LocomotionState.SPRINT else 4.65):
 		locomotion_state = LocomotionState.JOG
 	else:
 		locomotion_state = LocomotionState.SPRINT
@@ -681,7 +681,7 @@ func _update_locomotion_state_and_rig(delta: float, horiz_vel: Vector3, in_water
 			LocomotionState.JOG:
 				rig.call("play_animation", "Jog", 0.18, clampf(spd / 3.0, 0.75, 1.35))
 			LocomotionState.SPRINT:
-				rig.call("play_animation", "Sprint", 0.15, clampf(spd / 5.6, 0.85, 1.35))
+				rig.call("play_animation", "Sprint", 0.15, clampf(spd / sprint_speed, 0.75, 1.35))
 			_:
 				rig.call("play_animation", "Idle", 0.22, 1.0)
 
@@ -726,6 +726,7 @@ func refresh_interaction_prompt() -> void:
 func _update_nearest_interactable(force_emit: bool = false) -> void:
 	var best: Node = null
 	var best_dist := 3.2
+	var objective := false
 	var reserved := story_priority.is_valid() and bool(story_priority.call())
 	for obj in _interactables:
 		if reserved:
@@ -749,7 +750,9 @@ func _update_nearest_interactable(force_emit: bool = false) -> void:
 			if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 				continue
 			d = start.distance_to(end)
-		if d < best_dist:
+		var priority := obj.has_meta("objective_station") and d < 3.2
+		if (priority and not objective) or (priority == objective and d < best_dist):
+			objective = priority
 			best_dist = d
 			best = obj
 

@@ -11,7 +11,21 @@ static func base_height(p: Vector2) -> float:
 	var ridge := 32.0 + 12.0 * sin(p.x * 0.006) * cos(p.y * 0.009) + 15.0 * cos(p.x * 0.003 + p.y * 0.004)
 	return (1.0 - r * r) * ridge - 2.0
 
+var approach := Vector2.ZERO
+var junction := Vector2.ZERO
+
+func connect_highway(start: Vector2, finish: Vector2) -> void:
+	approach = start
+	junction = finish
+	roads.nodes.append(start)
+	roads.edges.append([roads.nodes.size()-1, roads.nodes.find(finish)])
+
+func deck(z: float) -> float:
+	return lerpf(0.87, base_height(junction), smoothstep(approach.y, junction.y, z))
+
 func height(p: Vector2) -> float:
+	if approach != junction and p.y < junction.y and absf(p.x) < 18:
+		return lerpf(deck(p.y), base_height(p), smoothstep(4, 18, absf(p.x)))
 	var h := base_height(p)
 	var q := roads.snap(p)
 	if q.distance < 18.0:

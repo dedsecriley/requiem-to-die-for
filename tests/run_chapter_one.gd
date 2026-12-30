@@ -1,5 +1,8 @@
 extends SceneTree
 ## Use a disposable XDG_DATA_HOME. --capture requires a graphical renderer.
+const StudioResult = preload("res://tests/studio_result.gd")
+var stages := []
+var replays := []
 var args := OS.get_cmdline_user_args()
 var director: Node
 var game: Node
@@ -45,9 +48,14 @@ func _run() -> void:
 		stage_frames += 1
 		var current: String = game.stage if not game.stage.is_empty() else "airport"
 		if current != stage:
+			if stage == "choice" and (current != "exit" or root.get_node("GameState").player_mode != root.get_node("GameState").PlayerMode.ON_FOOT):
+				push_error("Clinic response did not return control to the player")
+				quit(1)
+				return
 			stage = current
 			stage_frames = 0
 			Input.action_release("move_forward")
+			stages.append(stage)
 			print("Stage ", stage)
 			if "--replay" in args and stage in ["enter","clinic","beach","spare","work"]:
 				var position: Vector3 = game.player.global_position
@@ -58,6 +66,7 @@ func _run() -> void:
 					push_error("Replay altered checkpoint at " + stage)
 					quit(1)
 					return
+				replays.append(game.last_cut)
 				print("Replayed ", game.last_cut)
 			if "--stop=" + stage in args:
 				quit()
@@ -127,8 +136,9 @@ func _run() -> void:
 				click.position = center
 				click.pressed = down
 				root.push_input(click, true)
-			if game.stage != "exit" or root.get_node("GameState").get_flag("clinic_response") != choice:
-				push_error("Clinic response did not return control to the player")
+			# The reply cinematic owns control until chapter_choice finishes.
+			if not director.is_playing or director.current_sequence_id != "chapter_choice" or root.get_node("GameState").get_flag("clinic_response") != choice:
+				push_error("Clinic response did not start the selected reply")
 				quit(1)
 				return
 		elif stage in ["road","return"]:
@@ -173,6 +183,12 @@ func _run() -> void:
 	var completed: bool = game.chapter_finished and root.get_node("MissionManager").completed_missions.size() == 5
 	var paid: bool = state.business_state.cash == 45 and state.business_state.contracts_completed == 1
 	var ending: bool = state.get_flag("garage_incident") and state.get_flag("graviera_investigating")
+	StudioResult.emit("chapter", {
+		"stages":stages, "replays":replays, "choice":state.get_flag("clinic_response"),
+		"completed":completed, "cash":state.business_state.cash,
+		"contracts":state.business_state.contracts_completed, "ending":ending,
+		"dialogue_ok":all_lines
+	})
 	root.get_node("AudioManager").stop_all()
 	root.get_node("AudioManager").stop_tree_audio()
 	game.queue_free()

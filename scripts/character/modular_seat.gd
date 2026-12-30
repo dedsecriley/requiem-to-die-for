@@ -1,6 +1,7 @@
 extends SkeletonModifier3D
 ## Preserve the upper-body conversation clips while folding the modular rig at the hips and knees.
 
+var wheel: Node3D
 var seat_drop := 0.44
 var field_pose: SkeletonModifier3D
 
@@ -33,4 +34,6 @@ func _process_modification() -> void:
 		if field_pose and field_pose.amount < 0.01 and not field_pose.sleeping:
 			var lateral := 1.0 if side == ".L" else -1.0
 			var lap := knee + Vector3(0.035*lateral,0.13,-0.12)
+			if is_instance_valid(wheel):
+				lap = skeleton.to_local(wheel.to_global(Vector3(-.155*lateral,.064,0)))
 			field_pose._bend(skeleton,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,lap,Vector3(lateral,-1,-0.65))

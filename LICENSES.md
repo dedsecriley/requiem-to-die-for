@@ -6,6 +6,8 @@ Every external, procedural, and generated asset in this repository is tracked in
 - **Original GDScript, Tools, Screenplays (Missions 01 & 02), and Design Documents**: Original work created for **Requiem to Die For**.
 
 ## Procedural 3D & Synthesized Music Assets
+- `assets/vehicles/coachwork/*.glb` adapts seven Quaternius Realistic Car Pack shells under CC0 1.0 Universal. Game Studio generated the front doors, fittings, registration plates and interior additions. Studio additions are original project work with all rights reserved. The source meshes retain CC0 terms.
+- `assets/vehicles/solis_cabin.glb` is original studio geometry and materials generated with Blender 5.3 from Game Studio’s `projects/requiem/cabin.py`. All rights reserved by the project. No third-party textures or meshes are embedded.
 - All procedurally generated 3D characters, vehicles, workshop equipment, and acoustic music cues produced by `tools/blender/` and `tools/audio/` are original studio assets.
 
 ## Offline Neural Voice Acting

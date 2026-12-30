@@ -5,6 +5,7 @@ const NavData := preload("res://scripts/ui/navigation_data.gd")
 const Catalog := preload("res://scripts/ui/atlas_catalog.gd")
 const Roads := preload("res://scripts/ui/road_network.gd")
 const Notes := preload("res://scripts/ui/atlas_notes.gd")
+const Coast := preload("res://scripts/world/chapter_coast.gd")
 const Geo := preload("res://scripts/world/island_geography.gd")
 var notes: RefCounted
 var geography: RefCounted
@@ -92,6 +93,9 @@ func configure_profile() -> void:
 		atlas_height = 2400.0
 	elif is_chapter_map():
 		map_profile = "town_chapter"
+		_ensure_alt_region()
+		Coast.connect_roads(road_network, _alt_roads)
+		Coast.extend_catalog(catalog, _alt_catalog)
 	atlas_scope = "island" if _is_island() else "town"
 	notes = Notes.new(map_profile)
 	var saved: Variant = GameState.atlas_state.get(map_profile, {})
@@ -108,6 +112,15 @@ func configure_profile() -> void:
 
 func _is_island() -> bool:
 	return map_profile == "island"
+
+func region_name() -> String:
+	if _is_island(): return "Isla Libre"
+	if map_profile == "town_chapter":
+		var here := live_position()
+		if here.is_finite() and here.y > 260:
+			return "Coastal Causeway" if here.y < Coast.END.y else "Isla Libre"
+	return "Puerto Solís"
+
 
 func _viewing_island() -> bool:
 	return (atlas_scope == "island") if expanded else _is_island()
@@ -142,7 +155,8 @@ func _active_notes() -> Notes:
 	return notes
 
 func _bounds() -> Rect2:
-	return Geo.BOUNDS if _viewing_island() else Rect2(-180,-100,360,410)
+	if _viewing_island(): return Geo.BOUNDS
+	return Coast.WORLD if map_profile == "town_chapter" else Rect2(-180,-100,360,410)
 
 func _clamp_center() -> void:
 	atlas_center = atlas_center.clamp(_bounds().position,_bounds().end)
@@ -150,12 +164,19 @@ func _clamp_center() -> void:
 func _tile_size() -> float:
 	return 128.0 if _viewing_island() else 20.0
 
+func _valid_pin(p: Vector2) -> bool:
+	if _is_island(): return Geo.is_land(p)
+	if map_profile != "town_chapter": return p.x >= -60
+	if p.y <= 260: return p.x >= -60 and p.x <= 110
+	return (p.y <= Coast.END.y and absf(p.x) <= 3.8) or Geo.is_land(p-Coast.SHIFT)
+
+
 func _stop(id: String, chapter: bool) -> Dictionary:
 	if id.begins_with("pin:"):
 		var parts := id.split(":")
 		if parts.size() == 3 and parts[1].is_valid_int() and parts[2].is_valid_int():
 			var p := Vector2(float(parts[1]),float(parts[2]))
-			if _bounds().has_point(p) and (Geo.is_land(p) if _is_island() else p.x >= -60.0):
+			if _bounds().has_point(p) and _valid_pin(p):
 				return {"id":id,"name":"Map pin (%d, %d)" % [int(p.x),int(p.y)],"position":[p.x,p.y],"category":"landmark"}
 		return {}
 	return catalog.find_poi(id,chapter)
@@ -198,10 +219,10 @@ func _driven_vehicle() -> Node3D:
 
 
 func live_position() -> Vector2:
-	if not is_instance_valid(world):
+	if not is_instance_valid(world) or not world.is_inside_tree():
 		return Vector2.INF
 	var actor: Node3D = _driven_vehicle() if GameState.player_mode == GameState.PlayerMode.IN_VEHICLE else world.player
-	if not is_instance_valid(actor):
+	if not is_instance_valid(actor) or not actor.is_inside_tree():
 		return Vector2.INF
 	var p := actor.global_position
 	return Vector2(p.x, p.z)
@@ -240,7 +261,7 @@ func _process(delta: float) -> void:
 		_travel_button.disabled = _is_viewing_other_region() or waypoint_ids.is_empty() or not world.can_travel_to(waypoint_ids[0], notes.discovered)
 	if _region_travel_btn and expanded:
 		var target_reg := "puerto_solis" if _is_island() else "isla_libre"
-		_region_travel_btn.disabled = not (world.has_method("can_travel_to_region") and world.can_travel_to_region(target_reg))
+		_region_travel_btn.disabled = not _can_travel_region(target_reg)
 	# Cartography is drawn at 20 Hz while moving, immediately on input.
 	_redraw_elapsed += delta
 	if visible and _redraw_elapsed >= 0.05:
@@ -268,6 +289,8 @@ func set_expanded(value: bool) -> void:
 		_atlas_panel.visible = value
 		if not value and notes and notes.dirty: _persist_route()
 		if value:
+			if map_profile == "town_chapter" and live_position().y > 260:
+				recenter()
 			_sync_scope_ui()
 			_refresh_poi_list()
 			_refresh_route_summary()
@@ -314,7 +337,7 @@ func _sync_scope_ui() -> void:
 	if _region_travel_btn:
 		var target_reg := "puerto_solis" if _is_island() else "isla_libre"
 		_region_travel_btn.text = "Board Coach to Puerto Solís" if _is_island() else "Board Coach to Isla Libre"
-		_region_travel_btn.disabled = not (world != null and world.has_method("can_travel_to_region") and world.can_travel_to_region(target_reg))
+		_region_travel_btn.disabled = not _can_travel_region(target_reg)
 
 
 func _build_atlas_controls() -> void:
@@ -418,11 +441,25 @@ func _build_atlas_controls() -> void:
 	_atlas_panel.hide()
 
 
+func _travel_owner() -> Node:
+	var node: Node = world
+	while is_instance_valid(node):
+		if node.has_method("can_travel_to_region") and node.has_method("travel_to_region"):
+			return node
+		node = node.get_parent()
+	return null
+
+
+func _can_travel_region(target: String) -> bool:
+	var owner_node := _travel_owner()
+	return is_instance_valid(owner_node) and owner_node.can_travel_to_region(target)
+
+
 func _travel_region() -> void:
 	var target_reg := "puerto_solis" if _is_island() else "isla_libre"
-	if world != null and world.has_method("can_travel_to_region") and world.can_travel_to_region(target_reg):
+	if world != null and _can_travel_region(target_reg):
 		close_requested.emit()
-		world.travel_to_region.call_deferred(target_reg)
+		_travel_owner().travel_to_region.call_deferred(target_reg)
 
 
 func _travel_next() -> void:
@@ -467,7 +504,7 @@ func recenter() -> void:
 
 
 func change_zoom(factor: float) -> void:
-	atlas_height = clampf(atlas_height * factor, 100.0 if _viewing_island() else 32.0, 3000.0 if _viewing_island() else 480.0)
+	atlas_height = clampf(atlas_height * factor, 100.0 if _viewing_island() else 32.0, 3000.0 if _viewing_island() or map_profile == "town_chapter" else 480.0)
 	queue_redraw()
 
 
@@ -546,7 +583,7 @@ func _update_plan(here: Vector2, chapter: bool) -> void:
 			break
 		var destination := catalog.point(p, chapter)
 		var leg: Dictionary
-		if driving:
+		if driving or (map_profile == "town_chapter" and maxf(from.y, destination.y) > Coast.START.y):
 			leg = road_network.route(from,destination)
 		elif _is_island():
 			leg = geography.walking_route(from,destination)
@@ -922,7 +959,7 @@ func _draw() -> void:
 
 	if has_goal:
 		target = Vector2(goal.point.x, goal.point.z)
-		route = road_network.route(here, target) if driving else NavData.compute_route(here, target, is_chapter_one)
+		route = road_network.route(here, target) if driving or (is_chapter_one and here.y > Coast.START.y) else NavData.compute_route(here, target, is_chapter_one)
 		last_route = route
 		var dist_m := ceili(here.distance_to(target))
 		var bearing := NavData.compass(target - here)
@@ -951,7 +988,7 @@ func _draw() -> void:
 		var mini_h := 152.0 * ui_scale
 		area = Rect2(16.0 * ui_scale, 44.0 * ui_scale, mini_w, mini_h)
 		focus = here.lerp(target, 0.18) if (has_goal and not driving and here.distance_to(target) < 16.0) else here
-		zoom = (0.65 if driving else 1.4) if _is_island() else _compute_minimap_zoom(here, target, driving, has_goal)
+		zoom = (0.65 if driving else 1.4) if _is_island() or (is_chapter_one and here.y > 260) else _compute_minimap_zoom(here, target, driving, has_goal)
 
 	var header_h := 26.0 * ui_scale
 	var footer_h := (44.0 if (has_goal and not expanded) else 28.0) * ui_scale
@@ -995,12 +1032,16 @@ func _draw() -> void:
 						var tw := _label_width(rm.text, room_px)
 						_label(rp - Vector2(tw * 0.5, -room_px * 0.35), rm.text, Color(0.22, 0.24, 0.20, 0.85), room_px)
 
+	if is_chapter_one and not _viewing_island() and screen_to_world(area.end).y >= Coast.START.y:
+		_patch(Rect2(-2000,260,4000,2500), WATER)
+		_draw_relief(_alt_relief, _alt_roads, Coast.SHIFT)
+		_draw_clipped_line(Coast.START, Coast.END, PAPER, clampf(7.6*zoom,1.4,9.0))
 	if show_fog and _active_notes():
 		_draw_fog()
 
 	# Header
 	var hdr_px := int(round(13.0 * ui_scale))
-	_label(area.position + Vector2(9.0 * ui_scale, -8.0 * ui_scale), ("ISLA LIBRE   /   76   [Tab: Town]" if _viewing_island() else "PUERTO SOLÍS   /   76   [Tab: Island]") if expanded else ("M  ·  Isla Libre" if _is_island() else "M  ·  Puerto Solís"), PAPER, hdr_px)
+	_label(area.position + Vector2(9.0 * ui_scale, -8.0 * ui_scale), ("ISLA LIBRE   /   76   [Tab: Town]" if _viewing_island() else "PUERTO SOLÍS   /   76   [Tab: Island]") if expanded else ("M  ·  " + region_name()), PAPER, hdr_px)
 	var north_txt := "↑ N"
 	_label(Vector2(area.end.x - _label_width(north_txt, hdr_px) - 9.0 * ui_scale, area.position.y - 8.0 * ui_scale), north_txt, GOLD, hdr_px)
 
@@ -1075,7 +1116,7 @@ func _draw() -> void:
 
 	# Parked sedan marker
 	var show_parking := MissionManager.active_mission_id == "mission_02" or MissionManager.active_mission_id == "CH01_M04"
-	if not other_region and not driving and (_is_island() or (MissionManager.current_phase == MissionManager.Phase.GAMEPLAY and show_parking)):
+	if not other_region and not driving and (_is_island() or (is_chapter_one and GameState.get_flag("CH01_COMPLETE")) or (MissionManager.current_phase == MissionManager.Phase.GAMEPLAY and show_parking)):
 		var car: Vector3 = world.mateo_car.global_position
 		var parked := _map(Vector2(car.x, car.z))
 		if area.grow(-10.0 * ui_scale).has_point(parked):
@@ -1134,21 +1175,23 @@ func _ellipsize(text: String, font_px: int, max_width: float) -> String:
 
 func _draw_island() -> void:
 	draw_rect(area,WATER)
-	var view := Rect2(screen_to_world(area.position), area.size / zoom).intersection(Geo.BOUNDS)
-	if not view.has_area(): return
-	var tex: ImageTexture = _alt_relief if _is_viewing_other_region() else relief
-	var roads: RefCounted = _alt_roads if _is_viewing_other_region() else road_network
-	if tex:
-		var src := Rect2((view.position - Geo.BOUNDS.position) / Geo.BOUNDS.size * Vector2(tex.get_size()),view.size / Geo.BOUNDS.size * Vector2(tex.get_size()))
-		draw_texture_rect_region(tex,Rect2(_map(view.position),view.size*zoom),src)
-	if roads:
-		for e in roads.edges:
-			_draw_clipped_line(roads.nodes[e[0]],roads.nodes[e[1]],PAPER,clampf(7.6*zoom,1.4,9.0))
+	_draw_relief(_alt_relief if _is_viewing_other_region() else relief,
+		_alt_roads if _is_viewing_other_region() else road_network, Vector2.ZERO)
 	if expanded:
 		var metres := 100.0 if zoom > 0.7 else 500.0
 		var bar := area.end - Vector2(20,17)
 		_label(bar-Vector2(55,6),"%d m" % int(metres),PAPER,12)
 		draw_line(bar-Vector2(metres*zoom,0),bar,PAPER,3)
+
+func _draw_relief(tex: ImageTexture, roads: RefCounted, offset: Vector2) -> void:
+	var view := Rect2(screen_to_world(area.position) - offset, area.size / zoom).intersection(Geo.BOUNDS)
+	if not view.has_area(): return
+	var pixels := Vector2(tex.get_size())
+	var src := Rect2((view.position - Geo.BOUNDS.position) / Geo.BOUNDS.size * pixels,view.size / Geo.BOUNDS.size * pixels)
+	draw_texture_rect_region(tex,Rect2(_map(view.position + offset),view.size*zoom),src)
+	for edge in roads.edges:
+		_draw_clipped_line(roads.nodes[edge[0]] + offset, roads.nodes[edge[1]] + offset, PAPER,clampf(7.6*zoom,1.4,9.0))
+
 
 func _draw_fog() -> void:
 	var step := _tile_size()
@@ -1156,8 +1199,13 @@ func _draw_fog() -> void:
 	if not view.has_area(): return
 	var active_notes := _active_notes()
 	if active_notes == null: return
-	for x in range(floori(view.position.x/step),ceili(view.end.x/step)):
-		for z in range(floori(view.position.y/step),ceili(view.end.y/step)):
-			var p := Vector2(x,z)*step
-			if not active_notes.tiles.has(active_notes.tile_id(p+Vector2.ONE,step)):
-				_patch(Rect2(p,Vector2.ONE*step),Color(0.09,0.15,0.19,0.56))
+	# Batch contiguous unexplored cells across wide chapter views.
+	var first := floori(view.position.x/step)
+	var end := ceili(view.end.x/step)
+	for z in range(floori(view.position.y/step),ceili(view.end.y/step)):
+		var start := first
+		for x in range(first,end+1):
+			if x == end or active_notes.tiles.has("%d:%d" % [x,z]):
+				if x > start:
+					_patch(Rect2(start*step,z*step,(x-start)*step,step),Color(0.09,0.15,0.19,0.56))
+				start = x + 1

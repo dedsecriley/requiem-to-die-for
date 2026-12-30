@@ -1,5 +1,11 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## 2026-12-30 — Merged `origin/models` (`05a4203`) into `main`
+
+Fast-forwarded local `models` to `origin/models` (`05a4203`) and merged into `main` (`dfeb116`), preserving all local physics/collision bitmask fixes, missing-voice cleanup, 12-GLB village deduplication, weather/clock repairs, and standalone Windows build configuration.
+- Resolved `PROGRESS.md` conflict keeping both histories intact; updated `ASSET_REGISTRY.json` `total_assets` to `437` (8 new coachwork/cabin `.glb` assets, 0 duplicates).
+- New from `origin/models`: animated hinged front doors & boarding across 7 playable cars (`assets/vehicles/coachwork/*.glb`), `assets/vehicles/solis_cabin.glb`, Chapter I coastal highway link to streamed Isla Libre (`chapter_coast.gd`, `island_settlement.gd`), café/market frontage (`market_frontage.gd`), district visibility culling & Solís forecourt/pump (`solis_forecourt.gd`, `solis_pump.gd`), Studio foot/hand alignment & grip fixes, and `tests/run_coast_link.gd` + `tests/run_coast_resume.gd`.
+
 ## 2026-12-30 — Standalone Windows x64 Build & Weather/Clock Repair
 
 Audited repository history (`main` at `14f7c57`; commit `9d845fe` is **not present** locally or on `origin`, so weather/clock fixes were diagnosed and implemented directly). Confirmed official Godot `4.8.stable` standard Windows x64 binary and matching `4.8.stable` Windows x86_64 release export templates were already installed.
@@ -38,6 +44,69 @@ Audited repository history (`main` at `14f7c57`; commit `9d845fe` is **not prese
 ### Known Remaining Limitations
 - Minor visual polish: NPC rain umbrellas currently lack a visible handle shaft from the default third-person camera angle, and Mateo's car windshield wipers sit low along the dashboard line in first-person cockpit view.
 - Benign abrupt-exit diagnostic: headless `--quit-after` runs can log `2 ObjectDB instances were leaked at exit` / `1 resources still in use at exit` when quitting mid-scene.
+
+## 2026-12-30 — Phase 7 storefront pilot
+
+Reoriented Café Solís and Doña Rosa's pavilion toward the sidewalk. The
+selected café now has a walkable threshold and an open counter. The second
+instance and registered source meshes remain intact. Updated the first pass
+after review with framed windows, louvers, painted panels, Spanish signs and
+batched produce displays. Use `-- --legacy-storefronts` for placement rollback.
+
+The Studio mission probe confirmed both clearances, one parts interaction,
+repair reload and completion. All 53 campaign checks passed. Fixed boarding
+and disembarking on the campaign rig without a field pose. The animated
+boarding path remains available for modular rigs. Forward+ 1280×720 captures
+matched the second café and restored all four baseline views on rollback.
+Headless connected travel reached 20 southbound and 10 northbound arrival
+chunks, with save restoration in both directions. Concurrent capture makes
+the 16.434 and 4.207 ms p95 simulation intervals unsuitable for FPS claims.
+See Game Studio phase7 for evidence. Revised art awaits owner review.
+
+## 2026-12-30 — Phase 2 structured QA
+
+Game Studio jobs 11 and 12 validated the new schema 1 test output. Headless
+rig checks covered 62 bones at four sample points across 9 civilian and 21
+field clips in 1.46 s. All four clinic branches passed five replay checks
+each, one contract and 45 cash in 28.20 s total. These are job times, not
+rendered performance. Evidence in the sibling Studio checkout records the
+base game revision and exact test runner hashes. No shipping dependency added.
+
+## 2026-12-30 — PC checkpoint and population
+
+The connected scene now restores exploration coordinates before showing its
+menu, loads the aircraft set on demand and queues nearby villagers and animals.
+A single PC check reached 715 peak streaming draws and a 2166 ms reload
+interval. The subsequent town distance change measured 840 draws in the
+isolated checkpoint test. A bridge batching experiment measured 886 and was
+discarded. The 800 draw target and reload latency remain open. The arrival
+skip and replay test passed at normal speed. Accelerated shutdown produced
+an audio cleanup warning. No new assets.
+
+## 2026-12-30 — Chapter I coastal highway
+
+The Chapter I highway now crosses a 553 m causeway from the viewpoint at Z 235
+to the northern junction at Z 788. The existing chapter scene keeps its player,
+sedan, mission and town coordinates. Isla Libre uses a 1408 m Z offset and a
+1 m lower sea level. Its terrain, roads, landmarks, village, residents and
+interiors share code with the standalone island. The latter retains its
+station activities and separate coach travel. Select Isla Libre from the
+Chapter I map's region list to plan a drive. After completion use E to explore,
+enter the sedan and head south. Save on foot outdoors after exiting.
+
+The studio harness drove both ways using isolated completed-chapter saves,
+restored both checkpoints and tested the atlas coach buttons at the oil stage.
+A rendered southbound rehearsal at 960 × 540 confirmed the bridge and junction.
+The final headless fixed-step crossing had 20 chunks southbound and 10 northbound
+at arrival. Wall-time p95 was 4.74 and 4.60 ms per simulation step respectively,
+with maxima 62.06 and 46.27 ms. These are not rendered frame rates. Settlement
+creation is staggered on approach. Distant buildings stay resident after entry.
+
+Core 63/63, campaign 53/53, physics 85/85, HUD atlas 37/37, island atlas 48/48
+and village 49/49 passed during implementation. Chapter I completed with skips
+and five replay checks after correcting the clinic test to wait for the reply.
+Project validation passed. WebGL2 release export succeeded in a temporary copy.
+Browser gameplay on this revision and full island activity parity remain open.
 
 ## 2026-12-30 — Unified WebGL2 Release (Combat/Arsenal/Fleet + Neighborhoods/Highland Farm/Kitchen & Sushi)
 
@@ -632,3 +701,21 @@ Village 41/41 and daily passed with no engine errors. Distant livestock animatio
 
 ### Simulate household water demand and kitchen hazards, hinge appliance fronts and add Windows launcher
 Village 49/49 across thermal, drain, pressure, fire, hinge, exit and interaction checks. Launcher is untested on Windows. See ANTIGRAVITY.md.
+
+### 2026-12-30 — Phase 7B in-game animation pass
+
+Applied Studio job 29 sole offsets and cinematic stride timing to terminal_exit, adjusted Wilhelm's crouch and two-hand prop alignment, and moved sedan transitions through vehicle-relative seat and door positions. At fixed 60 Hz the live sampler reported zero stopped frames in 216 and approximately 0.134 m total planted-foot travel across five windows (previously 0.508 m). Mean finger-end distance to grip bounds at pickup frame 93 fell from 4.76 to 1.44 cm. Frame 108 still measures 4.91 cm during the lift. Bounds measure proximity only. Sedan entry/exit took 74/59 sampled frames and restored collision.
+
+Arrival skip/replay/handoff, both rigs (9 and 21 clips), and combat/vehicles (9,191 checks) passed in the working tree. Verified the desktop menu on RTX 3060 Forward+ (~666 MiB RSS nine seconds after launch). No gameplay FPS benchmark.
+
+## 2026-12-30 — Playable vehicle interiors and boarding
+
+Game Studio e1a07dc generated a shared cabin for seven fleet presets and the chapter sedan. Interactive garage boarding and exit use the animated path. The modular driver moves with the vehicle and returns to the player on exit. Cockpit and exterior views were inspected on NormalCar1. Per-body fit and opening doors remain in docs/vehicle-production.md.
+
+Godot 4.8 fixed 60 Hz headless checks in the working tree passed 9,202 fleet/combat assertions. Five missions completed in 270 test frames (6.36 ms mean, 53.61 ms peak, accelerated headless run). Skip and five replays completed in 196 frames. These timings exclude rendered GPU performance. Studio recorded 99 entry, 30 seated and 59 exit frames with restored collision. The separate Bloodshot terminal motion fit and playback passed.
+
+## 2026-12-30 — Hinged front doors
+
+Game Studio 7ca8d1b generated seven playable shells with cut front doors, inner trim, grips and rear fittings. Interactive boarding uses the approached side. Exit checks the landing and door arc again before transferring control. The Studio trace now includes both hinge angles. Original static cinematic shells and rear doors remain unchanged.
+
+Godot 4.8 working-tree checks passed 9,222 assertions, including forced passenger-side exit beside a wall. Chapter I completed with 71 dialogue beats and five replays in 406 accelerated headless frames (5.85 ms mean, 51.84 ms peak). Studio recorded 150 entry, 30 seated and 140 exit frames with restored collision and passed its separate Bloodshot fit and playback. Inspected rendered fleet shells and both sides of sedan entry. Door clearance uses sampled volumes and does not continuously track moving obstacles.

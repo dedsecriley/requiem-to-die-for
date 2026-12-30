@@ -55,7 +55,11 @@ var last_cut := ""
 var replay_state := {}
 
 
+var coast: Node3D
+var exploration_buttons: Array[Button] = []
+
 func _ready() -> void:
+	connected_highway = true
 	super()
 	cinematic_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	player = _mission_scene.player
@@ -66,7 +70,7 @@ func _ready() -> void:
 	sets.door.position.z = 4.15
 	sets.door.open_angle_deg = 90
 	player._interactables.clear()
-	for node_name in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","npc_neighbor_01","npc_neighbor_02","npc_fisherman","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift","CafeRefreshmentPickup","TerminalCoachStop","ViewpointCoachStop"]:
+	for node_name in ["RegularPump","LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","npc_neighbor_01","npc_neighbor_02","npc_fisherman","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift","CafeRefreshmentPickup","TerminalCoachStop","ViewpointCoachStop"]:
 		if _mission_scene.has_node(node_name):
 			player.register_interactable(_mission_scene.get_node(node_name))
 	for node: Node in get_tree().get_nodes_in_group("fleet_vehicle")+get_tree().get_nodes_in_group("combat_targets"):
@@ -85,6 +89,8 @@ func _ready() -> void:
 	actors[W].field_pose.modification_processed.connect(_follow_hand)
 	if saved_chapter.has("stage") and STEPS.has(saved_chapter.stage):
 		_enter(saved_chapter.stage, true)
+	coast = preload("res://scripts/world/chapter_coast.gd").new()
+	add_child(coast)
 
 
 func _on_cinematic_finished(sequence: String, skipped: bool) -> void:
@@ -211,6 +217,15 @@ func _enter(id: String, restoring := false) -> void:
 		if prior not in MissionManager.completed_missions:
 			MissionManager.completed_missions.append(prior)
 	if stage == "complete":
+		if restoring and saved_chapter.get("exploring",false):
+			# Seed terrain streaming before the completion menu's first frame.
+			player.global_position = _vector(saved_chapter.position)
+			player.velocity = Vector3.ZERO
+			player.reset_physics_interpolation()
+			cinematic_camera.global_position = player.global_position + Vector3(4,3,6)
+			cinematic_camera.look_at(player.global_position + Vector3.UP)
+			cinematic_camera.current = true
+			_apply_lighting_preset("afternoon_coast")
 		chapter_finished = true
 		GameState.set_flag("CH01_COMPLETE", true)
 		MissionManager.current_phase = MissionManager.Phase.COMPLETE
@@ -229,6 +244,7 @@ func _enter(id: String, restoring := false) -> void:
 		var home := Button.new()
 		home.text = "Return to title"
 		hud.add_child(home)
+		exploration_buttons.assign([explore, home])
 		home.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 		home.offset_left = -130
 		home.offset_right = 130
@@ -253,7 +269,15 @@ func _enter(id: String, restoring := false) -> void:
 		_save_stage()
 
 
-func _save_stage() -> void:
+func save_coast_checkpoint() -> bool:
+	if stage != "complete" or not replay_state.is_empty() or CinematicDirector.is_playing:
+		return false
+	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or (coast.village and coast.village.inside):
+		return false
+	return _save_stage()
+
+
+func _save_stage() -> bool:
 	GameState.active_region = "puerto_solis"
 	var pos: Vector3 = player._before_anchor if player._active_anchor else player.global_position
 	var car := sedan.global_position
@@ -261,6 +285,8 @@ func _save_stage() -> void:
 		"yaw":sedan.rotation.y, "damage":sedan.damage_pct, "fuel":sedan.fuel_level, "walk_line":walk_line, "hour":TimeWeatherManager.time_of_day_hours}
 	if not SaveManager.save_game(save_slot, payload):
 		push_error("Chapter checkpoint could not be saved")
+		return false
+	return true
 
 
 func can_travel_to_region(region: String) -> bool:
@@ -368,6 +394,9 @@ func _vector(values: Array) -> Vector3:
 
 func _input(event: InputEvent) -> void:
 	if stage == "complete" and GameState.player_mode == GameState.PlayerMode.MENU and event.is_action_pressed("interact"):
+		for button in exploration_buttons:
+			button.hide()
+		player.register_interactable(sedan)
 		hud._title_card_overlay.hide()
 		hud._title_card_timer = 0
 		GameState.set_mode(GameState.PlayerMode.ON_FOOT)
@@ -378,7 +407,7 @@ func _input(event: InputEvent) -> void:
 		player.face_destination(Vector3(35,0,4))
 		player.activate_camera()
 		_apply_lighting_preset("afternoon_coast")
-		MissionManager.set_objective("Explore Puerto Solís")
+		MissionManager.set_objective("Explore Puerto Solís  ·  Take the coastal highway south to Isla Libre")
 		AudioManager.stop_music()
 		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav",-15)
 		get_viewport().set_input_as_handled()
@@ -390,7 +419,7 @@ func _input(event: InputEvent) -> void:
 			return
 	if stage in ["road","return"] and not sedan.is_occupied and event.is_action_pressed("interact"):
 		if player.global_position.distance_to(sedan.global_position) < 3.5:
-			sedan.interact(player)
+			sedan.board(player)
 			get_viewport().set_input_as_handled()
 	if stage == "choice" and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_4:
@@ -475,7 +504,9 @@ func _interact() -> void:
 		"rest","spare": HealthSystem.rest_and_recover()
 		"test":
 			sedan.sleeping = false
-			sedan.interact(player)
+			if sedan.transitioning: return
+			await sedan.board(player)
+			if not sedan.is_occupied or stage != "test": return
 		"payment":
 			if not GameState.get_flag("chapter_paid"):
 				GameState.business_state["cash"] = 45
@@ -491,6 +522,9 @@ func _interact() -> void:
 
 
 func _process(delta: float) -> void:
+	# Keep the restored location in view instead of drifting back to the airport.
+	if stage == "complete" and saved_chapter.get("exploring",false) and GameState.player_mode == GameState.PlayerMode.MENU:
+		return
 	super(delta)
 	if not replay_state.is_empty() or not TASKS.has(stage) or player._active_anchor:
 		return
@@ -502,9 +536,13 @@ func _process(delta: float) -> void:
 		_walk_talk(delta)
 	elif stage == "road" and sedan.is_occupied and sedan.global_position.z >= 166:
 		_next()
-	elif stage == "return" and sedan.is_occupied and _near(6):
-		sedan.exit_vehicle()
-		_next()
+	elif stage == "return" and _near(6):
+		if not sedan.is_occupied:
+			if not sedan.transitioning and sedan.global_position.distance_to(target) < 6: _next()
+			return
+		if sedan.transitioning or sedan.linear_velocity.length() > 2.5: return
+		await sedan.disembark()
+		if not sedan.is_occupied and stage == "return": _next()
 
 
 func _walk_talk(delta: float) -> void:

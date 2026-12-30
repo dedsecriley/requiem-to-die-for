@@ -150,6 +150,10 @@ func _run() -> void:
 	for i in ids.size():
 		var car: VehicleBody3D = Fleet.car(world,player,ids[i],Vector3(10+i*7,.55,0))
 		cars.append(car)
+		check(is_instance_valid(car._steering_wheel) and is_instance_valid(car._speedo_needle) and is_instance_valid(car._fuel_needle),"instruments "+ids[i])
+		for side in [-1,1]:
+			var panel = car._door(side)
+			check(panel != null and panel.find_child("Grip*",true,false) != null,"hinge and exterior grip "+ids[i])
 		check(car.mass>900 and car.max_engine_force>0,"preset "+ids[i])
 		check(car._wheels.size()==4,"four wheels "+ids[i])
 	for i in 120: await physics_frame
@@ -170,6 +174,11 @@ func _run() -> void:
 	player.global_position = car.global_position+Vector3.RIGHT*2.4
 	car.interact(player)
 	check(car.is_occupied and player.active_vehicle==car,"fleet entry")
+	check(rig.get_parent()==car and rig.is_visible_in_tree() and rig._seat.active,"visible seated driver")
+	car._activate_camera_mode(car.CameraMode.COCKPIT)
+	check(not rig.visible,"unobstructed cockpit")
+	car._activate_camera_mode(car.CameraMode.CHASE)
+	check(rig.visible,"driver restored in chase view")
 	check(player.collision_layer==0,"driver collider disabled")
 	var start_pos := car.global_position
 	Input.action_press("move_forward")
@@ -183,7 +192,35 @@ func _run() -> void:
 	Input.action_release("handbrake")
 	car.exit_vehicle()
 	check(not car.is_occupied and player.active_vehicle==null,"checked fleet exit")
+	check(rig.get_parent()==player and not rig._seat.active,"driver restored on foot")
 	check(player.collision_layer==2 and player.global_position.y>=0,"exit collision restored")
+	# A wall through the left swing arc must block entry and force a right exit.
+	var sedan = cars[1]
+	var wall_body := StaticBody3D.new()
+	var obstacle := CollisionShape3D.new()
+	var slab := BoxShape3D.new()
+	slab.size = Vector3(.15,1.8,1.8)
+	obstacle.shape = slab
+	wall_body.add_child(obstacle)
+	world.add_child(wall_body)
+	wall_body.global_position = sedan.to_global(Vector3(-1.54,.85,0))
+	player.global_position = sedan.to_global(Vector3(-2.3,.1,0))
+	await physics_frame
+	await physics_frame
+	sedan.board(player)
+	check(not sedan.transitioning and not player.boarding,"blocked swing prevents entry")
+	player.global_position = sedan.to_global(Vector3(2.1,.1,0))
+	for phase in ["entry","exit"]:
+		if phase == "entry": sedan.board(player)
+		else: sedan.disembark()
+		var peak := 0.0
+		for tick in 300:
+			await process_frame
+			peak = maxf(peak,sedan._door(1).rotation.y)
+			if not sedan.transitioning: break
+		check(peak > 1 and is_zero_approx(sedan._door(1).rotation.y),"right door swing and close "+phase)
+		check(not sedan.transitioning and sedan.is_occupied == (phase == "entry"),"boarding completes "+phase)
+	check(sedan.to_local(player.global_position).x>1 and not player.boarding,"safe side exit")
 	world.queue_free()
 	melee = null
 	weapons = null

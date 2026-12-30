@@ -9,6 +9,10 @@ signal interacted(station_id: String)
 @export var active: bool = false
 
 
+func _ready() -> void:
+	set_meta("objective_station",true)
+
+
 func can_interact() -> bool:
 	return active and GameState.player_mode == GameState.PlayerMode.ON_FOOT
 

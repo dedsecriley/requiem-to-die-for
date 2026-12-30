@@ -99,12 +99,14 @@ func populate() -> void:
 			var ground: Vector3 = world._ground(plot)
 			Decor.part(self,ground,Vector3(0.92,0.14,1.17),Color("#64432d"))
 			model(self,"Pumpkin",ground+Vector3.UP*0.07,0.17+0.025*((x+z)%4),x+z)
+	for mesh in find_children("*","MeshInstance3D",true,false):
+		mesh.visibility_range_end = 180
 	for i in 10:
 		animal(["Cow","Horse","Donkey"][i%3],farm+Vector2(5+6*(i%5),29+5*floori(i/5.0)))
 	for point in [Vector2(-301,-471),Vector2(319,-471),Vector2(-611,-231)]:
 		for i in 3: animal("Deer",point+Vector2(24+i*3,47))
 	for point in [Vector2(12,98),Vector2(629,198),Vector2(-605,196),farm+Vector2(8,8)]:
-		animal("ShibaInu" if pets.size()%2 else "Husky",point)
+		animal("ShibaInu" if point.x in [12.0,-605.0] else "Husky",point)
 		for i in 3: animal("crow",point+Vector2(i,1))
 	for stop in world.catalog.pois:
 		var place: Vector2 = world.catalog.point(stop,true)
@@ -112,9 +114,12 @@ func populate() -> void:
 		for i in (7 if stop.id=="island_station" else 4):
 			var origin := place+Vector2(4+i*2.2,8+float(i%2)*2.4)
 			if stop.id=="island_farm": origin = farm+Vector2(3+i*2.5,5)
-			new_neighbor(origin,i,stop.id)
+			world.build_actor(origin,new_neighbor.bind(origin,i,stop.id))
 
 func animal(species: String, point: Vector2) -> void:
+	world.build_actor(point,_spawn_animal.bind(species,point))
+
+func _spawn_animal(species: String, point: Vector2) -> void:
 	var a = preload("res://scripts/world/station_animal.gd").new()
 	a.kind = species
 	a.spot = point
@@ -157,9 +162,9 @@ func enter(a: Node3D,type: String) -> void:
 	if inside or world.player._active_anchor: return
 	world.hud._end_exchange()
 	world.hud.end_overheard()
-	world.get_node("Practice").stop()
-	if world.street.enabled: world.street.enable(false)
-	world.serving.cancel()
+	if world.has_node("Practice"): world.get_node("Practice").stop()
+	if world.street and world.street.enabled: world.street.enable(false)
+	if world.serving: world.serving.cancel()
 	entry_point = world.player.position
 	previous_view = world.player.view_state()
 	inside = true

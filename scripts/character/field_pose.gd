@@ -27,6 +27,8 @@ var jump := 0.0
 var fall := 0.0
 var landing := 0.0
 var gesture := ""
+var door_handle: Node3D
+var door_hand := ".R"
 var amount := 0.0
 var stoop := 0.0
 var nod := 0.0
@@ -102,7 +104,7 @@ func _process_modification() -> void:
 		pose.origin.y = 0.83
 		pose.basis = Basis(Vector3.UP,0.09)
 		pose.origin.z = 0.02 + sin(breath_time * 2.2) * 0.006
-	pose.origin.y -= pickup * 0.435
+	pose.origin.y -= pickup * 0.48
 	pose.basis = Basis(Vector3.RIGHT, stoop + pickup * 1.21 - fall * 0.45 + landing * 0.14 + jump * 0.35) * pose.basis
 	rig.set_bone_global_pose(body,pose)
 	if sleeping:
@@ -146,6 +148,8 @@ func _process_modification() -> void:
 				"push": hand = chest + Vector3(sign_x*0.18,0.04,0.2+swing*0.38)
 				"guard": hand = chest + Vector3(sign_x*0.14,0.225,0.235)
 				"strike": hand = chest + Vector3(-0.32,0.34,0.15).lerp(Vector3(-0.08,0.025,0.55),swing) if side == ".R" else wrist
+				"door":
+					hand = rig.to_local(door_handle.global_position) if side == door_hand and is_instance_valid(door_handle) else wrist
 				"work": hand = chest + Vector3(sign_x*0.14,-0.24,0.41)
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,wrist.lerp(hand,amount),Vector3(sign_x,-1,-0.4))
 			if gesture == "strike" and side == ".R":
@@ -346,18 +350,44 @@ func _plant_foot(rig: Skeleton3D, side: String, hit: Dictionary) -> void:
 	rig.set_bone_global_pose(id,shoe)
 
 
+# Match the curled fingers to the visible prop after its cinematic handoff.
+# Keep the wrist orientation and the authored arm lengths during the correction.
+func align_grip(sk: Skeleton3D, side: String, target: Vector3, weight: float) -> void:
+	var wrist := sk.find_bone("Wrist"+side)
+	var palm := sk.get_bone_global_pose(wrist)
+	var center := Vector3.ZERO
+	for digit in ["Index4","Middle4","Ring4","Pinky4"]:
+		var id := sk.find_bone(digit+side)
+		if id < 0: return
+		center += sk.get_bone_global_pose(id).origin*0.25
+	var correction := (sk.to_local(target)-center).limit_length(0.09)*weight
+	var sign_x := -1.0 if side == ".R" else 1.0
+	_bend(sk,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,palm.origin+correction,Vector3(sign_x,-0.65,-0.45))
+	palm.origin = sk.get_bone_global_pose(wrist).origin
+	sk.set_bone_global_pose(wrist,palm)
+
+
 func _close_hand(rig: Skeleton3D, side: String, weight: float) -> void:
 	var wrist := rig.get_bone_global_pose(rig.find_bone("Wrist"+side))
-	var center := wrist.origin + wrist.basis.y*0.062
+	var center := wrist.origin + wrist.basis.y*0.055
 	for finger in ["Index","Middle","Ring","Pinky"]:
-		for joint in [2,3]:
+		for joint in [1,2,3]:
 			var bone := rig.find_bone(finger+str(joint)+side)
 			if bone < 0:
 				continue
 			var pose := rig.get_bone_global_pose(bone)
 			var curl := Quaternion(pose.basis.y.normalized(),(center-pose.origin).normalized())
-			pose.basis = Basis(Quaternion.IDENTITY.slerp(curl,weight*0.31))*pose.basis
+			var amount := weight * (0.62 if joint == 1 else (0.78 if joint == 2 else 0.88))
+			pose.basis = Basis(Quaternion.IDENTITY.slerp(curl,clampf(amount,0.0,1.0)))*pose.basis
 			rig.set_bone_global_pose(bone,pose)
+	for joint in [1,2]:
+		var thumb := rig.find_bone("Thumb"+str(joint)+side)
+		if thumb < 0:
+			continue
+		var pose := rig.get_bone_global_pose(thumb)
+		var curl := Quaternion(pose.basis.y.normalized(),(center-pose.origin).normalized())
+		pose.basis = Basis(Quaternion.IDENTITY.slerp(curl,clampf(weight*0.45,0.0,1.0)))*pose.basis
+		rig.set_bone_global_pose(thumb,pose)
 
 
 func _pitch(rig: Skeleton3D, bone: String, angle: float) -> void:

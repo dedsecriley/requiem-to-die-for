@@ -23,6 +23,11 @@ var vehicle_name := "Mateo’s 1974 Sedan"
 var is_fleet := false
 var base_grip := 3.2
 var model_root: Node3D
+const DRIVER_SEAT := Vector3(-.39,-.065,.08)
+const DRIVER_DROP := .49
+var _cabin: Node3D
+var _driver_rig: Node3D
+var _rig_home: Transform3D
 var _applied_engine := 0.0
 var _driver_layer := 2
 var _driver_mask := 31
@@ -92,10 +97,10 @@ func _build_wheels() -> void:
 		w.wheel_rest_length = 0.22
 		w.suspension_travel = 0.28
 		w.suspension_stiffness = 42.0
-		w.damping_compression = 1.6
-		w.damping_relaxation = 2.0
+		w.damping_compression = 2.15
+		w.damping_relaxation = 2.65
 		w.wheel_friction_slip = 3.2
-		w.wheel_roll_influence = 0.14
+		w.wheel_roll_influence = 0.12
 
 		var mesh := MeshInstance3D.new()
 		var cyl := CylinderMesh.new()
@@ -159,13 +164,21 @@ func _build_lights_and_smoke() -> void:
 func attach_model(model_path: String) -> void:
 	if not ResourceLoader.exists(model_path):
 		return
-	var packed: PackedScene = load(model_path)
+	var shell := "res://assets/vehicles/coachwork/" + model_path.get_file()
+	var upgraded := model_path.begins_with("res://assets/kits/vehicles/") and ResourceLoader.exists(shell)
+	var packed: PackedScene = load(shell if upgraded else model_path)
 	if not packed:
 		return
 	var inst: Node3D = packed.instantiate()
 	inst.rotation_degrees.y = 180.0
 	add_child(inst)
 	model_root = inst
+	if model_path.begins_with("res://assets/kits/vehicles/"):
+		_cabin = preload("res://assets/vehicles/solis_cabin.glb").instantiate()
+		add_child(_cabin)
+		_index_cockpit_nodes(_cabin)
+		_glaze(inst)
+		(_cameras[CameraMode.COCKPIT] as Camera3D).position = Vector3(-.39,1.15,.14)
 	if model_path.ends_with("NormalCar1.glb"):
 		inst.position.y = -0.10
 		for wheel in _wheels:
@@ -173,6 +186,20 @@ func attach_model(model_path: String) -> void:
 			wheel.add_child(preload("res://scripts/vehicle/period_car.gd").make_wheel(1 if wheel.position.x > 0 else -1))
 	else:
 		_index_cockpit_nodes(inst)
+
+
+func _glaze(node: Node) -> void:
+	if node is MeshInstance3D and node.mesh:
+		for i in node.mesh.get_surface_count():
+			var mat = node.get_active_material(i)
+			if mat is StandardMaterial3D and mat.resource_name.begins_with("Windows"):
+				var glass := StandardMaterial3D.new()
+				glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				glass.albedo_color = Color(.20,.32,.34,.24)
+				glass.roughness = .16
+				node.set_surface_override_material(i,glass)
+	for child in node.get_children():
+		_glaze(child)
 
 
 func _index_cockpit_nodes(node: Node) -> void:
@@ -188,17 +215,51 @@ func _index_cockpit_nodes(node: Node) -> void:
 		_index_cockpit_nodes(child)
 
 
+const OPEN_ANGLE := 1.12
+
+func _door(side: float) -> Node3D:
+	if not model_root: return null
+	return model_root.find_child("DoorLeft" if side < 0 else "DoorRight",true,false) as Node3D
+
+
+func _door_clear(side: float, actor: CharacterBody3D) -> bool:
+	var hinge := _door(side)
+	if not hinge: return true
+	var grip := hinge.find_child("Grip*",true,false) as Node3D
+	var length := absf(hinge.to_local(grip.global_position).z) * hinge.global_basis.z.length() + .16
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(.26,.85,length)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.exclude = [get_rid(),actor.get_rid()]
+	query.collision_mask = 1|2|4|16
+	for i in range(1,7):
+		var axes := global_basis * Basis(Vector3.UP,side*OPEN_ANGLE*i/6.0)
+		query.transform = Transform3D(axes,hinge.global_position + axes*Vector3(0,.47,length*.5))
+		if not get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(): return false
+	return true
+
+
+func _swing(tween: Tween, hinge: Node3D, angle: float, seconds: float) -> void:
+	tween.tween_property(hinge,"rotation:y",angle,seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
 var transitioning := false
+var _board_frame := -10
 
 # Interactive entry has a performance. Cinematic restores use interact directly.
 func board(actor: CharacterBody3D) -> void:
 	if not can_interact() or linear_velocity.length()>1.2: return
-	if not actor.rig:
+	if not actor.rig or not actor.rig.field_pose:
 		interact(actor)
 		return
 	var local := to_local(actor.global_position)
 	var side := -1.0 if local.x<0 else 1.0
-	var door := to_global(Vector3(side*1.32,0.12,-0.22))
+	var hinge := _door(side)
+	if not _door_clear(side,actor):
+		actor.interaction_prompt_changed.emit("Door blocked · Try the other side")
+		return
+	var door := to_global(Vector3(side*1.34,0.12,.52))
 	door.y = actor.global_position.y
 	var start := actor.global_position
 	if absf(local.z)>2.5:
@@ -209,37 +270,86 @@ func board(actor: CharacterBody3D) -> void:
 	actor.velocity = Vector3.ZERO
 	actor.interaction_prompt_changed.emit("")
 	var rig = actor.rig
-	rig.play_animation("Walk")
+	var approach := clampf(start.distance_to(door)/1.5,0.18,1.15)
+	rig.play_animation("Walk",0.12,clampf(start.distance_to(door)/(approach*1.5),0.5,1.3))
 	var pose = rig.field_pose
 	var yaw: float = atan2(start.x-door.x,start.z-door.z)
 	rig.rotation.y = yaw
 	var motion := create_tween()
-	motion.tween_property(actor,"global_position",door,clampf(start.distance_to(door)/2,0.18,1.15))
-	motion.tween_property(rig,"rotation:y",lerp_angle(yaw,side*PI/2,1),0.18)
+	motion.tween_property(actor,"global_position",door,approach)
+	var inward := global_basis.x*side
+	var facing := atan2(inward.x,inward.z)
+	motion.tween_property(rig,"rotation:y",lerp_angle(yaw,facing,1),0.18)
 	await motion.finished
 	if not is_instance_valid(actor): return
 	rig.play_animation("Idle")
 	pose.gesture = "work"
-	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-13)
+	if hinge:
+		pose.door_handle = hinge.find_child("Grip*",true,false)
+		pose.door_hand = ".R" if side < 0 else ".L"
+		pose.gesture = "door"
 	var dip := create_tween().set_trans(Tween.TRANS_SINE)
 	dip.tween_property(pose,"amount",1.0,0.22)
-	dip.tween_property(pose,"crouch",0.88,0.32)
-	dip.parallel().tween_property(rig,"position:x",-side*0.65,0.32)
+	dip.tween_callback(AudioManager.play_sfx.bind("res://assets/audio/sfx/door_latch.wav",false,-13))
+	if hinge:
+		_swing(dip,hinge,side*OPEN_ANGLE,.46)
+		dip.parallel().tween_property(rig,"global_position",door+global_basis.z*.25+inward*.20,.38)
+		dip.parallel().tween_property(pose,"amount",0.0,.19).set_delay(.27)
+	dip.tween_property(pose,"crouch",0.82,0.27)
+	dip.parallel().tween_property(pose,"stoop",.38,.27)
+	dip.parallel().tween_property(rig,"global_position",door-global_basis.z*.42,.27)
+	var seat := to_global(DRIVER_SEAT)
+	dip.tween_callback(rig.set_seated.bind(true,DRIVER_DROP,.42))
+	dip.parallel().tween_property(rig,"rotation:y",lerp_angle(facing,global_rotation.y,1),.42)
+	dip.parallel().tween_property(pose,"crouch",0.0,.42)
+	dip.parallel().tween_property(pose,"stoop",0.0,.42)
+	var near_seat := to_global(Vector3(side*absf(DRIVER_SEAT.x),DRIVER_SEAT.y,DRIVER_SEAT.z))
+	dip.parallel().tween_property(rig,"global_position",near_seat,.42)
+	if side > 0:
+		dip.tween_property(rig,"global_position",seat,.38)
+	if hinge:
+		_swing(dip,hinge,0.0,.36)
 	await dip.finished
 	if not is_instance_valid(actor): return
+	pose.door_handle = null
 	pose.amount = 0
 	pose.gesture = ""
 	pose.crouch = 0
-	rig.position.x = 0
+	rig.position = Vector3.ZERO
 	actor.boarding = false
 	transitioning = false
-	if GameState.player_mode==GameState.PlayerMode.ON_FOOT: interact(actor)
+	rig.set_seated(false)
+	if GameState.player_mode==GameState.PlayerMode.ON_FOOT:
+		_board_frame = Engine.get_process_frames()
+		interact(actor)
 
 func disembark() -> void:
 	if transitioning or not is_occupied or linear_velocity.length()>2.5: return
 	var actor = driver_player
-	exit_vehicle()
-	if not is_instance_valid(actor) or not actor.rig: return
+	var seated := is_instance_valid(_driver_rig)
+	var destination := _find_safe_exit_position()
+	if not destination.is_finite(): return
+	var exit_side := signf(to_local(destination).x)
+	var hinge := _door(exit_side)
+	if hinge:
+		transitioning = true
+		AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-13)
+		var opening := create_tween()
+		_swing(opening,hinge,exit_side*OPEN_ANGLE,.42)
+		await opening.finished
+		transitioning = false
+		if not is_occupied or not is_instance_valid(actor):
+			hinge.rotation.y = 0
+			return
+	exit_vehicle(exit_side)
+	if is_occupied and hinge:
+		transitioning = true
+		var closing := create_tween()
+		_swing(closing,hinge,0.0,.34)
+		await closing.finished
+		transitioning = false
+		return
+	if is_occupied or not is_instance_valid(actor) or not actor.rig or not actor.rig.field_pose: return
 	transitioning = true
 	actor.boarding = true
 	actor.velocity = Vector3.ZERO
@@ -247,18 +357,49 @@ func disembark() -> void:
 	var pose = rig.field_pose
 	var offset: Vector3 = global_position-actor.global_position
 	offset.y = 0
-	rig.rotation.y = atan2(offset.x,offset.z)
-	rig.global_position = actor.global_position+offset*0.64
-	pose.crouch = 0.9
+	var outward := atan2(offset.x,offset.z)
+	rig.rotation.y = global_rotation.y if seated else outward
+	var side := signf(to_local(actor.global_position).x)
+	var seat := to_global(Vector3(side*0.53,0,-0.22))
+	seat.y = actor.global_position.y
+	if seated:
+		seat = to_global(DRIVER_SEAT)
+		rig.set_seated(true,DRIVER_DROP)
+	rig.global_position = seat
+	pose.crouch = 0.0 if seated else 0.9
 	pose.gesture = "work"
 	pose.amount = 0.85
 	rig.play_animation("Walk")
 	var rise := create_tween().set_trans(Tween.TRANS_SINE)
-	rise.tween_property(rig,"position",Vector3.ZERO,0.66)
+	var threshold := to_global(Vector3(side*1.3,0,.12))
+	threshold.y = actor.global_position.y
+	if seated:
+		if side > 0:
+			rise.tween_property(rig,"global_position",to_global(Vector3(-DRIVER_SEAT.x,DRIVER_SEAT.y,DRIVER_SEAT.z)),.38)
+		rise.tween_callback(rig.set_seated.bind(false,DRIVER_DROP,.48))
+	rise.tween_property(rig,"global_position",threshold,0.48)
+	rise.parallel().tween_property(pose,"stoop",.31,.24)
+	rise.parallel().tween_property(pose,"stoop",0.0,.24).set_delay(.24)
+	rise.parallel().tween_property(rig,"rotation:y",lerp_angle(rig.rotation.y,outward,1),.32)
 	rise.parallel().tween_property(pose,"crouch",0.0,0.48)
 	rise.parallel().tween_property(pose,"amount",0.0,0.53)
+	if hinge:
+		var clear := to_global(Vector3(side*1.53,0,.74))
+		clear.y = threshold.y
+		rise.tween_property(rig,"global_position",clear,.34)
+		rise.tween_callback(func():
+			pose.door_handle = hinge.find_child("Grip*",true,false)
+			pose.door_hand = ".L" if side < 0 else ".R"
+			pose.gesture = "door"
+		)
+		rise.tween_property(pose,"amount",.86,.18)
+		_swing(rise,hinge,0.0,.39)
+		rise.parallel().tween_property(pose,"amount",0.0,.24).set_delay(.15)
+		rise.tween_callback(AudioManager.play_sfx.bind("res://assets/audio/sfx/sedan_close.wav",false,-5.0))
+	rise.tween_property(rig,"position",Vector3.ZERO,0.45)
 	await rise.finished
 	if not is_instance_valid(actor): return
+	pose.door_handle = null
 	pose.gesture = ""
 	actor.boarding = false
 	transitioning = false
@@ -277,6 +418,14 @@ func interact(player: Node3D) -> void:
 	driver_player = player as CharacterBody3D
 	is_occupied = true
 	if driver_player:
+		if _cabin and driver_player.get("rig") and driver_player.rig.field_pose:
+			_driver_rig = driver_player.rig
+			_rig_home = _driver_rig.transform
+			_driver_rig.reparent(self,false)
+			_driver_rig.transform = Transform3D(Basis.IDENTITY,DRIVER_SEAT)
+			_driver_rig.play_animation("Idle")
+			_driver_rig.set_seated(true,DRIVER_DROP)
+			_driver_rig._seat.wheel = _steering_wheel
 		driver_player.visible = false
 		driver_player.active_vehicle = self
 		_driver_layer = driver_player.collision_layer
@@ -298,12 +447,12 @@ func interact(player: Node3D) -> void:
 	vehicle_entered.emit()
 
 
-func exit_vehicle() -> void:
+func exit_vehicle(required_side := 0.0) -> void:
 	if not is_occupied:
 		return
 	if is_fleet and get_speed_kmh()>5:
 		return
-	var exit_pos := _find_safe_exit_position()
+	var exit_pos := _find_safe_exit_position(required_side)
 	if not exit_pos.is_finite():
 		return
 	is_occupied = false
@@ -311,6 +460,13 @@ func exit_vehicle() -> void:
 	brake = max_brake_force * 0.6
 
 	if driver_player and is_instance_valid(driver_player):
+		if is_instance_valid(_driver_rig):
+			_driver_rig._seat.wheel = null
+			_driver_rig.set_seated(false)
+			_driver_rig.reparent(driver_player,false)
+			_driver_rig.transform = _rig_home
+			_driver_rig.visible = not driver_player.is_first_person
+			_driver_rig = null
 		driver_player.global_position = exit_pos
 		driver_player.visible = true
 		driver_player.active_vehicle = null
@@ -325,12 +481,12 @@ func exit_vehicle() -> void:
 	if not is_fleet and MissionManager.active_mission_id == "mission_01" and MissionManager.current_phase == MissionManager.Phase.GAMEPLAY:
 		MissionManager.set_objective("Return to Mateo’s sedan  ·  [E] Enter")
 	camera_mode_changed.emit("ON_FOOT", false)
-	AudioManager.play_sfx("res://assets/audio/sfx/sedan_close.wav", false, -5.0)
+	if required_side == 0 or not _door(required_side): AudioManager.play_sfx("res://assets/audio/sfx/sedan_close.wav", false, -5.0)
 	AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -6.0)
 	vehicle_exited.emit()
 
 
-func _find_safe_exit_position() -> Vector3:
+func _find_safe_exit_position(required_side := 0.0) -> Vector3:
 	var space := get_world_3d().direct_space_state
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = .35
@@ -338,10 +494,12 @@ func _find_safe_exit_position() -> Vector3:
 	var exclude: Array[RID] = [get_rid()]
 	if is_instance_valid(driver_player): exclude.append(driver_player.get_rid())
 	for side: float in [-2.1, 2.1, -3.0, 3.0]:
+		if required_side != 0 and required_side != signf(side): continue
+		if is_instance_valid(driver_player) and not _door_clear(signf(side),driver_player): continue
 		var candidate := global_position + global_basis.x*side
 		var floor_ray := PhysicsRayQueryParameters3D.create(candidate+Vector3.UP*1.8,candidate-Vector3.UP*2.3,1,exclude)
 		var hit := space.intersect_ray(floor_ray)
-		if hit.is_empty() or hit.normal.y < .7: continue
+		if hit.is_empty() or hit.normal.y < .7 or hit.position.y > global_position.y + 0.4: continue
 		var foot: Vector3 = hit.position+Vector3.UP*.04
 		var q := PhysicsShapeQueryParameters3D.new()
 		q.shape = capsule
@@ -356,6 +514,8 @@ func _find_safe_exit_position() -> Vector3:
 
 func _activate_camera_mode(mode: int) -> void:
 	camera_mode = mode
+	if is_instance_valid(_driver_rig):
+		_driver_rig.visible = mode != CameraMode.COCKPIT
 	if _cameras.has(mode):
 		(_cameras[mode] as Camera3D).current = true
 	camera_mode_changed.emit(CameraMode.keys()[mode], mode == CameraMode.COCKPIT)
@@ -365,6 +525,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if transitioning or not is_occupied or GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
 		return
 	if event.is_action_pressed("vehicle_exit") or event.is_action_pressed("interact"):
+		# Ignore the queued entry press when the same key also means exit.
+		if Engine.get_process_frames() <= _board_frame + 1: return
 		disembark()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("camera_mode"):
@@ -454,15 +616,16 @@ func _physics_process(delta: float) -> void:
 			wheel_visual.position = wheel_visual.position.lerp(correction,1.0-exp(-delta*24))
 
 	# Impact detection (staged damage + occupant injury on severe collisions)
-	var speed_mps := linear_velocity.length()
-	var decel_spike := _last_speed_mps - speed_mps
+	# Vertical suspension travel and landings are not frontal impacts.
+	var ground_speed := linear_velocity.slide(Vector3.UP).length()
+	var decel_spike := _last_speed_mps - ground_speed
 	if decel_spike > 7.5 and _impact_cooldown <= 0.0 and get_contact_count() > 0:
 		_impact_cooldown = 0.8
 		var dmg := clampf((decel_spike - 6.0) * 5.0, 6.0, 45.0)
 		apply_vehicle_damage(dmg)
 		if is_occupied and decel_spike > 11.0:
 			HealthSystem.apply_damage(clampf(dmg * 0.6, 5.0, 30.0), "vehicle_collision")
-	_last_speed_mps = speed_mps
+	_last_speed_mps = ground_speed
 
 	if transitioning or not is_occupied or GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
 		engine_force = 0.0
@@ -541,7 +704,10 @@ func _physics_process(delta: float) -> void:
 
 func _sync_cockpit_instruments(delta: float, speed_kmh: float) -> void:
 	if _steering_wheel:
-		_steering_wheel.rotation.y = steering * 4.2
+		if _cabin:
+			_steering_wheel.rotation.z = steering * 2.0
+		else:
+			_steering_wheel.rotation.y = steering * 4.2
 	if _speedo_needle:
 		var frac := clampf(speed_kmh / 140.0, 0.0, 1.0)
 		_speedo_needle.rotation_degrees.z = lerpf(125.0, -125.0, frac)

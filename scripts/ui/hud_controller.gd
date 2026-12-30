@@ -333,7 +333,7 @@ func _process(delta: float) -> void:
 			var here := navigation.live_position()
 			if here.is_finite():
 				var place := navigation.catalog.nearest(here, navigation.is_chapter_map())
-				_place_label.text = str(place.get("name", "Isla Libre" if navigation._is_island() else "Puerto Solís"))
+				_place_label.text = str(place.get("name", navigation.region_name()))
 	if _launch_timer > 0.0:
 		_launch_timer -= delta
 		if _launch_timer <= 0.0 and _launch_overlay:
@@ -1256,7 +1256,7 @@ func _on_stamina_changed(current: float, _max_v: float) -> void:
 
 func _on_time_changed(_h: float, formatted: String) -> void:
 	if _clock_label:
-		var reg := "Isla Libre" if (is_instance_valid(navigation) and navigation._is_island()) else "Puerto Solís"
+		var reg := navigation.region_name() if is_instance_valid(navigation) else "Puerto Solís"
 		_clock_label.text = "%s · %s · %s" % [reg, formatted, TimeWeatherManager.get_weather_name()]
 
 
