@@ -134,8 +134,8 @@ func _arrival_motion() -> void:
 		var animation: AnimationPlayer = rig._anim_player
 		if animation:
 			animation.speed_scale = 1.0
-		if rig.current_animation != "Walk":
-			rig.play_animation("Walk", 0.12, 1.0)
+			if animation.current_animation != "Walk":
+				rig.play_animation("Walk", 0.12, 1.0)
 		var heel := floori(distance/0.75)
 		if heel != exit_step and heel < 5:
 			exit_step = heel
