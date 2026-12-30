@@ -13,6 +13,9 @@ var mateo_car: VehicleBody3D
 var terrain: Node3D
 var catalog := Catalog.new(Geo.PATH)
 var campaign_integrated := false
+var village
+var residents: Array[Node3D] = []
+var sound_tick := 0.0
 var _last_player := Vector2.INF
 var _last_car := Vector2.INF
 var _last_safe := START
@@ -108,12 +111,14 @@ func _ready() -> void:
 		fleet.target(self,player,"range","Range target %d" % (i+1),_ground(START+Vector2(18+i*2,34),.04))
 	fleet.gazebo(self,_ground(START+Vector2(-16,18)))
 	player.interaction_prompt_changed.connect(hud.show_interaction_prompt)
+	village = preload("res://scripts/world/village.gd").new()
+	add_child(village)
 	_build_landmarks()
 	hud.bind_navigation(self)
 	hud.dismiss_intro()
 	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
 	if not campaign_integrated or MissionManager.current_objective.is_empty():
-		MissionManager.set_objective("Explore Isla Libre · [M] Atlas · Board Coach to return to Puerto Solís")
+		MissionManager.set_objective("Explore Isla Libre   ·   M Map   ·   N Wait   ·   Y Weather")
 	player.face_destination(mateo_car.position)
 	if campaign_integrated:
 		save_island_checkpoint()
@@ -126,19 +131,35 @@ func _ready() -> void:
 	_setup_needs()
 	street = preload("res://scripts/world/station_conflict.gd").new()
 	add_child(street)
+	village.populate()
 
 func _station_life() -> void:
-	for row in [
+	var rows := [
 		["rosa_vendor","Mar","market",Vector2(6,94.35),Vector3(-1,0,0),"stall"],
 		["ines","Inés","market",Vector2(4,89),Vector3(0,0,4),"bench"],
 		["raul","Raúl","driver",Vector2(14,85),Vector3(0,0,-6),"exercise"],
 		["luz","Luz","traveler",Vector2(5,86),Vector3(-2,0,0),"walk"],
-		["mario","Mario","attendant",Vector2(18,91),Vector3(0,0,-16),"cycle"]
-	]:
+		["mario","Mario","attendant",Vector2(24,86),Vector3(26,0,0),"cycle"]
+	]
+	var names := ["Ada","Celia","Tomás","Félix","Víctor","Pilar","Oscar","Noelia","Hugo","Eva","Sara","Emilio","León","Alba","Rosa","José"]
+	var index := 0
+	for stop in catalog.pois:
+		var local_name: String = names[index]
+		index += 1
+		if stop.id=="island_station": continue
+		var point: Vector2 = catalog.point(stop,true)
+		rows.append([stop.id,local_name,["traveler","market","driver","attendant"][index%4],point+Vector2(1,2),Vector3(0,0,4),"local"])
+	for row in rows:
 		var npc := preload("res://scripts/npc/ambient_npc.gd").new()
 		npc.name = row[0]
 		npc.npc_id = "station_" + row[0]
 		npc.display_name = row[1]
+		if row[5]!="local":
+			npc.ambient_pool_id = npc.npc_id
+		else:
+			residents.append(npc)
+			npc.hide()
+			npc.process_mode = Node.PROCESS_MODE_DISABLED
 		npc.position = _ground(row[3])
 		add_child(npc)
 		var actor := Rig.new()
@@ -202,6 +223,8 @@ func _station_chat(delta: float) -> void:
 	chat_active = true
 	a.chat_with = b
 	b.chat_with = a
+	speaker.rig.set_expression("reflective" if chat_line>=2 else "subtle_amusement")
+	speaker.rig.set_gaze_target(b if speaker==a else a)
 	speaker.rig.begin_speech(line.spoken_text,2.6)
 	hud.show_overheard(speaker.display_name + ": " + line.spoken_text)
 	chat_line = (chat_line+1)%lines.size()
@@ -212,12 +235,33 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(player) or not is_instance_valid(mateo_car): return
 	_sky()
 	_needs(_delta)
+	if village.inside:
+		if AudioManager.current_ambience_cue!="res://assets/audio/ambience/interior_quiet.wav":
+			AudioManager.play_ambience("res://assets/audio/ambience/interior_quiet.wav",-21)
+		return
 	_station_chat(_delta)
 	var driving: bool = is_instance_valid(player.active_vehicle)
 	var actor: Node3D = player.active_vehicle if driving else player
 	var p := _xz(actor.global_position)
 	var c := _xz(mateo_car.global_position)
-	if not Geo.is_land(p) or actor.global_position.y < -1.0:
+	sound_tick -= _delta
+	if sound_tick<=0:
+		sound_tick = 0.45
+		for resident in residents:
+			var nearby := resident.position.distance_squared_to(actor.position)<10000
+			if nearby!=resident.visible:
+				resident.visible = nearby
+				resident.process_mode = Node.PROCESS_MODE_INHERIT if nearby else Node.PROCESS_MODE_DISABLED
+		if not driving:
+			var wet := TimeWeatherManager.climate.y
+			var cue := "monsoon_rain" if wet>0.18 else ("coastal_waves" if actor.position.y<5 else ("market_square" if p.distance_to(START)<34 and TimeWeatherManager.daylight()>0.5 else ""))
+			var path := "res://assets/audio/ambience/"+cue+".wav" if cue!="" else ""
+			if path!=AudioManager.current_ambience_cue:
+				AudioManager.play_ambience(path,-17 if cue=="monsoon_rain" else -21)
+	terrain.sea.set_shader_parameter("wind",TimeWeatherManager.climate.z)
+	terrain.sea.set_shader_parameter("swimmer",p)
+	terrain.sea.set_shader_parameter("wake",clampf(player.velocity.length()*0.45,0,1) if not driving and player.position.y<0.18 else 0.0)
+	if (driving and not Geo.is_land(p)) or not Geo.BOUNDS.has_point(p) or actor.global_position.y < -4.0:
 		terrain.stream_at(_last_safe,c if not driving else _last_safe)
 		actor.global_position = _ground(_last_safe,0.7)
 		if driving:
@@ -240,6 +284,7 @@ func _process(_delta: float) -> void:
 	hud.set_vehicle_camera_hud(driving and active.camera_mode == Sedan.CameraMode.COCKPIT,active.get_speed_kmh(),active.current_gear,active.damage_pct)
 
 func can_travel_to(id: String, discovered: Dictionary) -> bool:
+	if village and village.inside: return false
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or GameState.combat_authorized or CinematicDirector.is_playing or CinematicDirector.is_previewing():
 		return false
 	var dest := catalog.find_poi(id,true)
@@ -263,6 +308,7 @@ func travel_to(id: String, discovered: Dictionary) -> bool:
 	return true
 
 func _build_landmarks() -> void:
+	_roadside()
 	for p in catalog.pois:
 		var at := catalog.point(p,true)
 		var base := Node3D.new()
@@ -279,11 +325,28 @@ func _build_landmarks() -> void:
 		sign_text.modulate = Color.WHITE
 		sign_text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		base.add_child(sign_text)
-		if p.category == "transport" or p.category == "service":
+		if p.category in ["transport","service"]:
+			var models := {"island_market":"market_rosa","island_workshop":"warsaw_garage","island_station":"cafe_solis","island_crossroads":"clinic_ruiz"}
+			if models.has(p.id):
+				var block: Node3D = load("res://assets/architecture/bldg_%s.glb"%models[p.id]).instantiate()
+				var center: Vector2 = at+Vector2(16,13)
+				block.position = _ground(center)
+				block.rotation.y = PI
+				add_child(block)
+				village.door(block,Vector3(0,0,4.2),"café" if p.id=="island_station" else ("workshop" if p.id=="island_workshop" else ("market" if p.id=="island_market" else "clinic")))
+				var shape := BoxShape3D.new()
+				shape.size = Vector3(13 if p.id=="island_workshop" else 8,4,4.4)
+				var wall := StaticBody3D.new()
+				block.add_child(wall)
+				_collision(wall,shape,Vector3.UP*2)
+				continue
 			base.set_meta("shop",true)
+			village.door(base,Vector3(4,0,2.12),"supper club" if p.id=="island_harbor" else "café")
+			if p.id=="island_harbor": village.model(base,"Decoration_Fish",Vector3(4,2.3,1.63),0.45)
 			_box(base,Vector3(4,1.4,0),Vector3(4,2.8,3),Color("#bfad88"))
 			_box(base,Vector3(4,2.95,0),Vector3(4.6,0.35,3.6),Color("#a06647"))
-		elif p.category == "landmark":
+		elif p.category=="landmark" and p.id!="island_farm":
+			village.door(base,Vector3(4,0,2.2),"lodge")
 			_box(base,Vector3(4,2,0),Vector3(2,4,2),Color("#d7c29a"))
 			_box(base,Vector3(4,4.3,0),Vector3(2.5,0.6,2.5),color)
 		if p.id in ["island_station", "island_harbor"]:
@@ -362,6 +425,7 @@ func return_to_title() -> void:
 
 func _exit_tree() -> void:
 	if not campaign_integrated and not _campaign_state.is_empty():
+		AudioManager.play_ambience("")
 		GameState.deserialize(_campaign_state)
 		HealthSystem.reset_condition()
 		MissionManager.deserialize(_campaign_mission)
@@ -407,13 +471,13 @@ func _sky() -> void:
 		lamps[i].light_energy = 3.4*(1-smoothstep(0.1+i*0.13,0.45+i*0.13,day))
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not event.pressed or event.echo or not $Practice.available(): return
+	if not event.pressed or event.echo or (not $Practice.available() and not village.inside): return
 	match event.keycode:
 		KEY_5: serve("bite")
 		KEY_6: serve("sip")
 		KEY_7: serve("medicine")
 		KEY_8: if OS.is_debug_build(): HealthSystem.fever = 1.0
-	if event.keycode == KEY_Y:
+	if event.keycode == KEY_Y and not village.inside:
 		TimeWeatherManager.set_weather((TimeWeatherManager.current_weather+1)%6)
 		TimeWeatherManager.forecast = 2
 
@@ -428,7 +492,7 @@ var supplies := {"bite":3,"sip":3,"medicine":1}
 func _setup_needs() -> void:
 	HealthSystem.reset_condition()
 	last_hour = TimeWeatherManager.time_of_day_hours
-	for actor in [player,$ines,$luz,$raul,$mario,$rosa_vendor]:
+	for actor in [player,$ines,$luz,$raul,$mario,$rosa_vendor]+residents:
 		var gestures = preload("res://scripts/character/daily_gestures.gd").new()
 		gestures.name = "Gestures"
 		actor.rig.add_child(gestures)
@@ -440,8 +504,9 @@ func _setup_needs() -> void:
 	add_child(bench)
 	bench.add_child(preload("res://assets/architecture/prop_bench_1976.glb").instantiate())
 	player.register_interactable(bench)
-	hud.add_child(condition)
-	condition.position = Vector2(24,190)
+	hud._status_box.add_child(condition)
+	condition.add_theme_font_size_override("font_size",13)
+	condition.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	condition.add_theme_constant_override("outline_size",4)
 	hud.add_child(haze)
 	haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -452,7 +517,7 @@ func _setup_needs() -> void:
 	haze.material.shader = shader
 
 func under_cover(pos: Vector3) -> bool:
-	return absf(pos.x-6)<3 and absf(pos.z-94)<1.8
+	return (village and village.inside and pos.y>100) or absf(pos.x-6)<3 and absf(pos.z-94)<1.8
 
 func serve(kind: String) -> void:
 	if street.enabled or serving.timer>0 or $Practice.active or player.velocity.length()>1.5: return
@@ -470,14 +535,14 @@ func _needs(delta: float) -> void:
 	var hours := fposmod(clock.time_of_day_hours-last_hour,24)
 	last_hour = clock.time_of_day_hours
 	h.live_hours(hours,cover,seated)
-	if under_cover(player.position) and not mateo_car.is_occupied and supplies.values().min()==0:
+	if not village.inside and under_cover(player.position) and not mateo_car.is_occupied and supplies.values().min()==0:
 		supplies = {"bite":3,"sip":3,"medicine":1}
 	var cold: bool = not cover and (clock.daylight()<0.25 or clock.climate.y>0.65) and h.warmth<=0
 	player.rig.field_pose.stoop = h.fever*0.15+player.wear*0.16+(0.024*sin(Time.get_ticks_msec()*0.033) if cold else 0.0)
 	haze.material.set_shader_parameter("heat",smoothstep(0.6,1,h.fever)*0.26)
-	condition.visible = $Practice.available() and not $Practice.active
-	haze.visible = condition.visible and AccessibilityManager.screen_distortion_enabled and not AccessibilityManager.reduced_motion
-	condition.text = "%s   ·   Food %d%%   Water %d%%   %s" % [clock.phase_name(),roundi(100-h.hunger*100),roundi(100-h.thirst*100),"Fever" if h.fever>=0.7 else ("Chills" if cold or h.fever>0.35 else ("Warm" if h.warmth>0 else ""))]
+	condition.visible = $Practice.available() and not $Practice.active and not street.enabled
+	haze.visible = $Practice.available() and AccessibilityManager.screen_distortion_enabled and not AccessibilityManager.reduced_motion
+	condition.text = "%s   %s\nFood %d%%    Water %d%%" % [clock.phase_name(),"Fever" if h.fever>=0.7 else ("Chills" if cold or h.fever>0.35 else ("Warm" if h.warmth>0 else "")),roundi(100-h.hunger*100),roundi(100-h.thirst*100)]
 	if not street.enabled and h.fever>0.48 and condition.visible and serving.timer<=0:
 		cough_in -= delta
 		if cough_in<=0:
@@ -487,3 +552,44 @@ func _needs(delta: float) -> void:
 				if npc.position.distance_to(player.position)<4 and npc.alarm<=0:
 					hud.show_morality_notification(npc.display_name+" · Sit under the awning a while, Wilhelm.")
 					break
+
+# Leave junctions and survey stops open. Build small clusters alongside existing roads.
+func _roadside() -> void:
+	var roads = terrain.geography.roads
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1976
+	var paints := ["#e0ae74","#cbdbbc","#c1785b","#e4d1ac","#91bdb7"]
+	for edge in roads.edges:
+		var a: Vector2 = roads.nodes[edge[0]]
+		var b: Vector2 = roads.nodes[edge[1]]
+		var axis := a.direction_to(b)
+		var normal := axis.orthogonal()
+		for n in range(36,int(a.distance_to(b))-32,36):
+			var side := 1 if n%72==0 else -1
+			var plot := a+axis*n+normal*side*17
+			if roads.snap(plot).distance<13 or not Geo.is_land(plot): continue
+			if n%108==0 or plot.y < -320:
+				var palm = preload("res://assets/architecture/prop_palm_realistic.glb").instantiate()
+				palm.position = _ground(plot)
+				palm.rotation.y = rng.randf()*TAU
+				palm.scale = Vector3.ONE*rng.randf_range(0.75,1.22)
+				add_child(palm)
+				continue
+			var house := Node3D.new()
+			house.position = _ground(plot)
+			house.rotation.y = atan2(-normal.x*side,-normal.y*side)
+			add_child(house)
+			village.door(house,Vector3(0,0,3.25),"home")
+			var width := rng.randf_range(5.4,8.2)
+			var height := 3.25 if rng.randf()<0.75 else 5.9
+			_box(house,Vector3(0,height/2-0.4,0),Vector3(width,height+0.8,5),Color(paints[rng.randi()%paints.size()]))
+			_box(house,Vector3(0,height+0.14,0),Vector3(width+0.72,0.3,6),Color("#914c39"))
+			var art = preload("res://scripts/world/station_outdoors.gd")
+			art.part(house,Vector3(0,1.08,2.53),Vector3(1.12,2.23,0.1),Color("#664332"))
+			art.part(house,Vector3(0,2.45,3),Vector3(2.25,0.1,1.3),Color("#486459")).rotation.x = 0.19
+			for floor_index in (2 if height>5 else 1):
+				for x in [-1.7,1.7]:
+					var glass = art.part(house,Vector3(x,1.5+floor_index*2.55,2.53),Vector3(1.1,1.25,0.09),Color("#263f45"))
+					glass.add_to_group("island_windows")
+			for node in house.find_children("*","MeshInstance3D",true,false):
+				node.visibility_range_end = 380

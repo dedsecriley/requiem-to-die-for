@@ -6,6 +6,7 @@ var wire: Array[Node3D] = []
 var rain := CPUParticles3D.new()
 var pools: Array[MeshInstance3D] = []
 var moths: Array[Node3D] = []
+var last_light := -1.0
 var windows: Array[StandardMaterial3D] = []
 var line: Array[Node3D] = []
 var elapsed := 0.0
@@ -44,6 +45,8 @@ func _ready() -> void:
 		leaves.append(part(self,base,Vector3(0.14,0.012,0.07),Color("#c8a04c") if i%2 else Color("#597335"),true))
 	for i in 10:
 		wire.append(part(self,base,Vector3(1.04,0.023,0.023),Color("#312a2a")))
+	for glass in get_tree().get_nodes_in_group("island_windows"):
+		windows.append(glass.material_override)
 	for building in world.get_children():
 		if building.has_meta("shop"):
 			var window = part(building,Vector3(4,1.55,1.51),Vector3(2,0.9,0.03),Color("#414046"))
@@ -111,9 +114,12 @@ func _process(delta: float) -> void:
 		wire[i].position = (start+end)*0.5
 		wire[i].quaternion = Quaternion(Vector3.RIGHT,start.direction_to(end))
 		wire[i].scale.x = start.distance_to(end)
-	for i in windows.size():
-		windows[i].emission_enabled = TimeWeatherManager.daylight() < 0.3+0.1*(i%5)
-		windows[i].emission = Color("#ffc279")
+	var light := TimeWeatherManager.daylight()
+	if absf(light-last_light)>0.005:
+		last_light = light
+		for i in windows.size():
+			windows[i].emission_enabled = light < 0.3+0.1*(i%5)
+			windows[i].emission = Color("#ffc279")
 	for i in moths.size():
 		var t := elapsed*3+i*2
 		moths[i].visible = moths[i].get_parent().light_energy > 0.4

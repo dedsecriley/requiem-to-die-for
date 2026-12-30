@@ -12,6 +12,9 @@ var aiming := false
 var recoil := 0.0
 var cycling := false
 var pedal := 0.0
+var swimming := false
+var throwing := false
+var toss := 0.0
 var armed := false
 var community_carry := false
 var crouch := 0.0
@@ -92,6 +95,9 @@ func _process_modification() -> void:
 			low = minf(low,hit.height)
 		pose.origin.y += maxf(-0.18,low)
 	pose.origin.y -= crouch * 0.34 + landing * 0.075
+	if swimming:
+		pose.basis = Basis(Vector3.RIGHT,0.48)*pose.basis
+		pose.origin.y += sin(breath_time*3)*0.035
 	if sleeping:
 		pose.origin.y = 0.83
 		pose.basis = Basis(Vector3.UP,0.09)
@@ -115,6 +121,10 @@ func _process_modification() -> void:
 		if sleeping:
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest + (Vector3(0.29,-0.44,0.01) if sign_x > 0 else Vector3(-0.29,-0.41,0.01)),Vector3(sign_x,-0.3,-1))
 			_close_hand(rig,side,0.28)
+		elif swimming:
+			var stroke := breath_time*4.2
+			var reach := chest+Vector3(sign_x*(0.29+0.18*sin(stroke)),0.04*cos(stroke),0.22+0.28*cos(stroke))
+			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,reach,Vector3(sign_x,-0.6,-0.2))
 		elif cycling:
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest+Vector3(sign_x*0.26,-0.33,0.47),Vector3(sign_x,-1,0))
 		elif community_carry:
@@ -156,6 +166,12 @@ func _process_modification() -> void:
 			palm.basis = Basis(Quaternion.IDENTITY.slerp(grip_rotation, pickup)) * palm.basis
 			rig.set_bone_global_pose(wrist_id,palm)
 			_close_hand(rig,side,smoothstep(0.85,1.0,pickup+lift))
+		elif throwing:
+			var hand := chest + Vector3(sign_x*0.22,-0.14,0.26)
+			if side==".R":
+				hand += Vector3(-0.05,0.54*sin(PI*toss),-0.38*sin(TAU*toss))
+			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-0.65,-0.4))
+			if side==".R": _close_hand(rig,side,1-smoothstep(0.45,0.65,toss))
 		elif armed:
 			var hand := chest + (Vector3(-0.075,-0.12,0.47) if side == ".L" else Vector3(-0.14,-0.11,0.19))
 			if aiming:

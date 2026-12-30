@@ -9,10 +9,30 @@
     "familiar_hour": true
   },
   "station_lines": [
-    {"dialogue_id":"station_01","spoken_text":"They painted the bench again.","emotion":"weary","delivery_speed":0.91},
-    {"dialogue_id":"station_02","spoken_text":"One day they’ll send a bus to match.","emotion":"dry","delivery_speed":0.97},
-    {"dialogue_id":"station_03","spoken_text":"My sister used to meet me here.","emotion":"wistful","delivery_speed":0.86},
-    {"dialogue_id":"station_04","spoken_text":"I know. She always brought two oranges.","emotion":"gentle","delivery_speed":0.89}
+    {
+      "dialogue_id": "station_01",
+      "spoken_text": "They painted the bench again.",
+      "emotion": "weary",
+      "delivery_speed": 0.91
+    },
+    {
+      "dialogue_id": "station_02",
+      "spoken_text": "One day they’ll send a bus to match.",
+      "emotion": "dry",
+      "delivery_speed": 0.97
+    },
+    {
+      "dialogue_id": "station_03",
+      "spoken_text": "My sister used to meet me here.",
+      "emotion": "wistful",
+      "delivery_speed": 0.86
+    },
+    {
+      "dialogue_id": "station_04",
+      "spoken_text": "I know. She always brought two oranges.",
+      "emotion": "gentle",
+      "delivery_speed": 0.89
+    }
   ],
   "pools": [
     {
@@ -158,6 +178,146 @@
           "min_familiarity": 0,
           "npc_line": "You can drive once we get to the car—I want to see if you still remember every curve on the coast road.",
           "wilhelm_reply": "Fair enough. Let's see how your brakes hold up."
+        }
+      ]
+    },
+    {
+      "pool_id": "station_ines",
+      "category": "civilian_greetings",
+      "lines": [
+        {
+          "dialogue_id": "station_ines_0",
+          "weight": 1,
+          "min_familiarity": 0,
+          "npc_line": "You still count the buses when you're nervous?",
+          "emotion": "smile_gentle",
+          "delivery_speed": 1,
+          "wilhelm_reply": "Just the blue ones. The others get here on time.",
+          "reply_emotion": "slight_wry_smile",
+          "reply_delivery_speed": 0.94
+        },
+        {
+          "dialogue_id": "station_ines_1",
+          "weight": 1,
+          "min_familiarity": 0,
+          "npc_line": "I kept your mother's seat on Sundays. For a while, anyway.",
+          "emotion": "concern",
+          "delivery_speed": 1,
+          "wilhelm_reply": "Would you mind if I sat there a minute?",
+          "reply_emotion": "reflective",
+          "reply_delivery_speed": 0.94
+        }
+      ]
+    },
+    {
+      "pool_id": "station_luz",
+      "category": "civilian_greetings",
+      "lines": [
+        {
+          "dialogue_id": "station_luz_0",
+          "weight": 1,
+          "min_familiarity": 0,
+          "npc_line": "You walked right past me yesterday.",
+          "emotion": "smile_gentle",
+          "delivery_speed": 1,
+          "wilhelm_reply": "I was rehearsing how to say hello. Then you were gone.",
+          "reply_emotion": "slight_wry_smile",
+          "reply_delivery_speed": 0.94
+        },
+        {
+          "dialogue_id": "station_luz_1",
+          "weight": 1,
+          "min_familiarity": 0,
+          "npc_line": "I used to think leaving was the hard part.",
+          "emotion": "smile_gentle",
+          "delivery_speed": 1,
+          "wilhelm_reply": "Coming back, you have to learn everybody twice.",
+          "reply_emotion": "slight_wry_smile",
+          "reply_delivery_speed": 0.94
+        }
+      ]
+    },
+    {
+      "pool_id": "station_raul",
+      "category": "civilian_greetings",
+      "lines": [
+        {
+          "dialogue_id": "station_raul_0",
+          "weight": 1,
+          "min_familiarity": 0,
+          "npc_line": "The old sedan still pulls to the left, doesn't it?",
+          "emotion": "smile_gentle",
+          "delivery_speed": 1,
+          "wilhelm_reply": "A little. Mateo calls it a family trait.",
+          "reply_emotion": "slight_wry_smile",
+          "reply_delivery_speed": 0.94
+        },
+        {
+          "dialogue_id": "station_raul_1",
+          "weight": 1,
+          "min_familiarity": 0,
+          "npc_line": "When the bus doors slam, you go quiet.",
+          "emotion": "concern",
+          "delivery_speed": 1,
+          "wilhelm_reply": "I know. Give me a second. It passes.",
+          "reply_emotion": "reflective",
+          "reply_delivery_speed": 0.94
+        }
+      ]
+    },
+    {
+      "pool_id": "station_rosa_vendor",
+      "category": "civilian_greetings",
+      "lines": [
+        {
+          "dialogue_id": "station_rosa_vendor_0",
+          "weight": 1,
+          "min_familiarity": 0,
+          "npc_line": "You look like you skipped lunch. I've got soup left.",
+          "emotion": "smile_gentle",
+          "delivery_speed": 1,
+          "wilhelm_reply": "Could you put some aside for Inés too?",
+          "reply_emotion": "slight_wry_smile",
+          "reply_delivery_speed": 0.94
+        },
+        {
+          "dialogue_id": "station_rosa_vendor_1",
+          "weight": 1,
+          "min_familiarity": 0,
+          "npc_line": "My boy keeps asking when you'll open the shop.",
+          "emotion": "smile_gentle",
+          "delivery_speed": 1,
+          "wilhelm_reply": "Tell him Saturday. He can help me sort the bolts.",
+          "reply_emotion": "slight_wry_smile",
+          "reply_delivery_speed": 0.94
+        }
+      ]
+    },
+    {
+      "pool_id": "station_mario",
+      "category": "civilian_greetings",
+      "lines": [
+        {
+          "dialogue_id": "station_mario_0",
+          "weight": 1,
+          "min_familiarity": 0,
+          "npc_line": "That squeak's back. Hear it on every turn?",
+          "emotion": "smile_gentle",
+          "delivery_speed": 1,
+          "wilhelm_reply": "Bring it round after work. I'll check the crank.",
+          "reply_emotion": "slight_wry_smile",
+          "reply_delivery_speed": 0.94
+        },
+        {
+          "dialogue_id": "station_mario_1",
+          "weight": 1,
+          "min_familiarity": 0,
+          "npc_line": "I ride the long way home now. Less traffic.",
+          "emotion": "smile_gentle",
+          "delivery_speed": 1,
+          "wilhelm_reply": "And you get the sea breeze all the way down.",
+          "reply_emotion": "slight_wry_smile",
+          "reply_delivery_speed": 0.94
         }
       ]
     }

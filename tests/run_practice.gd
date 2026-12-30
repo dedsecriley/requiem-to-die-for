@@ -25,7 +25,10 @@ func run() -> void:
 	p.fire()
 	p.fire()
 	check(p.shots.size() == 1 and p.rounds[1] == 5,"cooldown")
-	for i in 110: await physics_frame
+	check(not p.shots[0].mesh.visible,"grenade held during windup")
+	for i in 21: await physics_frame
+	check(p.shots[0].mesh.visible,"release at hand extension")
+	for i in 107: await physics_frame
 	check(p.shots.is_empty(),"fuse")
 	p.wall.reset_wall()
 	p.equip(2)

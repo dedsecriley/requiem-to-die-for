@@ -29,8 +29,8 @@ func _ready() -> void:
 	vendor = world.get_node("rosa_vendor")
 	loot = preload("res://scripts/world/station_outdoors.gd").part(rival.rig,Vector3(0.34,0.8,-0.18),Vector3(0.18,0.18,0.18),Color("#eea340"),true)
 	loot.hide()
-	world.hud.add_child(panel)
-	panel.position = Vector2(24,226)
+	world.hud.context_label(panel)
+	panel.hide()
 	panel.add_theme_constant_override("outline_size",4)
 	GameState.mode_changed.connect(_mode)
 

@@ -45,7 +45,7 @@ func observe_wait(delta: float) -> void:
 func can_interact() -> bool:
 	if npc_id == "npc_dona_rosa" and AudioManager.is_voice_playing():
 		return false
-	return not busy and alarm <= 0 and GameState.player_mode == GameState.PlayerMode.ON_FOOT
+	return is_visible_in_tree() and not busy and alarm <= 0 and GameState.player_mode == GameState.PlayerMode.ON_FOOT
 
 
 func get_interaction_prompt() -> String:
@@ -130,8 +130,8 @@ func interact(player: Node3D) -> void:
 	if ex.is_empty():
 		ex = DialogueManager.pick_ambient_exchange(ambient_pool_id, npc_id)
 	if not ex.is_empty() and hud and hud.has_method("show_ambient_exchange"):
-		if rig and rig.has_method("begin_speech"): rig.begin_speech(str(ex["npc_line"]),2.5)
-		hud.call("show_ambient_exchange", "%s: %s" % [display_name, str(ex["npc_line"])], str(ex["wilhelm_reply"]))
+		hud.call("show_ambient_exchange", "%s: %s" % [display_name, str(ex["npc_line"])], str(ex["wilhelm_reply"]), self, player, ex)
+		_greeting = 9
 		if npc_id == "npc_tomas" and not GameState.get_flag("talked_to_tomas",false):
 			GameState.set_flag("talked_to_tomas", true)
 			GameState.adjust_relationship("community", 2)
@@ -155,6 +155,23 @@ var walker: Node3D
 var home: Vector3
 var route := Vector3.ZERO
 var activity := "Idle"
+var injury := 0.0
+var down := 0.0
+var impulse := Vector3.ZERO
+
+func take_impact(origin: Vector3, amount: float) -> void:
+	if not is_visible_in_tree() or not GameState.combat_authorized or is_essential_mission_npc or amount<=0 or not rig or busy: return
+	hear_danger(origin,32)
+	injury = minf(100,injury+amount)
+	down = 3.8 if injury>=55 else 0.46
+	var away := global_position-origin
+	away.y = 0
+	impulse = away.normalized()*minf(6,amount/10)
+	_act("Idle")
+	rig.set_seated(false)
+	rig.set_expression("fear")
+	preload("res://scripts/world/impact_effects.gd").burst(get_parent(),global_position+Vector3.UP*1.15,true)
+
 var alarm := 0.0
 var danger := Vector3.ZERO
 var _rest := 0.0
@@ -169,7 +186,7 @@ func start_day(actor: Node3D, offset: Vector3) -> void:
 	_rest = 1.0 + float(npc_id.hash() % 50) / 10.0
 	_look = _rest * 0.04
 	GameState.state_restored.connect(_reset_day)
-	if not pastime.is_empty() and pastime!="cycle":
+	if pastime not in ["","cycle","local"]:
 		_dress()
 
 func _reset_day() -> void:
@@ -202,6 +219,10 @@ func _act(next: String) -> void:
 
 func hear_danger(source: Vector3, reach: float) -> void:
 	if global_position.distance_to(source) <= reach and is_visible_in_tree():
+		if alarm<=0 and rig:
+			rig.set_gaze_target(null)
+			rig.set_expression("fear")
+			rig.set_speaking(false)
 		danger = source
 		alarm = 4.0 + float(npc_id.hash() % 4)
 		_returning = true
@@ -224,12 +245,34 @@ func _physics_process(delta: float) -> void:
 		_look = 0.28
 		if walker.get_meta("armed",false) and near.length() < 12.0 and _clear_path(global_position+Vector3.UP*1.4, walker.global_position+Vector3.UP*1.4):
 			hear_danger(walker.global_position,12.0)
+	if down>0:
+		down = maxf(0,down-delta)
+		var severe := injury>=55
+		var t := minf(down,(3.8 if severe else 0.46)-down)
+		rig.field_pose.collapse = (1.0 if severe else 0.17)*smoothstep(0,0.58 if severe else 0.15,t)
+		var start := position+Vector3.UP*0.8
+		if _clear_path(start,start+impulse*delta): position += impulse*delta
+		impulse *= exp(-5*delta)
+		if get_parent().has_method("_ground"): position = get_parent()._ground(Vector2(position.x,position.z))
+		return
+	injury = maxf(0,injury-delta*2)
+	if alarm>0 and alarm<=delta and rig: rig.set_expression("concern")
 	alarm = maxf(0,alarm-delta)
 	var fleeing := alarm > 0
-	if not pastime.is_empty() and pastime!="cycle":
+	if pastime not in ["","cycle","local"]:
 		_plan_day()
 		if not fleeing and schedule!="" and _greeting<=0:
 			_follow_day(delta)
+			return
+	if pastime=="local" and not fleeing and _greeting<=0 and near.length()>3.2:
+		var h := TimeWeatherManager.time_of_day_hours
+		var meal := "breakfast" if h>=7 and h<8 else ("lunch" if h>=12 and h<13 else ("dinner" if h>=18 and h<19 else ""))
+		if meal=="": eaten = ""
+		elif meal!=eaten:
+			rig.get_node("Gestures").start("sip" if meal=="breakfast" else "bite")
+			eaten = meal
+		if rig.get_node("Gestures").timer>0:
+			if activity!="Idle": _act("Idle")
 			return
 	if not fleeing and is_instance_valid(chat_with) and _greeting <= 0:
 		var offset := chat_with.global_position - global_position
@@ -253,7 +296,13 @@ func _physics_process(delta: float) -> void:
 	if fleeing:
 		var away := global_position - danger
 		away.y = 0
-		goal = home + (away.normalized() if away.length() > 0.01 else Vector3.RIGHT)*7
+		var run := away.normalized() if away.length()>0.01 else Vector3.RIGHT
+		for angle in [0,0.8,-0.8,1.5,-1.5]:
+			var candidate := run.rotated(Vector3.UP,angle)
+			var eye := global_position+Vector3.UP*0.75
+			if _clear_path(eye,eye+candidate*0.95):
+				goal = global_position+candidate*2
+				break
 	goal.y = global_position.y
 	var direction := global_position.direction_to(goal)
 	if global_position.distance_to(goal) < 0.14 or not _clear_path(global_position+Vector3.UP*0.75,global_position+Vector3.UP*0.75+direction*0.55):
@@ -266,7 +315,7 @@ func _physics_process(delta: float) -> void:
 		rig.rotation.y = atan2(-direction.x,-direction.z)
 	var jog := pastime == "cycle" or fleeing or (hour < 9 and route.length() > 2)
 	_act("Jog" if jog else "Walk")
-	global_position = global_position.move_toward(goal,delta*(3.0 if jog else 1.15))
+	global_position = global_position.move_toward(goal,delta*(4.35 if fleeing else (3.0 if jog else 1.15)))
 	if pastime == "cycle": phase += delta*6
 	if not pastime.is_empty() and get_parent().has_method("_ground"):
 		global_position.y = get_parent()._ground(Vector2(global_position.x,global_position.z)).y

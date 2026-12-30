@@ -186,6 +186,8 @@ func _refresh_navigation() -> void:
 		_obj_panel.visible = show_nav and not navigation.expanded and not _pause_active
 	if _status_panel:
 		_status_panel.visible = show_nav and not navigation.expanded and not _pause_active
+	if _ambient_toast_panel:
+		_ambient_toast_panel.visible = show_nav and not navigation.expanded and not _pause_active and _toast_timer>0 and AccessibilityManager.subtitles_enabled
 	if (not show_nav or navigation.expanded or _pause_active) and _prompt_label:
 		_prompt_label.visible = false
 		_prompt_label.text = ""
@@ -309,6 +311,7 @@ func _is_gameplay_mode() -> bool:
 
 
 func _on_player_mode_changed(_new_mode: int) -> void:
+	if _ambient_toast_panel and _new_mode!=GameState.PlayerMode.ON_FOOT: _end_exchange()
 	_refresh_navigation()
 	if not _is_gameplay_mode():
 		if _prompt_label:
@@ -377,9 +380,13 @@ func _process(delta: float) -> void:
 			_subtitle_panel.visible = false
 
 	if _toast_timer > 0.0:
-		_toast_timer -= delta
-		if _toast_timer <= 0.0:
-			_ambient_toast_panel.visible = false
+		if is_instance_valid(_speaker_npc) and (_speaker_npc.alarm>0 or _speaker_npc.busy or not is_instance_valid(_listener) or _listener.global_position.distance_to(_speaker_npc.global_position)>6):
+			_end_exchange()
+		else:
+			_toast_timer -= delta
+			if _toast_timer<=0:
+				if not _answer.is_empty(): _reply()
+				else: _end_exchange()
 
 	if _morality_note_timer > 0.0 and _morality_note_panel:
 		_morality_note_timer -= delta
@@ -457,15 +464,19 @@ func _build_ui() -> void:
 	_ambient_toast_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_ambient_toast_panel.offset_left = -380
 	_ambient_toast_panel.offset_right = 380
-	_ambient_toast_panel.offset_top = -235
-	_ambient_toast_panel.offset_bottom = -180
+	_ambient_toast_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_ambient_toast_panel.offset_top = -254
+	_ambient_toast_panel.offset_bottom = -194
 	_ambient_toast_panel.visible = false
 	_ambient_toast_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.08, 0.11, 0.16, 0.88)))
 	add_child(_ambient_toast_panel)
 	_ambient_toast_label = Label.new()
 	_ambient_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ambient_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ambient_toast_label.add_theme_font_size_override("font_size",19)
+	_ambient_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_ambient_toast_panel.add_child(_ambient_toast_label)
+	_ambient_toast_panel.get_theme_stylebox("panel").set_content_margin_all(12)
 
 	# Subtitle panel
 	_subtitle_panel = PanelContainer.new()
@@ -500,7 +511,7 @@ func _build_ui() -> void:
 	_status_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_status_panel.offset_left = 16
 	_status_panel.offset_right = 254
-	_status_panel.offset_top = -175
+	_status_panel.offset_top = -207
 	_status_panel.offset_bottom = -16
 	_status_panel.visible = false
 	_status_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.08, 0.11, 0.16, 0.82)))
@@ -1110,9 +1121,48 @@ func show_interaction_prompt(text: String) -> void:
 
 var overheard := false
 
+func context_label(label: Label) -> void:
+	add_child(label)
+	label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	label.offset_left = -342
+	label.offset_right = 342
+	label.offset_top = 78
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size",15)
+	label.modulate = Color("#fff2ce")
+
+var _speaker_npc
+var _listener
+var _answer := ""
+var _reply_mood := "thoughtful"
+
+func _end_exchange() -> void:
+	for actor in [_speaker_npc,_listener]:
+		if is_instance_valid(actor) and actor.get("rig"):
+			actor.rig.set_gaze_target(null)
+			actor.rig.set_speaking(false)
+			if actor!=_speaker_npc or actor.alarm<=0: actor.rig.set_expression("neutral")
+	_speaker_npc = null
+	_listener = null
+	_answer = ""
+	_toast_timer = 0
+	_ambient_toast_panel.hide()
+
+func _reply() -> void:
+	_toast_timer = clampf(_answer.length()/15.0,2.25,7.5)
+	_ambient_toast_label.text = "Wilhelm   ·   "+_answer
+	_ambient_toast_label.modulate = Color("#ffda98")
+	if is_instance_valid(_listener) and _listener.get("rig"):
+		_listener.rig.set_expression(_reply_mood)
+		_listener.rig.begin_speech(_answer,_toast_timer)
+	_answer = ""
+
 func show_overheard(line: String) -> void:
 	if not AccessibilityManager.subtitles_enabled or CinematicDirector.is_playing: return
 	overheard = true
+	_ambient_toast_label.modulate = Color.WHITE
 	_ambient_toast_label.text = line
 	_ambient_toast_panel.visible = true
 	_toast_timer = 3.2
@@ -1123,13 +1173,25 @@ func end_overheard() -> void:
 		_toast_timer = 0
 		_ambient_toast_panel.hide()
 
-func show_ambient_exchange(npc_line: String, wilhelm_reply: String) -> void:
+func show_ambient_exchange(npc_line: String, wilhelm_reply: String, npc=null, player=null, data: Dictionary={}) -> void:
+	if CinematicDirector.is_playing: return
+	_end_exchange()
 	overheard = false
-	if not AccessibilityManager.subtitles_enabled or CinematicDirector.is_playing:
-		return
-	_ambient_toast_label.text = "%s\nWilhelm: %s" % [npc_line, wilhelm_reply]
-	_ambient_toast_panel.visible = true
-	_toast_timer = 6.0
+	_speaker_npc = npc
+	_listener = player
+	_answer = wilhelm_reply
+	_reply_mood = data.get("reply_emotion","thoughtful")
+	_toast_timer = clampf(npc_line.length()/15.0,2.25,8)
+	_ambient_toast_label.text = npc_line
+	_ambient_toast_label.modulate = Color.WHITE
+	_ambient_toast_panel.visible = AccessibilityManager.subtitles_enabled
+	if npc and npc.rig:
+		npc.rig.set_expression(data.get("emotion","calm_polite"))
+		npc.rig.set_gaze_target(player)
+		npc.rig.begin_speech(npc_line.get_slice(": ",1),_toast_timer)
+	if player and player.get("rig"):
+		player.rig.set_expression("thoughtful")
+		player.rig.set_gaze_target(npc)
 
 
 func _on_subtitle_shown(_speaker: String, text: String, duration: float) -> void:
@@ -1153,6 +1215,7 @@ func _on_objective_changed(text: String) -> void:
 
 
 func _on_cinematic_started(_seq_id: String) -> void:
+	_end_exchange()
 	_skip_hint_label.visible = true
 	_prompt_label.visible = false
 	_prompt_label.text = ""

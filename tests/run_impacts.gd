@@ -26,6 +26,9 @@ func run() -> void:
 	state.combat_authorized = true
 	effects.blast(island,point+Vector3.RIGHT,5)
 	check(hp.health < 100,"blast injury")
+	var citizen = island.get_node("luz")
+	effects.blast(island,citizen.position+Vector3.UP*1.25,5)
+	check(citizen.injury>=55 and citizen.down>0 and citizen.alarm>0,"civilian blast response")
 	effects.blast(island,island.mateo_car.global_position+Vector3.UP,5)
 	check(island.mateo_car.damage_pct > 0,"car damage")
 	await create_timer(1.6).timeout

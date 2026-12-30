@@ -1,5 +1,30 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## 2026-12-30 — Unified WebGL2 Release (Combat/Arsenal/Fleet + Neighborhoods/Highland Farm/Kitchen & Sushi)
+
+Unified `unified-2026-12-29` (`64d288c` — Puerto Solís + Calle Flores + Isla Libre two-scale Atlas & Coach Transit, Community Bonds, grounded melee combat, 15 period weapons, tropical gazebo, Quaternius CC0 vehicle fleet) with `Requiem-Antigravity` (`a15e92de` — Neighborhoods, 114 walkable interiors, Highland Farm, livestock/dogs/wildlife, refrigerator/oven/AC/cooking/plumbing/4-stage kitchen fire & extinguisher, hidden West Harbor Sushi Restaurant).
+- Resolved all 5 merge conflicts (`ASSET_REGISTRY.json`, `character_rig.gd`, `player_controller.gd`, `island_exploration.gd`, `ambient_npc.gd`) preserving both sides cleanly.
+- Deduplicated `ASSET_REGISTRY.json` (removed 10 duplicate entries) and registered `SportsCar2.glb` (**441 unique assets**, 0 validation warnings).
+- Exported local WebGL2 release build (`build/web/index.html`, exit `0`, `index.pck` 213.9 MB, `index.wasm` 32.0 MB).
+
+### Verification (Godot 4.8.stable Headless — All 15 Suites + Node Validation Passed)
+- `node tools/validate_project.mjs`: **120 dialogue lines checked — 0 errors, 0 warnings**
+- `tests/run_tests.gd`: **63/63 passed**
+- `tests/run_physics_tests.gd`: **85/85 passed**
+- `tests/run_campaign_tests.gd`: **53/53 passed**
+- `cinematics/opening/tests/test_opening_cinematic.gd`: **86/86 passed**
+- `tests/run_village.gd`: **49/49, 0 failures**
+- `tests/run_combat_and_vehicles_tests.gd`: **9,191/9,191 passed**
+- `tests/run_morality_tests.gd`: **72/72 passed**
+- `tests/run_hud_atlas.gd`: **37/37 passed**
+- `tests/run_island_atlas.gd`: **48/48 passed**
+- `tests/run_menu_flow.gd`: **28/28 passed**
+- `tests/run_daily.gd`: **0 failures**
+- `tests/run_living_world.gd`: **0 failures**
+- `tests/run_community_bonds.gd`: **40/40 passed**
+- `tests/run_flores.gd`: **20/20 room routes, 0 failures**
+- `tests/run_wilhelm_rig.gd`: **`wilhelm` (9 clips) & `wilhelm_field` (21 clips) passed**
+
 ## Clinic reception placement and indoor check-in objective
 
 Rotated the clinic reception desk to face the entrance aisle with clear standing room behind it (`scripts/world/story_rooms.gd`), repositioned Carmen to `(66.09, 0.1, 2.76)` facing `-90°` with a collision capsule and gaze tracking toward Wilhelm (`scripts/missions/mission_01_world.gd`), and aligned the clinic-hours interaction target (`scripts/world/interior_activities.gd`). Updated `scripts/main/chapter_play.gd` so the objective switches from entering the clinic to **Check in with Carmen · [E]** once Wilhelm is inside, and switched foot contact normal smoothing in `scripts/character/field_pose.gd` from `slerp` to normalized `lerp`. Added reception clearance, indoor objective, and check-in assertions to `tests/run_story_interiors.gd`.
@@ -538,3 +563,33 @@ Godot headless daily simulation and project validation passed. Native visual che
 
 ### Nature review checkpoint
 All twelve runners listed in OVERNIGHT_LOG.md passed with isolated profiles, including the island daily input sequence. No rendered performance measurements available. No remote changes.
+
+### Connect island weapons to wrist poses, civilian hits, injury and flight
+Godot 4.8 headless impact, practice and daily tests passed. Includes civilian blast check. Injuries are temporary, essential characters protected. Hand and particle visuals need graphical QA.
+
+### Animate interactive sedan entry and exit, pace sprint drain and alternate isolated footfalls
+Island atlas 44/44 including lock and release, physics 85/85, overnight 25/25 and navigation passed. Story transitions retain scripted entry. Door panel itself is static.
+
+### Separate speaker turns and expressions, write resident dialogue and move controls clear of the map
+Daily speaker order, menu 27/27 and community 40/40 passed. Reuses existing cast and facial rig.
+
+### Build roadside settlements, move cycling off the carriageway and animate coastal water
+Atlas 44/44, practice and daily suites passed. Reused project cafe, garage, market, clinic and palm assets. Terrain and waves require graphical review.
+
+### Activate destination residents, coastal swimming and local weather ambience
+48/48 island tests including coast and destination checks, practice and blast suites passed. Distant residents reuse cast models.
+
+### Synchronize grenade windup with release and account for civilian aim depth
+Practice and impact suites passed, including held and released projectile states.
+
+### Import selected CC0 village, farm, animal, food and restaurant assets
+Godot 4.8 import, scene instantiation and mesh extent audit completed for 60 models. Node registry validation passed.
+
+### Populate Highland Farm and neighborhoods and connect furnished rooms, kitchens and harbor secret
+Godot headless village 39/39, atlas 48/48, daily, practice, physics, living world and menu checks passed. Bedroom, bath and kitchen prompts tested. Removed an unparented barn label following the first teardown check.
+
+### Link steam to pot temperature and drain rate to water depth
+Village 41/41 and daily passed with no engine errors. Distant livestock animations now pause and nearby moving cars startle wildlife.
+
+### Simulate household water demand and kitchen hazards, hinge appliance fronts and add Windows launcher
+Village 49/49 across thermal, drain, pressure, fire, hinge, exit and interaction checks. Launcher is untested on Windows. See ANTIGRAVITY.md.
