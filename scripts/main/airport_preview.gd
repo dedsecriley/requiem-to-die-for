@@ -90,6 +90,8 @@ func _begin_walk() -> void:
 	exit_step = -1
 	_mission_scene.player.velocity = Vector3.ZERO
 	_mission_scene.wilhelm_rig.field_pose.nod = 0.0
+	if _mission_scene.wilhelm_rig._anim_player:
+		_mission_scene.wilhelm_rig._anim_player.speed_scale = 1.0
 	_mission_scene.wilhelm_rig.play_animation("Idle",0.18,1.0)
 	_mission_scene.wilhelm_rig.set_expression("reflective")
 	_apply_lighting_preset("afternoon_coast")
@@ -122,7 +124,8 @@ func _arrival_motion() -> void:
 		return
 	var rig = _mission_scene.wilhelm_rig
 	var t := CinematicDirector._beat_elapsed
-	if CinematicDirector.current_beat_index == 0:
+	var beat_id := str(flight_beat.get("id", ""))
+	if beat_id == "terminal_exit":
 		var u := clampf(t/3.6,0,1)
 		# Short deceleration at the doors. Sample the walking cycle by distance.
 		var end := maxf(0,u-0.8)
@@ -136,7 +139,9 @@ func _arrival_motion() -> void:
 		if heel != exit_step and heel < 5:
 			exit_step = heel
 			AudioManager.play_sfx("res://assets/audio/sfx/footstep_walk.wav",false,-15)
-	else:
+	elif beat_id == "beat_1a_terminal_establishing":
+		if rig._anim_player:
+			rig._anim_player.speed_scale = 1.0
 		rig.rotation.y = PI+deg_to_rad(79.5)*smoothstep(0.65,2.35,t)
 		rig.field_pose.nod = 0.14*sin(PI*clampf(t/1.5,0,1))
 
@@ -228,11 +233,7 @@ func _animate_flight(t: float) -> void:
 		"touchdown":
 			flight.land(t)
 		"terminal_exit":
-			var step := floori(t/0.52)
-			if step != exit_step:
-				exit_step = step
-				AudioManager.play_sfx("res://assets/audio/sfx/footstep_walk.wav",false,-13)
-			rig.global_position.z = lerpf(-3.6,0.5,clampf(t/3.2,0,1))
+			pass
 
 
 func _clear_flight() -> void:
