@@ -5,7 +5,7 @@ extends CharacterBody3D
 ## - Physically aligned seating/sleeping via InteractionAnchor (zero air-sitting or chair clipping)
 ## - Fixed-timestep 9.81 m/s^2 gravity, slope/stair handling, stamina, and camera collision avoidance.
 
-enum LocomotionState { IDLE, CROUCH, WALK, JOG, SPRINT, JUMP_TAKEOFF, AIRBORNE, LAND_RECOVER, SWIM, SEATED, SLEEPING, CLIMB }
+enum LocomotionState { IDLE, CROUCH, WALK, JOG, SPRINT, JUMP_TAKEOFF, AIRBORNE, LAND_RECOVER, SWIM, SEATED, SLEEPING, CLIMB, ZIPLINE }
 
 signal interaction_prompt_changed(text: String)
 signal camera_mode_changed(is_first_person: bool)
@@ -485,10 +485,11 @@ func begin_climb(route: Node3D) -> bool:
 	if not is_on_floor() or not route.claim(self):
 		return false
 	climbing_route = route
+	if route.route_kind == "zipline": _climb_prompt = "[E] Release zipline"
 	climb_progress = route.nearest_end(global_position)
 	_climb_approach = true
 	_climb_blocked_time = 0.0
-	_climb_prompt = "[W] Up · [S] Down · [E] Release"
+	if route.route_kind != "zipline": _climb_prompt = "[W] Up · [S] Down · [E] Release"
 	_nearest_interactable = null
 	is_crouching = false
 	_apply_crouch_collider()
@@ -501,6 +502,7 @@ func begin_climb(route: Node3D) -> bool:
 
 
 func finish_climb(release_in_air: bool = false) -> void:
+	var carry := velocity if release_in_air and is_instance_valid(climbing_route) and climbing_route.route_kind == "zipline" else Vector3.ZERO
 	if is_instance_valid(climbing_route): climbing_route.release(self)
 	climbing_route = null
 	_climb_approach = false
@@ -513,7 +515,7 @@ func finish_climb(release_in_air: bool = false) -> void:
 	_fall_peak_y = global_position.y
 	_was_on_floor = false
 	locomotion_state = LocomotionState.AIRBORNE if release_in_air else LocomotionState.IDLE
-	velocity = Vector3.ZERO
+	velocity = carry
 	refresh_interaction_prompt()
 
 
@@ -522,6 +524,11 @@ func _climb_step(delta: float) -> void:
 	melee.cancel()
 	_combat_commands.clear()
 	locomotion_state = LocomotionState.CLIMB
+	if route.route_kind == "zipline":
+		locomotion_state = LocomotionState.ZIPLINE
+		if not _climb_approach:
+			route.ride(self,delta)
+			return
 	var before := global_position
 	var input_amount := Input.get_action_strength("move_forward") - Input.get_action_strength("move_backward")
 	var full: float = route.length()
@@ -568,6 +575,7 @@ func _climb_step(delta: float) -> void:
 			rig.field_pose.climb_phase = clampf(climb_progress,0.0,vertical)/route.rung_spacing
 			rig.field_pose.climb_rope = route.route_kind == "rope"
 			rig.field_pose.climb_targets = route.ik_targets(clampf(climb_progress,0.0,vertical))
+	if route.route_kind == "zipline": return
 	var prompt := "[W] Up · [S] Down · [E] Release"
 	if _climb_blocked_time > 0.35:
 		prompt = "Climb blocked · reverse or [E] Release"

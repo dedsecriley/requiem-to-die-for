@@ -3991,6 +3991,15 @@
       "author": "Requiem to Die For studio",
       "license": "Original Project Asset (existing rig license unchanged)",
       "status": "integrated; graphical review pending"
+    },
+    {
+      "id": "stage2_training_zipline",
+      "path": "scripts/world/zipline.gd",
+      "type": "runtime_mesh_and_collision",
+      "source": "Original procedural timber frames, steel cable, trolley and handgrip",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated; graphical review pending"
     }
   ]
 }

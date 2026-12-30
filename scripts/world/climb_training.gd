@@ -18,7 +18,16 @@ static func build(parent: Node3D, actor: CharacterBody3D, at: Vector3, ground_he
 			var bottom: float = ground_height.call(Vector2(p.x,p.z))-at.y
 			_box(tower,Vector3(x,(height+bottom)/2,z),Vector3(.22,height-bottom,.22),dark,true)
 	# Back and side guardrails leave both front climbing openings unobstructed.
-	_box(tower,Vector3(0,height+0.55,-2.85),Vector3(4.5,.12,.12),dark,true)
+	for side in [-1,1]:
+		_box(tower,Vector3(side*1.53,height+0.55,-2.85),Vector3(1.44,.12,.12),dark,true)
+	var line := preload("res://scripts/world/zipline.gd").new()
+	line.name = "Zipline"
+	line.position = Vector3(0,height+.32,-2.4)
+	tower.add_child(line)
+	var end := line.global_position + Vector3.FORWARD*17.0
+	end.y = float(ground_height.call(Vector2(end.x,end.z)))+.45
+	line.build(end)
+	actor.register_interactable(line)
 	for x in [-2.16,2.16]:
 		_box(tower,Vector3(x,height+.55,-1.48),Vector3(.12,.12,2.96),dark,true)
 	for i in 2:

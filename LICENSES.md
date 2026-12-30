@@ -158,3 +158,7 @@ The runtime Puerto Solís beach ramp mesh and collision in `scripts/world/puerto
 ## Stage 2 climbing pilot (2026-12-30)
 
 The timber practice tower, collision-backed deck, fixed ladder and fixed rope in `scripts/world/climb_training.gd` are Original Project Assets generated as Godot meshes. The authored climb route and alternating grip/foot trajectories in `scripts/world/climb_route.gd` and associated procedural pose in `scripts/character/field_pose.gd` are original code using the previously licensed rig. No external asset binaries are included in this checkpoint.
+
+## Training zipline
+
+The split rear railing in scripts/world/climb_training.gd and the frames, cable, trolley and grip in scripts/world/zipline.gd are Original Project Assets generated in Godot. No new external files were imported.

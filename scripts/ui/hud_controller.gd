@@ -910,7 +910,7 @@ func _build_controls_modal() -> void:
 	var txt := Label.new()
 	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	txt.text = (
-		"ON FOOT:  [WASD] Move · [Alt] Walk · [C] Crouch · [Shift] Sprint · [Space] Jump\nCLIMB: [E] Mount/release · [W/S] Up/down\nSWIM: [C] Dive · [Space] Surface\n"
+		"ON FOOT:  [WASD] Move · [Alt] Walk · [C] Crouch · [Shift] Sprint · [Space] Jump\nCLIMB: [E] Mount/release · [W/S] Up/down · [E] Ride/release zipline\nSWIM: [C] Dive · [Space] Surface\n"
 		+ "CAMERA:   [Mouse] Orbit · [Q] Switch Shoulder · [V] First-Person / Cockpit View\n"
 		+ "WORLD:    [E] Interact / Talk / Open Door / Enter Car · [F] Exit Car\n"
 		+ "VEHICLE:  [Space] Handbrake · [R] 1976 AM Radio · [L] Headlights · [K] Wipers\n"
