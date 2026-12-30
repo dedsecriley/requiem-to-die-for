@@ -538,7 +538,9 @@ func _physics_process(delta: float) -> void:
 		_water_prompt = ""
 		_was_on_floor = is_on_floor()
 		_fall_peak_y = global_position.y
-		if rig and rig.field_pose: rig.field_pose.swim_weight = 0.0
+		if rig and rig.field_pose:
+			rig.field_pose.swim_weight = 0.0
+			rig.field_pose.swimming = false
 		if rig and is_instance_valid(rig.weapon_mesh): rig.weapon_mesh.show()
 		refresh_interaction_prompt()
 
@@ -828,6 +830,7 @@ func _swim_step(delta: float, surface: float, current: Vector3, direction: Vecto
 		if rig.field_pose:
 			rig.set_air_pose(0.0, 0.0)
 			rig.field_pose.swim_weight = 1.0
+			rig.field_pose.swimming = true
 			rig.field_pose.swim_effort = (horizontal-current.slide(Vector3.UP)).length()/1.7
 			rig.field_pose.dive_blend = move_toward(rig.field_pose.dive_blend,1.0 if diving else 0.0,delta*3.5)
 	var prompt := "[Space] Surface  ·  [C] Dive"

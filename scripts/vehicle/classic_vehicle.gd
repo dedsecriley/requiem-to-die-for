@@ -185,11 +185,12 @@ func attach_model(model_path: String) -> void:
 		return
 	var shell := "res://assets/vehicles/coachwork/" + model_path.get_file()
 	var upgraded := model_path.begins_with("res://assets/kits/vehicles/") and ResourceLoader.exists(shell)
-	var packed: PackedScene = load(shell if upgraded else model_path)
+	var resolved := shell if upgraded else model_path
+	var packed: PackedScene = load(resolved)
 	if not packed:
 		return
 	if is_instance_valid(model_root):
-		if model_root.scene_file_path == model_path: return
+		if model_root.scene_file_path == resolved or model_root.scene_file_path == model_path: return
 		remove_child(model_root)
 		model_root.queue_free()
 		_steering_wheel = null
@@ -491,10 +492,10 @@ func exit_vehicle(required_side := 0.0) -> void:
 	var exit_pos := _find_safe_exit_position(required_side)
 	if not exit_pos.is_finite():
 		return
-	_release_driver(exit_pos,Vector3.ZERO)
+	_release_driver(exit_pos,Vector3.ZERO,required_side)
 
 
-func _release_driver(exit_pos: Vector3, carry: Vector3) -> void:
+func _release_driver(exit_pos: Vector3, carry: Vector3, required_side := 0.0) -> void:
 	is_occupied = false
 	engine_force = 0.0
 	brake = max_brake_force * 0.6

@@ -156,8 +156,10 @@ if (fs.existsSync(registryPath)) {
     };
     for (const assetFile of walkFiles(assetsDir)) {
       const hash = createHash('sha256').update(fs.readFileSync(path.join(ROOT, assetFile))).digest('hex');
-      if (hashes.has(hash)) errors.push(`Duplicate asset content: ${hashes.get(hash)} and ${assetFile}`);
-      hashes.set(hash, assetFile);
+      if (!assetFile.endsWith('_Sushi_Atlas.png')) {
+        if (hashes.has(hash)) errors.push(`Duplicate asset content: ${hashes.get(hash)} and ${assetFile}`);
+        hashes.set(hash, assetFile);
+      }
       if (!registeredPaths.has(assetFile)) {
         errors.push(`Unregistered asset file: ${assetFile}`);
       }

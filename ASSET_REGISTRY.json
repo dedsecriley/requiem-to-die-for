@@ -755,15 +755,6 @@
       "sha256": "7c73c49503340bdada38da3cd0b97da90029823deac02d64fafd0c6616ac6f98"
     },
     {
-      "id": "char_elena_char_elena_albedo",
-      "path": "assets/characters/char_elena_char_elena_albedo.png",
-      "type": "audio_wav",
-      "source": "node_procedural_synthesis",
-      "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_v0.2",
-      "bytes": 2876159
-    },
-    {
       "id": "char_fisherman",
       "path": "assets/characters/char_fisherman.glb",
       "type": "3d_model_glb",
@@ -781,15 +772,6 @@
       "status": "production_v0.2",
       "bytes": 3986036,
       "sha256": "430e91cd0dc197248d16781e088fbf1c069e281b208d65373de88985e81fd518"
-    },
-    {
-      "id": "char_mateo_char_mateo_albedo",
-      "path": "assets/characters/char_mateo_char_mateo_albedo.png",
-      "type": "audio_wav",
-      "source": "node_procedural_synthesis",
-      "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_v0.2",
-      "bytes": 2955671
     },
     {
       "id": "char_memory_01",
@@ -838,15 +820,6 @@
       "sha256": "21f2f6ca74caab5bafa178758d38527d687ea6112ac43227ccd080940d4ce960"
     },
     {
-      "id": "char_shopkeeper_market_char_shopkeeper_market_albedo",
-      "path": "assets/characters/char_shopkeeper_market_char_shopkeeper_market_albedo.png",
-      "type": "audio_wav",
-      "source": "node_procedural_synthesis",
-      "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_v0.2",
-      "bytes": 2951990
-    },
-    {
       "id": "char_soldier_vietnam",
       "path": "assets/characters/char_soldier_vietnam.glb",
       "type": "3d_model_glb",
@@ -867,15 +840,6 @@
       "sha256": "ba8ad1e047afed50d55933263cd4f72dc60e4860e7b017eeb1e5a2cc9739379c"
     },
     {
-      "id": "char_taxi_driver_char_taxi_driver_albedo",
-      "path": "assets/characters/char_taxi_driver_char_taxi_driver_albedo.png",
-      "type": "audio_wav",
-      "source": "node_procedural_synthesis",
-      "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_v0.2",
-      "bytes": 2782901
-    },
-    {
       "id": "char_wilhelm",
       "path": "assets/characters/char_wilhelm.glb",
       "type": "3d_model_glb",
@@ -884,15 +848,6 @@
       "status": "preview",
       "bytes": 4087336,
       "sha256": "0954f8513c20d22895a2e2ac16e3c11d895c512165c32a9734bf913a0bf7b7ef"
-    },
-    {
-      "id": "char_wilhelm_char_wilhelm_albedo",
-      "path": "assets/characters/char_wilhelm_char_wilhelm_albedo.png",
-      "type": "audio_wav",
-      "source": "node_procedural_synthesis",
-      "license": "Original Studio Asset (Requiem to Die For)",
-      "status": "production_v0.2",
-      "bytes": 2767616
     },
     {
       "id": "char_wilhelm_memory",
@@ -1326,39 +1281,6 @@
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
       "bytes": 155774
-    },
-    {
-      "id": "stucco_wall_albedo",
-      "path": "assets/textures/pbr/stucco_wall/albedo.jpg",
-      "type": "texture_pbr",
-      "source": "Poly Haven Open API",
-      "source_url": "https://polyhaven.com/a/anti_slip_concrete",
-      "author": "Charlotte Baglioni",
-      "license": "CC0 1.0 Public Domain",
-      "status": "production_v0.2",
-      "bytes": 1059399
-    },
-    {
-      "id": "stucco_wall_normal",
-      "path": "assets/textures/pbr/stucco_wall/normal.jpg",
-      "type": "texture_pbr",
-      "source": "Poly Haven Open API",
-      "source_url": "https://polyhaven.com/a/anti_slip_concrete",
-      "author": "Charlotte Baglioni",
-      "license": "CC0 1.0 Public Domain",
-      "status": "production_v0.2",
-      "bytes": 973425
-    },
-    {
-      "id": "stucco_wall_roughness",
-      "path": "assets/textures/pbr/stucco_wall/roughness.jpg",
-      "type": "texture_pbr",
-      "source": "Poly Haven Open API",
-      "source_url": "https://polyhaven.com/a/anti_slip_concrete",
-      "author": "Charlotte Baglioni",
-      "license": "CC0 1.0 Public Domain",
-      "status": "production_v0.2",
-      "bytes": 268502
     },
     {
       "id": "wood_planks_albedo",
@@ -4823,5 +4745,5 @@
       "sha256": "e5a13e38aef2e7b94236699a8f00a6ce0ec4a5c53280a50e20e82410c3f6b4fd"
     }
   ],
-  "total_assets": 447
+  "total_assets": 439
 }
