@@ -22,7 +22,11 @@ var wilhelm_rig: Node3D = null
 var mateo_companion: Node3D = null
 var mateo_car: VehicleBody3D = null
 var hud_ref: Node = null
+var hud: Node = null
 var _epilogue_triggered: bool = false
+var _ocean_time: float = 0.0
+var climb_tower: Node3D = null
+var solis_animals: Array[Node3D] = []
 var _truck_station: Node3D = null
 var _parts_station: Node3D = null
 var dona_rosa_crate: Node3D = null
@@ -50,6 +54,7 @@ func _ready() -> void:
 	_build_scenic_viewpoint()
 	_spawn_cast_and_vehicles()
 	_spawn_training_fleet()
+	_build_coastal_zipline_and_wildlife()
 	if not OS.get_cmdline_user_args().has("--legacy-forecourt"):
 		var pump := preload("res://scripts/world/solis_pump.gd").new()
 		pump.name = "RegularPump"
@@ -75,10 +80,11 @@ func _on_cinematic_event(event_name: String) -> void:
 		_apc_rolling = true
 
 
-func bind_hud(hud: Node) -> void:
-	hud_ref = hud
-	if hud.has_method("bind_navigation"):
-		hud.bind_navigation(self)
+func bind_hud(hud_node: Node) -> void:
+	hud_ref = hud_node
+	hud = hud_node
+	if hud_node.has_method("bind_navigation"):
+		hud_node.bind_navigation(self)
 	if player and hud_ref and hud_ref.has_method("show_interaction_prompt"):
 		player.interaction_prompt_changed.connect(func(txt: String) -> void:
 			hud_ref.call("show_interaction_prompt", txt)
@@ -197,7 +203,74 @@ func restore_world_state(world_data: Dictionary) -> void:
 			favor_node.call("sync_visual_state")
 
 
+func _ground(xz: Vector2, height: float = 0.0) -> Vector3:
+	return Vector3(xz.x, height, xz.y)
+
+
+func _xz(pos: Vector3) -> Vector2:
+	return Vector2(pos.x, pos.z)
+
+
+class SolisPetAction extends Node3D:
+	var animal: Node3D
+	var actor: CharacterBody3D
+	var label: String
+	func can_interact() -> bool:
+		if not is_instance_valid(animal) or not is_instance_valid(actor):
+			return false
+		if GameState.player_mode != GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing:
+			return false
+		return global_position.distance_squared_to(actor.global_position) <= 4.5
+	func get_interaction_prompt() -> String:
+		return "[E] " + label
+	func interact(_player) -> void:
+		if can_interact() and animal.has_method("pet"):
+			animal.call("pet")
+
+
+func _build_coastal_zipline_and_wildlife() -> void:
+	if not is_instance_valid(player):
+		return
+	# Coastal ClimbTrainingTower (ladder, rope, split rear rail, rideable zipline)
+	climb_tower = preload("res://scripts/world/climb_training.gd").build(
+		self, player, Vector3(-30.0, 0.0, 118.0), func(_xz: Vector2) -> float: return 0.0
+	)
+	# Pettable neighborhood dogs + coastal crows
+	var animal_script := preload("res://scripts/world/station_animal.gd")
+	var decor := preload("res://scripts/world/station_outdoors.gd")
+	var make_part := func(parent: Node3D, pos: Vector3, sz: Vector3, col: Color, no_col := false) -> MeshInstance3D:
+		return decor.part(parent, pos, sz, col, no_col)
+	var specs := [
+		["ShibaInu", Vector2(17.5, 58.0), Vector2(19.0, 56.0), "Pet neighborhood dog"],
+		["Husky", Vector2(9.5, 150.0), Vector2(11.0, 148.0), "Pet workshop dog"],
+		["crow", Vector2(-24.0, 96.0), Vector2(-28.0, 92.0), ""],
+		["crow", Vector2(-26.0, 130.0), Vector2(-30.0, 126.0), ""],
+		["crow", Vector2(-22.0, 168.0), Vector2(-27.0, 162.0), ""],
+		["crow", Vector2(-18.0, 204.0), Vector2(-24.0, 200.0), ""],
+	]
+	for spec in specs:
+		var a: Node3D = animal_script.new()
+		a.kind = spec[0]
+		a.spot = spec[1]
+		a.roost = spec[2]
+		a.name = "SolisAnimal_%s_%d" % [spec[0], solis_animals.size()]
+		add_child(a)
+		a.build(make_part)
+		solis_animals.append(a)
+		if not String(spec[3]).is_empty():
+			var act := SolisPetAction.new()
+			act.animal = a
+			act.actor = player
+			act.label = spec[3]
+			a.add_child(act)
+			player.register_interactable(act)
+
+
 func _process(delta: float) -> void:
+	_ocean_time += delta
+	if _ocean_mat:
+		_ocean_mat.set_shader_parameter("seconds", _ocean_time)
+		_ocean_mat.set_shader_parameter("wind_strength", TimeWeatherManager.climate.z)
 	if _apc_rolling and _memory_apc:
 		_memory_apc.position.x = minf(_memory_apc.position.x + 1.45 * delta, 38.5)
 		_memory_apc.position.y = 0.05 + absf(sin(Time.get_ticks_msec() * 0.008)) * 0.04

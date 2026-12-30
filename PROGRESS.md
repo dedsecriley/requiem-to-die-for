@@ -1,5 +1,26 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## 2026-12-30 — Puerto Solís Full Parity, AAA Two-Column Pause Hub & CC0 Audio
+
+Brought full Isla Libre atmospheric and mechanical parity into **1976 Puerto Solís**, redesigned the Pause Menu into an AAA two-column FPS/open-world hub, cleared all HUD clutter, and integrated legally verified **CC0 1.0 Public Domain** soothing pause music and 1976 car radio stations.
+
+### Zero-Clutter HUD & AAA Two-Column Pause Hub
+- **`scripts/ui/pause_menu.gd`**: Rebuilt as a dark-slate & antique-copper two-column hub (left navigation rail + right editorial canvas) housing **Resume**, **Overview**, **World & Weather** (6 presets, Time-of-Day slider, Dawn/Midday/Sunset/Night jumps, 24× Fast-Forward toggle), **Field Kit & Supplies** (post-Chapter-I Free Roam & Isla Libre only), **Activities** (opt-in Practice Range, opt-in Street Events, Atlas, Journal, Progress), **1976 Radio** (4 CC0 stations + Off), **Save / Load**, **Settings**, **Controls**, and **Leave Session**.
+- **`scripts/world/island_practice.gd` & `scripts/main/island_exploration.gd`**: Removed all idle floating HUD keybind/survival clutter (`U Weapons`, `I Street events`, `5 Eat 6 Tea 7 Medicine`, bottom-left `Food % / Water %`, `N Wait · Y Weather`).
+- **`scripts/autoload/audio_manager.gd` & `scripts/vehicle/classic_vehicle.gd`**: Added Far Cry 5–inspired soothing acoustic pause music (`assets/audio/music/pause_sanctuary_cc0.mp3`) that fades in smoothly while paused and ducks game audio, plus 4 CC0 1976 radio stations (`radio_bossa_1976_cc0.mp3`, `radio_folk_1976_cc0.mp3`, `radio_lounge_1976_cc0.mp3`, `puerto_solis_radio_1976.wav`) synced between vehicle `[R]` and Pause Menu -> 1976 Radio. Logged all 4 new tracks in `ASSET_REGISTRY.json` (**443** total assets) and `LICENSES.md`.
+
+### Puerto Solís Parity Systems
+- **`scripts/world/solis_atmosphere.gd`**: Continuous dynamic sky, sun angle, automatic nighttime streetlamps & moths, 850-drop rain cloud following player/car, dynamic puddles, wind-blown leaves, wet-asphalt reflections, underwater camera fog, and ambient audio — always yielding to `CinematicDirector` and `MENU`.
+- **`scripts/world/solis_daily_life.gd`**: Post-Chapter-I-only survival needs & provisions (never active during Chapter I story missions/cinematics), managed through Pause Menu -> Field Kit & Supplies with Café Solís auto-resupply.
+- **`scripts/world/solis_neighborhood_doors.gd`**: Walkable `home_interior.gd` doors (fridge, stove/soup, AC, plumbing, shower, toilet, 4-stage kitchen fire + `F` extinguisher, 2h rest) on 3 adjacent Puerto Solís residences, leaving Wilhelm's canonical bungalow, Dr. Ruiz's clinic, and Warsaw Motor Works untouched.
+- **`scripts/world/solis_ocean.gdshader`, `scripts/world/puerto_solis.gd`, `scripts/missions/mission_01_world.gd`**: Upgraded Puerto Solís western ocean to an animated subdivided swell + shore-foam shader (zero Vulkan Forward+ NaN bloom), added a coastal `ClimbTrainingTower` (ladder, rope, zipline) at `(-30, 0, 118)`, and added 2 pettable neighborhood dogs (`ShibaInu`, `Husky`) + 4 coastal crows.
+
+### Verification & Release
+- `node tools/validate_project.mjs`: **120 dialogue lines checked — ALL VALIDATION CHECKS PASSED (0 errors, 0 warnings)**.
+- `tests/run_puerto_solis_parity.gd`: **9/9 parity checks PASSED** (plus `run_menu_flow.gd`, `run_daily.gd`, `run_weather_clock.gd`, `run_village.gd`, `run_zipline.gd`, `run_water_traversal.gd`, `run_chapter_resume.gd`, `run_tests.gd`, `run_physics_tests.gd`, `run_campaign_tests.gd`, `run_morality_tests.gd` all green).
+- **Visual inspection (Vulkan 1.4.357 Forward+, RTX 5050 Laptop GPU, 1280×720)**: Verified all 8 frames (`01_hud_clean_day` through `08_solis_dog`): uncluttered HUD, AAA Pause Hub (`Overview`, `World & Weather`, `Field Kit`, `1976 Radio`), Puerto Solís Heavy Rain + Night streetlamps & leaves, coastal zipline & animated ocean, and pettable ShibaInu dog.
+- Re-exported standalone `build/windows/Requiem.exe` + `Requiem.pck`, verified Island + Story headless smoke tests, packaged `build/Requiem-to-Die-For-Windows-x64.zip`, and updated GitHub Release `v0.9-windows-pc`.
+
 ## 2026-12-30 — Merged `origin/models` (`05a4203`) into `main`
 
 Fast-forwarded local `models` to `origin/models` (`05a4203`) and merged into `main` (`dfeb116`), preserving all local physics/collision bitmask fixes, missing-voice cleanup, 12-GLB village deduplication, weather/clock repairs, and standalone Windows build configuration.

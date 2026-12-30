@@ -155,9 +155,9 @@ func _process(_delta: float) -> void:
 			held.global_position = player.camera_pivot.to_global(Vector3(0.24,-0.25,-0.56+pose.recoil*0.06))
 		held.visible = (gear==2 or rounds[gear]>0 and cooldown<0.12 or cooldown>0.31)
 		sight.modulate = Color("#ee935b") if rounds[gear]<=0 else Color.WHITE
-	info.visible = available() and not world.street.enabled
+	info.visible = active and available() and not world.street.enabled
 	sight.visible = info.visible and gear > 0
-	info.text = "U  Weapons     I  Street events     5  Eat     6  Tea     7  Medicine" if not active else "[U] End   [Z] Grenade %d   [X] Rocket %d   [0] Holster   •   %s" % [rounds[1],rounds[2],["Unarmed","Grenade" if rounds[1]>0 else "Empty · X switch","Launcher" if rounds[2]>0 else "Empty · Z switch"][gear]]
+	info.text = "[U] End   [Z] Grenade %d   [X] Rocket %d   [0] Holster   •   %s" % [rounds[1],rounds[2],["Unarmed","Grenade" if rounds[1]>0 else "Empty · X switch","Launcher" if rounds[2]>0 else "Empty · Z switch"][gear]]
 
 func reset_swing() -> void:
 	swing = 0

@@ -11,6 +11,7 @@ var use_modular_cast := false
 var connected_highway := false
 var _memory_wall: Node3D = null
 var _memory_apc: Node3D = null
+var _ocean_mat: ShaderMaterial = null
 
 
 # Hold scene resources and shared materials for this district so repeated props share one import/state.
@@ -130,8 +131,19 @@ func _build_terrain_and_ocean() -> void:
 
 	# Main coastal ground plane (sand surface)
 	_add_static_box(self, Vector3(25.0, -0.5, 100.0), Vector3(170.0, 1.0, 320.0), mat_sand, true, "sand")
-	# Turquoise ocean along western coastline
-	_add_static_box(self, Vector3(-130.0, -1.2, 110.0), Vector3(180.0, 0.8, 420.0), mat_ocean, false, "puddle")
+	# Animated tropical ocean along western coastline (subdivided plane with rolling swell & shore foam)
+	var ocean_mi := MeshInstance3D.new()
+	ocean_mi.name = "PuertoSolisOceanSurface"
+	var ocean_plane := PlaneMesh.new()
+	ocean_plane.size = Vector2(180.0, 420.0)
+	ocean_plane.subdivide_width = 72
+	ocean_plane.subdivide_depth = 128
+	ocean_mi.mesh = ocean_plane
+	ocean_mi.position = Vector3(-130.0, -0.82, 110.0)
+	_ocean_mat = ShaderMaterial.new()
+	_ocean_mat.shader = preload("res://scripts/world/solis_ocean.gdshader")
+	ocean_mi.material_override = _ocean_mat
+	add_child(ocean_mi)
 	var volume := preload("res://scripts/world/water_volume.gd").new()
 	volume.name = "PuertoSolisOceanVolume"
 	volume.position = Vector3(-130.0, -0.8, 110.0)

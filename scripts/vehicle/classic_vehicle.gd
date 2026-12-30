@@ -639,11 +639,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("camera_mode"):
 		_activate_camera_mode((camera_mode + 1) % CameraMode.size())
 	elif event.is_action_pressed("radio_toggle"):
-		radio_on = not radio_on
-		if radio_on:
-			AudioManager.play_music("res://assets/audio/music/puerto_solis_radio_1976.wav", -6.0)
-		else:
-			AudioManager.stop_music()
+		var st_name := AudioManager.cycle_radio_station()
+		radio_on = AudioManager.current_radio_station != 0
+		var scene := get_tree().current_scene
+		if scene and scene.get("hud") and scene.hud.has_method("show_morality_notification"):
+			scene.hud.show_morality_notification(st_name)
 	elif event.is_action_pressed("headlights"):
 		headlights_on = not headlights_on
 		_update_headlights()

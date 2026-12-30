@@ -77,6 +77,20 @@ func _ready() -> void:
 		if _mission_scene.is_ancestor_of(node): player.register_interactable(node)
 	for endpoint in [_mission_scene.community_delivery.pickup,_mission_scene.community_delivery.drop]:
 		player.register_interactable(endpoint)
+	# Re-register Puerto Solís parity interactables (zipline, climb routes, neighborhood doors, pettable dogs)
+	if is_instance_valid(_mission_scene.climb_tower):
+		for n in _mission_scene.climb_tower.find_children("*", "", true, false):
+			if n.has_method("get_interaction_prompt"):
+				player.register_interactable(n)
+	for animal in _mission_scene.solis_animals:
+		if is_instance_valid(animal):
+			for child in animal.get_children():
+				if child.has_method("get_interaction_prompt"):
+					player.register_interactable(child)
+	if is_instance_valid(solis_neighborhood_doors):
+		for door_act in solis_neighborhood_doors.doors:
+			if is_instance_valid(door_act):
+				player.register_interactable(door_act)
 	sedan.can_sleep = false
 	ride_car = _mission_scene.street_car(sets,Sets.Cars.SEDAN,Vector3.ZERO,0)
 	ride_car.hide()
@@ -92,6 +106,10 @@ func _ready() -> void:
 		_enter(saved_chapter.stage, true)
 	coast = preload("res://scripts/world/chapter_coast.gd").new()
 	add_child(coast)
+
+
+func is_free_roam_active() -> bool:
+	return stage == "complete" and not CinematicDirector.is_playing and GameState.player_mode in [GameState.PlayerMode.ON_FOOT, GameState.PlayerMode.IN_VEHICLE]
 
 
 func _on_live_weather_changed(_w: int, _weather_name: String) -> void:

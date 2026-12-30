@@ -207,3 +207,11 @@ The sea grid, two travelling wave components, tidal beach material, eastern head
 ### Shared asset sources
 
 The five character albedos live in `assets/characters/textures/`. Workshop and stucco surfaces share Poly Haven Anti Slip Concrete maps in `assets/textures/pbr/workshop_concrete/` (CC0). The two MakeHuman OBJ source meshes retain their CC0 header terms.
+
+## Pause Menu & 1976 Car Radio Music (CC0 1.0 Public Domain)
+
+All four music tracks below are dedicated under **CC0 1.0 Universal (Public Domain)** (`https://creativecommons.org/publicdomain/zero/1.0/`):
+- `assets/audio/music/pause_sanctuary_cc0.mp3`: Trimmed 2:15 acoustic excerpt from *The Dust That Rises* by Daniel William Lawrence (`https://archive.org/details/the-dust-that-rises-full-album`, CC0 1.0).
+- `assets/audio/music/radio_folk_1976_cc0.mp3`: Trimmed 2:15 acoustic folk excerpt from *Ghostman Blues* by Daniel William Lawrence (`https://archive.org/details/ghostman-blues-full-album`, CC0 1.0).
+- `assets/audio/music/radio_bossa_1976_cc0.mp3`: `water-bossa-music-169547.mp3` by `cl0udn0te` (`https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi`, CC0 1.0).
+- `assets/audio/music/radio_lounge_1976_cc0.mp3`: `lovely-morning-90-199840.mp3` by `cl0udn0te` (`https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi`, CC0 1.0).
