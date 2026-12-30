@@ -719,3 +719,174 @@ Godot 4.8 fixed 60 Hz headless checks in the working tree passed 9,202 fleet/com
 Game Studio 7ca8d1b generated seven playable shells with cut front doors, inner trim, grips and rear fittings. Interactive boarding uses the approached side. Exit checks the landing and door arc again before transferring control. The Studio trace now includes both hinge angles. Original static cinematic shells and rear doors remain unchanged.
 
 Godot 4.8 working-tree checks passed 9,222 assertions, including forced passenger-side exit beside a wall. Chapter I completed with 71 dialogue beats and five replays in 406 accelerated headless frames (5.85 ms mean, 51.84 ms peak). Studio recorded 150 entry, 30 seated and 140 exit frames with restored collision and passed its separate Bloodshot fit and playback. Inspected rendered fleet shells and both sides of sedan entry. Door clearance uses sampled volumes and does not continuously track moving obstacles.
+
+## 2026-12-30 — Open World 2.0, checkpoint 1: water traversal and asset staging
+
+Branch: `feat/modern-world-2026`, created locally at `3763e8ca1a0500e8cc7d53032785705286e4be22`. Main and the combat checkpoint are preserved. No push. The protagonist-era decision is still open, so this checkpoint retains the 1976 story and makes timeline-independent improvements.
+
+**External asset blocker:** GitHub connector repository and README requests to `shiven24k/game-studio` return 404 even after the user reported contributor access. Direct shallow clone failed TLS certificate verification; the local GitHub CLI has no authenticated account. No external asset copied or downloaded. `tools/audit_external_assets.py` inventories an authorized checkout read-only with file type, byte size, SHA256, LFS pointer detection, license-file candidates and source revision. All rights remain unreviewed until the source and licenses are available. A synthetic fixture (two candidate files, one unresolved pointer, one license candidate) passed. This is not an inventory of the friend's repository.
+
+**Implemented:**
+- Scene-owned bounded water volumes match the existing Puerto Solís and island sea planes. The player samples the local surface, with depth hysteresis for entering/exiting swim and a consistent physics-tick swim movement channel.
+- Isla Libre no longer restores an on-foot swimmer to the last-safe shore position. Buoyancy-inspired damped vertical velocity, acceleration, surface/diving controls, breath, stamina and impact-dependent injury use collision-resolved motion. The island's ordinary shallow terrain permits natural walk-out. Puerto Solís gains a continuous sand ramp at the open beach and its own sea volume.
+- Swim exclusively owns action input and field-pose treading motion. Combat commands are cancelled, held ranged/blade visuals hidden during swimming, and dry-land movement restored. Context controls appear while relevant, warn of low breath, respect pause/atlas/minimal HUD, and suppress combat strip while swimming.
+- Restore saved submerged island position depth constrained by seabed. No full mid-action state serialization. Added runtime geometry and pose provenance to ASSET_REGISTRY.json and LICENSES.md; no new GLB files.
+
+**Verification:** Godot 4.8.stable.official.6b1d9928d and Blender 4.3.2 installed. Headless editor import succeeded; no parse errors. Each baseline suite ran with an isolated APPDATA and XDG_DATA_HOME. All eight returned exit code 0.
+
+| Suite | Actual result |
+|---|---|
+| run_combat_and_vehicles_tests.gd | 9191 passed, 0 failed |
+| run_tests.gd | 63 passed, 0 failed |
+| run_morality_tests.gd | 72 passed, 0 failed |
+| run_hud_atlas.gd | 37/37 |
+| run_island_atlas.gd | 41/41 |
+| run_menu_flow.gd | 28/28 |
+| run_flores.gd | 20 room routes, 0 failures |
+| run_wilhelm_rig.gd | both rigs passed (9 and 21 clips); no assertion total printed |
+| run_water_traversal.gd | 21/21 at fixed FPS 30, 60 and 120 separately |
+
+Water test exercises the live island scene, bounded surface lookup, equilibrium, lack of forced shoreline reset, movement, dive, breath depletion and recovery, atlas prompt restoration, pose-channel reset, and swimming-to-walking across the actual sloping seabed. Godot 60 FPS water run logged shutdown resource warnings despite exit 0. Native graphic display unavailable (no DISPLAY/Xvfb); no visual fidelity or GPU FPS claim. `node tools/validate_project.mjs` verified 116 dialogue lines; diff whitespace clean.
+
+**Still pending:** boat buoyancy/vehicle water damage, dock ladder and climbing anchor system, moving vehicle exits, cockpit, authored swimming stroke clips, underwater rendering, visual effects, verified coastal ramp visuals, full save/reload of swimming breath and fatigue. Legacy recovery for unsafe land vehicles and out-of-world void remains, as does explicit coach travel. Full 2026 migration and Vietnam-memory redesign await protagonist decision; era-independent work can continue. All other planned new systems remain outstanding. No source repository modification.
+
+## 2026-12-30 — Open World 2.0, checkpoint 2: ladder and rope traversal
+
+Continued `feat/modern-world-2026` from water checkpoint `7ae60a2`. The user has cloned `game-studio` locally on Windows at `C:\Users\comet\Downloads\Requiem-Antigravity\Requiem\game-studio`; environment discovery lists only the managed Linux workspace, not the user's Windows desktop. The folder is not mounted here and a GitHub API retry still returned 404. Requested an authorized asset ZIP or attached Windows environment; no new external assets accessed or claimed. Existing project materials/rig retained. No canon changes or pushes.
+
+- Added `scripts/world/climb_route.gd` reusable bounded authored path, endpoint proximity and sight checks, one occupant, separate ascent/descent speeds, distance-based stamina, and fixed-rung hand/foot target generation. After a short mount approach, physics sweeps the actual character capsule along the route; no transform snap. Obstruction blocks advancement and prompts the player to reverse or release.
+- A climb state in player_controller arbitrates other movement/combat, clears weapons and pose channels, supports [E] mount/release and W/S climb or descend. Release restores gravity; top and bottom dismounts retain actual world position and normal collision. Full input remapping/controller-specific prompts are still pending.
+- Added an original 3.2 m timber practice tower near the Isla Libre starting stop, with a collision-backed deck, rails, ladder and a fixed anchored rope on separate approach points. Rope is a constrained static route, not deformable rope simulation. This is a playable pilot, not a full mountain or roof network.
+- Existing field_pose uses alternating world-space rung targets, smooth contact transitions and reach-clamped two-bone IK; blend out at the deck. Visual hand contact, rope grasp, and body motion need graphical animation review. Contextual HUD and controls panel updated, combat strip hidden during climbing. Original runtime geometry/pose recorded in registry/licenses.
+- No imported GLB updates. Headless editor import completed without script errors. `node tools/validate_project.mjs` verified 116 dialogue lines; whitespace validation clean. No DISPLAY or Xvfb, so graphics inspection and frame-rate certification remain unavailable.
+
+**Actual test results** on Godot 4.8 stable; isolated APPDATA/XDG_DATA_HOME, all baseline suites exit 0:
+
+| Suite | Result |
+|---|---|
+| run_combat_and_vehicles_tests.gd | 9191 passed / 0 failed |
+| run_tests.gd | 63 passed / 0 failed |
+| run_morality_tests.gd | 72 passed / 0 failed |
+| run_hud_atlas.gd | 37/37 |
+| run_island_atlas.gd | 41/41 |
+| run_menu_flow.gd | 28/28 |
+| run_flores.gd | 20 room routes, 0 failures |
+| run_wilhelm_rig.gd | both variants passed (9 and 21 clips); no total printed |
+| run_water_traversal.gd | 21/21 during climbing integration |
+| run_climb_traversal.gd | 29/29 separately at fixed FPS 30, 60 and 120 with final collision geometry |
+
+Climbing test exercises live island mount acceptance/rejection, no initial position jump, contact targets, occupied route, bounded speed, stamina, held position, obstruction handling, physical deck dismount, walking to rope, controlled descent, release, grounded return and pose cleanup. The initial deck assertion was corrected to release ascent input when the route ends, because continued W is ordinary walking after a completed dismount. No actual rendered animation quality or target-hardware FPS measurements claimed.
+
+**Next:** extend validated routes to mountain/rooftop paths, zipline and constrained grapple, including authored dismounts and moving physics. Continue vessel and cockpit work, economy and narrative modernization per master plan. Asset import remains blocked until the authorized checkout or export is accessible.
+
+## Stage 2 checkpoint 3 — Isla Libre zipline
+
+Added a 17 m horizontal run from the training tower, rear rail opening, original tower frames, moving grip, slope-based acceleration, speed-dependent resistance, terminal braking, automatic trolley return and momentum-preserving E release. Uses the existing climb mount and sweeps the character capsule. The initial import exposed an acceleration inference error. Explicit float typing fixed it before the final suite runs.
+
+Godot 4.8 isolated headless runs completed with zero failed checks. Combat 9191, core 63, morality 72, HUD 37, island 41, menu 28, Flores 20 routes and both Wilhelm rigs (9/21 clips). Water 21/21 and climbing 29/29. Zipline 16/16 each at fixed 30, 60 and 120 FPS including a collision obstacle, manual release and full ride. Editor reimport and project validation (116 dialogue lines) passed. These are simulation checks. No graphical display or rendered performance review. The straight cable and automatic trolley return are approximations. Hand placement, suspended legs and first-person framing need visual review. See ANTIGRAVITY_QA.md. Windows-only assets remain unimported.
+
+## Checkpoint 5 — Sierra del Viento, northern Isla Libre
+
+Deferred checkpoint 4 per request. Added procedural relief with three connected highland formations, 21 markers and shared collision/atlas terrain. Mountain Coach Stop approach leads to a lookout above 220 m. Walking estimates reject steep direct lines. Imported three checksum-verified Poly Haven Rock Face maps with world-space triplanar mapping. Registry total corrected from stale 285 to 371 actual file entries.
+
+Godot 4.8 editor import and 116-line project validation passed. Isolated 60 fixed FPS headless suites all exited 0. Combat 9191, core 63, morality 72 (resource still in use at exit), HUD 37, island 41, menu 28, Flores 20 routes, both Wilhelm rigs 9/21 clips, water 21, climbing 29, zipline 16. Highlands 1423/1423 including 201 trail collision and slope samples, elevation and 1020 road samples. Initial seven road overlaps corrected. Maximum measured trail grade 32.725 degrees. This tests ray hits, not continuous player movement.
+
+Blender Cycles 1280x720 terrain preview inspected after revising the cliff outline. Reproduce from root with godot --headless --path . --script tests/run_highlands.gd -- --export-relief then blender -b -P tools/render_highlands.py on Linux. Preview uses exported Godot triangles, vertex colors and rock diffuse with separate Blender lighting, excluding vegetation, roads and props. No graphical Godot playback or GPU performance measurement. Blocky material transitions, close-up vegetation, trail walking and distance visibility remain visual QA work. No Windows-only assets imported.
+
+## 2026-12-30 — Living island geography 5.1–5.3
+
+Branched from bcc1b78. Stage 4 remains deferred. Preserved the setting, story, missions, training areas, 21 trail posts and existing water system. Integrated six normalized CC0 GLBs from Quaternius, KayKit and Kenney and a derived Cosindra relief field. Blender 4.3.2 built these assets. The registry now contains 378 file entries. Unverified and restricted model packs were excluded.
+
+Added overlapping mountain-pass and valley detail outside the path, an indexed 4–8 m terrain grid with shared chunk edges, smooth normals and blended triplanar rock. The road corridor index matches the existing graph at 1,700 probes. Replaced sphere decorations with seeded batches, distance culling, root-weighted wind, trunk and rock convex hulls and slope-aligned soft undergrowth. Positions follow actual triangle interpolation. Uphill speed and stamina recovery depend on heading and actual ascent. Downhill traction is reduced. These movement changes apply to grounded player locomotion throughout the game. No new river, water, weather or vehicle mechanics in this pass.
+
+Godot 4.8 stable editor import and headless island launch completed. Project validation passed for 116 dialogue lines. Isolated APPDATA and XDG_DATA_HOME per suite. Final results with zero failures:
+
+| Suite | Result |
+|---|---|
+| combat_and_vehicles_tests | 9,191 passed |
+| tests | 63 passed, shutdown warnings for one CanvasItem RID and two ObjectDB instances |
+| morality_tests | 72 passed |
+| hud_atlas | 37/37 |
+| island_atlas | 41/41 |
+| menu_flow | 28/28 |
+| flores | 20 room routes |
+| wilhelm_rig | both variants passed, 9 and 21 clips |
+| highlands | 1,423/1,423, maximum sampled trail slope 32.721 degrees |
+| island_flora | 26,738/26,738, including terrain rays below 8,334 placements |
+| ridge_walk | 720/720 grounded ticks at fixed 60 FPS, +16.36 m X, +10.54 m Y, 0.016 m maximum lateral error |
+| climb_traversal | 29/29 |
+| water_traversal | 21/21 |
+| zipline | 16/16 |
+| footing | zero failures, including repeat at fixed 60 FPS |
+| physics_tests | 80 passed |
+
+The initial headless MultiMesh transform readback returned identity. The test now observes the submitted transforms directly and independently probes ground with convex obstacles disabled. Corrected the terrain shader sampler mismatch and checked final logs. The final vegetation run streamed 26 chunks synchronously in 815 ms on the test host, including 2,337 trees, 399 rocks and 5,598 understory instances. This is startup work, not frame time. Profile chunk crossings on target hardware. The test walk covers a single ridge segment and the remainder has ray-based coverage. Blender Cycles renders inspected at 1280×720 using Godot terrain and placements. No graphical Godot display available. Wind, lighting, culling transitions, full trail feel and GPU performance remain manual QA items in ANTIGRAVITY_QA.md.
+
+## 2026-12-30 — Stage 5.4–5.5, Río Esperanza
+
+Branch feat/isla-freshwater starts at 8668490. Added a westward channel on the northern flank of Sierra del Viento, spanning X -32 to -720, falling from 38 m to sea level. An authored profile drives terrain, river geometry, atlas tint, flow direction, foam and swimming. A 14 m gravity-shaped waterfall drops into a plunge pool. The lake centre is near (-212,-737), the timber footbridge near (-364,-728), the ford near (-480,-751) and the outlet near (-720,-787). Kept the previous story, roads and training grounds. No Stage 4 changes.
+
+Shared the terrain grid diagonal with depth probes. Added sediment and wetness, rock shoulders, clustered bank plants, a sea-plane cutout, shallow-water drag, current drift, upstream stamina cost, freshwater save-depth restoration, camera fog, spray, mist and five spatial noise emitters. Current and water levels are prescribed, with no dynamic fluid solver. Floating wood follows the flow kinematically and has no collision. Boats and vehicle water rescue changes are deferred.
+
+Godot 4.8 stable editor import, headless island launch and project validation (116 dialogue lines) completed. Isolated fixed 60 FPS headless results during implementation, zero failures:
+
+| Suite | Result |
+|---|---|
+| combat_and_vehicles_tests | 9191 passed |
+| tests | 63 passed, existing shutdown warnings for one CanvasItem RID and two ObjectDB instances |
+| morality_tests | 72 passed |
+| hud_atlas | 37/37 |
+| island_atlas | 41/41 |
+| menu_flow | 28/28 |
+| flores | 20 room routes |
+| wilhelm_rig | both variants passed, 9 and 21 clips |
+| water_traversal | 21/21 |
+| climb_traversal | 29/29 |
+| zipline | 16/16 |
+| footing | zero failures |
+| physics_tests | 80 passed |
+| ridge_walk | 720/720 grounded ticks |
+| highlands | 1423/1423, max trail slope 32.715 degrees |
+| island_flora | 28574/28574 |
+| esperanza | 2753/2753 |
+
+After the bank polish, corrected a strict type inference error and repeated highlands, island_flora and esperanza. The river test checked downhill progression, bed rays, dry banks, walking through the ford, drift, upstream swimming, the camera environment and a dry 31.05 m input-driven bridge crossing. Final river streaming call took 2271 ms on the test host without Blender, versus 4946 ms during rendering. These are synchronous multi-chunk loads, not frame times. Profile boundary stalls on hardware. Blender 4.3.2 Cycles mesh previews inspected at 1280×720. No graphical Godot or audible playback verification. Inspect shoreline seams, mist, lighting, sound balance and save restoration locally using ANTIGRAVITY_QA.md.
+
+## Stage 5.6 — Coastal water and vehicle escape
+
+Started feat/isla-coast from f692a60. Replaced the static ocean with a camera-centred, variable spacing grid. Shared two gravity-wave coefficients, the physics clock and a semidiurnal tide with the shader. Added depth-driven surf, wet sand, an eastern wave-cut cliff, coastal rock placement, twelve drifting branches and a quiet estuary transition. Underwater cameras now receive different ocean and river lighting and fog. Added continuous stroke phase, a dive pose, stamina-based swim speed, velocity-dependent entry damage and drag, and shared cabin/swimming breath.
+
+Removed automatic recovery on water entry. Four keel probes supply displacement and drag. Flooding reduces sealed volume, stalls the engine and lets cars sink. F or interact chooses a capsule-checked side or overhead exit and moves the driver over 0.45 seconds before restoring collisions and carrying velocity into swimming. Out-of-bounds and below-terrain safeguards remain. Tide and breakage are approximations. No dynamic sediment simulation, door animation, rigid-body debris or boats. Existing car save data does not persist flooding or submersion state.
+
+Initial testing caught an unavailable autoload identifier in direct script runs, doubled height in the escape endpoint and a parked-car regression. Fixed the clock lookup, exit transform and dry-vehicle early return. Checked logs as well as return codes. Godot 4.8 stable editor import and headless island launch completed. Project validator passed 116 dialogue lines.
+
+Isolated APPDATA and XDG_DATA_HOME per fixed 60 FPS suite. Latest results across development, zero failed checks:
+
+| Suite | Result |
+|---|---|
+| combat_and_vehicles_tests | 9191 passed |
+| tests | 63 passed with existing exit warnings for one CanvasItem RID and two ObjectDB instances |
+| morality_tests | 72 passed |
+| hud_atlas | 37/37 |
+| island_atlas | 41/41 |
+| menu_flow | 28/28 |
+| flores | 20 room routes |
+| wilhelm_rig | both variants passed, 9 and 21 clips |
+| physics_tests | 80 passed |
+| climb_traversal | 29/29 |
+| zipline | 16/16 |
+| footing | zero failures |
+| ridge_walk | 720/720 grounded ticks |
+| highlands | 1423/1423 |
+| island_flora | 28574/28574 |
+| water_traversal | 21/21 |
+| esperanza | 2753/2753 |
+| coast | 22/22 |
+
+Final targeted reruns covered coast, island atlas, water traversal and Esperanza. At tick 145 of the coastal drop the occupied sedan had sunk to Y -3.09 m with 10.42 seconds of air remaining. Driver exit, breath continuity, surfacing and fast-entry damage passed. The river streaming call took 2509 ms and the 26-chunk flora run took 2958 ms on the test host. These synchronous loads may hitch. No hardware FPS measurement. Inspected a Blender 1280×720 terrain and wave preview. Godot graphical playback, animated foam, real-time poses and blocked door cases remain manual checks in ANTIGRAVITY_QA.md.
+
+## Stage 5.6 integration audit
+
+- Consolidated five duplicate character albedos and three concrete maps (16,635,663 bytes). Updated wall references, texture fetch manifest, provenance and license records. Registry sync preserves reviewed and runtime entries. Validation rejects duplicate content, IDs, case-folded paths and missing or unregistered files. A temporary identical PNG was rejected and removed. Repeat sync left both files byte-identical.
+- Reserved ranged R for reload, including crouch, full magazines and repeat presses. Guarded chapter interactions during traversal and consumed vehicle exit input. Reused wheel visuals and body instances on repeated setup. Added chapter input and seven-car regression checks and cleaned up detached test UI.
+- Godot 4.8 stable headless editor import and 19 isolated suites, zero failed assertions. Combat/vehicles 9233, core 63, morality 72, HUD 37, island atlas 41, menu 28, Flores 20 routes, Wilhelm 9 and 21 clips, physics 80, coast 22, freshwater 21, Esperanza 2753, highlands 1423, flora 28574, ridge 720/720 grounded ticks, climb 29, zipline 16, footing and chapter navigation zero failures. Project validator checked 116 dialogue lines and 370 files. Graphical inspection pending in Antigravity.

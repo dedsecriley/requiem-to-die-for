@@ -4711,7 +4711,117 @@
       "status": "integrated",
       "bytes": 79136,
       "sha256": "ff548039650fcfccddd8ad59fce92609abf23781c5b4de42a1f443401071e9f9"
+    },
+    {
+      "id": "viento_rock_Diffuse",
+      "path": "assets/textures/pbr/rock_face/Diffuse.jpg",
+      "type": "texture_jpg",
+      "source": "https://polyhaven.com/a/rock_face (1K JPEG, Diffuse)",
+      "author": "Greg Zaal and Dario Barresi",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 732721,
+      "sha256": "cce4b50517161264bdef196f5e247e328ca3739083cd6044ad3cc54d88cb82e2"
+    },
+    {
+      "id": "viento_rock_Rough",
+      "path": "assets/textures/pbr/rock_face/Rough.jpg",
+      "type": "texture_jpg",
+      "source": "https://polyhaven.com/a/rock_face (1K JPEG, Rough)",
+      "author": "Greg Zaal and Dario Barresi",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 224371,
+      "sha256": "70ddfc5d7f292909d18ad56dbb1ff7c3a65809dc031854356c7a6978cb446219"
+    },
+    {
+      "id": "viento_rock_nor_gl",
+      "path": "assets/textures/pbr/rock_face/nor_gl.jpg",
+      "type": "texture_jpg",
+      "source": "https://polyhaven.com/a/rock_face (1K JPEG, nor_gl)",
+      "author": "Greg Zaal and Dario Barresi",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 1139857,
+      "sha256": "e2682e1286c8b6aca7e01ba7b8fe1726cb6606042b9ee70d097aa67470d410ef"
+    },
+    {
+      "id": "isla_bush_1_a_color1",
+      "path": "assets/environment/isla/Bush_1_A_Color1.glb",
+      "type": "model_glb",
+      "source": "KayKit Forest Nature Pack 1.0 FREE / Bush_1_A_Color1.gltf via tools/build_island_flora.py",
+      "author": "Kay Lousberg",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 3416,
+      "sha256": "adf0b30db2a37e44341c09024a39c3335ab8ebe7a3477d97f078a3513dbc38f1"
+    },
+    {
+      "id": "isla_commontree_1",
+      "path": "assets/environment/isla/CommonTree_1.glb",
+      "type": "model_glb",
+      "source": "Ultimate Nature Pack Jun 2019 / CommonTree_1.obj via tools/build_island_flora.py",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 200240,
+      "sha256": "9348ff19dc0e3d97596c82a3fadce34d0e2585d14fb9a8e9edca79817d30930e"
+    },
+    {
+      "id": "isla_commontree_4",
+      "path": "assets/environment/isla/CommonTree_4.glb",
+      "type": "model_glb",
+      "source": "Ultimate Nature Pack Jun 2019 / CommonTree_4.obj via tools/build_island_flora.py",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 92456,
+      "sha256": "1db14ebe7b52e4885055260559cc3e8ceaefb92d50c348b2ae398b4641228b44"
+    },
+    {
+      "id": "isla_palmtree_1",
+      "path": "assets/environment/isla/PalmTree_1.glb",
+      "type": "model_glb",
+      "source": "Ultimate Nature Pack Jun 2019 / PalmTree_1.obj via tools/build_island_flora.py",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 126724,
+      "sha256": "68f9b3ae2722af203391e83888adbd7d1cc7718919597f5f64e7e37d772afa1f"
+    },
+    {
+      "id": "isla_plant_3",
+      "path": "assets/environment/isla/Plant_3.glb",
+      "type": "model_glb",
+      "source": "Ultimate Nature Pack Jun 2019 / Plant_3.obj via tools/build_island_flora.py",
+      "author": "Quaternius",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 40912,
+      "sha256": "5ecea0dfd2ec6940dac545d9f97d23f7890568cc937f646ab0efd3636d684d39"
+    },
+    {
+      "id": "isla_rock_largea",
+      "path": "assets/environment/isla/rock_largeA.glb",
+      "type": "model_glb",
+      "source": "Nature Kit 2.1 / rock_largeA.glb via tools/build_island_flora.py",
+      "author": "Kenney",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 6236,
+      "sha256": "e7727929efe2b174f97ebd55e866145299e7f7bcea1a4f52e54bb546e86aa186"
+    },
+    {
+      "id": "isla_viento_detail",
+      "path": "assets/environment/isla/viento_detail.png",
+      "type": "terrain_detail",
+      "source": "Cosindra 6 Free Heightmaps, mountain-pass and river-valley residual blend via tools/build_viento_detail.py",
+      "author": "Cosindra",
+      "license": "Free in personal and commercial projects. No resale or standalone redistribution of source files.",
+      "status": "integrated",
+      "bytes": 13617,
+      "sha256": "e5a13e38aef2e7b94236699a8f00a6ce0ec4a5c53280a50e20e82410c3f6b4fd"
     }
   ],
-  "total_assets": 437
+  "total_assets": 447
 }

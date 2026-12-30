@@ -5,73 +5,24 @@ const CHUNK := 256
 const STEP := 8
 var geography := Geo.new()
 var chunks: Dictionary = {}
-var _material := StandardMaterial3D.new()
+var _material := ShaderMaterial.new()
 var _road_material := StandardMaterial3D.new()
-var _tree_trunk := CylinderMesh.new()
-var _tree_canopy := SphereMesh.new()
-var sea := ShaderMaterial.new()
-var _rock := SphereMesh.new()
+var flora := preload("res://scripts/world/island_flora.gd").new()
 
 func _ready() -> void:
-	_material.vertex_color_use_as_albedo = true
-	_material.roughness = 1.0
+	_material.shader = preload("res://scripts/world/island_ground.gdshader")
+	_material.set_shader_parameter("cliff",preload("res://assets/textures/pbr/rock_face/Diffuse.jpg"))
+	_material.set_shader_parameter("rock_normal",preload("res://assets/textures/pbr/rock_face/nor_gl.jpg"))
+	_material.set_shader_parameter("rock_roughness",preload("res://assets/textures/pbr/rock_face/Rough.jpg"))
+	Geo.Highlands.mark_trail(self,geography)
 	_road_material.albedo_color = Color("#817c6e")
 	_road_material.roughness = 1.0
-	var water := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(8000,8000)
-	plane.subdivide_width = 384
-	plane.subdivide_depth = 384
-	plane.size = Vector2(3600,2600)
-	sea.shader = Shader.new()
-	sea.shader.code = """
-shader_type spatial;
-render_mode cull_disabled;
-uniform float wind = 0.2;
-uniform vec2 swimmer;
-uniform float wake;
-varying vec2 sea_pos;
-void vertex(){
-	sea_pos = VERTEX.xz;
-	VERTEX.y += (0.09+0.18*wind)*(sin(sea_pos.x*0.19+TIME)+0.45*sin(sea_pos.y*0.25-TIME*1.4));
-}
-void fragment(){
-	vec2 p = sea_pos;
-	float a = sin(p.x*1.9+p.y*0.6+TIME*2.2);
-	float b = sin(p.y*2.8-p.x*0.4-TIME*1.8);
-	float r = distance(p,swimmer);
-	float ring = wake*(1.0-smoothstep(0.2,2.6,r))*sin(r*15.0-TIME*7.0);
-	float rim = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),3.0);
-	ALBEDO = mix(vec3(0.012,0.165,0.185),vec3(0.14,0.44,0.51),rim)+vec3(0.22)*max(ring,0.0);
-	NORMAL = normalize(NORMAL + (VIEW_MATRIX*vec4(a+ring,0.0,b+ring,0.0)).xyz*(0.045+wind*0.09));
-	ROUGHNESS = 0.14+wind*0.17;
-}
-"""
-	plane.material = sea
-	water.mesh = plane
-	water.position.y = 0.0
-	add_child(water)
-	_tree_trunk.top_radius = 0.15
-	_tree_trunk.bottom_radius = 0.23
-	_tree_trunk.height = 3.0
-	_tree_trunk.radial_segments = 6
-	_tree_canopy.radius = 1.7
-	_tree_canopy.height = 3.0
-	_tree_canopy.radial_segments = 7
-	_tree_canopy.rings = 3
-	_rock.radius = 0.65
-	_rock.height = 0.8
-	_rock.radial_segments = 6
-	_rock.rings = 3
-	for entry in [[_tree_trunk,"#765742"],[_tree_canopy,"#44653f"],[_rock,"#8a8578"]]:
-		var mat_decor := StandardMaterial3D.new()
-		mat_decor.albedo_color = Color(entry[1])
-		entry[0].material = mat_decor
-	var canopy := ShaderMaterial.new()
-	canopy.shader = Shader.new()
-	canopy.shader.code = "shader_type spatial; uniform float wind; void vertex(){VERTEX.x += wind*0.19*(VERTEX.y+1.5)*sin(TIME*2.1+MODEL_MATRIX[3].x);} void fragment(){ALBEDO=vec3(0.06,0.13,0.05);}"
-	_tree_canopy.material = canopy
+	var volume := preload("res://scripts/world/island_ocean.gd").new()
+	volume.name = "IslandOceanVolume"
+	volume.ground = _material
+	add_child(volume)
 	_build_roads()
+	add_child(preload("res://scripts/world/river_reach.gd").new())
 
 func _key(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / CHUNK), floori(p.y / CHUNK))
@@ -108,37 +59,76 @@ func stream_at(p: Vector2, parked: Vector2, incremental := false) -> void:
 
 func _make_chunk(k: Vector2i) -> void:
 	var origin := Vector2(k * CHUNK)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var moisture := PackedVector2Array()
+	var indices := PackedInt32Array()
 	var heights := PackedFloat32Array()
-	var count := CHUNK / STEP + 1
-	for z in count:
+	# Refine independent world axes so both sides of every seam have
+	# identical vertices, even where the neighbouring chunk is coarser.
+	var dx := 2 if k.x == -1 else 4 if (k.x >= -3 and k.x <= 2) or k.x >= 4 else STEP
+	var dz := 2 if k.y <= -3 else STEP
+	var count := floori(float(CHUNK) / dx) + 1
+	var rows := floori(float(CHUNK) / dz) + 1
+	for z in rows:
 		for x in count:
-			heights.append(geography.height(origin + Vector2(x * STEP,z * STEP)))
-	for z in count - 1:
-		for x in count - 1:
-			for corner in [Vector2i(0,0),Vector2i(1,0),Vector2i(0,1),Vector2i(1,0),Vector2i(1,1),Vector2i(0,1)]:
-				var coord: Vector2i = Vector2i(x,z) + corner
-				var h := heights[coord.y * count + coord.x]
-				var patch := origin+Vector2(coord*STEP)
-				var variation := sin(patch.x*0.09)*cos(patch.y*0.15)*0.065
-				st.set_color(Geo.tint(h).lightened(variation))
-				st.add_vertex(Vector3(coord.x * STEP,h,coord.y * STEP))
-	st.generate_normals()
-	var mesh := st.commit()
+			heights.append(geography.height(origin + Vector2(x * dx,z * dz)))
+	for z in rows:
+		for x in count:
+			var j := z*count+x
+			var h := heights[j]
+			var world := origin + Vector2(x*dx,z*dz)
+			# Central differences at shared boundaries use a fixed world offset
+			# on both sides even when the grid spacing changes.
+			var gx := (heights[j+1]-heights[j-1])/(2*dx) if x > 0 and x < count-1 else (geography.height(world+Vector2(4,0))-geography.height(world-Vector2(4,0)))/8
+			var gz := (heights[j+count]-heights[j-count])/(2*dz) if z > 0 and z < rows-1 else (geography.height(world+Vector2(0,4))-geography.height(world-Vector2(0,4)))/8
+			var grade := Vector2(gx,gz).length()
+			var color := Geo.tint(h)
+			if h > 6.0:
+				color = color.lerp(Color("9d8b68"),smoothstep(.37,.89,grade)*.68)
+				color = color.darkened(.12*(1.0+sin(world.x*.11)*cos(world.y*.14)))
+			var trail := 1.0-smoothstep(1,4.5,Geo.Highlands.distance_to_trail(world)) if world.y < -580 else 0.0
+			color = color.lerp(Color("bd915e"),trail)
+			var bank := Geo.River.margin(world)
+			moisture.append(Vector2(1.0-smoothstep(.2,3.5,bank),float(bank > 12.0)))
+			if bank < 40 and world.x > -600 and h > .45:
+				var growth := smoothstep(1,7,bank)*(1.0-smoothstep(20,40,bank))
+				color = color.lerp(Color("728447"),growth*.78*(1.0-smoothstep(5,16,h)))
+			if bank < 5:
+				color = Color("645442").lerp(color,smoothstep(-1,5,bank))
+			color.a = smoothstep(.55,1.25,grade)*smoothstep(22,50,h)*(1.0-trail)
+			if bank < 28 and world.x > -110 and world.x < -32:
+				color.a = maxf(color.a,smoothstep(.25,.82,grade)*(1.0-smoothstep(12,28,bank)))
+			if world.x > 1100 and h > -.5:
+				color.a = maxf(color.a,smoothstep(.25,.75,grade))
+			vertices.append(Vector3(x*dx,h,z*dz))
+			normals.append(Vector3(-gx,1,-gz).normalized())
+			colors.append(color)
+			if x+1 < count and z+1 < rows:
+				indices.append_array(PackedInt32Array([j,j+1,j+count,j+1,j+count+1,j+count]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = moisture
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	mesh.surface_set_material(0,_material)
 	var body := StaticBody3D.new()
 	body.position = Vector3(origin.x,0,origin.y)
 	body.set_meta("surface_type","grass")
 	var visual := MeshInstance3D.new()
 	visual.mesh = mesh
-	visual.material_override = _material
 	body.add_child(visual)
 	var col := CollisionShape3D.new()
 	col.shape = mesh.create_trimesh_shape()
 	body.add_child(col)
+	flora.populate(body,k,geography,heights,Vector2i(dx,dz),count)
 	add_child(body)
 	chunks[k] = body
-	_decorate(body,k,origin)
 
 func _build_roads() -> void:
 	var st := SurfaceTool.new()
@@ -166,42 +156,3 @@ func _build_roads() -> void:
 	body.add_child(visual)
 	add_child(body)
 
-func _decorate(body: Node3D, key: Vector2i, origin: Vector2) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(key) + 1976
-	var trunks: Array[Transform3D] = []
-	var crowns: Array[Transform3D] = []
-	var rocks: Array[Transform3D] = []
-	for i in 185:
-		var local := Vector2(rng.randf_range(5,CHUNK-5),rng.randf_range(5,CHUNK-5))
-		var world := origin+local
-		var h := geography.height(world)
-		if h < 3.0 or geography.roads.snap(world).distance < 9.0: continue
-		var occupied := false
-		for p in geography.data.pois:
-			if world.distance_to(Vector2(p.position[0],p.position[1])) < 22.0:
-				occupied = true
-				break
-		if occupied: continue
-		var scale_factor := rng.randf_range(0.72,2.05)
-		var basis := Basis.from_scale(Vector3.ONE * scale_factor)
-		if h < 7.0 or rng.randf() < 0.22:
-			rocks.append(Transform3D(basis,Vector3(local.x,h+0.2,local.y)))
-		else:
-			trunks.append(Transform3D(basis,Vector3(local.x,h+1.5*scale_factor,local.y)))
-			crowns.append(Transform3D(basis,Vector3(local.x,h+3.2*scale_factor,local.y)))
-	_batch(body,_tree_trunk,trunks)
-	_batch(body,_tree_canopy,crowns)
-	_batch(body,_rock,rocks)
-
-func _batch(parent: Node3D, mesh: Mesh, transforms: Array[Transform3D]) -> void:
-	if transforms.is_empty(): return
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = transforms.size()
-	for i in transforms.size():
-		mm.set_instance_transform(i,transforms[i])
-	var instance := MultiMeshInstance3D.new()
-	instance.multimesh = mm
-	parent.add_child(instance)

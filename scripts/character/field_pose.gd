@@ -1,6 +1,14 @@
 extends SkeletonModifier3D
 ## The modular rig faces local +Z. Apply gestures and balance after locomotion.
 ## The lower leg has no ankle child, so use the shin length for its end point.
+var climb_targets: Dictionary = {}
+var climb_weight := 0.0
+var climb_phase := 0.0
+var climb_rope := false
+var swim_weight := 0.0
+var swim_effort := 0.0
+var stroke_phase := 0.0
+var dive_blend := 0.0
 var combat_pose: Dictionary = {}
 var equipped_spec: Dictionary = {}
 var aim_direction := Vector3(0,0,1)
@@ -52,10 +60,18 @@ var breath_time := 0.0
 
 func _process(delta: float) -> void:
 	breath_time += delta
+	if swim_weight > 0:
+		stroke_phase = fmod(stroke_phase+delta*lerpf(2.4,4.1,clampf(swim_effort,0,1)),TAU)
+	else:
+		dive_blend = 0
 
 
 func reset() -> void:
 	contacts.clear()
+	climb_weight = 0.0
+	climb_targets.clear()
+	swim_weight = 0.0
+	swim_effort = 0.0
 	combat_pose = {}
 	recovery = -1.0
 	stride_phase = -1
@@ -87,6 +103,12 @@ func _process_modification() -> void:
 			rig.set_bone_pose_scale(wrist_id,Vector3.ONE*hand_scale)
 	if collapse > 0:
 		_collapse_pose(rig)
+		return
+	if climb_weight > 0.0 and not sleeping and not CinematicDirector.is_playing:
+		_apply_climb(rig)
+		return
+	if swim_weight > 0.0 and not sleeping and not CinematicDirector.is_playing:
+		_apply_swim(rig)
 		return
 	var ground := contact_frame == Engine.get_physics_frames() and not sleeping and jump == 0 and landing == 0 and not CinematicDirector.is_playing
 	var body := rig.find_bone("Body")
@@ -238,6 +260,52 @@ func _process_modification() -> void:
 		_apply_weapon_pose(rig)
 	if not combat_pose.is_empty() and not sleeping and not CinematicDirector.is_playing and recovery < 0 and jump <= 0:
 		_apply_combat(rig)
+
+
+func _apply_climb(rig: Skeleton3D) -> void:
+	var chest := rig.get_bone_global_pose(rig.find_bone("Chest")).origin
+	for side in [".L", ".R"]:
+		var sign_x := 1.0 if side == ".L" else -1.0
+		var wrist_id := rig.find_bone("Wrist"+side)
+		var wrist := rig.get_bone_global_pose(wrist_id).origin
+		var grip := chest + Vector3(sign_x*(0.075 if climb_rope else 0.24),0.16,0.42)
+		if climb_targets.has("Wrist"+side):
+			grip = rig.to_local(climb_targets["Wrist"+side])
+		_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,wrist.lerp(grip,climb_weight),Vector3(sign_x,-1,-0.5))
+		_close_hand(rig,side,climb_weight)
+		var shin := rig.find_bone("LowerLeg"+side)
+		var foot_id := rig.find_bone("Foot"+side)
+		var ankle := rig.get_bone_global_rest(foot_id)
+		var offset := rig.get_bone_global_rest(shin).affine_inverse()*ankle.origin
+		var foot := rig.get_bone_global_pose(shin)*offset
+		if climb_targets.has("Foot"+side):
+			var target := rig.to_local(climb_targets["Foot"+side])
+			_bend(rig,"UpperLeg"+side,"LowerLeg"+side,"",foot.lerp(target,climb_weight),Vector3(sign_x*0.2,0,1))
+		else:
+			# Natural suspended leg posture when hanging on a zipline without foothold targets.
+			_pitch(rig,"UpperLeg"+side,(-0.20 if side == ".L" else -0.10)*climb_weight)
+			_pitch(rig,"LowerLeg"+side,(0.58 if side == ".L" else 0.44)*climb_weight)
+		ankle.origin = rig.get_bone_global_pose(shin)*offset
+		rig.set_bone_global_pose(foot_id,ankle)
+
+
+func _apply_swim(rig: Skeleton3D) -> void:
+	var chest := rig.get_bone_global_pose(rig.find_bone("Chest")).origin
+	var phase := stroke_phase
+	_pitch(rig,"Chest",.12*swim_effort+.45*dive_blend)
+	for side in [".L", ".R"]:
+		var sign_x := 1.0 if side == ".L" else -1.0
+		var t := phase + (0.0 if side == ".L" else PI)
+		var wrist := chest + Vector3(sign_x * (0.33 + 0.12*cos(t)), -0.20 + 0.11*sin(t), 0.28 + 0.10*cos(t))
+		wrist = wrist.lerp(chest+Vector3(sign_x*.24,-.37+.16*sin(t),.4+.15*cos(t)),dive_blend)
+		_bend(rig, "UpperArm"+side, "LowerArm"+side, "Wrist"+side, wrist, Vector3(sign_x, -1, -0.2))
+		_pitch(rig, "UpperLeg"+side, (.22+.18*dive_blend)*sin(t)-.18)
+		_pitch(rig, "LowerLeg"+side, 0.33+0.24*cos(t))
+		var shin := rig.find_bone("LowerLeg"+side)
+		var foot := rig.find_bone("Foot"+side)
+		var ankle := rig.get_bone_global_rest(foot)
+		ankle.origin = rig.get_bone_global_pose(shin) * (rig.get_bone_global_rest(shin).affine_inverse() * ankle.origin)
+		rig.set_bone_global_pose(foot, ankle)
 
 
 func _apply_combat(rig: Skeleton3D) -> void:

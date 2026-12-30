@@ -95,7 +95,8 @@ func _process(delta: float) -> void:
 	rain.emitting = c.y > 0.05 and not world.under_cover(p)
 	rain.color = Color(0.8,0.91,1,c.y*0.72)
 	rain.gravity = Vector3(c.z*5,-9,0)
-	world.terrain._tree_canopy.material.set_shader_parameter("wind",c.z)
+	if world.terrain.get("_tree_canopy") and world.terrain._tree_canopy.material:
+		world.terrain._tree_canopy.material.set_shader_parameter("wind",c.z)
 	world.terrain._road_material.roughness = 0.85-TimeWeatherManager.wetness*0.72
 	var gust := c.z*(0.22 if AccessibilityManager.reduced_motion else 1.0)
 	for i in line.size(): line[i].rotation.x = sin(elapsed*3+i)*0.6*gust

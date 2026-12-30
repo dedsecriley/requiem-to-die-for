@@ -7,6 +7,13 @@ enum CameraMode { CHASE, COCKPIT, HOOD, REAR, PASSENGER }
 
 ## Godot's VehicleBody3D pushes along local +Z for positive engine_force, but this sedan's
 ## model, steered wheels, headlights and cameras all treat local -Z as the front.
+const Water := preload("res://scripts/world/water_volume.gd")
+const Displacement := preload("res://scripts/world/displacement.gd")
+const KEEL: Array[Vector3] = [Vector3(-.73,.12,-1.38),Vector3(.73,.12,-1.38),Vector3(-.73,.12,1.38),Vector3(.73,.12,1.38)]
+var immersion := 0.0
+var flooded := 0.0
+var _escape_time := 0.0
+var _escape_offset := Vector3.ZERO
 const DRIVE_SIGN := -1.0
 
 signal vehicle_entered
@@ -161,6 +168,18 @@ func _build_lights_and_smoke() -> void:
 	add_child(_smoke_particles)
 
 
+func _fit_period_wheel(wheel: VehicleWheel3D, radius: float) -> void:
+	var visual := wheel.get_node_or_null("PeriodWheel") as Node3D
+	if not visual:
+		var original := wheel.get_child(0)
+		wheel.remove_child(original)
+		original.queue_free()
+		visual = preload("res://scripts/vehicle/period_car.gd").make_wheel(1 if wheel.position.x>0 else -1)
+		visual.name = "PeriodWheel"
+		wheel.add_child(visual)
+	visual.scale = Vector3.ONE*radius/.36
+
+
 func attach_model(model_path: String) -> void:
 	if not ResourceLoader.exists(model_path):
 		return
@@ -169,6 +188,16 @@ func attach_model(model_path: String) -> void:
 	var packed: PackedScene = load(shell if upgraded else model_path)
 	if not packed:
 		return
+	if is_instance_valid(model_root):
+		if model_root.scene_file_path == model_path: return
+		remove_child(model_root)
+		model_root.queue_free()
+		_steering_wheel = null
+		_speedo_needle = null
+		_fuel_needle = null
+		_wiper_l = null
+		_wiper_r = null
+		_front_bumper = null
 	var inst: Node3D = packed.instantiate()
 	inst.rotation_degrees.y = 180.0
 	add_child(inst)
@@ -182,8 +211,7 @@ func attach_model(model_path: String) -> void:
 	if model_path.ends_with("NormalCar1.glb"):
 		inst.position.y = -0.10
 		for wheel in _wheels:
-			wheel.get_child(0).queue_free()
-			wheel.add_child(preload("res://scripts/vehicle/period_car.gd").make_wheel(1 if wheel.position.x > 0 else -1))
+			_fit_period_wheel(wheel,wheel.wheel_radius)
 	else:
 		_index_cockpit_nodes(inst)
 
@@ -405,7 +433,7 @@ func disembark() -> void:
 	transitioning = false
 
 func can_interact() -> bool:
-	return not transitioning and not is_occupied and GameState.player_mode == GameState.PlayerMode.ON_FOOT
+	return not transitioning and immersion < .45 and not is_occupied and GameState.player_mode == GameState.PlayerMode.ON_FOOT
 
 
 func get_interaction_prompt() -> String:
@@ -450,11 +478,23 @@ func interact(player: Node3D) -> void:
 func exit_vehicle(required_side := 0.0) -> void:
 	if not is_occupied:
 		return
+	if _escape_time > 0.0: return
+	if immersion > .34 and is_instance_valid(driver_player):
+		var opening := _water_exit()
+		if opening.is_finite():
+			_escape_offset = opening-global_position-Vector3.UP*.32
+			_escape_time = .45
+			driver_player.visible = true
+		return
 	if is_fleet and get_speed_kmh()>5:
 		return
 	var exit_pos := _find_safe_exit_position(required_side)
 	if not exit_pos.is_finite():
 		return
+	_release_driver(exit_pos,Vector3.ZERO)
+
+
+func _release_driver(exit_pos: Vector3, carry: Vector3) -> void:
 	is_occupied = false
 	engine_force = 0.0
 	brake = max_brake_force * 0.6
@@ -472,7 +512,7 @@ func exit_vehicle(required_side := 0.0) -> void:
 		driver_player.active_vehicle = null
 		driver_player.collision_layer = _driver_layer
 		driver_player.collision_mask = _driver_mask
-		driver_player.velocity = Vector3.ZERO
+		driver_player.velocity = carry
 		driver_player.call("activate_camera")
 	if companion_mateo and is_instance_valid(companion_mateo):
 		companion_mateo.global_position = global_position + global_transform.basis.x * 2.2 + Vector3(0, 0.1, 0)
@@ -484,6 +524,69 @@ func exit_vehicle(required_side := 0.0) -> void:
 	if required_side == 0 or not _door(required_side): AudioManager.play_sfx("res://assets/audio/sfx/sedan_close.wav", false, -5.0)
 	AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -6.0)
 	vehicle_exited.emit()
+
+
+func _water_exit(chosen := Vector3.ZERO) -> Vector3:
+	# Sweep an upright character through the opening. Only the occupied
+	# hull is ignored en route. The destination must also clear that hull.
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsShapeQueryParameters3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.height = 1.75
+	cap.radius = .36
+	q.shape = cap
+	q.collision_mask = 1|2|4|16
+	var side := global_basis.x.slide(Vector3.UP).normalized()
+	if side.is_zero_approx(): side = Vector3.RIGHT
+	var options := [-side,side,Vector3.UP] if chosen.is_zero_approx() else [chosen]
+	for dir: Vector3 in options:
+		var foot := global_position+dir*2.0+Vector3.UP*.32
+		q.exclude = [driver_player.get_rid()]
+		q.transform = Transform3D(Basis.IDENTITY,foot+Vector3.UP*.9)
+		q.motion = Vector3.ZERO
+		if not space.intersect_shape(q,1).is_empty(): continue
+		q.exclude = [get_rid(),driver_player.get_rid()]
+		q.transform = Transform3D(Basis.IDENTITY,global_position+Vector3.UP*1.22)
+		q.motion = dir*2.0
+		if space.cast_motion(q)[0] >= 1.0: return foot
+	return Vector3.INF
+
+
+func _water_step(delta: float) -> void:
+	if freeze or not get_tree().has_group("water_volumes"): return
+	if immersion == 0 and flooded == 0 and _escape_time == 0:
+		var nearby := Water.at(get_tree(),global_position)
+		if nearby == null or global_position.y-nearby.surface_at(global_position) > 2.5: return
+	var old := immersion
+	var sealed := lerpf(1.16,.29,flooded)*mass/1000.0
+	immersion = Displacement.apply(self,KEEL,1.1,sealed)
+	if immersion == 0 and old == 0 and flooded == 0 and _escape_time == 0: return
+	if immersion > .35:
+		flooded = minf(1.0,flooded+delta*immersion*.21)
+	elif immersion < .05:
+		flooded = maxf(0.0,flooded-delta*.06)
+	if old <= .01 and immersion > .01:
+		var impact := maxf(0.0,-linear_velocity.y-7.0)
+		if impact > 0:
+			apply_vehicle_damage(minf(55,impact*4))
+			if is_occupied: HealthSystem.apply_damage(minf(35,impact*2),"water_impact")
+	if not is_occupied or not is_instance_valid(driver_player): return
+	if old < .55 and immersion >= .55:
+		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav",-9)
+	var head := global_position+global_basis.y*1.28
+	var water := Water.at(get_tree(),head)
+	driver_player.update_breath(delta,water != null and water.surface_at(head)>head.y)
+	if _escape_time > 0:
+		_escape_time = maxf(0,_escape_time-delta)
+		driver_player.global_position = global_position+Vector3.UP*.32+_escape_offset*smoothstep(0,.45,.45-_escape_time)
+		if _escape_time <= 0:
+			var clear := _water_exit(_escape_offset.normalized())
+			if clear.is_finite() and clear.distance_to(driver_player.global_position)<.2:
+				_release_driver(clear,linear_velocity)
+			else:
+				driver_player.visible = false
+	else:
+		driver_player.global_position = global_position+Vector3.UP*.32
 
 
 func _find_safe_exit_position(required_side := 0.0) -> Vector3:
@@ -527,8 +630,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("vehicle_exit") or event.is_action_pressed("interact"):
 		# Ignore the queued entry press when the same key also means exit.
 		if Engine.get_process_frames() <= _board_frame + 1: return
-		disembark()
 		get_viewport().set_input_as_handled()
+		if immersion >= .45:
+			exit_vehicle()
+		else:
+			disembark()
 	elif event.is_action_pressed("camera_mode"):
 		_activate_camera_mode((camera_mode + 1) % CameraMode.size())
 	elif event.is_action_pressed("radio_toggle"):
@@ -590,6 +696,7 @@ func get_grounded_wheel_count() -> int:
 
 
 func _physics_process(delta: float) -> void:
+	_water_step(delta)
 	if _impact_cooldown > 0.0:
 		_impact_cooldown = maxf(0.0, _impact_cooldown - delta)
 
@@ -684,6 +791,12 @@ func _physics_process(delta: float) -> void:
 		_applied_engine = move_toward(_applied_engine,engine_force,max_engine_force*delta*2.8)
 		engine_force = 0.0 if brake>8.0 or grounded==0 else _applied_engine
 
+	if immersion >= .55 or flooded > .32 or _escape_time > 0:
+		engine_force = 0.0
+		_applied_engine = 0.0
+	else:
+		engine_force *= 1.0-smoothstep(.08,.55,immersion)
+
 	# Automatic 4-speed gear readout
 	var fwd_speed := linear_velocity.dot(-global_transform.basis.z) * 3.6
 	if absf(fwd_speed) < 1.5:
@@ -740,12 +853,7 @@ func apply_vehicle_preset(spec: Dictionary) -> void:
 		w.damping_compression = 2.0
 		w.damping_relaxation = 2.6
 		w.suspension_max_force = mass*9.81*.8
-		for child: Node in w.get_children():
-			w.remove_child(child)
-			child.queue_free()
-		var wheel := preload("res://scripts/vehicle/period_car.gd").make_wheel(1 if w.position.x>0 else -1)
-		wheel.scale = Vector3.ONE*radius/.36
-		w.add_child(wheel)
+		_fit_period_wheel(w,radius)
 	if is_instance_valid(model_root):
 		model_root.scale = Vector3.ONE*float(spec.model_scale)
 		# Match the body wheel arches to the loaded hub centre (not the

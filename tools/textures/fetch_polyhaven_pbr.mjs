@@ -5,7 +5,6 @@ const USER_AGENT = 'RequiemToDieForGameStudio/1.0 (https://github.com/dedsecrile
 const OUT_ROOT = path.join(process.cwd(), 'assets', 'textures', 'pbr');
 
 const TARGET_KEYWORDS = [
-  { slot: 'stucco_wall', keywords: ['plaster', 'stucco'] },
   { slot: 'coastal_asphalt', keywords: ['asphalt'] },
   { slot: 'coastal_sand', keywords: ['sand'] },
   { slot: 'wood_planks', keywords: ['wood_planks', 'wood_floor', 'planks'] },
@@ -29,7 +28,10 @@ async function main() {
   console.log('Querying Poly Haven CC0 Texture API...');
   const allAssets = await fetchJson('https://api.polyhaven.com/assets?t=textures');
   const entries = Object.entries(allAssets);
-  const manifest = [];
+  // Preserve separately prepared maps, including the Blender package.
+  const manifestPath = path.join(ROOT, 'tools', 'textures', 'polyhaven_manifest.json');
+  const manifest = fs.existsSync(manifestPath)
+    ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')).items : [];
 
   for (const target of TARGET_KEYWORDS) {
     const match = entries.find(([id, meta]) => {
@@ -61,6 +63,8 @@ async function main() {
       console.log(`  Downloaded ${rel}`);
     }
 
+    const previous = manifest.findIndex(item => item.slot === target.slot);
+    if (previous !== -1) manifest.splice(previous, 1);
     manifest.push({
       slot: target.slot,
       asset_id: assetId,

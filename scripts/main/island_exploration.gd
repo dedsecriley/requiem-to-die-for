@@ -72,6 +72,12 @@ func _ready() -> void:
 	shape.height = 1.75
 	_collision(player,shape,Vector3(0,0.88,0))
 	player.position = _ground(spawn_2d,0.2)
+	# Underwater checkpoint positions retain depth instead of spawning on seabed.
+	if saved_world.get("position") is Array and saved_world.position.size() == 3:
+		var saved_y := float(saved_world.position[1])
+		var surface := maxf(0.0,Geo.River.level(spawn_2d))
+		if is_finite(saved_y) and saved_y < surface-.48 and terrain.geography.height(spawn_2d) < surface-.60:
+			player.position.y = clampf(saved_y, terrain.geography.height(spawn_2d)+0.1, surface-.48)
 	add_child(player)
 	var rig := Node3D.new()
 	rig.set_script(Rig)
@@ -103,6 +109,7 @@ func _ready() -> void:
 	village = preload("res://scripts/world/village.gd").new()
 	add_child(village)
 	_build_landmarks()
+	preload("res://scripts/world/climb_training.gd").build(self,player,_ground(START+Vector2(-27,24)),terrain.geography.height)
 	hud.bind_navigation(self)
 	hud.dismiss_intro()
 	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
@@ -243,10 +250,13 @@ func _process(_delta: float) -> void:
 			var path := "res://assets/audio/ambience/"+cue+".wav" if cue!="" else ""
 			if path!=AudioManager.current_ambience_cue:
 				AudioManager.play_ambience(path,-17 if cue=="monsoon_rain" else -21)
-	terrain.sea.set_shader_parameter("wind",TimeWeatherManager.climate.z)
-	terrain.sea.set_shader_parameter("swimmer",p)
-	terrain.sea.set_shader_parameter("wake",clampf(player.velocity.length()*0.45,0,1) if not driving and player.position.y<0.18 else 0.0)
-	if (driving and not Geo.is_land(p)) or not Geo.BOUNDS.has_point(p) or actor.global_position.y < -4.0:
+	if terrain.get("sea"):
+		terrain.sea.set_shader_parameter("wind",TimeWeatherManager.climate.z)
+		terrain.sea.set_shader_parameter("swimmer",p)
+		terrain.sea.set_shader_parameter("wake",clampf(player.velocity.length()*0.45,0,1) if not driving and player.position.y<0.18 else 0.0)
+	# Submerged cars stay in the world. Reserve recovery for leaving the
+	# simulated world or falling through its collision mesh.
+	if not Geo.BOUNDS.has_point(p) or actor.global_position.y < Geo.base_height(p)-12.0:
 		terrain.stream_at(_last_safe,c if not driving else _last_safe)
 		actor.global_position = _ground(_last_safe,0.7)
 		if driving:
@@ -256,7 +266,7 @@ func _process(_delta: float) -> void:
 		else:
 			player.velocity = Vector3.ZERO
 		p = _last_safe
-	elif actor.global_position.y >= 2.0:
+	elif Geo.is_land(p) and actor.global_position.y >= 2.0:
 		_last_safe = p
 	if terrain._key(p) != terrain._key(_last_player if _last_player.is_finite() else p+Vector2(512,0)) or terrain._key(c) != terrain._key(_last_car if _last_car.is_finite() else c+Vector2(512,0)):
 		terrain.stream_at(p,c)
@@ -266,6 +276,10 @@ func _process(_delta: float) -> void:
 			if is_ancestor_of(car) and not car.is_occupied:
 				car.freeze = not terrain.chunks.has(terrain._key(_xz(car.global_position)))
 	var active: VehicleBody3D = actor if driving else mateo_car
+	if driving and active.immersion > .34:
+		hud.show_interaction_prompt("[F] Escape vehicle  ·  %.0f s air" % player.breath_remaining)
+	elif driving:
+		hud.show_interaction_prompt("")
 	hud.set_vehicle_camera_hud(driving and active.camera_mode == Sedan.CameraMode.COCKPIT,active.get_speed_kmh(),active.current_gear,active.damage_pct)
 
 func can_travel_to(id: String, discovered: Dictionary) -> bool:

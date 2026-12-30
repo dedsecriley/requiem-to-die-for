@@ -38,8 +38,11 @@ if (fs.existsSync(pbrManifestPath)) {
 
 // Keep hand-reviewed provenance for studio assets when regenerating the inventory.
 const existing = JSON.parse(fs.readFileSync(path.join(ROOT, 'ASSET_REGISTRY.json'), 'utf8'));
-const reviewed = new Map(existing.assets.filter(a => a.sha256 || a.status === 'temporary').map(a => [a.path, a]));
-const files = walk(ASSETS_DIR).sort();
+const reviewed = new Map(existing.assets.map(a => [a.path, a]));
+// Retain review order so repeated syncs are stable on Windows and Linux.
+const rank = new Map(existing.assets.map((a,i) => [a.path,i]));
+const order = file => rank.get(path.relative(ROOT,file).split(path.sep).join('/')) ?? Infinity;
+const files = walk(ASSETS_DIR).sort().sort((a,b) => order(a)-order(b));
 let voiceCount = 0;
 
 const assets = files.map((abs) => {
@@ -54,7 +57,7 @@ const assets = files.map((abs) => {
     if (prior.type === 'voice_ogg') voiceCount++;
     return {...prior, bytes};
   }
-  if (rel.startsWith('assets/kits/')) {
+  if (rel.startsWith('assets/kits/downtown/') || rel.startsWith('assets/kits/garage/')) {
     const city = rel.startsWith('assets/kits/downtown/');
     return {
       id: path.basename(rel, ext) + (ext === '.bin' ? '_buffer' : ''), path: rel,
@@ -105,6 +108,8 @@ const assets = files.map((abs) => {
     };
   }
 
+  if (!['.glb','.wav'].includes(ext) || rel.startsWith('assets/kits/'))
+    throw new Error('Register source and license before syncing ' + rel);
   const isGlb = ext === '.glb';
   return {
     id: path.basename(rel, ext),
@@ -118,9 +123,12 @@ const assets = files.map((abs) => {
 });
 
 const registry = {
+  ...existing,
+  total_assets: assets.length,
   schema_version: '1.1.0',
   project: 'Requiem to Die For',
-  last_updated: new Date().toISOString().slice(0, 10),
+  last_updated: JSON.stringify(assets) === JSON.stringify(existing.assets)
+    ? existing.last_updated : new Date().toISOString().slice(0, 10),
   voice_status: {
     offline_neural_ogg_count: voiceCount,
     engine: existing.voice_status.engine,

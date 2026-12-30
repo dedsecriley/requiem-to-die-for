@@ -2,20 +2,6 @@
   "fetched_at": "2026-12-27T14:25:16.116Z",
   "items": [
     {
-      "slot": "stucco_wall",
-      "asset_id": "anti_slip_concrete",
-      "name": "Anti Slip Concrete",
-      "authors": "Charlotte Baglioni",
-      "license": "CC0 1.0 Public Domain",
-      "source": "Poly Haven Open API",
-      "source_url": "https://polyhaven.com/a/anti_slip_concrete",
-      "files": [
-        "assets/textures/pbr/stucco_wall/albedo.jpg",
-        "assets/textures/pbr/stucco_wall/normal.jpg",
-        "assets/textures/pbr/stucco_wall/roughness.jpg"
-      ]
-    },
-    {
       "slot": "coastal_asphalt",
       "asset_id": "aerial_asphalt_01",
       "name": "Aerial Asphalt 01",

@@ -204,4 +204,5 @@ func _test_home_and_loading_ui() -> void:
 		hud.call("show_loading_screen", "TEST LOAD", "Testing status...", 0.3, func() -> void: cb_called[0] = true)
 		_assert(hud.get("_loading_active") == true, "show_loading_screen must activate loading overlay")
 		_assert(hud.get("_loading_overlay").visible == true, "Loading overlay must be visible when active")
+	if hud and not hud.navigation.get_parent(): hud.navigation.free()
 	main_inst.queue_free()

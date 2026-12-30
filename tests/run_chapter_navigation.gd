@@ -161,6 +161,25 @@ func _run() -> void:
 	check(airport_route.has("turn_hint"), "airport route computed")
 	await capture("airport-720")
 
+	# Both the campaign and player listen for R. Confirm the campaign does
+	# not steal reloads, including a full magazine and a repeated key press.
+	var previous_cut: String = game.last_cut
+	game.last_cut = "airport_preview"
+	var arsenal: RefCounted = game.player.weapons
+	arsenal.select_slot(5)
+	var held: Dictionary = arsenal.equipped()
+	var inventory: Dictionary = arsenal.inventories[held.id]
+	await key(KEY_R)
+	check(not director.is_playing and arsenal.reload_remaining == 0,"full magazine cannot launch replay")
+	inventory.ammo -= 1
+	await key(KEY_R)
+	check(not director.is_playing and arsenal.reload_remaining > 0,"R reaches reload during chapter")
+	await key(KEY_R)
+	check(not director.is_playing and arsenal.reload_remaining > 0,"R during reload cannot replay")
+	await key(KEY_X)
+	check(arsenal.index == 0,"holster restores on-foot replay context")
+	game.last_cut = previous_cut
+
 	# Off-screen marker check at airport (requires graphical _draw)
 	game.player.face_destination(Vector3(-12.0, 0.0, 0.0))
 	await wait_frames(5)

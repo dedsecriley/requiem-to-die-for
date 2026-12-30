@@ -11,7 +11,7 @@ Every external, procedural, and generated asset in this repository is tracked in
 - All procedurally generated 3D characters, vehicles, workshop equipment, and acoustic music cues produced by `tools/blender/` and `tools/audio/` are original studio assets.
 
 ## Offline Neural Voice Acting
-- **44 OGG Voice Lines** synthesized locally using open-source **Rhasspy Piper** (`en_US-ryan-medium`, `en_US-amy-medium`, `en_US-joe-medium`), peak-limited to `-1.5 dBFS` via `ffmpeg`, with browser **Web Speech API** fallback.
+- **120 OGG Voice Lines** use ElevenLabs eleven_v3 (73 Chapter I takes), Piper (visitor and legacy dialogue), with browser **Web Speech API** fallback.
 
 ## Puerto Solís environment kits
 
@@ -23,12 +23,11 @@ Every external, procedural, and generated asset in this repository is tracked in
 | :--- | :--- | :--- | :--- | :--- |
 | `monsoon_rain_cc` | [Wikimedia Commons Open API](https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg) | User:Caesar | Public domain | Audio field recording, peak-limited to -1.5 dBFS |
 | `door_latch_cc` | [Wikimedia Commons Open API](https://commons.wikimedia.org/wiki/File:E3-2000_door_open%26close.ogg) | Hitachi-Train (talk) | CC BY-SA 3.0 | Audio field recording, peak-limited to -1.5 dBFS |
-| `pbr_stucco_wall` | [Poly Haven: Anti Slip Concrete](https://polyhaven.com/a/anti_slip_concrete) | Charlotte Baglioni | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
-| `pbr_painted_concrete` | [Poly Haven: Concrete Wall 004](https://polyhaven.com/a/concrete_wall_004) | Charlotte Baglioni and Dario Barresi | CC0 1.0 Public Domain | 2K albedo and 1K normal and roughness from 4K sources |
 | `pbr_coastal_asphalt` | [Poly Haven: Aerial Asphalt 01](https://polyhaven.com/a/aerial_asphalt_01) | Rob Tuytel | CC0 1.0 Public Domain | 2K albedo and 1K normal and roughness from 4K sources |
 | `pbr_coastal_sand` | [Poly Haven: Aerial Beach 01](https://polyhaven.com/a/aerial_beach_01) | Rob Tuytel | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
 | `pbr_wood_planks` | [Poly Haven: Black Painted Planks](https://polyhaven.com/a/black_painted_planks) | Dimitrios Savva | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
 | `pbr_workshop_concrete` | [Poly Haven: Anti Slip Concrete](https://polyhaven.com/a/anti_slip_concrete) | Charlotte Baglioni | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
+| `pbr_painted_concrete` | [Poly Haven: Concrete Wall 004](https://polyhaven.com/a/concrete_wall_004) | Charlotte Baglioni and Dario Barresi | CC0 1.0 Public Domain | 2K albedo and 1K normal and roughness from 4K sources |
 
 ## Chapter I dialogue and props
 
@@ -169,3 +168,42 @@ The eight `assets/audio/sfx/field_walk_0.wav` through `field_walk_3.wav` and `fi
 
 Quaternius, CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
 User-supplied Farm Buildings, Furniture, Ultimate House Interior, Ultimate Food, Ultimate Animated Animals, Ultimate Modular Men and Women, and Sushi Restaurant Kit (https://quaternius.com/packs/sushirestaurantkit.html). See ASSET_REGISTRY.json for source paths. Selected OBJ/MTL pairs converted to GLB in Blender 4.3 and embedded glTF buffers repacked as GLB. Godot extracts the embedded sushi atlas PNGs during import.
+
+## Stage 2 water traversal (2026-12-30)
+
+The runtime Puerto Solís beach ramp mesh and collision in `scripts/world/puerto_solis.gd` and the procedural treading pose in `scripts/character/field_pose.gd` are Original Project Assets. They reuse existing project materials and the previously licensed character rig, respectively. No new third-party asset binaries were imported. The proposed private `shiven24k/game-studio` collection is not currently accessible from the workspace; its inclusion and licensing are unverified. The new inventory utility reports candidate files and does not infer permission.
+
+## Stage 2 climbing pilot (2026-12-30)
+
+The timber practice tower, collision-backed deck, fixed ladder and fixed rope in `scripts/world/climb_training.gd` are Original Project Assets generated as Godot meshes. The authored climb route and alternating grip/foot trajectories in `scripts/world/climb_route.gd` and associated procedural pose in `scripts/character/field_pose.gd` are original code using the previously licensed rig. No external asset binaries are included in this checkpoint.
+
+## Training zipline
+
+The split rear railing in scripts/world/climb_training.gd and the frames, cable, trolley and grip in scripts/world/zipline.gd are Original Project Assets generated in Godot. No new external files were imported.
+
+## Sierra del Viento
+Rock Face by Greg Zaal (photography) and Dario Barresi (processing), [Poly Haven](https://polyhaven.com/a/rock_face), [CC0](https://polyhaven.com/license). Original 1K JPEG diffuse, OpenGL normal and roughness maps in assets/textures/pbr/rock_face. All three downloads matched the file API checksums. The ridge height function, segmented slope materials and trail posts are original procedural project work.
+
+## Isla Libre vegetation and terrain detail (5.1–5.3)
+
+The following files in `assets/environment/isla/` were normalized, recolored and vertex-painted with `tools/build_island_flora.py`. The user supplied the packs with CC0 1.0 Universal dedications. See https://creativecommons.org/publicdomain/zero/1.0/.
+
+- Quaternius, Ultimate Nature Pack (Jun 2019), OBJ sources for CommonTree_1.glb, CommonTree_4.glb, PalmTree_1.glb and Plant_3.glb.
+- Kay Lousberg, KayKit Forest Nature Pack 1.0 FREE, glTF source for Bush_1_A_Color1.glb.
+- Kenney, Nature Kit 2.1, GLB source for rock_largeA.glb.
+
+Cosindra 6 Free Heightmaps supplied the mountain-pass and river-valley inputs for viento_detail.png. The pack README allows personal and commercial projects without attribution and prohibits resale or standalone redistribution of the files. Only the combined, downsampled local deviations are included in the game. Original maps are excluded.
+
+The island terrain and vegetation scripts, placement, collision generation and wind and ground shaders are original project work. The cliff textures retain the previously documented Poly Haven license.
+
+## Río Esperanza (5.4–5.5)
+
+Original Project Assets include the authored channel and lake cross-sections, procedural bridge and driftwood meshes, waterfall and river geometry, spray, mist, shader effects and synthesized filtered noise. These are generated at runtime by scripts/world/esperanza.gd, river_reach.gd, river_surface.gdshader and island_sea.gdshader. The revised terrain, bank material and scatter reuse the existing Poly Haven, Cosindra, Kenney, KayKit and Quaternius inputs documented above. No additional third-party models, recordings or source packs are distributed.
+
+## Stage 5.6 — Isla Libre coast
+
+The sea grid, two travelling wave components, tidal beach material, eastern headland and floating branches are Original Project Assets generated in scripts/world/island_ocean.gd, island_sea.gdshader, island_geography.gd, island_ground.gdshader and island_terrain.gd. Shore rock scatter reuses the registered Kenney rock_largeA model under CC0. Existing Poly Haven textures retain their documented license. No new third-party files were imported.
+
+### Shared asset sources
+
+The five character albedos live in `assets/characters/textures/`. Workshop and stucco surfaces share Poly Haven Anti Slip Concrete maps in `assets/textures/pbr/workshop_concrete/` (CC0). The two MakeHuman OBJ source meshes retain their CC0 header terms.
