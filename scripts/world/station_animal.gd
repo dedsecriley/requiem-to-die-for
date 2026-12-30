@@ -9,11 +9,34 @@ var phase := 0.0
 var limbs: Array[Node3D] = []
 var body: Node3D
 var world
+var animator: AnimationPlayer
+var friendly := 0.0
+
+func pet() -> void:
+	if panic>0: return
+	friendly = 4
+	world.hud.show_morality_notification("A wet nose nudges your hand.")
+	world.player.rig.set_expression("smile_warm")
+	world.player.rig.field_pose.gesture = "work"
+	world.player.rig.field_pose.amount = 1.0
+	var bow: Tween = world.player.rig.create_tween()
+	bow.tween_property(world.player.rig.field_pose,"amount",0.0,0.9)
+	bow.tween_callback(world.player.rig.set_expression.bind("neutral"))
 
 func build(make: Callable) -> void:
 	world = get_parent()
 	position = world._ground(spot)
 	phase = spot.x
+	if kind not in ["dog","cat","crow"]:
+		var factor: float = {"Horse":0.39,"Cow":0.31,"Deer":0.32,"Donkey":0.36,"Husky":0.225,"ShibaInu":0.17}[kind]
+		var model: Node3D = load("res://assets/village/"+kind+".glb").instantiate()
+		model.scale = Vector3.ONE*factor
+		model.rotation.y = PI
+		add_child(model)
+		animator = model.find_children("*","AnimationPlayer",true,false)[0]
+		for clip in ["Idle","Walk","Eating","Gallop"]: animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+		animator.play("Idle")
+		return
 	var bird := kind == "crow"
 	var coat := Color("#232530") if bird else (Color("#cd823f") if kind=="cat" else Color("#876444"))
 	body = make.call(self,Vector3(0,0.38,0),Vector3(0.38,0.36,0.74),coat,true)
@@ -40,6 +63,9 @@ func _physics_process(delta: float) -> void:
 	phase += delta
 	panic = maxf(0,panic-delta)
 	if world.player.velocity.length()>3.5 and panic <= 0: hear_danger(world.player.position,3.4)
+	if animator:
+		herd(delta)
+		return
 	var bird := kind=="crow"
 	var goal := spot+Vector2(sin(phase*0.45),cos(phase*0.32))*0.7
 	var height := 0.0
@@ -68,3 +94,29 @@ func _physics_process(delta: float) -> void:
 	for i in limbs.size():
 		if bird: limbs[i].rotation.z = (1 if i==0 else -1)*(sin(phase*17) if height>0 and moving else -1.1)
 		else: limbs[i].rotation.x = sin(phase*10)*(0.48 if i in [0,3] else -0.48) if moving else 0.0
+
+func herd(delta: float) -> void:
+	friendly = maxf(0,friendly-delta)
+	var target := spot+Vector2(sin(phase*0.28),cos(phase*0.31))*1.45
+	state = "forage"
+	if panic>0:
+		state = "scatter"
+		target = spot+(escape-spot).limit_length(2.5)
+	elif TimeWeatherManager.climate.y>0.6:
+		state = "shelter"
+		target = roost
+	elif friendly>0 or TimeWeatherManager.daylight()<0.15:
+		state = "rest"
+		target = world._xz(position)
+	elif sin(phase*0.68)>0:
+		target = world._xz(position)
+	var dest: Vector3 = world._ground(target)
+	var moving := position.distance_to(dest)>0.15
+	var clip := "Idle"
+	if moving:
+		clip = "Gallop" if panic>0 else "Walk"
+		rotation.y = lerp_angle(rotation.y,atan2(position.x-dest.x,position.z-dest.z),minf(1,delta*8))
+		position = position.move_toward(dest,delta*(4 if panic>0 else 1))
+	elif state=="forage":
+		clip = "Eating"
+	if animator.current_animation!=clip: animator.play(clip,0.18)

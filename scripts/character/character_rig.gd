@@ -46,7 +46,7 @@ func load_model(path: String) -> void:
 	if not packed:
 		return
 	_model_root = packed.instantiate()
-	if path.begins_with("res://assets/kits/cast/"):
+	if path.begins_with("res://assets/kits/cast/") or path.begins_with("res://assets/village/"):
 		_model_root.rotation.y = PI
 		if character_id in ["char_wilhelm","opening_wilhelm","char_wilhelm_memory"]:
 			_model_root.scale = Vector3.ONE * (1.78 / 1.866)
@@ -56,7 +56,7 @@ func load_model(path: String) -> void:
 	_glasses_nodes.clear()
 	_head_mesh = null
 	_index_meshes(_model_root)
-	if model_path.begins_with("res://assets/kits/cast/") and _skeleton:
+	if (model_path.begins_with("res://assets/kits/cast/") or model_path.begins_with("res://assets/village/")) and _skeleton:
 		_facial_ctrl.bind_modular(_skeleton, model_path.get_file().get_basename())
 		field_pose = preload("res://scripts/character/field_pose.gd").new()
 		_skeleton.add_child(field_pose)
@@ -117,7 +117,7 @@ func play_animation(anim_name: String, blend_sec: float = 0.18, speed_scale: flo
 	if not _anim_player:
 		return
 	var target := anim_name
-	if model_path.begins_with("res://assets/kits/cast/"):
+	if model_path.begins_with("res://assets/kits/cast/") or model_path.begins_with("res://assets/village/"):
 		match target:
 			"Idle":
 				if model_path.get_file() in ["wilhelm.glb", "wilhelm_field.glb"]:

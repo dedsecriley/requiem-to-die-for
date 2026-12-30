@@ -375,3 +375,6 @@ Practice and impact suites passed, including held and released projectile states
 
 ### Import selected CC0 village, farm, animal, food and restaurant assets
 Godot 4.8 import, scene instantiation and mesh extent audit completed for 60 models. Node registry validation passed.
+
+### Populate Highland Farm and neighborhoods and connect furnished rooms, kitchens and harbor secret
+Godot headless village 39/39, atlas 48/48, daily, practice, physics, living world and menu checks passed. Bedroom, bath and kitchen prompts tested. Removed an unparented barn label following the first teardown check.

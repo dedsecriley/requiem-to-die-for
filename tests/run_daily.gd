@@ -33,7 +33,7 @@ func run() -> void:
 	await physics_frame
 	await physics_frame
 	for a in w.get_children():
-		if "roost" in a:
+		if "roost" in a and w.player.position.distance_to(a.position)<18:
 			check(a.state=="shelter","animal rain")
 			a.hear_danger(w.player.position,20)
 			a._physics_process(0.1)

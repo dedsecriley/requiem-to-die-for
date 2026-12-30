@@ -11,6 +11,7 @@ var player: CharacterBody3D
 var mateo_car: VehicleBody3D
 var terrain: Node3D
 var catalog := Catalog.new(Geo.PATH)
+var village
 var residents: Array[Node3D] = []
 var sound_tick := 0.0
 var _last_player := Vector2.INF
@@ -71,6 +72,8 @@ func _ready() -> void:
 	mateo_car.attach_model("res://assets/vehicles/mateo_sedan_1974.glb")
 	player.register_interactable(mateo_car)
 	player.interaction_prompt_changed.connect(hud.show_interaction_prompt)
+	village = preload("res://scripts/world/village.gd").new()
+	add_child(village)
 	_build_landmarks()
 	hud.bind_navigation(self)
 	hud.dismiss_intro()
@@ -86,6 +89,7 @@ func _ready() -> void:
 	_setup_needs()
 	street = preload("res://scripts/world/station_conflict.gd").new()
 	add_child(street)
+	village.populate()
 
 func _station_life() -> void:
 	var rows := [
@@ -189,6 +193,10 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(player) or not is_instance_valid(mateo_car): return
 	_sky()
 	_needs(_delta)
+	if village.inside:
+		if AudioManager.current_ambience_cue!="res://assets/audio/ambience/interior_quiet.wav":
+			AudioManager.play_ambience("res://assets/audio/ambience/interior_quiet.wav",-21)
+		return
 	_station_chat(_delta)
 	var driving: bool = mateo_car.is_occupied
 	var actor: Node3D = mateo_car if driving else player
@@ -230,6 +238,7 @@ func _process(_delta: float) -> void:
 	hud.set_vehicle_camera_hud(driving and mateo_car.camera_mode == Sedan.CameraMode.COCKPIT,mateo_car.get_speed_kmh(),mateo_car.current_gear,mateo_car.damage_pct)
 
 func can_travel_to(id: String, discovered: Dictionary) -> bool:
+	if village and village.inside: return false
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or GameState.combat_authorized or CinematicDirector.is_playing or CinematicDirector.is_previewing():
 		return false
 	var dest := catalog.find_poi(id,true)
@@ -278,6 +287,7 @@ func _build_landmarks() -> void:
 				block.position = _ground(center)
 				block.rotation.y = PI
 				add_child(block)
+				village.door(block,Vector3(0,0,4.2),"café" if p.id=="island_station" else ("workshop" if p.id=="island_workshop" else ("market" if p.id=="island_market" else "clinic")))
 				var shape := BoxShape3D.new()
 				shape.size = Vector3(13 if p.id=="island_workshop" else 8,4,4.4)
 				var wall := StaticBody3D.new()
@@ -285,9 +295,12 @@ func _build_landmarks() -> void:
 				_collision(wall,shape,Vector3.UP*2)
 				continue
 			base.set_meta("shop",true)
+			village.door(base,Vector3(4,0,2.12),"supper club" if p.id=="island_harbor" else "café")
+			if p.id=="island_harbor": village.model(base,"Decoration_Fish",Vector3(4,2.3,1.63),0.45)
 			_box(base,Vector3(4,1.4,0),Vector3(4,2.8,3),Color("#bfad88"))
 			_box(base,Vector3(4,2.95,0),Vector3(4.6,0.35,3.6),Color("#a06647"))
-		elif p.category == "landmark":
+		elif p.category=="landmark" and p.id!="island_farm":
+			village.door(base,Vector3(4,0,2.2),"lodge")
 			_box(base,Vector3(4,2,0),Vector3(2,4,2),Color("#d7c29a"))
 			_box(base,Vector3(4,4.3,0),Vector3(2.5,0.6,2.5),color)
 
@@ -358,13 +371,13 @@ func _sky() -> void:
 		lamps[i].light_energy = 3.4*(1-smoothstep(0.1+i*0.13,0.45+i*0.13,day))
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not event.pressed or event.echo or not $Practice.available(): return
+	if not event.pressed or event.echo or (not $Practice.available() and not village.inside): return
 	match event.keycode:
 		KEY_5: serve("bite")
 		KEY_6: serve("sip")
 		KEY_7: serve("medicine")
 		KEY_8: if OS.is_debug_build(): HealthSystem.fever = 1.0
-	if event.keycode == KEY_Y:
+	if event.keycode == KEY_Y and not village.inside:
 		TimeWeatherManager.set_weather((TimeWeatherManager.current_weather+1)%6)
 		TimeWeatherManager.forecast = 2
 
@@ -404,7 +417,7 @@ func _setup_needs() -> void:
 	haze.material.shader = shader
 
 func under_cover(pos: Vector3) -> bool:
-	return absf(pos.x-6)<3 and absf(pos.z-94)<1.8
+	return (village and village.inside and pos.y>100) or absf(pos.x-6)<3 and absf(pos.z-94)<1.8
 
 func serve(kind: String) -> void:
 	if street.enabled or serving.timer>0 or $Practice.active or player.velocity.length()>1.5: return
@@ -422,7 +435,7 @@ func _needs(delta: float) -> void:
 	var hours := fposmod(clock.time_of_day_hours-last_hour,24)
 	last_hour = clock.time_of_day_hours
 	h.live_hours(hours,cover,seated)
-	if under_cover(player.position) and not mateo_car.is_occupied and supplies.values().min()==0:
+	if not village.inside and under_cover(player.position) and not mateo_car.is_occupied and supplies.values().min()==0:
 		supplies = {"bite":3,"sip":3,"medicine":1}
 	var cold: bool = not cover and (clock.daylight()<0.25 or clock.climate.y>0.65) and h.warmth<=0
 	player.rig.field_pose.stoop = h.fever*0.15+player.wear*0.16+(0.024*sin(Time.get_ticks_msec()*0.033) if cold else 0.0)
@@ -466,6 +479,7 @@ func _roadside() -> void:
 			house.position = _ground(plot)
 			house.rotation.y = atan2(-normal.x*side,-normal.y*side)
 			add_child(house)
+			village.door(house,Vector3(0,0,3.25),"home")
 			var width := rng.randf_range(5.4,8.2)
 			var height := 3.25 if rng.randf()<0.75 else 5.9
 			_box(house,Vector3(0,height/2-0.4,0),Vector3(width,height+0.8,5),Color(paints[rng.randi()%paints.size()]))
