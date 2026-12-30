@@ -1,5 +1,14 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## 2026-12-30 — Phase 2 structured QA
+
+Game Studio jobs 11 and 12 validated the new schema 1 test output. Headless
+rig checks covered 62 bones at four sample points across 9 civilian and 21
+field clips in 1.46 s. All four clinic branches passed five replay checks
+each, one contract and 45 cash in 28.20 s total. These are job times, not
+rendered performance. Evidence in the sibling Studio checkout records the
+base game revision and exact test runner hashes. No shipping dependency added.
+
 ## 2026-12-30 — PC checkpoint and population
 
 The connected scene now restores exploration coordinates before showing its

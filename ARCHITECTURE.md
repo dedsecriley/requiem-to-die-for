@@ -58,3 +58,17 @@ the snapshot. Cinematic previews bypass normal end-state rewards and saves.
 ## Interactive town atlas and HUD
 
 The existing navigation renderer consumes `data/map/puerto_solis_atlas.json` through `scripts/ui/atlas_catalog.gd`. POI positions use the same X/Z metre grid as `navigation_data.gd`; chapter-only locations are filtered out of legacy scenes. The map uses authored environment geometry, not the supplied schematic island GIS placeholders. The atlas adds region focus, category filters, zoom, pan and up to five optional POI stops. The existing route solver computes walking estimates; these never alter the gold mission goal. Optional routes are session-local. POI discovery uses namespaced story flags and the existing save pipeline. Opening the atlas pauses the scene tree; the HUD processes while paused and restores its previous process/mouse/pause ownership on close. Navigation redraw requests are throttled to 20 Hz in steady state. No additional singleton or imported binary asset is needed.
+
+## Studio QA boundary
+
+Headless test runners use `tests/studio_result.gd` to emit one line starting
+with `STUDIO_RESULT ` and a JSON object containing schema 1, suite and data.
+This code lives under tests and the shipping game does not depend on Studio.
+
+The chapter runner records stage order, selected response, replay names,
+completion, cash, contracts and ending flags. The rig runner records both
+variants, bone count, clip count and sampling density. An event alone cannot
+indicate success. Studio requires a successful exit, one matching result
+and no engine errors. Preserve the existing fields within this schema.
+Introduce a new schema number for incompatible data changes and update
+Studio's decoder before enabling new runners.

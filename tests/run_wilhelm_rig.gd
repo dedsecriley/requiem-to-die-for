@@ -6,6 +6,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var variants := {}
 	for variant in ["wilhelm", "wilhelm_field"]:
 		var actor = load("res://scripts/character/character_rig.gd").new()
 		actor.model_path = "res://assets/kits/cast/%s.glb" % variant
@@ -23,11 +24,14 @@ func _run() -> void:
 			return
 		for clip in player.get_animation_list():
 			player.play(clip)
-			player.advance(player.current_animation_length * 0.4)
-			for bone in skeleton.get_bone_count():
-				if not skeleton.get_bone_global_pose(bone).is_finite():
-					quit(1)
-					return
+			for fraction in [0.0, 0.4, 0.8, 1.0]:
+				player.seek(player.current_animation_length * fraction, true)
+				for bone in skeleton.get_bone_count():
+					var pose := skeleton.get_bone_global_pose(bone)
+					if not pose.is_finite() or absf(pose.basis.determinant()) < 0.000001:
+						push_error("%s %s at %.2f invalid bone %s" % [variant, clip, fraction, skeleton.get_bone_name(bone)])
+						quit(1)
+						return
 		for phase in [Vector2(0.01, 0), Vector2(0.5, 0), Vector2(1, 0), Vector2(0, 1)]:
 			actor.play_animation("JumpAir" if phase.x > 0 else "Land", 0)
 			player.advance(0.0)
@@ -75,5 +79,7 @@ func _run() -> void:
 			quit(1)
 			return
 		print(variant, " passed with ", player.get_animation_list().size(), " clips")
+		variants[variant] = {"bones":skeleton.get_bone_count(),"clips":player.get_animation_list().size(),"samples_per_clip":4}
 		actor.free()
+	preload("res://tests/studio_result.gd").emit("rig", variants)
 	quit()
