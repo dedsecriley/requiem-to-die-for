@@ -7,7 +7,7 @@ const A := "char_antagonist"
 const C := "char_graviera_customer"
 const STEPS := [
 	"ride","street","enter","bag","rooms","hall","photo","radio","bedroom","rest","nightmare",
-	"clinic","therapy","choice","exit","shop","reunion","beach","drive","offer","spare","overnight",
+	"clinic","therapy","choice","exit","shop","reunion","beach","drive","offer","spare","overnight","commute",
 	"garage","clean","inspect","repair","oil","parts","test","road","return","payment","visitor","truth",
 	"day","work","memory","customer","incident","returning","hospital","ending","complete"]
 const TASKS := {
@@ -22,7 +22,7 @@ const TASKS := {
 	"rest": [Vector3(39.4,0.1,0.8), "Rest on the bed"],
 	"clinic": [Vector3(70,0.1,5), "Enter Dr. Ruiz’s clinic",Vector3(66,0.1,11)],
 	"exit": [Vector3(70,0.1,5), "Leave the clinic",Vector3(69,0.1,1.7)],
-	"shop": [Vector3(-9,0.05,71), "Greet Mateo at the shop",Vector3(-7,0.05,62)],
+	"shop": [Vector3(-9,0.05,71), "Find Mateo at the shop beyond the waterfront"],
 	"beach": [Vector3(-11,0.05,103), "Walk along the beach with Mateo",Vector3(-8.0,0.05,73)],
 	"spare": [Vector3(13,0.1,119), "Rest in the spare room",Vector3(11.85,0.1,115)],
 	"clean": [Vector3(11.5,0.1,142), "Organize the workshop",Vector3(10,0.05,143)],
@@ -35,6 +35,38 @@ const TASKS := {
 	"return": [Vector3(0,0.1,142), "Return to the garage"],
 	"payment": [Vector3(12,0.05,146), "Collect $45 for the repair",Vector3(10,0.05,143)],
 	"work": [Vector3(15,0.1,142), "Check the tools for today’s work",Vector3(10,0.05,143)]}
+const N := "char_ward_nurse"
+const Motion := preload("res://scripts/character/mission_motion.gd")
+const SWITCH := Vector3(38.66,1.08,-2.02)
+var performance := ""
+var lamp := OmniLight3D.new()
+var dream_will: Node3D
+var dream_mateo: Node3D
+var cap: Node3D
+var bench_tool: Node3D
+var papers: Node3D
+var corridor := Node3D.new()
+var blade: Node3D
+var photo_rest: Transform3D
+var prescription: Node3D
+var lifted_car: Node3D
+var drops: Array[Dictionary] = []
+var pills: Array[Node3D] = []
+var cash_notes: Array[Node3D] = []
+var palm_velocity := Vector3.ZERO
+var previous_palm := Vector3.INF
+var last_palm_time := -1.0
+var trace: Array[Node3D] = []
+var leads: Array[Node3D] = []
+var ward_time := 0.0
+var impact := AudioStreamPlayer.new()
+var debris := {}
+var resting_tool := Transform3D.IDENTITY
+var creeper: Node3D
+var workers: Array[Node3D] = []
+var held_photo := false
+var pending: Array = []
+var wait_voice := 0.0
 var interiors := preload("res://scripts/world/interior_activities.gd").new()
 var sets: Node3D
 var stage := ""
@@ -53,10 +85,8 @@ var choice_panel: VBoxContainer
 var chapter_finished := false
 var last_cut := ""
 var replay_state := {}
-
-
 var coast: Node3D
-var exploration_buttons: Array[Button] = []
+
 
 func _ready() -> void:
 	connected_highway = true
@@ -70,14 +100,12 @@ func _ready() -> void:
 	sets.door.position.z = 4.15
 	sets.door.open_angle_deg = 90
 	player._interactables.clear()
-	for node_name in ["RegularPump","LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","npc_neighbor_01","npc_neighbor_02","npc_fisherman","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift","CafeRefreshmentPickup","TerminalCoachStop","ViewpointCoachStop"]:
+	for node_name in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift","TerminalCoachStop","ViewpointCoachStop"]:
 		if _mission_scene.has_node(node_name):
 			player.register_interactable(_mission_scene.get_node(node_name))
 	for node: Node in get_tree().get_nodes_in_group("fleet_vehicle")+get_tree().get_nodes_in_group("combat_targets"):
 		if _mission_scene.is_ancestor_of(node): player.register_interactable(node)
-	for endpoint in [_mission_scene.community_delivery.pickup,_mission_scene.community_delivery.drop]:
-		player.register_interactable(endpoint)
-	# Re-register Puerto Solís parity interactables (zipline, climb routes, neighborhood doors, pettable dogs)
+	# Register Puerto Solís parity & inter-island transit interactables
 	if is_instance_valid(_mission_scene.climb_tower):
 		for n in _mission_scene.climb_tower.find_children("*", "", true, false):
 			if n.has_method("get_interaction_prompt"):
@@ -95,58 +123,131 @@ func _ready() -> void:
 		for transit_stop in inter_island_transit.stops:
 			if is_instance_valid(transit_stop):
 				player.register_interactable(transit_stop)
+	coast = preload("res://scripts/world/chapter_coast.gd").new()
+	add_child(coast)
 	sedan.can_sleep = false
 	ride_car = _mission_scene.street_car(sets,Sets.Cars.SEDAN,Vector3.ZERO,0)
 	ride_car.hide()
 	actors = {W: _mission_scene.wilhelm_rig, M: sets.mateo, E: _mission_scene.get_node(E),
 		A: sets.visitor, C: sets.customer}
+	actors[N] = sets._actor(N,"solis_assistant")
+	actors[N].hide()
+	actors["char_taxi_driver"] = _mission_scene.get_node("char_taxi_driver")
+	photo_rest = sets.photo.transform
+	prescription = sets._box(Vector3.ZERO,Vector3(0.045,0.085,0.045),Color("8c4b20"))
+	cap = sets._box(Vector3.UP*0.046,Vector3(0.049,0.014,0.049),Color.WHITE)
+	cap.reparent(prescription)
+	papers = sets._box(Vector3.ZERO,Vector3(0.22,0.008,0.29),Color("e5dbc3"))
+	papers.hide()
+	actors[N].field_pose.modification_processed.connect(_papers)
+	bench_tool = preload("res://assets/props/shop_spanner.glb").instantiate()
+	sets.add_child(bench_tool)
+	bench_tool.position = Vector3(17.87,0.934,145.02)
+	bench_tool.rotation = Vector3(PI/2,0,-PI/2)
+	sets._box(Vector3(17.87,0.865,145.18),Vector3(1.05,0.07,0.43),Color("684936"))
+	for x in [17.43,18.31]:
+		sets._box(Vector3(x,0.47,145.29),Vector3(0.07,0.74,0.07),Color("373834"))
+	prescription.hide()
+	impact.stream = preload("res://assets/audio/sfx/metal_drop.wav")
+	impact.bus = "SFX"
+	add_child(impact)
+	for i in 5:
+		var pill := MeshInstance3D.new()
+		var tablet := CylinderMesh.new()
+		tablet.height = 0.006
+		tablet.top_radius = 0.009
+		tablet.bottom_radius = 0.009
+		tablet.radial_segments = 10
+		pill.mesh = tablet
+		sets.add_child(pill)
+		pill.hide()
+		pills.append(pill)
+	for i in 3:
+		var note: Node3D = sets._box(Vector3.ZERO,Vector3(0.15,0.001,0.067),Color("899477"))
+		note.hide()
+		cash_notes.append(note)
+	lifted_car = _mission_scene.street_car(sets,Sets.Cars.SEDAN,Vector3(17.5,1.45,142.8),90)
+	creeper = sets._box(Vector3(17.5,0.22,143.45),Vector3(0.55,0.12,1.95),Color("6f3e31"))
+	for i in 2:
+		var mechanic: Node3D = sets._actor("bay_mechanic_%d"%i,["solis_hector","solis_resident"][i])
+		mechanic.position = Vector3(15.6+i*2.5,0.12,148.4)
+		mechanic.play_animation("Interact")
+		mechanic.rotation.y = -0.4+i*0.95
+		workers.append(mechanic)
+	_bay(false)
+	# A small tube monitor on its own stand, outside the mattress footprint.
+	sets._box(Vector3(44.55,0.87,163.45),Vector3(0.07,1.58,0.07),Color("899392"))
+	sets._box(Vector3(44.55,1.56,163.45),Vector3(0.52,0.4,0.34),Color("cec7ad"))
+	sets._box(Vector3(44.55,1.56,163.27),Vector3(0.38,0.26,0.025),Color("17342b"))
+	for i in 18:
+		var height := 0.13 if i == 9 else (0.048 if i in [7,10] else 0.009)
+		trace.append(sets._box(Vector3(44.39+i*0.018,1.56,163.25),Vector3(0.018,height,0.01),Color("83ca90")))
+	for i in 24:
+		var wire: Node3D = sets._box(Vector3.ZERO,Vector3(0.006,0.006,1),Color("4f5954"))
+		wire.hide()
+		leads.append(wire)
+	blade = preload("res://assets/weapons/kabar.glb").instantiate()
+	sets.add_child(blade)
+	blade.hide()
+	sets.add_child(lamp)
+	sets._box(SWITCH+Vector3(0,0,-0.09),Vector3(0.08,0.045,0.18),Color("614634"))
+	sets._box(SWITCH,Vector3(0.042,0.025,0.035),Color("d2af72"))
+	lamp.position = Vector3(38.6,1.2,-2.3)
+	lamp.light_color = Color("ffbf77")
+	lamp.omni_range = 3.5
+	lamp.hide()
+	# This chapter uses a camera-only dream. Remove the legacy physical set.
+	_mission_scene.get_node("MemoryRealm").queue_free()
+	for name_id in ["char_memory_01","char_wilhelm_memory"]:
+		_mission_scene.get_node(name_id).hide()
+	sets.add_child(corridor)
+	dream_will = sets._actor("corridor_will","wilhelm")
+	dream_mateo = sets._actor("corridor_mateo",actors[M].model_path.get_file().get_basename())
+	for echo in [dream_will,dream_mateo]:
+		echo.reparent(corridor)
+		echo.play_animation("Idle")
+		echo.hide()
+		echo.process_mode = Node.PROCESS_MODE_DISABLED
+	corridor.hide()
+	for i in 9:
+		var z := -300.0-i*3
+		for side in [-1,1]:
+			var wall: Node3D = sets._box(Vector3(1.35*side,1.5,z),Vector3(0.1,3,3),Color("465153"))
+			wall.reparent(corridor)
+			var door: Node3D = sets._box(Vector3(1.27*side,1.1,z),Vector3(0.09,2.2,1.1),Color("282627"))
+			door.reparent(corridor)
+			var strip: Node3D = sets._box(Vector3(1.218*side,1.46,z-0.21),Vector3(0.012,0.032,0.58),Color("937555"))
+			strip.reparent(corridor)
+			var number := Label3D.new()
+			door.add_child(number)
+			number.text = "17"
+			number.position = Vector3(-0.052*side,0.57,0)
+			number.rotation.y = -side*PI/2
+			number.modulate = Color("c6b688")
+		for height in [0,3]:
+			var slab: Node3D = sets._box(Vector3(0,height,z),Vector3(2.7,0.08,3),Color("697778"))
+			slab.reparent(corridor)
+	var glow := OmniLight3D.new()
+	corridor.add_child(glow)
+	glow.position = Vector3(0,2,-310)
+	glow.omni_range = 12
+	glow.light_color = Color("abbfce")
 	add_child(interiors)
 	interiors.install(self)
 	chapter = JSON.parse_string(FileAccess.get_file_as_string("res://data/campaign/chapter_one.json"))
 	CinematicDirector.beat_changed.connect(_stage_shot)
-	TimeWeatherManager.weather_changed.connect(_on_live_weather_changed)
 	actors[W].field_pose.modification_processed.connect(_follow_hand)
+	actors[C].field_pose.modification_processed.connect(_courier_props)
 	if saved_chapter.has("stage") and STEPS.has(saved_chapter.stage):
 		_enter(saved_chapter.stage, true)
-	coast = preload("res://scripts/world/chapter_coast.gd").new()
-	add_child(coast)
-
-
-func is_free_roam_active() -> bool:
-	return stage == "complete" and not CinematicDirector.is_playing and GameState.player_mode in [GameState.PlayerMode.ON_FOOT, GameState.PlayerMode.IN_VEHICLE]
-
-
-func _on_live_weather_changed(_w: int, _weather_name: String) -> void:
-	if CinematicDirector.is_playing:
-		return
-	if GameState.player_mode != GameState.PlayerMode.ON_FOOT and GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
-		return
-	_apply_live_weather()
-
-
-func _apply_live_weather() -> void:
-	var wet := TimeWeatherManager.is_wet_weather()
-	if sets and sets.storm:
-		sets.storm.emitting = wet
-	var rain_path := "res://assets/audio/ambience/monsoon_rain.wav"
-	if wet:
-		if AudioManager.current_ambience_cue != rain_path:
-			AudioManager.play_ambience(rain_path, -20.0 if GameState.player_mode == GameState.PlayerMode.IN_VEHICLE else -16.0)
-	elif AudioManager.current_ambience_cue == rain_path:
-		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -15.0)
-	if world_env and world_env.environment:
-		var env := world_env.environment
-		var targets := TimeWeatherManager.weather_targets(TimeWeatherManager.current_weather)
-		env.fog_enabled = true
-		env.fog_density = lerpf(0.0022, 0.042, targets.w)
-		if sun_light:
-			sun_light.light_energy = 1.0 * (1.0 - 0.65 * targets.x)
 
 
 func _on_cinematic_finished(sequence: String, skipped: bool) -> void:
 	if not replay_state.is_empty():
 		_end_replay()
 		return
+	if sequence == "ch01_taxi" and trip and trip.is_valid():
+		trip.kill()
 	if sequence in ["airport_preview","ch01_taxi"]:
 		last_cut = sequence
 		super(sequence, skipped)
@@ -167,20 +268,65 @@ func _on_cinematic_finished(sequence: String, skipped: bool) -> void:
 	_reset_performances()
 	if stage == "ride":
 		_mission_scene.get_node("char_taxi_driver").show()
-	if stage == "drive":
+	if stage in ["drive","commute"]:
 		ride_car.hide()
 		sedan.show()
 	if stage == "incident":
-		GameState.set_flag("graviera_customer_dead", true)
+		GameState.set_flag("courier_escaped", true)
+		GameState.set_flag("wilhelm_wounded", true)
 		GameState.set_flag("garage_incident", true)
 	if stage == "returning":
 		GameState.set_flag("mateo_involved", true)
+		if is_instance_valid(_mission_scene.response):
+			_mission_scene.response.queue_free()
 	if stage == "ending":
+		GameState.set_flag("wilhelm_wounded", false)
+		GameState.set_flag("discharged", true)
 		GameState.set_flag("graviera_investigating", true)
 	_next()
 
 
+func is_free_roam_active() -> bool:
+	return stage == "complete" and not CinematicDirector.is_playing and GameState.player_mode in [GameState.PlayerMode.ON_FOOT, GameState.PlayerMode.IN_VEHICLE]
+
+
+func _bay(enabled: bool) -> void:
+	bench_tool.visible = enabled and stage in ["memory","customer"]
+	lifted_car.visible = enabled
+	creeper.visible = enabled
+	for worker in workers:
+		worker.visible = enabled
+
+
 func _reset_performances() -> void:
+	performance = ""
+	drops.clear()
+	ward_time = 0
+	for wire in leads:
+		wire.hide()
+	impact.stop()
+	papers.hide()
+	if cap.get_parent()!=prescription:
+		cap.reparent(prescription,false)
+	cap.position = Vector3.UP*0.046
+	cap.rotation = Vector3.ZERO
+	_sheen(0)
+	for echo in [dream_will,dream_mateo]:
+		echo.hide()
+		echo.process_mode = Node.PROCESS_MODE_DISABLED
+	creeper.position.z = 143.45
+	for prop in pills+cash_notes:
+		prop.hide()
+	lamp.light_energy = 1.0
+	actors[W]._facial_ctrl.closed_lids = 0
+	held_photo = false
+	prescription.hide()
+	_bay(false)
+	corridor.hide()
+	lamp.hide()
+	blade.hide()
+	actors[N].hide()
+	sets.photo.transform = photo_rest
 	for tween in gestures:
 		if tween.is_valid():
 			tween.kill()
@@ -190,7 +336,6 @@ func _reset_performances() -> void:
 		rig.field_pose.reset()
 		if rig == actors[W]:
 			rig.set_glasses_visible(interiors.state.get("glasses",false))
-		rig.field_pose.nod = 0
 		rig.set_gaze_target(null)
 		rig.set_expression("neutral")
 		if rig == actors[W] or rig == actors[M] or rig == actors[E]:
@@ -203,6 +348,7 @@ func _next() -> void:
 
 func _enter(id: String, restoring := false) -> void:
 	stage = id
+	sets.wrench.hide()
 	interiors.routine_step = -1
 	var index := STEPS.find(id)
 	var mission := 1
@@ -220,12 +366,10 @@ func _enter(id: String, restoring := false) -> void:
 	_mission_scene.arrival_target = Vector3.INF
 	_mission_scene.mateo_companion.active_following = false
 	_mission_scene.mateo_companion.visible = false
-	# Keep the service bay private until Mateo returns. The fisherman is a separate ambient actor.
-	_mission_scene.get_node("npc_fisherman").visible = stage not in ["memory","customer","incident","returning"]
 	sets.visitor.hide()
 	sets.customer.hide()
 	sets.visitor_car.hide()
-	sets.customer_car.visible = index >= STEPS.find("customer")
+	sets.customer_car.visible = stage in ["customer","incident","returning"]
 	sets.shutter.visible = index >= STEPS.find("ending")
 	sets.storm.emitting = index >= STEPS.find("memory") and index < STEPS.find("hospital")
 	TimeWeatherManager.set_weather(TimeWeatherManager.Weather.RAIN if sets.storm.emitting else TimeWeatherManager.Weather.CLEAR)
@@ -249,7 +393,12 @@ func _enter(id: String, restoring := false) -> void:
 	if index > STEPS.find("bag") and sets.bag.get_parent() != sets:
 		sets.bag.set_process(false)
 		sets.bag.reparent(sets, false)
-		sets.bag.transform = Transform3D(Basis.IDENTITY, Vector3(33.4,-0.66,2.5))
+		var resting := Transform3D(Basis.IDENTITY, Vector3(33.4,-0.66,2.5))
+		if restoring:
+			sets.bag.transform = resting
+		else:
+			sets.bag.global_transform = actors[W].global_transform
+			create_tween().tween_property(sets.bag,"transform",resting,0.65).set_trans(Tween.TRANS_SINE)
 	if restoring:
 		sets.door.restore(interiors.state.get("home",index > STEPS.find("enter")))
 	if stage in ["therapy","choice","exit"] and not restoring:
@@ -267,18 +416,9 @@ func _enter(id: String, restoring := false) -> void:
 		if prior not in MissionManager.completed_missions:
 			MissionManager.completed_missions.append(prior)
 	if stage == "complete":
-		GameState.unlock_isla_libre()
-		if restoring and saved_chapter.get("exploring",false):
-			# Seed terrain streaming before the completion menu's first frame.
-			player.global_position = _vector(saved_chapter.position)
-			player.velocity = Vector3.ZERO
-			player.reset_physics_interpolation()
-			cinematic_camera.global_position = player.global_position + Vector3(4,3,6)
-			cinematic_camera.look_at(player.global_position + Vector3.UP)
-			cinematic_camera.current = true
-			_apply_lighting_preset("afternoon_coast")
 		chapter_finished = true
 		GameState.set_flag("CH01_COMPLETE", true)
+		GameState.unlock_isla_libre()
 		MissionManager.current_phase = MissionManager.Phase.COMPLETE
 		MissionManager.set_objective("Chapter I complete")
 		GameState.set_mode(GameState.PlayerMode.MENU)
@@ -295,7 +435,6 @@ func _enter(id: String, restoring := false) -> void:
 		var home := Button.new()
 		home.text = "Return to title"
 		hud.add_child(home)
-		exploration_buttons.assign([explore, home])
 		home.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 		home.offset_left = -130
 		home.offset_right = 130
@@ -320,15 +459,7 @@ func _enter(id: String, restoring := false) -> void:
 		_save_stage()
 
 
-func save_coast_checkpoint() -> bool:
-	if stage != "complete" or not replay_state.is_empty() or CinematicDirector.is_playing:
-		return false
-	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or (coast.village and coast.village.inside):
-		return false
-	return _save_stage()
-
-
-func _save_stage() -> bool:
+func _save_stage() -> void:
 	GameState.active_region = "puerto_solis"
 	var pos: Vector3 = player._before_anchor if player._active_anchor else player.global_position
 	var car := sedan.global_position
@@ -336,8 +467,6 @@ func _save_stage() -> bool:
 		"yaw":sedan.rotation.y, "damage":sedan.damage_pct, "fuel":sedan.fuel_level, "walk_line":walk_line, "hour":TimeWeatherManager.time_of_day_hours}
 	if not SaveManager.save_game(save_slot, payload):
 		push_error("Chapter checkpoint could not be saved")
-		return false
-	return true
 
 
 func can_travel_to_region(region: String) -> bool:
@@ -393,6 +522,8 @@ func _task(restoring: bool) -> void:
 		actors[W].set_seated(false)
 		actors[E].set_seated(false)
 		_place(E,Vector3(67.1,0.1,-1.95),0)
+	if stage == "rest":
+		lamp.show()
 	if stage == "clinic" and not restoring:
 		TimeWeatherManager.time_of_day_hours = 9.0
 	if stage == "clean" and not restoring:
@@ -444,10 +575,12 @@ func _vector(values: Array) -> Vector3:
 
 
 func _input(event: InputEvent) -> void:
+	if CinematicDirector.is_playing:
+		if event.is_action_pressed("cinematic_skip"):
+			get_viewport().set_input_as_handled()
+			CinematicDirector.skip_sequence()
+		return
 	if stage == "complete" and GameState.player_mode == GameState.PlayerMode.MENU and event.is_action_pressed("interact"):
-		for button in exploration_buttons:
-			button.hide()
-		player.register_interactable(sedan)
 		hud._title_card_overlay.hide()
 		hud._title_card_timer = 0
 		GameState.set_mode(GameState.PlayerMode.ON_FOOT)
@@ -458,7 +591,7 @@ func _input(event: InputEvent) -> void:
 		player.face_destination(Vector3(35,0,4))
 		player.activate_camera()
 		_apply_lighting_preset("afternoon_coast")
-		MissionManager.set_objective("Explore Puerto Solís  ·  Take the coastal highway south to Isla Libre")
+		MissionManager.set_objective("Explore Puerto Solís")
 		AudioManager.stop_music()
 		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav",-15)
 		get_viewport().set_input_as_handled()
@@ -474,7 +607,7 @@ func _input(event: InputEvent) -> void:
 			return
 	if stage in ["road","return"] and not sedan.is_occupied and event.is_action_pressed("interact") and sedan.can_interact() and not player.swimming and not is_instance_valid(player.climbing_route):
 		if player.global_position.distance_to(sedan.global_position) < 3.5:
-			sedan.board(player)
+			sedan.interact(player)
 			get_viewport().set_input_as_handled()
 	if stage == "choice" and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_4:
@@ -490,12 +623,10 @@ func _input(event: InputEvent) -> void:
 func _replay_cut() -> void:
 	CinematicDirector.begin_preview()
 	replay_state = {"stage":stage, "nodes":{}, "hour":TimeWeatherManager.time_of_day_hours}
-	for node in [player, actors[W], actors[M], actors[E], actors[A], actors[C], _mission_scene.mateo_companion, sets.taxi, ride_car, sedan, sets.wrench, sets.visitor_car, _mission_scene.get_node("npc_fisherman"), sets.night_light, sets.supper]:
+	for node in [player, actors[W], actors[M], actors[E], actors[A], actors[C], _mission_scene.mateo_companion, sets.taxi, ride_car, sedan, sets.wrench, sets.visitor_car, sets.night_light, sets.supper, lamp, sets.clock_hands[0], sets.clock_hands[1]]:
 		replay_state.nodes[node] = [node.transform,node.visible]
 	stage = last_cut
-	if stage in ["incident","customer","returning","memory"]: _mission_scene.get_node("npc_fisherman").hide()
 	if last_cut in ["airport_preview","ch01_taxi"]:
-		exit_step = -1
 		_show_sequence(ARRIVAL if last_cut == "airport_preview" else TAXI)
 	elif last_cut in ["photo","radio"]:
 		_inspect(last_cut)
@@ -504,7 +635,6 @@ func _replay_cut() -> void:
 
 
 func _end_replay() -> void:
-	if stage == "airport_preview": actors[W].play_animation("Idle",0.1,1.0)
 	if trip and trip.is_valid():
 		trip.kill()
 	_reset_performances()
@@ -548,6 +678,11 @@ func _near(radius: float) -> bool:
 
 
 func _interact() -> void:
+	if stage in ["enter","bag","clean","inspect","repair","oil","parts","test"]:
+		remark(stage)
+	if stage in ["clean","inspect","repair","oil","parts","bag"]:
+		var task_pose := {"clean":"reach","inspect":"work","repair":"tighten","oil":"pour","parts":"tighten","bag":"work"}
+		_gesture(actors[W],task_pose[stage],0.9)
 	match stage:
 		"enter":
 			interiors.state.home = true
@@ -559,12 +694,10 @@ func _interact() -> void:
 		"rest","spare": HealthSystem.rest_and_recover()
 		"test":
 			sedan.sleeping = false
-			if sedan.transitioning: return
-			await sedan.board(player)
-			if not sedan.is_occupied or stage != "test": return
+			sedan.interact(player)
 		"payment":
 			if not GameState.get_flag("chapter_paid"):
-				GameState.business_state["cash"] = 45
+				GameState.business_state["cash"] = int(GameState.business_state.get("cash",0)) + 45
 				GameState.business_state.contracts_completed += 1
 				GameState.set_flag("chapter_paid", true)
 		"clean","repair","oil","parts","work":
@@ -576,28 +709,47 @@ func _interact() -> void:
 	_next()
 
 
-func _process(delta: float) -> void:
-	# Keep the restored location in view instead of drifting back to the airport.
-	if stage == "complete" and saved_chapter.get("exploring",false) and GameState.player_mode == GameState.PlayerMode.MENU:
+func remark(group: String) -> void:
+	if CinematicDirector.is_playing or not replay_state.is_empty():
 		return
+	pending = DialogueManager.mission_groups.get(group,[]).duplicate()
+	wait_voice = 0
+	_tick_voice(0)
+
+
+func _tick_voice(delta: float) -> void:
+	if CinematicDirector.is_playing:
+		pending.clear()
+		return
+	wait_voice -= delta
+	if pending.is_empty() or wait_voice > 0:
+		return
+	var line: Dictionary = pending.pop_front()
+	wait_voice = DialogueManager.play_line(line.dialogue_id,actors[line.character_id])
+
+
+func _process(delta: float) -> void:
 	super(delta)
+	_tick_voice(delta)
+	if CinematicDirector.is_playing:
+		_sample_performance(CinematicDirector._beat_elapsed)
+		_tick_drops(delta)
+		if stage == "hospital":
+			ward_time += delta
+			_monitor()
 	if not replay_state.is_empty() or not TASKS.has(stage) or player._active_anchor:
 		return
 	if stage == "clinic":
 		_update_clinic_goal()
-	elif stage in ["street","rooms","hall","bedroom","exit"] and _near(1.25):
+	elif stage in ["street","rooms","hall","bedroom","exit"] and GameState.player_mode == GameState.PlayerMode.ON_FOOT and _near(1.25):
 		_next()
-	elif stage == "beach":
+	elif stage == "beach" and GameState.player_mode == GameState.PlayerMode.ON_FOOT:
 		_walk_talk(delta)
 	elif stage == "road" and sedan.is_occupied and sedan.global_position.z >= 166:
 		_next()
-	elif stage == "return" and _near(6):
-		if not sedan.is_occupied:
-			if not sedan.transitioning and sedan.global_position.distance_to(target) < 6: _next()
-			return
-		if sedan.transitioning or sedan.linear_velocity.length() > 2.5: return
-		await sedan.disembark()
-		if not sedan.is_occupied and stage == "return": _next()
+	elif stage == "return" and sedan.is_occupied and _near(6):
+		sedan.exit_vehicle()
+		_next()
 
 
 func _walk_talk(delta: float) -> void:
@@ -640,12 +792,13 @@ func _show_choices() -> void:
 
 
 func _choose(index: int) -> void:
-	if stage != "choice" or index < 0 or index > 3 or CinematicDirector.is_playing:
+	if stage != "choice":
 		return
 	choice_panel.queue_free()
 	GameState.set_flag("clinic_response", index)
 	GameState.set_flag("treatment_plan", true)
-	_scene()
+	_next()
+	remark("choice%d" % index)
 
 
 func _place(id: String, pos: Vector3, yaw: float) -> void:
@@ -692,7 +845,7 @@ func _lines(mission: int, first: int, last: int, beats: Array) -> void:
 		if stage == "visitor" and line.character_id == A:
 			eye = point + Vector3(0.95,0.12,1.45)
 		if stage == "returning" and line.character_id == W:
-			point = Vector3(11.38,0.35,144)
+			point = Vector3(11.8,0.35,144)
 			eye = point + Vector3(-0.9,1.2,1.35)
 		var beat := _shot(line.dialogue_id,eye,point,2.0,eye.lerp(point,0.07))
 		beat.camera.fov = 38
@@ -707,82 +860,127 @@ func _inspect(item: String) -> void:
 	var photo := item == "photo"
 	var focus: Vector3 = sets.photo.global_position + Vector3(0,0.096,0.015) if photo else Vector3(35.57,0.96,-3.085)
 	var offset := Vector3(0.054,0.029,0.356) if photo else Vector3(-0.064,0.053,0.406)
-	_play_cut([_shot(item,focus+offset,focus,3.0,focus+offset*0.92)])
+	var beats := []
+	for line in DialogueManager.mission_groups[item]:
+		if photo:
+			_place(W,Vector3(35.13,0.1,-2.36),0)
+			focus = Vector3(35.13,1.36,-2.76)
+			offset = Vector3(0.3,0.07,0.49)
+		var b := _shot(line.dialogue_id,focus+offset,focus,2.0,focus+offset*0.92)
+		b.dialogue_id = line.dialogue_id
+		beats.append(b)
+	_play_cut(beats)
 
 
 func _play_cut(beats: Array) -> void:
 	CinematicDirector.play_sequence({"sequence_id":"chapter_"+stage,"beats":beats,"end_state":{"player_mode":"ON_FOOT"}})
 
 
-func _memory_beats() -> Array:
-	var data := JSON.new()
-	var path := "res://data/cinematics/mission_01/opening_memory.json"
-	if data.parse(FileAccess.get_file_as_string(path)) == OK and data.data is Dictionary:
-		var beats = data.data.get("beats")
-		if beats is Array and beats.size() >= 5:
-			if beats.slice(0,5).all(func(beat): return beat is Dictionary and beat.has("id")):
-				return beats
-	push_warning("Memory shots unavailable. Continuing with the surrounding scene.")
-	return []
+func _exchange(group: String, beats: Array) -> void:
+	for line in DialogueManager.mission_groups[group]:
+		var speaker: Node3D = actors[line.character_id]
+		var focus := speaker.global_position + Vector3.UP*1.45
+		var offset := Vector3(-0.95 if line.character_id in [M,C,A] else 0.95,0.08,1.55)
+		if group == "clinic":
+			focus.y -= 0.44
+		if group in ["morning","ward"]:
+			if line.character_id == W:
+				focus = Vector3(45.61,1.28,164.3)
+			elif line.character_id == M:
+				focus.y = 1.23
+			offset = Vector3(0.56,0.44,-1.55)
+		if group in ["pain","demand"]:
+			offset = Vector3(-1.2 if line.character_id == C else 1.2,0.07,1.12)
+		if group == "demand" and line.dialogue_id in ["m1_demand_01","m1_demand_02","m1_demand_03","m1_demand_04","m1_demand_11"]:
+			focus = Vector3(18.62,1.45,144.5)
+			offset = Vector3(-0.24,0.1,2.26)
+		if line.dialogue_id == "m1_demand_07":
+			focus = Vector3(18.92,1.21,144.48)
+			offset = Vector3(-0.42,0.17,0.85)
+		if group == "found":
+			focus = Vector3(18.3,0.55,144.48)
+			offset = Vector3(1.85,1.2,1.05)
+		if line.dialogue_id in ["m1_morning_09","m1_morning_10"]:
+			focus = Vector3(46.12,1.18,164.04)
+			offset = Vector3(0.14,0.47,-0.94)
+		elif line.dialogue_id in ["m1_morning_11","m1_morning_12","m1_morning_13"]:
+			focus = Vector3(46.14,1.26,164.26)
+			offset = Vector3(-0.13,0.48,-1.85)
+		var shot := _shot(line.dialogue_id,focus+offset,focus,1.6,focus+offset*0.94)
+		shot.dialogue_id = line.dialogue_id
+		beats.append(shot)
 
 
 func _scene() -> void:
 	var beats := []
 	var garage := Vector3(11,0.08,144)
+	if stage in ["incident","returning"]:
+		cap.reparent(sets)
+		var items: Array = [prescription,cap]+pills+cash_notes
+		for i in items.size():
+			var item: Node3D = items[i]
+			item.show()
+			item.global_transform = debris.get(item,Transform3D(Basis(Vector3.UP,2.4*i),Vector3(18.48+cos(i*2.4)*0.37,0.162 if i==0 else 0.126,144.18+sin(i*2.4)*0.36)))
+	if stage in ["memory","customer","incident","returning"]:
+		garage = Vector3(18,0.12,144.48)
+		_bay(true)
 	_apply_lighting_preset("afternoon_coast")
 	AudioManager.play_ambience("res://assets/audio/ambience/interior_quiet.wav", -12)
 	match stage:
 		"ride":
 			_travel(sets.taxi,[Vector3(3.45,0.05,1),Vector3(2.4,0.05,23.8),Vector3(31,0.05,23.8),Vector3(40,0.05,23.8)],beats)
 		"nightmare":
-			beats.append(_shot("sleep",Vector3(38.2,2.05,0.3),Vector3(39.4,0.78,-1.62),3.5,Vector3(38.3,1.8,-0.25)))
-			var memory := _memory_beats()
-			for i in [0,2,4] if not memory.is_empty() else []:
-				var fragment: Dictionary = memory[i]
-				fragment.duration = 1.8
+			beats.append(_shot("sleep",Vector3(38.2,2.05,0.3),Vector3(39.4,0.89,-1.62),7.4,Vector3(38.31,1.95,0.09)))
+			beats[0].dialogue_id = "m1_rest_01"
+			var z := -299.0
+			for line in DialogueManager.mission_groups.dream:
+				var fragment := _shot(line.dialogue_id,Vector3(0,1.57,z),Vector3(0,1.44,z-9),2.5,Vector3(0,1.43,z-3))
+				fragment.dialogue_id = line.dialogue_id
 				fragment.ambience_cue = "res://assets/audio/ambience/valley_rain.wav"
+				fragment.lighting_preset = "nightmare_monsoon"
 				beats.append(fragment)
-			var waking := _shot("wake",Vector3(37.95,1.55,-0.65),Vector3(39,1.52,-1.6),3.0)
-			waking.lighting_preset = "predawn_bedroom"
-			waking.ambience_cue = "res://assets/audio/ambience/interior_quiet.wav"
-			waking.music_cue = "none"
-			waking.dialogue_id = "ch01_m01_05"
-			beats.append(waking)
-		"choice":
-			_seat_clinic()
-			var answer := clampi(int(GameState.get_flag("clinic_response", 3)),0,3)
-			var reply := "ch01_ruiz_" + str(answer)
-			var pause := [0.7,1.1,0.45,2.6]
-			beats.append(_shot("listen",Vector3(70,1.48,3.5),Vector3(70,1.14,0),pause[answer]))
-			var close := _shot(reply,Vector3(70.38,1.32,0.78),Vector3(71.4,1.16,-0.6),3.0)
-			close.dialogue_id = reply
-			close.actors = [{"actor_id":E,"animation":"Converse"}]
-			beats.append(close)
+				z -= 3
+			beats.append(_shot("inhale",Vector3(38.86,1.21,-1.9),Vector3(39.4,0.83,-2.26),0.66))
+			for line in DialogueManager.mission_groups.wake:
+				var waking := _shot(line.dialogue_id,Vector3(37.95,1.55,-0.65),Vector3(39,1.52,-1.6),3.0)
+				if line.dialogue_id == "m1_wake_01":
+					waking.duration = 5.1
+				waking.lighting_preset = "predawn_bedroom"
+				waking.ambience_cue = "res://assets/audio/ambience/interior_quiet.wav"
+				waking.dialogue_id = line.dialogue_id
+				beats.append(waking)
 		"therapy":
 			_seat_clinic()
-			_lines(2,1,9,beats)
+			_lines(2,1,2,beats)
+			_exchange("clinic",beats)
+			_lines(2,3,9,beats)
 		"reunion":
 			_place(W,Vector3(-8,0.05,71),70)
 			_place(M,Vector3(-9.3,0.05,71),-70)
 			actors[M].set_gaze_target(actors[W])
 			actors[W].set_gaze_target(actors[M])
 			_lines(3,1,5,beats)
+			_exchange("reunion",beats)
 			beats[0].actors[0].animation = "Wave"
 			beats[2].actors[0].animation = "Interact"
 			beats.insert(2,_shot("reunion",Vector3(-8.6,1.6,74),Vector3(-8.6,1.3,71),2))
 		"drive":
 			_travel(ride_car,[Vector3(1.5,0.05,103),Vector3(1.5,0.05,112),Vector3(4,0.05,114)],beats)
+		"commute":
+			_travel(ride_car,[Vector3(4,0.05,114),Vector3(1.5,0.05,116),Vector3(1.5,0.05,144)],beats)
 		"offer","overnight":
 			_place(W,Vector3(10,0.1,116),-90)
 			_place(M,Vector3(11.5,0.1,116),90)
 			if stage == "offer":
 				_apply_lighting_preset("dusk_home")
 				_lines(3,17,19,beats)
+				_exchange("offer",beats)
 				beats.append(_shot("dinner",Vector3(9.8,1.52,115.55),Vector3(10,1.04,118),5,Vector3(9.3,1.65,115.95)))
 			else:
 				_apply_lighting_preset("predawn_bedroom")
 				_place(M,Vector3(11.63,0.1,118),90)
 				beats.append(_shot("clear_table",Vector3(9.5,1.7,115.5),Vector3(11,1.15,118),3))
+				beats[-1].dialogue_id = "m1_spare_01"
 				beats.append(_shot("night",Vector3(12.1,1.85,119.4),Vector3(14,0.78,119),5,Vector3(12.65,1.55,119.8)))
 
 		"garage","visitor","truth","day","customer","incident","returning","hospital","ending","memory":
@@ -819,8 +1017,9 @@ func _garage_scene(beats: Array, origin: Vector3) -> void:
 		"visitor":
 			sets.visitor_car.show()
 			_place(A,origin + Vector3(-1.4,0,0),-65)
+			_exchange("payment",beats)
 			beats.append(_shot("visitor",Vector3(5,2.3,140),Vector3(10,1,144),2.5))
-			_lines(4,6,10,beats)
+			_exchange("visitor",beats)
 		"truth":
 			_lines(4,11,17,beats)
 			beats[-1].duration = 4.5
@@ -828,53 +1027,60 @@ func _garage_scene(beats: Array, origin: Vector3) -> void:
 			_lines(5,1,2,beats)
 		"memory":
 			_mission_scene.mateo_companion.hide()
-			AudioManager.play_ambience("res://assets/audio/ambience/monsoon_rain.wav")
-			AudioManager.play_sfx("res://assets/audio/sfx/metal_drop.wav",true,0)
-			beats.append(_shot("metal",Vector3(10,1.8,146),Vector3(11,1.5,144),1.5))
-			var memory := _memory_beats()
-			if not memory.is_empty():
-				var flash: Dictionary = memory[3]
-				flash.duration = 1.5
-				flash.ambience_cue = "res://assets/audio/ambience/valley_rain.wav"
-				flash.lighting_preset = "nightmare_monsoon"
-				beats.append(flash)
-			beats.append(_shot("recover",Vector3(10,1.7,146),Vector3(11,1.45,144),2.5))
+			AudioManager.play_ambience("res://assets/audio/ambience/workshop_room.wav",-3)
+			beats.append(_shot("metal",Vector3(18.45,0.8,144.61),Vector3(17.5,0.62,143.3),2.5))
+			beats[-1].dialogue_id = "m1_work_01"
+			_exchange("pain",beats)
+			beats[-1].duration = 2.8
+			var pain := _shot("m1_pain_01",Vector3(19.6,1.35,147.6),Vector3(17.5,0.85,144.6),4.45,Vector3(19.2,1.55,147.4))
+			pain.dialogue_id = "m1_pain_01"
+			beats[-2] = pain
 		"customer","incident":
 			_mission_scene.mateo_companion.hide()
 			_place(C,origin + Vector3(1.25,0.04,0),90)
-			AudioManager.play_ambience("res://assets/audio/ambience/monsoon_rain.wav")
+			AudioManager.play_ambience("res://assets/audio/ambience/workshop_room.wav",-2)
 			if stage == "customer":
-				_lines(5,3,7,beats)
+				_exchange("demand",beats)
 			else:
-				beats.append(_shot("strike",Vector3(10.15,1.56,146.95),Vector3(11.86,1.18,144),2.22,Vector3(10.48,1.14,146.87)))
-				beats[-1].camera.end_look_at = [12.15,0.73,144]
-				beats.append(_shot("wrench",Vector3(11.5,0.92,145.9),Vector3(11.85,0.16,144.85),2.0))
-				beats.append(_shot("shock",Vector3(12.6,1.58,146),Vector3(11,1.25,144),3.5,Vector3(12.2,1.25,146.8)))
-				beats[-1].camera.end_look_at = [10.2,0.45,143.1]
+				beats.append(_shot("strike",origin+Vector3(-1,1.46,1.17),origin+Vector3(0.82,1.13,0),2.22,origin+Vector3(-0.85,1.01,1.1)))
+				beats[-1].camera.end_look_at = [19.15,0.73,144.48]
+				beats.append(_shot("wrench",origin+Vector3(0.45,0.82,1.21),origin+Vector3(0.98,0.04,0.54),2.0))
+				beats.append(_shot("knife",origin+Vector3(-0.18,1.31,1.09),origin+Vector3(0.74,1.1,0),2.4))
+				beats[-1].dialogue_id = "m1_knife_01"
+				beats.append(_shot("shock",origin+Vector3(1.65,1.42,1.2),origin+Vector3(0.35,1.2,0),3.5,origin+Vector3(1.9,0.75,1.12)))
+				beats[-1].camera.end_look_at = [18.15,0.45,144.45]
 		"returning":
-			_place(M,Vector3(8,0.05,144),-70)
-			_place(C,Vector3(12.25,0.12,144),90)
-			_place(W,Vector3(11.38,0.08,144),-90)
-			actors[C].field_pose.collapse = 1.0
+			sets.wrench.show()
+			sets.wrench.global_transform = resting_tool if resting_tool != Transform3D.IDENTITY else Transform3D(Basis.from_euler(Vector3(PI/2,0.28,-PI/2)),Vector3(18.98,0.14,145.02))
+			_place(M,origin+Vector3.LEFT*0.75,-70)
+			actors[C].hide()
+			_place(W,origin+Vector3.RIGHT*0.38,-90)
 			actors[W].field_pose.faint = true
 			actors[W].field_pose.collapse = 1.0
-			_lines(5,8,10,beats)
-			beats.append(_shot("outside",Vector3(4,2,150),Vector3(13,1.5,145),4))
+			_exchange("found",beats)
+			trip = create_tween()
+			trip.tween_property(actors[M].field_pose,"crouch",1.0,0.78)
+			_gesture(actors[M],"reach",1.3)
+			beats.append(_shot("outside",Vector3(8,2,151),Vector3(3.8,1,142),7.5))
 		"hospital":
-			_place(W,Vector3(46,0.6,164),-65)
-			_place(M,Vector3(47.4,0.1,164),65)
-			actors[W].set_seated(true)
-			actors[M].set_seated(true)
+			_lie_down(Vector3(45.61,1.12,162.88))
+			actors[W].rotation_degrees = Vector3(90,0,0)
+			_place(M,Vector3(46.60,0.1,164.12),65)
+			_place(N,Vector3(46.7,0.1,165.2),155)
+			actors[W]._facial_ctrl.closed_lids = 1.0
+			actors[M].set_gaze_target(actors[N])
 			_apply_lighting_preset("clinic_midday")
-			_lines(5,11,20,beats)
+			_exchange("ward",beats)
+			beats.append(_shot("hours",Vector3(49.96,1.72,165.05),Vector3(50.8,1.72,165.05),3.5))
+			beats.append(_shot("pulse",Vector3(46.17,1.63,163.35),Vector3(45.71,1.26,164.37),1.85))
+			_exchange("morning",beats)
 		"ending":
-			_place(A,Vector3(9,0.05,144),120)
+			_place(N,Vector3(46.8,0.1,166),150)
+			actors[A].hide()
 			_place(M,Vector3(47.5,0.1,165),180)
 			_place(W,Vector3(46,0.1,165.8),180)
-			AudioManager.play_ambience("res://assets/audio/ambience/monsoon_rain.wav")
-			AudioManager.play_music("res://assets/audio/music/nightmare_pad_soft.wav",-12)
-			beats.append(_shot("closed",Vector3(2,2,150),Vector3(12,1,145),4))
-			beats.append(_shot("graviera",Vector3(8,1.7,146),Vector3(9,1.5,144),3))
+			_exchange("discharge",beats)
+			beats[0].title_card = {"title":"The next day","subtitle":"Puerto Solís · Discharge"}
 			beats.append(_shot("window",Vector3(44,1.7,163),Vector3(46,1.5,166),4))
 
 
@@ -882,98 +1088,136 @@ func _travel(vehicle: Node3D, points: Array, beats: Array) -> void:
 	vehicle.show()
 	if vehicle == ride_car:
 		sedan.hide()
-		_lines(3,12,16,beats)
-	else:
-		for i in points.size() - 1:
-			beats.append({"id":"taxi_route_%d" % i,"duration":5.0})
+		if stage == "drive":
+			_lines(3,12,16,beats)
+	_exchange(stage,beats)
 	AudioManager.play_ambience("res://assets/audio/ambience/period_engine.wav",-3)
-	for i in beats.size():
-		var from: Vector3 = points[0]
-		var to: Vector3 = points[1]
-		if vehicle == ride_car:
-			if i < 3:
-				from = points[0].lerp(points[1],i/3.0)
-				to = points[0].lerp(points[1],(i+1)/3.0)
-			else:
-				from = points[1].lerp(points[2],(i-3)/2.0)
-				to = points[1].lerp(points[2],(i-2)/2.0)
+	var path := Curve3D.new()
+	for i in points.size():
+		var p: Vector3 = points[i]
+		if i == 0 or i == points.size()-1:
+			path.add_point(p)
 		else:
-			from = points[i]
-			to = points[i+1]
-		var offset: Vector3 = Vector3(4,2.1,-5) if i % 2 == 0 else Vector3(4,1.6,5)
-		if vehicle == sets.taxi:
-			offset = [Vector3(4,2,-5),Vector3(-4,2,-5),Vector3(-5,1.75,-3)][i]
-			if i == 1:
-				offset = Vector3(0,1.6,0.05)
-		var shot := _shot("route",from + offset,from + Vector3.UP,5,to + offset)
-		if vehicle == sets.taxi and i == 1:
-			shot.camera.look_at = [from.x+5,from.y+1.6,from.z+2]
-			shot.camera.fov = 58
+			var incoming: Vector3 = p-points[i-1]
+			var outgoing: Vector3 = points[i+1]-p
+			var r := minf(2.8,minf(incoming.length(),outgoing.length())*0.42)
+			path.add_point(p-incoming.normalized()*r,Vector3.ZERO,incoming.normalized()*r*0.55)
+			path.add_point(p+outgoing.normalized()*r,-outgoing.normalized()*r*0.55)
+	var step := path.get_baked_length()/beats.size()
+	for i in beats.size():
+		var a := path.sample_baked(i*step)
+		var b := path.sample_baked((i+1)*step)
+		var offset := Vector3(4,2.1,-5) if i%2 == 0 else Vector3(-4,1.8,5)
+		var shot := _shot("route",a+offset,a+Vector3.UP,3,b+offset)
 		beats[i].camera = shot.camera
-		beats[i].camera.end_look_at = [to.x,to.y+1,to.z]
-		if vehicle == sets.taxi and i == 1:
-			beats[i].camera.end_look_at = [to.x+5,to.y+1.6,to.z+2]
-		beats[i].route = [from,to]
+		beats[i].camera.end_look_at = [b.x,b.y+1,b.z]
+		beats[i].route = [path,i*step,(i+1)*step]
 
 
-func _drive_segment(fraction: float, car: Node3D, from: Vector3, to: Vector3) -> void:
-	car.global_position = from.lerp(to,fraction)
-	car.roll(from.distance_to(to) * fraction)
+func _drive_segment(distance: float, car: Node3D, path: Curve3D) -> void:
+	var tangent := path.sample_baked(minf(distance+0.25,path.get_baked_length()))-path.sample_baked(maxf(distance-0.25,0))
+	car.global_position = path.sample_baked(distance)
+	car.rotation.y = atan2(tangent.x,tangent.z)
+	car.roll(distance)
 
 
 func _follow_hand() -> void:
+	if held_photo or (prescription.visible and stage in ["memory","customer"] and performance != "m1_demand_11") or (performance == "metal" and sets.wrench.visible):
+		var skel: Skeleton3D = actors[W]._skeleton
+		var palm := skel.get_bone_global_pose(skel.find_bone("Wrist.R"))
+		var point := skel.to_global(palm.origin)
+		if held_photo:
+			sets.photo.global_position = point + Vector3(-0.09,-0.05,0)
+		elif prescription.visible:
+			prescription.global_position = point
+			_measure_hand(point)
+		else:
+			sets.wrench.global_position = point
+			_measure_hand(point)
 	if not sets.wrench.visible or actors[W].field_pose.gesture != "strike":
 		return
 	var skeleton: Skeleton3D = actors[W]._skeleton
 	var wrist := skeleton.get_bone_global_pose(skeleton.find_bone("Wrist.R"))
 	sets.wrench.global_position = skeleton.to_global(wrist.origin + wrist.basis.y.normalized()*0.065)
+	_measure_hand(sets.wrench.global_position)
 	sets.wrench.rotation.z = lerpf(0.42,-1.36,actors[W].field_pose.swing)
 
 
 func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
+	if sequence == "ch01_taxi" and id == "taxi_1":
+		trip = create_tween()
+		trip.tween_property(actors[W],"rotation:y",lerp_angle(actors[W].rotation.y,deg_to_rad(-73),1),0.75).set_trans(Tween.TRANS_SINE)
 	if sequence != "chapter_" + stage:
 		return
+	performance = id
+	previous_palm = Vector3.INF
+	last_palm_time = -1.0
 	if beat.has("route"):
 		var car: Node3D = sets.taxi if stage == "ride" else ride_car
-		var from: Vector3 = beat.route[0]
-		var to: Vector3 = beat.route[1]
 		player.hide()
 		_mission_scene.mateo_companion.hide()
 		if stage == "ride":
 			_mission_scene.get_node("char_taxi_driver").hide()
-		car.visible = id != "taxi_route_1"
-		car.global_position = from
-		car.rotation.y = atan2(to.x-from.x,to.z-from.z)
+		car.show()
+		_drive_segment(beat.route[1],car,beat.route[0])
 		trip = create_tween()
-		trip.tween_method(_drive_segment.bind(car,from,to),0.0,1.0,CinematicDirector._beat_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		trip.tween_method(_drive_segment.bind(car,beat.route[0]),beat.route[1],beat.route[2],CinematicDirector._beat_duration)
 	match id:
 		# Enter the pose only once the director owns movement and the camera.
 		"sleep":
+			_apply_lighting_preset("predawn_bedroom")
+			_place(W,Vector3(39,0.11,-1.6),90)
+			actors[W].set_seated(true,0.44,0.68)
+			actors[W].set_glasses_visible(false)
+			lamp.show()
+		"m1_photo_01":
+			held_photo = true
+			_gesture(actors[W],"photo",9)
+		"m1_dream_02","m1_dream_04":
+			dream_mateo.hide()
+			dream_will.show()
+			dream_will.process_mode = Node.PROCESS_MODE_INHERIT
+			dream_will.position = Vector3(0.39,0.04,-303 if id=="m1_dream_02" else -309)
+			dream_will.rotation.y = -1.12
+			if id == "m1_dream_02":
+				return
+			AudioManager.play_sfx("res://assets/audio/sfx/metal_drop.wav",true,-9)
+		"m1_dream_03":
+			dream_will.hide()
+			dream_mateo.process_mode = Node.PROCESS_MODE_INHERIT
+			dream_mateo.position = Vector3(-1.03,0.04,-309)
+			dream_mateo.rotation.y = -2.1
+		"m1_dream_01":
 			_lie_down(Vector3(39.4,0.69,-0.72))
-		"listen":
-			actors[E].set_expression("concern")
-			actors[W].field_pose.nod = 0.21 if GameState.get_flag("clinic_response") == 3 else 0.08
-		"ch01_ruiz_0","ch01_ruiz_1","ch01_ruiz_2","ch01_ruiz_3":
-			if id == "ch01_ruiz_2": _gesture(actors[E],"work",1.0)
-			if id == "ch01_ruiz_3": actors[E].field_pose.nod = 0.12
-		"wake":
-			actors[W].field_pose.sleeping = false
-			_place(W,Vector3(39.0,0.55,-1.6),90)
-			actors[W].set_seated(true)
-			_gesture(actors[W],"shock",0.8)
+			lamp.hide()
+			corridor.show()
+			hud.set_nightmare_overlay(true)
+			AudioManager.play_music("res://assets/audio/music/nightmare_pad_soft.wav",-10)
+		"m1_wake_02":
+			_sample_bed(5.1)
+			_gesture(actors[W],"temples",0.65)
 			actors[W].set_expression("recovery_breath")
-			AudioManager.play_sfx("res://assets/audio/sfx/startled_gasp.wav",false,0)
+		"inhale":
+			corridor.hide()
+			_apply_lighting_preset("predawn_bedroom")
+			_sheen(1)
+			AudioManager.stop_music()
+			hud.set_nightmare_overlay(false)
+			TimeWeatherManager.time_of_day_hours = 3.0
+			actors[W]._facial_ctrl.closed_lids = 1
+			actors[W].set_expression("distressed")
+			AudioManager.play_sfx("res://assets/audio/sfx/startled_gasp.wav",true,-4)
 		"reunion":
 			actors[M].set_expression("smile_genuine")
 			actors[W].set_expression("relief")
 			trip = create_tween()
 			for person in [actors[W],actors[M]]:
 				_gesture(person,"embrace",0.85)
-			trip.tween_property(actors[M],"global_position:x",-8.46,0.52)
+			trip.tween_property(actors[M],"global_position",Vector3(-8.52,0.05,71.13),0.52)
 			trip.parallel().tween_property(actors[M],"rotation:y",-PI/2,0.52)
 			trip.parallel().tween_property(actors[W],"rotation:y",PI/2,0.52)
 			trip.tween_interval(0.8)
-			trip.tween_property(actors[M],"global_position:x",-9.3,0.52)
+			trip.tween_property(actors[M],"global_position",Vector3(-9.3,0.05,71),0.52)
 			trip.parallel().tween_property(actors[M],"rotation:y",deg_to_rad(-70),0.52)
 			trip.parallel().tween_property(actors[W],"rotation:y",deg_to_rad(70),0.52)
 		"dinner":
@@ -995,31 +1239,100 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 			trip = create_tween()
 			trip.tween_property(actors[M],"global_position:x",8.5,1.6)
 			trip.tween_callback(sets.night_light.hide)
-		"shot_1_darkness_jungle_rain","shot_3_controlled_wall_impact","shot_5_fragmented_memory_help","shot_4_wilhelm_human_closeup":
-			var memory_actor: Node3D = _mission_scene.get_node("char_wilhelm_memory")
-			world_env.environment.ambient_light_energy = 0.72
-			world_env.environment.ambient_light_color = Color(0.32,0.39,0.46)
-			memory_actor.set_expression("distressed")
-			_mission_scene.get_node("char_memory_01").play_animation("Wave")
-			if id == "shot_3_controlled_wall_impact" or id == "shot_5_fragmented_memory_help":
-				_gesture(memory_actor,"reach",0.85)
-			else:
-				memory_actor.play_animation("Walk")
-				memory_actor.field_pose.crouch = 0.4
-			AudioManager.play_sfx("res://assets/audio/sfx/distant_blast.wav",true,-3)
+			trip.tween_callback(_mission_scene.mateo_companion.hide)
+		"metal":
+			_place(W,Vector3(17.5,0.4,144.32),180)
+			actors[W].rotation.x = PI/2
+			sets.wrench.show()
+			_gesture(actors[W],"work",1.6)
+			AudioManager.play_sfx("res://assets/audio/sfx/workshop_clamp.wav",false,-3)
+		"m1_pain_01":
+			_release(sets.wrench,palm_velocity,0.14,true)
+			actors[W].set_seated(true,0.32)
+			actors[W]._seat.influence = 0
+			hud.set_nightmare_overlay(true)
+		"m1_pain_02":
+			actors[W].set_seated(false)
+			_place(W,Vector3(18,0.12,144.48),-90)
+			prescription.show()
+			hud.set_nightmare_overlay(false)
+			_gesture(actors[W],"reach",1.0)
+		"m1_demand_01":
+			cap.position = Vector3.UP*0.09
+			prescription.show()
+			_gesture(actors[W],"work",4.0)
+			AudioManager.play_ambience("res://assets/audio/ambience/workshop_room.wav",-2)
+		"m1_demand_05","m1_demand_07":
+			_gesture(actors[C],"work",2.1)
+			for i in cash_notes.size():
+				cash_notes[i].visible = i==0 or id=="m1_demand_07"
+		"m1_demand_10":
+			actors[W].set_gaze_target(actors[C])
+		"m1_demand_11":
+			if replay_state.is_empty():
+				debris.clear()
+			cap.reparent(sets)
+			_release(cap,palm_velocity+Vector3(0.81,0.18,-0.73),0.129,false)
+			for i in cash_notes.size():
+				_release(cash_notes[i],Vector3(-0.32*i,0.15,0.38),0.125,false)
+			_release(prescription,palm_velocity,0.152,false)
+			for i in pills.size():
+				pills[i].global_position = prescription.global_position
+				pills[i].show()
+				_release(pills[i],palm_velocity+Vector3(0.81*cos(i*2.4),0.23*i,0.75*sin(i*2.4)),0.124,false)
+			_gesture(actors[W],"shock",0.8)
+			_gesture(actors[C],"reach",0.7)
+		"knife":
+			blade.show()
+			_gesture(actors[C],"reach",0.7)
+			_gesture(actors[W],"shock",1.0)
+			trip = create_tween().set_trans(Tween.TRANS_SINE)
+			trip.tween_property(actors[C],"global_position:x",19.06,0.36)
+			trip.tween_property(actors[W].field_pose,"crouch",0.35,0.24)
+			trip.parallel().tween_property(actors[C],"global_position:x",19.25,0.52)
+		"m1_found_02":
+			AudioManager.play_ambience("res://assets/audio/ambience/workshop_room.wav",-20)
+		"m1_found_03":
+			actors[W].field_pose.squeeze = 0.35
+		"outside":
+			_mission_scene.dispatch_aid(Vector3(18,0.12,145))
+		"m1_ward_01":
+			TimeWeatherManager.time_of_day_hours = 10
+			sets.clock_hands[0].rotation.x = -PI/3
+			sets.clock_hands[1].rotation.x = 0
+		"m1_ward_04":
+			actors[M].set_gaze_target(actors[W])
+			actors[N].play_animation("Walk")
+			trip = create_tween()
+			trip.tween_property(actors[N],"global_position",Vector3(48.65,0.1,165.2),1.7)
+			trip.tween_callback(actors[N].play_animation.bind("Idle"))
+		"m1_ward_05":
+			actors[M].set_seated(true,0.44,0.86)
+			actors[M].set_expression("slight_wry_smile")
+		"hours":
+			actors[N].hide()
+		"pulse":
+			_clock(3.5)
+			TimeWeatherManager.time_of_day_hours = 13
+			actors[W].set_expression("recovery_breath")
+		"m1_morning_01":
+			_awaken(1.85)
+		"m1_discharge_01":
+			papers.show()
+			_clock(0,true)
+			TimeWeatherManager.time_of_day_hours = 9
+			_gesture(actors[N],"photo",1.4)
 		"ch01_m03_01","ch01_m03_03","ch01_m03_05":
 			actors[M].set_expression("smile_genuine")
 		"ch01_m03_02":
 			actors[W].set_expression("slight_wry_smile")
 		"ch01_m03_04":
 			actors[W].set_expression("reflective")
-		"ch01_m05_13","ch01_m05_15":
-			actors[M].set_expression("sadness")
-		"ch01_m05_14","ch01_m05_16":
-			actors[W].set_expression("concern")
 		"strike":
+			if replay_state.is_empty():
+				resting_tool = Transform3D.IDENTITY
+			palm_velocity = Vector3.ZERO
 			sets.wrench.show()
-			sets.wrench.rotation = Vector3.ZERO
 			var pose = actors[W].field_pose
 			pose.gesture = "strike"
 			pose.amount = 0.0
@@ -1030,23 +1343,26 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 			trip.parallel().tween_property(actors[W],"rotation:y",deg_to_rad(-74),0.52)
 			trip.tween_property(pose,"swing",1.0,0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			trip.parallel().tween_property(actors[W],"rotation:y",deg_to_rad(-98),0.26)
-			trip.parallel().tween_property(actors[W],"global_position:x",11.38,0.26)
-			trip.tween_property(actors[C].field_pose,"collapse",1.0,1.28)
+			trip.parallel().tween_property(actors[W],"global_position:x",18.38,0.26)
+			trip.tween_property(actors[C].field_pose,"collapse",0.72,1.28)
 			trip.parallel().tween_property(pose,"amount",0.12,0.65)
 		"wrench":
+			var rise := create_tween()
+			gestures.append(rise)
+			rise.tween_property(actors[C].field_pose,"collapse",0.0,1.3)
 			actors[W].field_pose.gesture = ""
 			actors[W].field_pose.amount = 0
-			# Release from the last sampled palm position. Lay the broad face flat.
-			var landing := Vector3(11.99,0.132,144.85)
-			trip = create_tween()
-			trip.tween_property(sets.wrench,"position:y",landing.y,0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			trip.parallel().tween_property(sets.wrench,"position:x",landing.x,0.4)
-			trip.parallel().tween_property(sets.wrench,"position:z",landing.z,0.4)
-			trip.parallel().tween_property(sets.wrench,"rotation",Vector3(PI/2,0.28,-PI/2),0.4)
-			trip.tween_callback(AudioManager.play_sfx.bind("res://assets/audio/sfx/metal_drop.wav",false,0))
-			trip.tween_property(sets.wrench,"position:y",landing.y+0.026,0.065).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			trip.tween_property(sets.wrench,"position:y",landing.y,0.075).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			_release(sets.wrench,palm_velocity,0.14,true)
 		"shock":
+			blade.hide()
+			actors[C].play_animation("Walk")
+			var leave := create_tween()
+			gestures.append(leave)
+			actors[C].rotation.y = 2.25
+			leave.tween_property(actors[C],"global_position",Vector3(18.15,0.16,145.81),1.05)
+			leave.tween_property(actors[C],"rotation:y",PI/2,0.18)
+			leave.tween_property(actors[C],"global_position",Vector3(14,0.16,145.81),2.19)
+			leave.tween_callback(actors[C].hide)
 			actors[W].set_expression("distressed")
 			actors[W].play_animation("Idle")
 			_gesture(actors[W],"shock",1.8)
@@ -1054,16 +1370,211 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 			actors[W].field_pose.faint = true
 			trip.tween_property(actors[W],"rotation:y",-PI/2,0.8)
 			trip.tween_interval(0.48)
-			trip.tween_property(actors[W].field_pose,"collapse",1.0,1.82)
+			trip.tween_property(actors[W].field_pose,"collapse",0.28,0.91).set_trans(Tween.TRANS_SINE)
+			trip.tween_property(actors[W].field_pose,"collapse",0.86,0.57).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			trip.tween_property(actors[W].field_pose,"collapse",1.0,0.34).set_trans(Tween.TRANS_SINE)
 			AudioManager.play_sfx("res://assets/audio/sfx/field_breathing.wav",false,-3)
-		"recover":
-			_gesture(actors[W],"shock",0.75)
-			actors[W].set_expression("recovery_breath")
-			_apply_lighting_preset("afternoon_coast")
-			AudioManager.stop_music()
-			AudioManager.play_ambience("res://assets/audio/ambience/monsoon_rain.wav")
 
-func _save_community_checkpoint() -> void:
-	# Do not overwrite a Chapter I checkpoint with the inherited legacy save format.
-	if TASKS.has(stage) and stage not in ["road","return"] and GameState.player_mode == GameState.PlayerMode.ON_FOOT and MissionManager.current_phase == MissionManager.Phase.GAMEPLAY and not CinematicDirector.is_playing and not CinematicDirector.is_previewing():
-		_save_stage()
+func _sample_performance(t: float) -> void:
+	if stage in ["memory","customer","incident","returning"]:
+		for i in workers.size():
+			workers[i].field_pose.gesture = "tighten" if i==0 else "work"
+			workers[i].field_pose.amount = 0.76+0.21*sin(workers[i].field_pose.breath_time*(2.1+0.83*i)+i)
+	match performance:
+		"m1_dream_02","m1_dream_04":
+			var reach := smoothstep(0.12,0.79,t) if performance=="m1_dream_02" else 1.0-smoothstep(0.63,1.62,t)
+			dream_will.field_pose.contact_weight = reach
+			dream_will.field_pose.contact_point = dream_will.global_position+Vector3(0.65,1.27,-0.23)
+			if is_instance_valid(CinematicDirector._cinematic_camera):
+				dream_will.position.z = CinematicDirector._cinematic_camera.global_position.z-1.33
+		"m1_dream_03":
+			dream_mateo.visible = t>0.38 and t<1.52
+		"m1_pain_02":
+			var turn := smoothstep(0.72,1.56,t)
+			cap.rotation.y = turn*PI
+			cap.position.y = 0.046+0.044*smoothstep(1.47,1.9,t)
+			actors[W].field_pose.contact_side = ".L"
+			actors[W].field_pose.contact_point = cap.global_position
+			actors[W].field_pose.contact_weight = smoothstep(0.2,0.68,t)-smoothstep(1.78,2.33,t)
+		"hours":
+			_clock(t)
+			actors[M].field_pose.nod = 0.13*smoothstep(0,3.5,t)
+		"pulse":
+			_awaken(t)
+		"m1_morning_01","m1_morning_02","m1_morning_03","m1_morning_04":
+			_awaken(1.85+t if performance == "m1_morning_01" else 5.0)
+		"m1_morning_09","m1_morning_10":
+			_hands(1.0,0.16+0.63*(smoothstep(0.18,0.61,t)-smoothstep(0.85,1.54,t)))
+		"m1_morning_11":
+			_hands(1.0-smoothstep(0.2,1.46,t),0.12)
+		"m1_pain_01":
+			var sample := Motion.cart(t)
+			var will: Node3D = actors[W]
+			var sit: float = sample.sit
+			var stand: float = sample.stand
+			creeper.position.z = 143.45+1.58*sample.roll
+			will.global_basis = Basis.from_euler(Vector3(PI/2,PI,0)).slerp(Basis(Vector3.UP,-PI/2),sit)
+			will._seat.influence = sit*(1.0-stand)
+			will._model_root.position.y = -0.32*will._seat.influence
+			var hip := Vector3(17.5,0.4,creeper.position.z+0.04).lerp(Vector3(18,0.95,144.48),stand)
+			will.global_position = hip-will.global_basis.y*(0.83+will._model_root.position.y)
+			will.field_pose.gesture = "temples"
+			will.field_pose.amount = smoothstep(1.9,2.7,t)-smoothstep(3.6,4.1,t)
+		"m1_demand_11":
+			var push := smoothstep(0,0.38,t)-smoothstep(0.64,1.44,t)
+			actors[C].global_position.x = 19.25-0.46*push
+			actors[W].global_position.x = 18-0.14*(smoothstep(0.3,0.54,t)-smoothstep(0.71,1.5,t))
+		"sleep":
+			var pose = actors[W].field_pose
+			if t < 1.8:
+				pose.contact_point = SWITCH
+				pose.contact_weight = smoothstep(0.55,1.12,t)-smoothstep(1.22,1.75,t)
+				pose.amount = pose.contact_weight
+				if t >= 1.12 and lamp.visible:
+					lamp.hide()
+					AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-12)
+			elif t < 3.55:
+				_sample_bed(maxf(0.56,2.15-(t-1.8)))
+			elif not pose.sleeping:
+				_lie_down(Vector3(39.4,0.69,-0.72))
+		"m1_wake_01":
+			_sample_bed(t)
+		"m1_wake_02":
+			_sheen(1.0-smoothstep(0,3,t))
+			actors[W].field_pose.nod = -0.12*sin(minf(t,2.8)*2.24)
+
+
+func _sample_bed(t: float) -> void:
+	var reduced := AccessibilityManager.reduced_motion or not AccessibilityManager.screen_distortion_enabled
+	var sample := Motion.wake(t,reduced)
+	var will: Node3D = actors[W]
+	var pose = will.field_pose
+	var rise: float = stepify_rise(sample.upright,reduced)
+	will._facial_ctrl.closed_lids = 1.0-sample.eyes
+	if rise > 0 and pose.sleeping:
+		pose.sleeping = false
+		will.set_seated(true)
+	if rise > 0:
+		will._seat.influence = sample.feet if not reduced else 1.0
+		will._model_root.position.y = -0.44*will._seat.influence
+	var lying := Basis.from_euler(Vector3(PI/2,PI,0))
+	will.global_basis = lying.slerp(Basis(Vector3.UP,PI/2),rise)
+	var hip := Vector3(39.4,0.69,-1.55).lerp(Vector3(39,0.50,-1.6),rise)
+	will.global_position = hip-will.global_basis.y*(0.83+will._model_root.position.y)
+	pose.nod = 0.09*sample.inhale
+	pose.brace = sample.brace
+	pose.contact_point = SWITCH+Vector3(0,sample.miss_m,0)
+	pose.contact_weight = sample.reach
+	pose.gesture = "temples"
+	pose.amount = maxf(sample.temples,0.011*sample.reach)
+	if sample.lit and not lamp.visible:
+		lamp.show()
+		AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-15)
+	lamp.light_energy = smoothstep(3.19,3.32,t)
+
+
+func stepify_rise(value: float, reduced: bool) -> float:
+	return float(value >= 0.5) if reduced else value
+
+func _courier_props() -> void:
+	if not blade.visible and (not cash_notes[0].visible or performance == "m1_demand_11" or stage!="customer"):
+		return
+	var rig: Skeleton3D = actors[C]._skeleton
+	var grip := rig.global_transform*rig.get_bone_global_pose(rig.find_bone("Wrist.R"))
+	if blade.visible:
+		blade.global_transform = grip
+	for i in cash_notes.size():
+		cash_notes[i].global_transform = grip.rotated_local(Vector3.UP,0.16*i).translated_local(Vector3(0,0.003*i,0.038))
+
+
+func _measure_hand(point: Vector3) -> void:
+	var now: float = CinematicDirector._beat_elapsed
+	if previous_palm.is_finite() and now > last_palm_time:
+		var v := (point-previous_palm)/(now-last_palm_time)
+		palm_velocity = palm_velocity.lerp(v.limit_length(3.0),0.55)
+	previous_palm = point
+	last_palm_time = now
+
+
+func _release(prop: Node3D, velocity: Vector3, floor_y: float, metal: bool) -> void:
+	var hit: float = Motion.drop(prop.global_position,velocity,floor_y,0).hit
+	drops.append({"prop":prop,"start":prop.global_transform,"velocity":velocity,"floor":floor_y,
+		"metal":metal,"t":0.0,"hit":hit,"sounded":false})
+
+
+func _tick_drops(delta: float) -> void:
+	for d in drops:
+		d.t += delta
+		var sample := Motion.drop(d.start.origin,d.velocity,d.floor,d.t)
+		d.prop.global_position = sample.position
+		if d.prop in cash_notes:
+			d.prop.rotation = Vector3(0,0.44*cash_notes.find(d.prop),0)
+		if sample.settled and stage=="customer" and replay_state.is_empty():
+			debris[d.prop] = d.prop.global_transform
+		if d.metal:
+			d.prop.global_basis = d.start.basis.orthonormalized().slerp(Basis.from_euler(Vector3(PI/2,0.28,-PI/2)),smoothstep(0,maxf(0.01,d.hit),d.t))
+			if d.t >= d.hit and not d.sounded:
+				d.sounded = true
+				var gain := AccessibilityManager.get_effective_sudden_noise()
+				if gain > 0.01:
+					impact.volume_db = linear_to_db(0.53*gain)
+					impact.play()
+			if sample.settled and stage == "incident" and replay_state.is_empty():
+				resting_tool = d.prop.global_transform
+
+func _clock(t: float, next_day := false) -> void:
+	var angles := Motion.ward_clock(t,next_day)
+	sets.clock_hands[0].rotation.x = angles.x
+	sets.clock_hands[1].rotation.x = angles.y
+
+
+func _awaken(t: float) -> void:
+	var sample := Motion.ward_wake(t)
+	var will: Node3D = actors[W]
+	will._facial_ctrl.closed_lids = 1.0-sample.eyes
+	will.field_pose.alertness = sample.gaze
+	if t > 1.05:
+		will.set_gaze_target(actors[M])
+	actors[M].field_pose.nod = 0.13*(1.0-sample.gaze)
+	_hands(smoothstep(0,1.5,t),0.12+0.29*sample.finger+0.54*sample.squeeze)
+
+
+func _hands(weight: float, curl: float) -> void:
+	for person in [W,M]:
+		var pose = actors[person].field_pose
+		pose.contact_side = ".R" if person==W else ".L"
+		pose.contact_point = Vector3(46.08 if person==W else 46.19,1.184,164.04)
+		pose.contact_weight = weight
+		pose.squeeze = curl
+		if person==M:
+			pose.amount = weight
+
+
+func _monitor() -> void:
+	var phase := fmod(ward_time*1.12,1.0)
+	for i in trace.size():
+		var x := wrapf(phase-i/18.0,0,1)
+		trace[i].scale.y = (0.008+0.112*exp(-pow((x-0.18)*26,2))+0.025*exp(-pow((x-0.38)*12,2)))/(0.13 if i==9 else (0.048 if i in [7,10] else 0.009))
+	for lead in 2:
+		var start := Vector3(44.81,1.51+lead*0.05,163.46)
+		var end := Vector3(45.46+0.12*lead,1.28+0.006*sin(actors[W].field_pose.breath_time*2.2),164.14+lead*0.1)
+		var prev := start
+		for i in 12:
+			var u := (i+1)/12.0
+			var point := start.lerp(end,u)-Vector3.UP*0.23*sin(PI*u)
+			var wire := leads[12*lead+i]
+			wire.show()
+			wire.global_transform = Transform3D(Basis.looking_at(point-prev).scaled_local(Vector3(1,1,prev.distance_to(point))),prev.lerp(point,0.5))
+			prev = point
+
+func _papers() -> void:
+	if papers.visible:
+		var rig: Skeleton3D = actors[N]._skeleton
+		var palm := rig.get_bone_global_pose(rig.find_bone("Wrist.R"))
+		papers.global_transform = rig.global_transform*palm.translated_local(Vector3(0,0.1,0))
+
+
+func _sheen(amount: float) -> void:
+	var skin: ShaderMaterial = actors[W]._facial_ctrl._skin
+	if skin and skin.shader == preload("res://scripts/character/portrait_skin.gdshader"):
+		skin.set_shader_parameter("perspiration",amount)

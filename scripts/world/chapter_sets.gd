@@ -20,6 +20,7 @@ var customer_car: Node3D
 var storm: GPUParticles3D
 var supper: Node3D
 var shopkeeper: Node3D
+var clock_hands: Array[Node3D] = []
 var night_light: OmniLight3D
 
 
@@ -229,12 +230,12 @@ func _build_hospital() -> void:
 		_box(Vector3(45.61,0.95,z),Vector3(1.08,0.48,0.055),trim)
 		_box(Vector3(45.61,1.01,z),Vector3(0.97,0.28,0.06),oak)
 	# Rubber-topped step between the mattress and the visitor's chair.
-	_box(Vector3(46.48,0.495,163.78),Vector3(0.48,0.05,0.61),trim)
-	_box(Vector3(46.48,0.53,163.78),Vector3(0.46,0.02,0.59),Color("343936"))
+	_box(Vector3(46.48,0.495,163.03),Vector3(0.48,0.05,0.61),trim)
+	_box(Vector3(46.48,0.53,163.03),Vector3(0.46,0.02,0.59),Color("343936"))
 	for x in [46.29,46.67]:
-		for z in [163.53,164.03]:
+		for z in [162.78,163.28]:
 			_box(Vector3(x,0.285,z),Vector3(0.035,0.37,0.035),trim)
-	_ward_prop("res://assets/props/solis_dining_chair.glb",Vector3(47.4,0.1,164),-115,0.94)
+	_ward_prop("res://assets/props/solis_dining_chair.glb",Vector3(46.60,0.1,164.12),-115,0.94)
 	_box(Vector3(44.55,0.55,164.4),Vector3(0.67,0.9,0.58),oak)
 	_box(Vector3(44.55,1.03,164.4),Vector3(0.72,0.06,0.62),ivory)
 	for y in [0.32,0.6,0.88]:
@@ -282,22 +283,14 @@ func _build_hospital() -> void:
 func _stage_ward(sequence: String) -> void:
 	if sequence != "chapter_hospital":
 		return
-	var beats: Array = CinematicDirector.current_sequence.beats
-	# Establish the relative heights before cutting to the speaker reverses.
-	beats[0].camera = {"position":[46.65,1.53,161.45],"look_at":[46.65,1.17,164],
-		"end_position":[46.65,1.53,161.7],"fov":46}
-	for beat in beats.slice(1):
-		if beat.actors[0].actor_id == mateo.character_id:
-			beat.camera.fov = 43
-			beat.camera.look_at[1] = 1.23
-	for person in [world.wilhelm_rig,mateo]:
+	for person in [mateo]:
 		if not person or not ("_seat" in person) or not ("_skeleton" in person):
 			continue
 		var seat: SkeletonModifier3D = person._seat
 		var skel: Skeleton3D = person._skeleton
 		if not seat or not skel:
 			continue
-		var fit := _fit_ward_feet.bind(skel,0.54 if person == world.wilhelm_rig else 0.1)
+		var fit := _fit_ward_feet.bind(skel,0.1)
 		seat.modification_processed.connect(fit)
 		CinematicDirector.sequence_finished.connect(
 			func(_id, _skipped):
@@ -344,4 +337,10 @@ func _ward_clock(mount: Vector3, face: Color, rim: Color) -> void:
 	for angle in [-PI/3,PI/3]:
 		var length := 0.086 if angle < 0 else 0.125
 		var offset := Vector3.UP.rotated(Vector3.RIGHT,angle) * length / 2
-		_box(center+offset,Vector3(0.004,length,0.012),Color("243433")).rotation.x = angle
+		var pivot := Node3D.new()
+		add_child(pivot)
+		pivot.position = center
+		var hand := _box(center+Vector3.UP*length/2,Vector3(0.004,length,0.012),Color("243433"))
+		hand.reparent(pivot)
+		pivot.rotation.x = angle
+		clock_hands.append(pivot)

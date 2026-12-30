@@ -22,6 +22,7 @@ class Station extends Node3D:
 	func interact(_actor: Node3D) -> void:
 		activities.use(self)
 
+var was_seated := false
 var game
 var world
 var state := {}
@@ -66,8 +67,10 @@ func install(chapter: Node) -> void:
 	anchor("Wilhelm’s bed",Vector3(39.4,0.1,-1.6),Vector3(0,0,1.57),true)
 	anchor("Guest bed",Vector3(14,0.1,119),Vector3(-1.35,0,0),true)
 	station("glasses",Vector3(38.85,1,-3.12),"")
-	station("wash_home",Vector3(43.8,1,0.38),"Wash hands")
-	station("wash_guest",Vector3(15.7,1,113.8),"Wash hands")
+	station("water",Vector3(31.6,1,-2.38),"Drink water")
+	station("bath",Vector3(42.75,0.8,2.86),"Run the bath")
+	station("wash_home",Vector3(43.8,1,0.38),"Wash face and hands")
+	station("wash_guest",Vector3(15.7,1,113.8),"Wash face and hands")
 	station("read",Vector3(67.34,1,2.7),"Read clinic hours")
 	station("book",Vector3(36.72,1,2.2),"Read a page")
 	station("cook_home",Vector3(29.8,1,-2.38),"Toast bread and slice fruit")
@@ -148,17 +151,25 @@ func apply_state() -> void:
 func use(item: Station) -> void:
 	var key := item.key
 	var text := ""
+	var cue: String = key.get_slice("_",0)
 	if shutters.has(key):
+		cue = "shutters"
 		state[key] = not state.get(key,false)
 		AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-10)
 	elif key == "glasses":
 		state.glasses = not state.get(key,false)
 		text = "Glasses on" if state.glasses else "Glasses put away"
+		cue = "glasses" if state.glasses else "bare"
+	elif key == "water":
+		HealthSystem.recover_stamina(8,1)
+		text = "A glass of water"
+	elif key == "bath":
+		text = "Bath running"
+		_spray(Vector3(42.65,2.05,3.4),3.0)
 	elif key.begins_with("wash"):
-		text = "Washed hands"
+		text = "Washed face and hands"
 		var spout := Vector3(44.47,1.04,0.38) if key=="wash_home" else item.position+Vector3(0.72,0.14,0)
-		var water: Node3D = world._add_static_box(world,spout,Vector3(0.03,0.24,0.03),world._make_mat(Color("79d3dc")),false)
-		get_tree().create_timer(1.3).timeout.connect(water.queue_free)
+		_spray(spout+Vector3.UP*0.12,1.3)
 	elif key.begins_with("cook"):
 		state[key.replace("cook","eat")] = true
 		text = "Toast and fruit are ready at the table."
@@ -173,13 +184,38 @@ func use(item: Station) -> void:
 		var page := int(state.get("page",0))%pages.size()
 		text = pages[page]
 		state.page = float((page+1)%pages.size())
+	game.remark(cue)
+	var action := "sip" if cue in ["eat","water","wash"] else "work"
+	game._gesture(world.wilhelm_rig,action,0.85)
 	message.text = text
 	message_time = 3.5
 	world.wilhelm_rig.play_animation("Interact")
 	apply_state()
 	game._save_stage()
 
+func _spray(origin: Vector3, seconds: float) -> void:
+	var stream := CPUParticles3D.new()
+	stream.position = origin
+	stream.amount = 90
+	stream.lifetime = 0.48 if seconds > 2 else 0.13
+	stream.direction = Vector3.DOWN
+	stream.spread = 6
+	stream.initial_velocity_min = 0.45
+	stream.initial_velocity_max = 0.75
+	stream.gravity = Vector3.DOWN*9.81
+	var drop := BoxMesh.new()
+	drop.size = Vector3(0.009,0.034,0.009)
+	drop.material = world._make_mat(Color("a1d6dc"))
+	stream.mesh = drop
+	world.add_child(stream)
+	get_tree().create_timer(seconds).timeout.connect(stream.queue_free)
+
+
 func _process(delta: float) -> void:
+	var seated := is_instance_valid(game.player._active_anchor)
+	if seated and not was_seated and game.player._active_anchor.name == "LivingRoomSofaAnchor":
+		game.remark("sofa")
+	was_seated = seated
 	var active: bool = GameState.player_mode == GameState.PlayerMode.ON_FOOT and not CinematicDirector.is_playing and game.replay_state.is_empty()
 	message_time = maxf(0,message_time-delta) if active else 0.0
 	message.visible = message_time>0 and not game.hud.navigation.expanded

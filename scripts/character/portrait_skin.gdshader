@@ -3,6 +3,7 @@ render_mode cull_disabled;
 uniform sampler2D portrait : source_color, filter_linear_mipmap;
 uniform vec3 tint : source_color;
 uniform vec2 closure = vec2(0.0);
+uniform float perspiration = 0.0;
 uniform bool glasses = false;
 
 void fragment() {
@@ -33,6 +34,7 @@ void fragment() {
         skin = mix(skin, vec3(0.06,0.032,0.016), max(frame, bridge));
     }
     ALBEDO = skin * tint * (1.0 + grain * detail * 0.045);
-    ROUGHNESS = 0.63 + grain * detail * 0.12;
+    float brow = 1.0 - smoothstep(58.0, 110.0, length((px - vec2(627.0, 359.0)) * vec2(0.57, 1.45)));
+    ROUGHNESS = 0.63 + grain * detail * 0.12 - 0.17 * brow * perspiration;
     SPECULAR = 0.23;
 }

@@ -80,6 +80,7 @@ func play_sequence(seq_data: Dictionary) -> bool:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_playing and not get_tree().paused and event.is_action_pressed("cinematic_skip"):
+		get_viewport().set_input_as_handled()
 		skip_sequence()
 
 

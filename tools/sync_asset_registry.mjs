@@ -95,6 +95,14 @@ const assets = files.map((abs) => {
       bytes,
     };
   }
+  if (rel.startsWith('assets/audio/voice/m1_temp/') && ext === '.ogg') {
+    return {
+      id: path.basename(rel, ext), path: rel, type: 'temporary_speech',
+      source: 'Original Mission 1 script rendered via FFmpeg Flite',
+      author: 'Requiem to Die For studio', license: 'Project dialogue, synthesized guide audio, see LICENSES.md',
+      status: 'temporary', bytes, sha256: createHash('sha256').update(fs.readFileSync(abs)).digest('hex'),
+    };
+  }
   if (rel.startsWith('assets/audio/voice/') && ext === '.ogg') {
     voiceCount++;
     return {
@@ -167,7 +175,7 @@ Every external, procedural, and generated asset in this repository is tracked in
 ## Puerto Solís environment kits
 
 - **Downtown City MegaKit Standard** by Quaternius. The supplied License_Standard.txt dedicates the models to [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Six models use replacement materials. Two road markings share the original decal atlas in assets/kits/downtown.
-- **Auto Garage & Gas Station Kit Sampler**. The supplied LICENSE.txt specifies [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Four recolored models in assets/kits/garage retain the original animations. The game adds a period meter.
+- **Auto Garage & Gas Station Kit Sampler**. The supplied LICENSE.txt specifies [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Four recolored models in assets/kits/garage retain the original animations. The dispenser remains in the source kit, unplaced at Warsaw Motor Works.
 
 ## Third-Party Open-Source / CC0 Assets
 | Asset ID | Source | Author | License | Notes |

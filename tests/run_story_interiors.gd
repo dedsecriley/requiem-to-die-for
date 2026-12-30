@@ -173,7 +173,7 @@ func _run() -> void:
 	await warp(41.85,-3.1)
 	check(p._nearest_interactable==null or p._nearest_interactable.name!="glasses","wardrobe through side wall")
 	for repeat in 2:
-		for point in [["glasses",38.1,-2.72],["wash_home",43.35,0.8],["wash_guest",15.3,113.95],["read",67.85,3.15],["book",36.4,2.2],["cook_home",29.8,-1.8],["eat_home",30.2,0.1],["cook_guest",9,114.2],["eat_guest",10,116.95]]:
+		for point in [["glasses",38.1,-2.72],["wash_home",43.35,0.8],["water",31.6,-1.8],["bath",42.75,2.45],["wash_guest",15.3,113.95],["read",67.85,3.15],["book",36.4,2.2],["cook_home",29.8,-1.8],["eat_home",30.2,0.1],["cook_guest",9,114.2],["eat_guest",10,116.95]]:
 			await warp(point[1],point[2])
 			var item = p._nearest_interactable
 			check(item!=null and item.name==point[0],"%s selected %s"%[point[0],item])
@@ -261,10 +261,12 @@ func _run() -> void:
 	for actor_pose in [customer,pose]:
 		actor_pose.modification_processed.connect(check_wrists.bind(actor_pose),CONNECT_ONE_SHOT)
 	await frames(3)
-	check(game.stage=="returning" and customer.collapse==1 and pose.collapse==1 and pose.faint,"matching landing poses after skip")
+	check(game.stage=="returning" and customer.collapse==0 and not game.actors[game.C].visible and pose.collapse==1 and pose.faint,"courier escaped and Will unconscious after skip")
 	director.skip_sequence()
 	await frames(3)
 	check(pose.collapse==0 and customer.collapse==0,"fall reset before hospital")
+	check(pose.sleeping and not game.actors[game.W]._seat.active,"Will lies on mattress")
+	check(game.actors[game.N].visible and not game.sets.customer_car.visible,"nurse at bedside and no visitor car")
 	director.skip_sequence()
 	await frames(3)
 	if director.is_playing:

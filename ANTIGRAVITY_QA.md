@@ -60,3 +60,7 @@ Linux preview reproduction uses godot --headless --path . --script tools/export_
 ## Integration check after Stage 5.6
 
 Use the cumulative fix/isla-integration branch once. Save local work before switching. Open the project in Godot 4.8 and let imports finish. Inspect all five character skins and the workshop and stucco walls for missing textures. After a Chapter I cinematic, equip a pistol with 5. Press R with a full magazine, then during a reload. Neither should replay the cinematic. Holster with X and verify R replays an available cut. Enter and exit parked cars with E and F, checking for immediate re-entry or doubled wheels. Run `node tools/validate_project.mjs` after asset changes.
+
+## Mission 1 revision
+
+Use the feat/mission-one-revision branch and start Chapter I. Review MISSION_1.md for the scene script and remaining production work. Play the airport-to-hospital route once without skipping. Confirm E only skips one scene and never advances an adjacent interaction. Check the glasses and photo in third person, bath spray height, clock movement, hand contact during the hug and fight, and cockpit and curb clearances. Confirm the courier leaves and Mateo finds only Will. Repeat from a checkpoint after collecting the $45. The OGG files in m1_temp are synthesized guide performances. Use a fresh temporary save profile for tests/run_mission_revision.gd and tests/run_chapter_one.gd with -- --clearance --replay.

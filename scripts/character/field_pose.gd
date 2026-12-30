@@ -45,6 +45,11 @@ var collapse := 0.0
 var faint := false
 var swing := 0.0
 var cover: MeshInstance3D
+var contact_point := Vector3.ZERO
+var contact_weight := 0.0
+var contact_side := ".R"
+var squeeze := 0.0
+var alertness := 0.0
 var sleeping := false:
 	set(value):
 		sleeping = value
@@ -67,6 +72,11 @@ func _process(delta: float) -> void:
 
 
 func reset() -> void:
+	nod = 0.0
+	contact_weight = 0
+	contact_side = ".R"
+	squeeze = 0
+	alertness = 0
 	contacts.clear()
 	climb_weight = 0.0
 	climb_targets.clear()
@@ -132,7 +142,7 @@ func _process_modification() -> void:
 	if sleeping:
 		var head_id := rig.find_bone("Head")
 		var resting := rig.get_bone_global_pose(head_id)
-		resting.basis = Basis(Vector3.UP,-0.42) * Basis(Vector3.RIGHT,0.12) * resting.basis
+		resting.basis = Basis(Vector3.UP,lerpf(-0.42,0.42,alertness)) * Basis(Vector3.RIGHT,0.12*(1-alertness)) * resting.basis
 		rig.set_bone_global_pose(head_id,resting)
 	if nod != 0:
 		var head := rig.find_bone("Head")
@@ -254,6 +264,13 @@ func _process_modification() -> void:
 
 		if ground and contacts.has(side):
 			_plant_foot(rig,side,contacts[side])
+
+	if contact_weight > 0:
+		var hand_id := rig.find_bone("Wrist"+contact_side)
+		var current := rig.get_bone_global_pose(hand_id).origin
+		var goal := current.lerp(rig.to_local(contact_point),contact_weight)
+		_bend(rig,"UpperArm"+contact_side,"LowerArm"+contact_side,"Wrist"+contact_side,goal,Vector3(1 if contact_side==".L" else -1,-1,-0.4))
+		_close_hand(rig,contact_side,squeeze)
 
 	# Applied after locomotion/ground correction; sleeping and cinematic poses own the rig.
 	if armed and not sleeping and not CinematicDirector.is_playing and not equipped_spec.is_empty():
@@ -660,3 +677,5 @@ func _collapse_pose(rig: Skeleton3D) -> void:
 		var align := Quaternion(palm.basis.y.normalized(),direction)
 		palm.basis = Basis(Quaternion.IDENTITY.slerp(align,weight))*palm.basis
 		rig.set_bone_global_pose(wrist_id,palm)
+		if faint and squeeze > 0 and suffix == ".R":
+			_close_hand(rig,suffix,squeeze)

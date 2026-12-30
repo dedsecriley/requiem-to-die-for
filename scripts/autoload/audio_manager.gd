@@ -21,6 +21,9 @@ var _sfx_player: AudioStreamPlayer
 
 var _quiet_left := 0.0
 var _normal_db := 0.0
+var _duck_db := 0.0
+var _music_level := -4.0
+var _room_level := -6.0
 var _pause_active := false
 var _saved_music_db := -6.0
 var _saved_ambience_db := -10.0
@@ -164,6 +167,15 @@ func _process(delta: float) -> void:
 			_end_quiet()
 		else:
 			_quiet_left -= delta
+	if _pause_active:
+		return
+	var target := -4.0 if (_voice_player and _voice_player.playing and CinematicDirector.is_playing) else 0.0
+	if _duck_db != target:
+		_duck_db = move_toward(_duck_db, target, delta * (32.0 if target < 0.0 else 8.0))
+		if _music_player and _music_player.playing:
+			_music_player.volume_db = _music_level + _duck_db
+		if _ambience_player and _ambience_player.playing:
+			_ambience_player.volume_db = _room_level + _duck_db
 
 
 func play_ambience(resource_path: String, volume_db: float = -6.0) -> void:

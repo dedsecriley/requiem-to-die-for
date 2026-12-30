@@ -74,6 +74,7 @@ func _ready() -> void:
 	center_of_mass = Vector3(0.0, -0.32, 0.0)
 	continuous_cd = true
 	contact_monitor = true
+	body_entered.connect(_impact_body)
 	max_contacts_reported = 4
 	collision_layer = 4 # Layer 3: Vehicles
 	collision_mask = 1 | 2 | 4 | 8 | 16
@@ -81,6 +82,23 @@ func _ready() -> void:
 	_build_cameras()
 	_build_lights_and_smoke()
 	TimeWeatherManager.weather_changed.connect(_on_weather_changed)
+
+
+func _impact_body(body: Node) -> void:
+	if is_occupied and body.has_method("vehicle_impact"):
+		body.vehicle_impact(_last_speed_mps)
+
+
+func _charge_damage(damage: float) -> int:
+	if not is_occupied or GameState.player_mode != GameState.PlayerMode.IN_VEHICLE or damage <= 0:
+		return 0
+	var balance := maxi(0,int(GameState.business_state.get("cash",0)))
+	var fee := mini(balance,ceili(damage/3.0))
+	if fee > 0:
+		GameState.business_state.cash = balance - fee
+		GameState.set_flag("last_collision_fee",fee)
+		DialogueManager.subtitle_shown.emit("", "Bodywork  −$%d" % fee, 2.0)
+	return fee
 
 
 func _build_wheels() -> void:
@@ -731,6 +749,7 @@ func _physics_process(delta: float) -> void:
 		_impact_cooldown = 0.8
 		var dmg := clampf((decel_spike - 6.0) * 5.0, 6.0, 45.0)
 		apply_vehicle_damage(dmg)
+		_charge_damage(dmg)
 		if is_occupied and decel_spike > 11.0:
 			HealthSystem.apply_damage(clampf(dmg * 0.6, 5.0, 30.0), "vehicle_collision")
 	_last_speed_mps = ground_speed

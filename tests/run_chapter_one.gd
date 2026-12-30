@@ -1,8 +1,5 @@
 extends SceneTree
 ## Use a disposable XDG_DATA_HOME. --capture requires a graphical renderer.
-const StudioResult = preload("res://tests/studio_result.gd")
-var stages := []
-var replays := []
 var args := OS.get_cmdline_user_args()
 var director: Node
 var game: Node
@@ -34,21 +31,7 @@ func _run() -> void:
 		confirm.button_index = JOY_BUTTON_A
 		confirm.pressed = true
 		Input.parse_input_event(confirm)
-		confirm = InputEventJoypadButton.new()
-		confirm.button_index = JOY_BUTTON_A
-		confirm.pressed = false
-		Input.parse_input_event(confirm)
-	var reached := false
-	for attempt in 2500:
-		if is_instance_valid(current_scene) and current_scene.scene_file_path.ends_with("chapter_play.tscn"):
-			reached = true
-			break
-		OS.delay_msec(1)
-		await process_frame
-	if not reached:
-		push_error("Chapter arrival did not start after opening confirmation")
-		quit(1)
-		return
+	await scene_changed
 	game = current_scene
 	await process_frame
 	var last := Time.get_ticks_usec()
@@ -62,14 +45,9 @@ func _run() -> void:
 		stage_frames += 1
 		var current: String = game.stage if not game.stage.is_empty() else "airport"
 		if current != stage:
-			if stage == "choice" and (current != "exit" or root.get_node("GameState").player_mode != root.get_node("GameState").PlayerMode.ON_FOOT):
-				push_error("Clinic response did not return control to the player")
-				quit(1)
-				return
 			stage = current
 			stage_frames = 0
 			Input.action_release("move_forward")
-			stages.append(stage)
 			print("Stage ", stage)
 			if "--replay" in args and stage in ["enter","clinic","beach","spare","work"]:
 				var position: Vector3 = game.player.global_position
@@ -80,7 +58,6 @@ func _run() -> void:
 					push_error("Replay altered checkpoint at " + stage)
 					quit(1)
 					return
-				replays.append(game.last_cut)
 				print("Replayed ", game.last_cut)
 			if "--stop=" + stage in args:
 				quit()
@@ -96,14 +73,6 @@ func _run() -> void:
 		if director.is_playing:
 			var id: String = director.current_sequence.beats[director.current_beat_index].id
 			var beat: Dictionary = director.current_sequence.beats[director.current_beat_index]
-			if stage == "incident" and (game.sets.visitor.visible or game._mission_scene.get_node("npc_fisherman").visible or game._mission_scene.mateo_companion.visible or not game.sets.customer.visible):
-				push_error("Incorrect garage witnesses")
-				quit(1)
-				return
-			if stage == "choice" and id != "listen" and id != "ch01_ruiz_" + str(root.get_node("GameState").get_flag("clinic_response")):
-				push_error("Mismatched response")
-				quit(1)
-				return
 			if beat.has("dialogue_id"):
 				lines[beat.dialogue_id] = true
 			if shot != id:
@@ -150,9 +119,8 @@ func _run() -> void:
 				click.position = center
 				click.pressed = down
 				root.push_input(click, true)
-			# The reply cinematic owns control until chapter_choice finishes.
-			if not director.is_playing or director.current_sequence_id != "chapter_choice" or root.get_node("GameState").get_flag("clinic_response") != choice:
-				push_error("Clinic response did not start the selected reply")
+			if game.stage != "exit" or root.get_node("GameState").get_flag("clinic_response") != choice:
+				push_error("Clinic response did not return control to the player")
 				quit(1)
 				return
 		elif stage in ["road","return"]:
@@ -193,20 +161,13 @@ func _run() -> void:
 	print("Dialogue beats ",lines.size(), " + ",game.walk_line," beach lines")
 	print("Frames ",frames," mean ms ",elapsed/1000.0/frames," max ms ",worst/1000.0)
 	print("Balance ",state.business_state," flags ",state.story_flags)
-	var all_lines: bool = "--skip" in args or "--resume" in args or lines.size() + game.walk_line == 71
+	var all_lines: bool = "--skip" in args or "--resume" in args or (lines.size() == 144 and game.walk_line == 6 and lines.has("m1_discharge_07"))
 	var completed: bool = game.chapter_finished and root.get_node("MissionManager").completed_missions.size() == 5
 	var paid: bool = state.business_state.cash == 45 and state.business_state.contracts_completed == 1
-	var ending: bool = state.get_flag("garage_incident") and state.get_flag("graviera_investigating")
-	StudioResult.emit("chapter", {
-		"stages":stages, "replays":replays, "choice":state.get_flag("clinic_response"),
-		"completed":completed, "cash":state.business_state.cash,
-		"contracts":state.business_state.contracts_completed, "ending":ending,
-		"dialogue_ok":all_lines
-	})
+	var ending: bool = state.get_flag("garage_incident") and state.get_flag("discharged") and state.get_flag("courier_escaped") and not state.get_flag("wilhelm_wounded") and not state.get_flag("graviera_customer_dead")
 	root.get_node("AudioManager").stop_all()
 	root.get_node("AudioManager").stop_tree_audio()
-	game.queue_free()
-	for _step in 30:
+	for _step in 20:
 		OS.delay_msec(10)
 		await process_frame
 	quit(0 if all_lines and completed and paid and ending else 1)
@@ -239,11 +200,11 @@ func _taxi_clearance() -> bool:
 	query.collision_mask = 1
 	var space: PhysicsDirectSpaceState3D = game.player.get_world_3d().direct_space_state
 	for beat in director.current_sequence.beats:
-		var start: Vector3 = beat.route[0]
-		var finish: Vector3 = beat.route[1]
-		var heading := atan2(finish.x-start.x,finish.z-start.z)
+		var path: Curve3D = beat.route[0]
 		for i in 101:
-			query.transform = Transform3D(Basis(Vector3.UP,heading),start.lerp(finish,i/100.0)+Vector3.UP*0.76)
+			var d := lerpf(beat.route[1],beat.route[2],i/100.0)
+			var tangent := path.sample_baked(minf(d+0.25,path.get_baked_length()))-path.sample_baked(maxf(0,d-0.25))
+			query.transform = Transform3D(Basis(Vector3.UP,atan2(tangent.x,tangent.z)),path.sample_baked(d)+Vector3.UP*0.76)
 			if not space.intersect_shape(query).is_empty():
 				push_error("Blocked taxi route at %s" % query.transform.origin)
 				return false

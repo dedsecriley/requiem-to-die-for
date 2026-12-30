@@ -452,7 +452,7 @@ func _build_ui() -> void:
 	_skip_hint_label.offset_top = -36
 	_skip_hint_label.offset_bottom = -12
 	_skip_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_skip_hint_label.text = "[SPACE] Skip Cinematic | [ESC] Settings"
+	_skip_hint_label.text = "[E] Skip Cinematic | [ESC] Settings"
 	_skip_hint_label.visible = false
 	add_child(_skip_hint_label)
 

@@ -18,7 +18,15 @@ var _last_ambient_id: Dictionary = {}
 var _default_ambient_cooldown: float = 18.0
 
 
+var mission_groups: Dictionary = {}
+
 func _ready() -> void:
+	load_dialogue_file("res://data/dialogue/mission_one_expansion.json")
+	for line: Dictionary in _lines.values():
+		var group: String = line.camera_ref
+		if not mission_groups.has(group):
+			mission_groups[group] = []
+		mission_groups[group].append(line)
 	load_dialogue_file("res://data/dialogue/chapter_one.json")
 	load_dialogue_file("res://data/dialogue/mission_01/airport_preview.json")
 	load_dialogue_file("res://data/dialogue/mission_01/opening_memory.json")

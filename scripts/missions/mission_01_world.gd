@@ -556,10 +556,13 @@ func _spawn_story_actor(actor_id: String, glb: String, pos: Vector3, rot_y: floa
 
 
 func _spawn_ambient_npc(npc_id: String, dname: String, pool_id: String, verb: String, glb: String, pos: Vector3, rot_y: float) -> void:
+	if GameState.get_flag("lost_"+npc_id):
+		return
 	var npc := Node3D.new()
 	npc.name = npc_id
 	npc.set_script(AmbientNPCScript)
 	npc.set("npc_id", npc_id)
+	npc.set("is_essential_mission_npc",npc_id in ["npc_dona_rosa","npc_tomas"])
 	npc.set("display_name", dname)
 	npc.set("ambient_pool_id", pool_id)
 	npc.set("interaction_verb", verb)
@@ -600,7 +603,7 @@ func _spawn_training_fleet() -> void:
 	var fleet := preload("res://scripts/world/training_fleet.gd")
 	var ids := ["Cop","SportsCar","SUV","NormalCar2","Taxi"]
 	for i in ids.size():
-		fleet.car(self,player,ids[i],Vector3(28+i*4.0,.40,159))
+		fleet.car(self,player,ids[i],Vector3(26+i*3.4,.40,159))
 	fleet.target(self,player,"bag","Heavy Bag",Vector3(27,.04,145))
 	fleet.target(self,player,"partner","Sparring Partner Carlos",Vector3(31,.04,145))
 	fleet.gazebo(self,Vector3(20,0,188))
@@ -625,3 +628,44 @@ func community_witnesses(at: Vector3, target_id: String) -> Dictionary:
 		if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
 			witnesses.append(id)
 	return {"witnesses":witnesses,"allow_rumour":false}
+
+
+# Two road approaches in the authored town. These are presentation vehicles,
+# kept separate from the player's fleet and never registered as drivable.
+var response: Node3D
+
+func dispatch_aid(site: Vector3) -> void:
+	if is_instance_valid(response) or CinematicDirector.is_previewing():
+		return
+	response = Node3D.new()
+	response.name = "RoadsideAid"
+	add_child(response)
+	var along := Vector3.RIGHT if site.z < 60 else Vector3.BACK
+	var stop := Vector3(site.x,0.05,25.5) if site.z < 60 else Vector3(3.8,0.05,site.z)
+	for i in 2:
+		var end := stop - along*6*i
+		var start := end-along*23
+		var model := "Cop" if i else "SUV"
+		var unit := street_car(response,"res://assets/kits/vehicles/"+model+".glb",start,90 if along == Vector3.RIGHT else 0)
+		unit.name = "Patrol" if i else "MedicalTransport"
+		if i == 0:
+			_add_static_box(unit,Vector3(0,1.84,0),Vector3(0.68,0.12,0.18),_make_mat(Color("a31a13")),false)
+			for side in [-1,1]:
+				var mark := Label3D.new()
+				mark.text = "AMBULANCIA"
+				mark.font_size = 50
+				mark.pixel_size = 0.004
+				mark.rotation.y = side*PI/2
+				mark.position = Vector3(side*1.02,0.86,0)
+				unit.add_child(mark)
+		unit.hide()
+		var t := unit.create_tween()
+		t.tween_interval(0.1+3.5*i)
+		t.tween_callback(unit.show)
+		t.tween_method(_approach.bind(unit,start,along),0.0,23.0,3.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	response.create_tween().tween_interval(35).finished.connect(response.queue_free)
+
+
+func _approach(distance: float, unit: Node3D, start: Vector3, along: Vector3) -> void:
+	unit.global_position = start+along*distance
+	unit.roll(distance)

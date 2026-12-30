@@ -437,10 +437,10 @@
     "checkpoint": "CH01_M05/start",
     "objectives": [
       "Start the workday",
-      "complete ordinary garage activities",
-      "speak with the customer",
-      "witness the scripted incident",
-      "complete the hospital sequence"
+      "Check the tools in the back bay",
+      "Refuse the plate swap",
+      "Survive the scripted ambush",
+      "Leave the hospital with Mateo"
     ],
     "dialogue": [
       {
@@ -456,135 +456,19 @@
         "section": "A. An ordinary day",
         "spoken_text": "Go. I've got it.",
         "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_03",
-        "character_id": "char_graviera_customer",
-        "section": "B. The customer",
-        "spoken_text": "I need this fixed. Now.",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_04",
-        "character_id": "char_wilhelm",
-        "section": "B. The customer",
-        "spoken_text": "Leave the keys. I'll take a look.",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_05",
-        "character_id": "char_graviera_customer",
-        "section": "B. The customer",
-        "spoken_text": "I'm not leaving it here. You're fixing it while I wait.",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_06",
-        "character_id": "char_wilhelm",
-        "section": "B. The customer",
-        "spoken_text": "I need a minute.",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_07",
-        "character_id": "char_graviera_customer",
-        "section": "B. The customer",
-        "spoken_text": "I didn't ask what you needed.",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_08",
-        "character_id": "char_mateo",
-        "section": "D. Mateo returns",
-        "spoken_text": "Will?",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_09",
-        "character_id": "char_mateo",
-        "section": "D. Mateo returns",
-        "spoken_text": "Wilhelm?",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_10",
-        "character_id": "char_mateo",
-        "section": "D. Mateo returns",
-        "spoken_text": "Oh, God. Will!",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_11",
-        "character_id": "char_wilhelm",
-        "section": "E. Two days later",
-        "spoken_text": "What happened?",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_12",
-        "character_id": "char_wilhelm",
-        "section": "E. Two days later",
-        "spoken_text": "Mateo?",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_13",
-        "character_id": "char_mateo",
-        "section": "E. Two days later",
-        "spoken_text": "You've been here for two days.",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_14",
-        "character_id": "char_wilhelm",
-        "section": "E. Two days later",
-        "spoken_text": "The man at the shop...",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_15",
-        "character_id": "char_mateo",
-        "section": "E. Two days later",
-        "spoken_text": "He's dead.",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_16",
-        "character_id": "char_wilhelm",
-        "section": "E. Two days later",
-        "spoken_text": "What did I do?",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_17",
-        "character_id": "char_mateo",
-        "section": "E. Two days later",
-        "spoken_text": "We've got a problem, Will. A serious one.",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_18",
-        "character_id": "char_wilhelm",
-        "section": "E. Two days later",
-        "spoken_text": "You shouldn't have done that for me.",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_19",
-        "character_id": "char_mateo",
-        "section": "E. Two days later",
-        "spoken_text": "Maybe not.",
-        "quietly": false
-      },
-      {
-        "dialogue_id": "ch01_m05_20",
-        "character_id": "char_mateo",
-        "section": "E. Two days later",
-        "spoken_text": "But we are together in this.",
-        "quietly": false
       }
     ],
-    "completion": "Hospital dialogue and closing montage finish. Persist Chapter I complete.",
+    "completion": "Nurse Vega discharges Wilhelm the following day. Persist Chapter I complete.",
+    "dialogue_groups": [
+      "work",
+      "pain",
+      "demand",
+      "knife",
+      "found",
+      "ward",
+      "morning",
+      "discharge"
+    ],
     "next": "CH01_COMPLETE"
   }
 ]
