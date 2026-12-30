@@ -1,3 +1,22 @@
+# Island playtest · 30 December
+
+Use **Godot 4.8**. Extract the entire project ZIP to a new directory, import project.godot, let the editor finish importing, and press F5. Choose **Explore Isla Libre**. New Game opens the scripted chapter, where the weather and combat follow story rules. This is source, not an exported Windows executable.
+
+## First five minutes
+
+1. Approach Luz or Inés and press E. Listen for station ambience and watch each subtitled turn. Walk away to interrupt. The ten new exchanges are text with facial animation, without recorded speech.
+2. Walk and sprint with Shift. Stamina costs 5.25 per second, giving about 17 seconds of uninterrupted sprint from full. V changes camera. At the sedan, approach the side and press E. Stop before leaving with F. Interactive entry and exit move Wilhelm. The doors do not articulate and scripted transitions still use the instant path.
+3. Hold N for 24× clock time. Y cycles clear, overcast, light rain, fog, heavy rain and wind. Allow several seconds to blend. Watch lamps and windows at dusk, the stall during rain and the clock around lunch. 5 eats, 6 drinks, 7 uses medicine, and E sits by the covered counter. 8 triggers fever in a debug build.
+4. U starts weapons practice near the coach stop. Use Z for grenades, X for the launcher, 0 for unarmed and left click to use. Watch the reticle, ammo and blast radius. Nonessential island residents flee and can suffer temporary injury, knockdown and recovery. Blood is controlled by Settings → Accessibility → Blood effects. This is not persistent NPC death or a full firearm inventory.
+5. Exit practice with U. I enables separate street events. Debug keys 1–4 start a dispute, demand, pickpocket or stall theft. Left and right click strike, G shoves, Z guards, X dodges and P pays a close demand.
+6. M opens the atlas. Visit other points of interest for local walkers. Follow the coast beyond the road network to swim. The vehicle returns to dry land if it enters deep water. The sea has wave displacement, animated normals, a wake and buoyancy. It does not simulate currents, breaking surf or boats.
+
+## Scope and review
+
+The previous station-only build used a camera-space weapon, one repeated footstep effect, overlapping map hints and no blast damage for civilian nodes. This pass extends the existing systems on feat/overnight-nature-daily-life. It reuses the project's registered architecture, palms, cast, movement clips, field footsteps and ambient recordings. New props and animations are procedural. No outside downloads or remote Git changes.
+
+Headless passes include island atlas (48), physics (85), community (40), menu (27), overnight (25), daily, practice, impacts, living world, navigation, chapter skip/replay, resume and airport audio. Node project validation checked 120 dialogue lines. A clean Godot import was tested. GPU rendering and listening checks are pending. Review hand clipping and grip, movement and audio mix, map and subtitle spacing at different resolutions, performance, wave shading, roads and building alignment. The island still has sparse stretches, repeated architecture and character models, short local routes and no citywide economy. The campaign has separate scripted scenes.
+
 # Morning review — nature and daily life
 
 Local branch `feat/overnight-nature-daily-life` starts at `2dda883` on the previous overnight branch. No remote updates or merges. Local main remains at c2452b0. This is a playable station-scale prototype. The island uses session-only conditions and a separate ₡40 wallet. The campaign retains its own clock, weather, mission state, health and combat permissions.
