@@ -453,3 +453,33 @@ The new suite additionally ran with headless `--fixed-fps 30`, `60`, and `120`; 
 
 ### Remaining validation and intentional approximations
 A dummy Xorg launch was attempted; the environment refused display sockets (cannot establish listening sockets). No actual rendered game screenshots or visual animation inspection, 1976 silhouette review, GPU FPS, or full-world wheel clipping certification is claimed. Numeric collision and floor checks are from controlled scenes. The 35 moves are original procedural gameplay trajectories, not captured professional martial arts, and exact foot contact under arbitrary slopes and two-person synchronized grapples need a graphical animation pass. Throws use bounded opponent velocity/knockdown and validated range/clearance, not a fully authored paired animation. Weapon geometry, grip/reload visuals and muzzle effects remain stylized; individual firearm mechanical animations, sound variations and historical visual details require artist/playtest review. Fleet uses Godot VehicleBody3D approximations, not a full tire/engine simulation; extra fleet positions/inventory are not persisted in campaign saves. User assets with unclear provenance were excluded. Training bag and target are runtime geometry; no real actors or copyrighted game artwork replicated.
+
+## 2026-12-30 — Open World 2.0, checkpoint 1: water traversal and asset staging
+
+Branch: `feat/modern-world-2026`, created locally at `3763e8ca1a0500e8cc7d53032785705286e4be22`. Main and the combat checkpoint are preserved. No push. The protagonist-era decision is still open, so this checkpoint retains the 1976 story and makes timeline-independent improvements.
+
+**External asset blocker:** GitHub connector repository and README requests to `shiven24k/game-studio` return 404 even after the user reported contributor access. Direct shallow clone failed TLS certificate verification; the local GitHub CLI has no authenticated account. No external asset copied or downloaded. `tools/audit_external_assets.py` inventories an authorized checkout read-only with file type, byte size, SHA256, LFS pointer detection, license-file candidates and source revision. All rights remain unreviewed until the source and licenses are available. A synthetic fixture (two candidate files, one unresolved pointer, one license candidate) passed. This is not an inventory of the friend's repository.
+
+**Implemented:**
+- Scene-owned bounded water volumes match the existing Puerto Solís and island sea planes. The player samples the local surface, with depth hysteresis for entering/exiting swim and a consistent physics-tick swim movement channel.
+- Isla Libre no longer restores an on-foot swimmer to the last-safe shore position. Buoyancy-inspired damped vertical velocity, acceleration, surface/diving controls, breath, stamina and impact-dependent injury use collision-resolved motion. The island's ordinary shallow terrain permits natural walk-out. Puerto Solís gains a continuous sand ramp at the open beach and its own sea volume.
+- Swim exclusively owns action input and field-pose treading motion. Combat commands are cancelled, held ranged/blade visuals hidden during swimming, and dry-land movement restored. Context controls appear while relevant, warn of low breath, respect pause/atlas/minimal HUD, and suppress combat strip while swimming.
+- Restore saved submerged island position depth constrained by seabed. No full mid-action state serialization. Added runtime geometry and pose provenance to ASSET_REGISTRY.json and LICENSES.md; no new GLB files.
+
+**Verification:** Godot 4.8.stable.official.6b1d9928d and Blender 4.3.2 installed. Headless editor import succeeded; no parse errors. Each baseline suite ran with an isolated APPDATA and XDG_DATA_HOME. All eight returned exit code 0.
+
+| Suite | Actual result |
+|---|---|
+| run_combat_and_vehicles_tests.gd | 9191 passed, 0 failed |
+| run_tests.gd | 63 passed, 0 failed |
+| run_morality_tests.gd | 72 passed, 0 failed |
+| run_hud_atlas.gd | 37/37 |
+| run_island_atlas.gd | 41/41 |
+| run_menu_flow.gd | 28/28 |
+| run_flores.gd | 20 room routes, 0 failures |
+| run_wilhelm_rig.gd | both rigs passed (9 and 21 clips); no assertion total printed |
+| run_water_traversal.gd | 21/21 at fixed FPS 30, 60 and 120 separately |
+
+Water test exercises the live island scene, bounded surface lookup, equilibrium, lack of forced shoreline reset, movement, dive, breath depletion and recovery, atlas prompt restoration, pose-channel reset, and swimming-to-walking across the actual sloping seabed. Godot 60 FPS water run logged shutdown resource warnings despite exit 0. Native graphic display unavailable (no DISPLAY/Xvfb); no visual fidelity or GPU FPS claim. `node tools/validate_project.mjs` verified 116 dialogue lines; diff whitespace clean.
+
+**Still pending:** boat buoyancy/vehicle water damage, dock ladder and climbing anchor system, moving vehicle exits, cockpit, authored swimming stroke clips, underwater rendering, visual effects, verified coastal ramp visuals, full save/reload of swimming breath and fatigue. Legacy recovery for unsafe land vehicles and out-of-world void remains, as does explicit coach travel. Full 2026 migration and Vietnam-memory redesign await protagonist decision; era-independent work can continue. All other planned new systems remain outstanding. No source repository modification.

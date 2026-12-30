@@ -26,6 +26,10 @@ func _ready() -> void:
 	water.mesh = plane
 	water.position.y = 0.0
 	add_child(water)
+	var volume := preload("res://scripts/world/water_volume.gd").new()
+	volume.name = "IslandOceanVolume"
+	volume.extent = plane.size
+	add_child(volume)
 	_tree_trunk.top_radius = 0.15
 	_tree_trunk.bottom_radius = 0.23
 	_tree_trunk.height = 3.0

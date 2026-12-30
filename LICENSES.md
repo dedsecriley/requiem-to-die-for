@@ -150,3 +150,7 @@ The eight `assets/audio/sfx/field_walk_0.wav` through `field_walk_3.wav` and `fi
 ## Grounded gameplay fleet and arsenal
 - `assets/kits/vehicles/{Cop,NormalCar2,SUV,SportsCar,SportsCar2}.glb`: Quaternius Realistic Car Pack (November 2018), user-supplied OBJ archive with included CC0 1.0 Universal public domain dedication. Body-only conversion using Blender 4.3.2; procedural wheels remain independent. Existing NormalCar1 and Taxi registrations are unchanged.
 - `assets/weapons/{baseball_bat,crowbar,kabar,machete,fire_axe,sledgehammer,m1911,revolver,m3,m16,akm,shotgun,hunting_rifle,m79,m67}.glb` and `assets/props/tropical_gazebo_1976.glb`: Original Project Assets generated using `tools/build_1976_arsenal.py` from original low-poly geometry; no third-party meshes, textures or proprietary artwork copied. Project rights reserved.
+
+## Stage 2 water traversal (2026-12-30)
+
+The runtime Puerto Solís beach ramp mesh and collision in `scripts/world/puerto_solis.gd` and the procedural treading pose in `scripts/character/field_pose.gd` are Original Project Assets. They reuse existing project materials and the previously licensed character rig, respectively. No new third-party asset binaries were imported. The proposed private `shiven24k/game-studio` collection is not currently accessible from the workspace; its inclusion and licensing are unverified. The new inventory utility reports candidate files and does not infer permission.

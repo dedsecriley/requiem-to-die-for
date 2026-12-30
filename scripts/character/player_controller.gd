@@ -58,6 +58,10 @@ var _land_recover_timer: float = 0.0
 var _landing_blend := 0.0
 var _col_shape: CollisionShape3D = null
 var _pending_mouse_capture: bool = false
+const WaterVolume := preload("res://scripts/world/water_volume.gd")
+var swimming := false
+var breath_remaining := 12.0
+var _water_prompt := ""
 
 
 func _ready() -> void:
@@ -227,7 +231,7 @@ func exit_interaction_anchor() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
-	if _active_anchor == null and not CinematicDirector.is_playing and _handle_combat_input(event):
+	if not swimming and _active_anchor == null and not CinematicDirector.is_playing and _handle_combat_input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion:
@@ -238,7 +242,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_yaw -= event.relative.x * mouse_sensitivity
 			_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -0.82, 0.55)
 			camera_pivot.rotation = Vector3(_pitch, _yaw, 0.0)
-	elif event.is_action_pressed("interact"):
+	elif event.is_action_pressed("interact") and not swimming:
 		if _active_anchor:
 			exit_interaction_anchor()
 		else:
@@ -246,7 +250,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _nearest_interactable and _nearest_interactable.has_method("interact"):
 				_nearest_interactable.call("interact", self)
 				refresh_interaction_prompt()
-	elif event.is_action_pressed("crouch") and _active_anchor == null:
+	elif event.is_action_pressed("crouch") and _active_anchor == null and not swimming:
 		is_crouching = not is_crouching
 		_apply_crouch_collider()
 	elif event.is_action_pressed("walk_toggle"):
@@ -357,7 +361,9 @@ func _physics_process(delta: float) -> void:
 		var target_fov := 61.0 if locomotion_state == LocomotionState.SPRINT else 55.0
 		player_camera.fov = lerpf(player_camera.fov, target_fov, 5.0 * delta)
 
-	var in_water := global_position.x < -58.0 and global_position.y < -0.35
+	var water: Node3D = WaterVolume.at(get_tree(), global_position)
+	var surface: float = water.surface_at(global_position) if water != null else -INF
+	var in_water := surface - global_position.y > (0.48 if swimming else 0.78)
 	var input_vec := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_backward") - Input.get_action_strength("move_forward")
@@ -365,16 +371,26 @@ func _physics_process(delta: float) -> void:
 	var cam_basis := Basis(Vector3.UP, _yaw)
 	var move_dir := (cam_basis * Vector3(input_vec.x, 0.0, input_vec.y)).normalized()
 
+	# Water owns movement and combat arbitration until the body reaches shallows.
+	if in_water:
+		_swim_step(delta, surface, water.flow, move_dir)
+		return
+	if swimming:
+		swimming = false
+		breath_remaining = 12.0
+		_water_prompt = ""
+		_was_on_floor = is_on_floor()
+		_fall_peak_y = global_position.y
+		if rig and rig.field_pose: rig.field_pose.swim_weight = 0.0
+		if rig and is_instance_valid(rig.weapon_mesh): rig.weapon_mesh.show()
+		refresh_interaction_prompt()
+
 	var surf := SurfaceRegistry.get_surface(current_surface)
 	var friction_mult := float(surf.get("friction", 1.0))
 	var mobility_mult := HealthSystem.get_mobility_multiplier()
 
 	# Physically plausible gravity (9.81 m/s^2), takeoff, falling & height-based landing
-	if in_water:
-		var depth := -0.35 - global_position.y
-		velocity.y += (depth * 14.0 - velocity.y * 3.5) * delta
-		HealthSystem.consume_stamina(4.5 * delta)
-	elif not is_on_floor():
+	if not is_on_floor():
 		if _was_on_floor:
 			_fall_peak_y = global_position.y
 		else:
@@ -406,9 +422,7 @@ func _physics_process(delta: float) -> void:
 	var wants_sprint: bool = Input.is_action_pressed("sprint") and move_dir.length() > 0.1 and not is_crouching and HealthSystem.can_sprint() and melee.state == 0 and not aim
 	var target_speed := 0.0
 	if move_dir.length() > 0.1 and _land_recover_timer <= 0.18:
-		if in_water:
-			target_speed = 2.0
-		elif is_crouching:
+		if is_crouching:
 			target_speed = crouch_speed
 		elif wants_sprint:
 			target_speed = sprint_speed
@@ -418,7 +432,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			target_speed = jog_speed
 		target_speed *= mobility_mult
-	if not wants_sprint and not in_water and melee.state == 0:
+	if not wants_sprint and melee.state == 0:
 		HealthSystem.recover_stamina(12.0 if move_dir.length() < 0.1 else 6.0, delta)
 
 	var desired_vel := move_dir * target_speed * float(melee.mobility())
@@ -429,14 +443,13 @@ func _physics_process(delta: float) -> void:
 	var horiz_vel := Vector3(velocity.x, 0.0, velocity.z)
 	var braking := desired_vel.length() < horiz_vel.length() or horiz_vel.dot(desired_vel) < 0
 	var rate := (deceleration if braking else acceleration) * friction_mult
-	if not is_on_floor() and not in_water:
+	if not is_on_floor():
 		rate = air_acceleration
 	horiz_vel = horiz_vel.move_toward(desired_vel, rate * delta)
 	velocity.x = horiz_vel.x
 	velocity.z = horiz_vel.z
 
-	if not in_water:
-		preload("res://scripts/character/ground_motion.gd").step(self,delta)
+	preload("res://scripts/character/ground_motion.gd").step(self,delta)
 	move_and_slide()
 	_inspect_floor_and_collisions()
 	if rig and rig.has_method("set_air_pose"):
@@ -446,10 +459,66 @@ func _physics_process(delta: float) -> void:
 		var impact := clampf(_land_recover_timer / 0.14, 0.0, 1.0) if is_on_floor() else 0.0
 		_landing_blend = move_toward(_landing_blend, impact, delta * 15.0)
 		rig.set_air_pose(smoothstep(0.0, 1.0, tuck), _landing_blend)
-	_update_locomotion_state_and_rig(delta, get_real_velocity().slide(Vector3.UP), in_water)
-	if rig and rig.get("field_pose") and is_on_floor() and not in_water:
+	_update_locomotion_state_and_rig(delta, get_real_velocity().slide(Vector3.UP), false)
+	if rig and rig.get("field_pose") and is_on_floor():
 		rig.field_pose.sample_ground(self,delta)
 	_update_nearest_interactable()
+
+
+func _swim_step(delta: float, surface: float, current: Vector3, direction: Vector3) -> void:
+	if not swimming:
+		var impact_speed := maxf(0.0, -velocity.y)
+		if impact_speed > 9.0:
+			HealthSystem.apply_damage(minf(45.0, (impact_speed - 9.0) * 4.0), "water_impact", Vector3.DOWN)
+		swimming = true
+		_nearest_interactable = null
+		is_crouching = false
+		_apply_crouch_collider()
+		_jump_takeoff_timer = 0.0
+		_land_recover_timer = 0.0
+	melee.cancel()
+	_combat_commands.clear()
+	if rig and is_instance_valid(rig.weapon_mesh): rig.weapon_mesh.hide()
+	if rig and rig.field_pose: rig.field_pose.armed = false
+	var diving := Input.is_action_pressed("crouch") and not Input.is_action_pressed("jump") and breath_remaining > 0.1 and HealthSystem.stamina > 1.0
+	var target_vertical := -1.25 if diving else clampf((surface - 1.12 - global_position.y) * 3.0, -1.35, 3.0)
+	if Input.is_action_pressed("jump"): target_vertical = clampf((surface - 0.92 - global_position.y) * 4.0, -0.6, 3.0)
+	# Damped velocity convergence. Move through collision solver rather than setting position.
+	velocity.y = move_toward(velocity.y, target_vertical, 9.0 * delta)
+	var effort := direction.length() > 0.1 or diving
+	var speed := (1.7 if HealthSystem.stamina > 1.0 else 0.65) * HealthSystem.get_mobility_multiplier()
+	var target := direction * speed + current.slide(Vector3.UP)
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, 3.3 * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+	if effort: HealthSystem.consume_stamina((4.0 if diving else 2.0) * delta)
+	else: HealthSystem.recover_stamina(3.0, delta)
+	if global_position.y + 1.58 < surface:
+		breath_remaining = maxf(0.0, breath_remaining - delta)
+		if breath_remaining <= 0.0:
+			HealthSystem.apply_damage(2.0, "water_exhaustion", Vector3.UP)
+	else:
+		breath_remaining = minf(12.0, breath_remaining + 4.0 * delta)
+	floor_snap_length = 0.0
+	move_and_slide()
+	floor_snap_length = 0.25
+	_fall_peak_y = global_position.y
+	_was_on_floor = is_on_floor()
+	locomotion_state = LocomotionState.SWIM
+	if rig:
+		if direction.length() > 0.1:
+			rig.rotation.y = lerp_angle(rig.rotation.y, atan2(direction.x, direction.z) + PI, 1.0-exp(-delta*6.0))
+		rig.rotation.z = move_toward(rig.rotation.z, 0.0, delta)
+		rig.play_animation("Idle", 0.2)
+		if rig.field_pose:
+			rig.set_air_pose(0.0, 0.0)
+			rig.field_pose.swim_weight = 1.0
+			rig.field_pose.swim_effort = horizontal.length() / 1.7
+	var prompt := "[Space] Surface  ·  [C] Dive"
+	if breath_remaining < 4.0: prompt = "Low breath · [Space] Surface"
+	if prompt != _water_prompt:
+		_water_prompt = prompt
+		interaction_prompt_changed.emit(prompt)
 
 
 func _inspect_floor_and_collisions() -> void:
@@ -545,6 +614,9 @@ func get_locomotion_state_name() -> String:
 
 
 func refresh_interaction_prompt() -> void:
+	if swimming:
+		interaction_prompt_changed.emit(_water_prompt)
+		return
 	if _active_anchor:
 		if not is_instance_valid(_active_anchor):
 			_active_anchor = null

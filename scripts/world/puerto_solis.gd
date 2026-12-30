@@ -115,6 +115,19 @@ func _build_terrain_and_ocean() -> void:
 	_add_static_box(self, Vector3(25.0, -0.5, 100.0), Vector3(170.0, 1.0, 320.0), mat_sand, true, "sand")
 	# Turquoise ocean along western coastline
 	_add_static_box(self, Vector3(-130.0, -1.2, 110.0), Vector3(180.0, 0.8, 420.0), mat_ocean, false, "puddle")
+	var volume := preload("res://scripts/world/water_volume.gd").new()
+	volume.name = "PuertoSolisOceanVolume"
+	volume.position = Vector3(-130.0, -0.8, 110.0)
+	volume.extent = Vector2(180.0, 420.0)
+	add_child(volume)
+	# A continuous physical sand ramp from the western bank into the water.
+	# Existing town geometry is preserved; use the open beach south of town.
+	var beach_run := 15.0
+	var beach_drop := 2.4
+	var slope := atan2(beach_drop, beach_run)
+	var ramp := _add_static_box(self, Vector3(-67.5, -1.36, 208.0), Vector3(Vector2(beach_run,beach_drop).length(),0.32,12.0), mat_sand, true, "sand")
+	ramp.name = "WalkableBeachAccess"
+	ramp.rotation.z = slope
 	# Main Avenue & Scenic Coastal Highway asphalt
 	_add_static_box(self, Vector3(0.0, 0.02, 115.0), Vector3(11.0, 0.06, 240.0), mat_asphalt, true, "dry_asphalt")
 	# Cross street (Calle de las Palmas)

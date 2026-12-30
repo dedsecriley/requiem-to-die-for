@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "project": "Requiem to Die For",
-  "last_updated": "2026-12-29",
+  "last_updated": "2026-12-30",
   "voice_status": {
     "offline_neural_ogg_count": 120,
     "engine": "ElevenLabs eleven_v3 (73 Chapter I takes), Piper (visitor and legacy dialogue)",
@@ -3954,5 +3954,25 @@
       "sha256": "ff548039650fcfccddd8ad59fce92609abf23781c5b4de42a1f443401071e9f9"
     }
   ],
-  "total_assets": 285
+  "total_assets": 285,
+  "runtime_assets": [
+    {
+      "id": "stage2_walkable_beach_access",
+      "path": "scripts/world/puerto_solis.gd",
+      "type": "runtime_mesh_and_collision",
+      "source": "Original GDScript box mesh and matching rotated collision; existing sand material",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated; graphical review pending"
+    },
+    {
+      "id": "stage2_swim_treading_pose",
+      "path": "scripts/character/field_pose.gd",
+      "type": "runtime_procedural_animation",
+      "source": "Original procedural joint motion on existing licensed modular rig",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset (existing rig license unchanged)",
+      "status": "integrated; graphical review pending"
+    }
+  ]
 }

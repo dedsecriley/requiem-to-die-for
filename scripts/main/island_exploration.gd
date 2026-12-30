@@ -72,6 +72,11 @@ func _ready() -> void:
 	shape.height = 1.75
 	_collision(player,shape,Vector3(0,0.88,0))
 	player.position = _ground(spawn_2d,0.2)
+	# Underwater checkpoint positions retain depth instead of spawning on seabed.
+	if saved_world.get("position") is Array and saved_world.position.size() == 3:
+		var saved_y := float(saved_world.position[1])
+		if is_finite(saved_y) and saved_y < -0.48 and terrain.geography.height(spawn_2d) < -0.60:
+			player.position.y = clampf(saved_y, terrain.geography.height(spawn_2d)+0.1, -0.48)
 	add_child(player)
 	var rig := Node3D.new()
 	rig.set_script(Rig)
@@ -127,7 +132,12 @@ func _process(_delta: float) -> void:
 	var actor: Node3D = player.active_vehicle if driving else player
 	var p := _xz(actor.global_position)
 	var c := _xz(mateo_car.global_position)
-	if not Geo.is_land(p) or actor.global_position.y < -1.0:
+	# On-foot ocean exploration uses the real water surface and buoyancy.
+	# Vehicle watercraft physics is a later milestone; retain legacy car rescue.
+	var water: Node3D = preload("res://scripts/world/water_volume.gd").at(get_tree(), actor.global_position)
+	var vehicle_unsafe := driving and (not Geo.is_land(p) or actor.global_position.y < -1.0)
+	var outside_world := not driving and water == null and actor.global_position.y < -20.0
+	if vehicle_unsafe or outside_world:
 		terrain.stream_at(_last_safe,c if not driving else _last_safe)
 		actor.global_position = _ground(_last_safe,0.7)
 		if driving:
@@ -137,7 +147,7 @@ func _process(_delta: float) -> void:
 		else:
 			player.velocity = Vector3.ZERO
 		p = _last_safe
-	elif actor.global_position.y >= 2.0:
+	elif Geo.is_land(p) and actor.global_position.y >= 2.0:
 		_last_safe = p
 	if terrain._key(p) != terrain._key(_last_player if _last_player.is_finite() else p+Vector2(512,0)) or terrain._key(c) != terrain._key(_last_car if _last_car.is_finite() else c+Vector2(512,0)):
 		terrain.stream_at(p,c)
