@@ -4743,7 +4743,18 @@
       "status": "integrated",
       "bytes": 13617,
       "sha256": "e5a13e38aef2e7b94236699a8f00a6ce0ec4a5c53280a50e20e82410c3f6b4fd"
+    },
+    {
+      "id": "retrograde_studio_emblem",
+      "path": "assets/ui/identity/retrograde_emblem.svg",
+      "type": "image_svg",
+      "source": "Original vector geometry designed for this opening; no external source",
+      "author": "Requiem project (assistant-created at owner request)",
+      "license": "Original project asset; project use and distribution, subject to applicable terms",
+      "status": "integrated",
+      "bytes": 511,
+      "sha256": "62e57bfe77fad4f0bb2669a90016e83818288813f9b1f7dbb59521f3d0ceb3da"
     }
   ],
-  "total_assets": 439
+  "total_assets": 440
 }

@@ -79,7 +79,7 @@ func play_sequence(seq_data: Dictionary) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_playing and event.is_action_pressed("cinematic_skip"):
+	if is_playing and not get_tree().paused and event.is_action_pressed("cinematic_skip"):
 		skip_sequence()
 
 
@@ -172,7 +172,7 @@ func _apply_camera_beat(cam_data: Dictionary) -> void:
 
 
 func _update_camera_motion() -> void:
-	if not _cinematic_camera or _beat_duration <= 0.001:
+	if not is_instance_valid(_cinematic_camera) or not _cinematic_camera.is_inside_tree() or _beat_duration <= 0.001:
 		return
 	var t := clampf(_beat_elapsed / _beat_duration, 0.0, 1.0)
 	var smooth_t := t * t * (3.0 - 2.0 * t)

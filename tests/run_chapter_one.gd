@@ -34,7 +34,21 @@ func _run() -> void:
 		confirm.button_index = JOY_BUTTON_A
 		confirm.pressed = true
 		Input.parse_input_event(confirm)
-	await scene_changed
+		confirm = InputEventJoypadButton.new()
+		confirm.button_index = JOY_BUTTON_A
+		confirm.pressed = false
+		Input.parse_input_event(confirm)
+	var reached := false
+	for attempt in 2500:
+		if is_instance_valid(current_scene) and current_scene.scene_file_path.ends_with("chapter_play.tscn"):
+			reached = true
+			break
+		OS.delay_msec(1)
+		await process_frame
+	if not reached:
+		push_error("Chapter arrival did not start after opening confirmation")
+		quit(1)
+		return
 	game = current_scene
 	await process_frame
 	var last := Time.get_ticks_usec()

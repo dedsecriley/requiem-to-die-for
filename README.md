@@ -26,7 +26,7 @@ Open `project.godot` in Godot 4.8, let assets import, and press **F5** to play a
 
 ---
 
-## 📸 In-Engine Screenshots (Godot 4.8 Vulkan Forward+ · 60 FPS Locked)
+## 📸 In-Engine Screenshots (Godot 4.8 Vulkan Forward+ · 30 FPS render target / 60 Hz physics)
 
 | Vietnam 1969 Opening Cutscene — Battlefield Chaos & UH-1 Hueys | 60-FPS 2-Bone Analytical IK Locomotion & Two-Handed M16A1 Carry |
 | :---: | :---: |

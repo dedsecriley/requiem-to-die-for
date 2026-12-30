@@ -207,3 +207,6 @@ The sea grid, two travelling wave components, tidal beach material, eastern head
 ### Shared asset sources
 
 The five character albedos live in `assets/characters/textures/`. Workshop and stucco surfaces share Poly Haven Anti Slip Concrete maps in `assets/textures/pbr/workshop_concrete/` (CC0). The two MakeHuman OBJ source meshes retain their CC0 header terms.
+
+## Opening branch — Retrograde Studio
+The new original mark `assets/ui/identity/retrograde_emblem.svg` is editable geometric SVG created for this game. No third-party media or font was newly acquired. The opening keeps the existing font, score and scene assets subject to their original terms. See `Asset_Manifest.md` and `Licenses/Opening_Asset_Terms.md` for the new asset and inherited licensing limitations. Do not use the delta as evidence of clearance for an entire redistributable game.

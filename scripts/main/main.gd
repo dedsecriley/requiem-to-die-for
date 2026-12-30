@@ -138,13 +138,27 @@ func _on_play_opening_cinematic() -> void:
 	if not packed:
 		return
 	GameState.set_mode(GameState.PlayerMode.CINEMATIC)
-	AudioManager.play_music("none")
+	AudioManager.stop_all()
+	world_root.hide()
+	world_root.process_mode = Node.PROCESS_MODE_DISABLED
+	var previous_environment := world_env.environment
+	var previous_hud_layer: int = hud.layer
+	hud.layer = 40
+	world_env.environment = null
+	sun_light.hide()
 	_opening_scene = packed.instantiate()
 	add_child(_opening_scene)
+	_opening_scene._title_ui.pause_requested.connect(hud._open_pause)
 	_opening_scene.opening_finished.connect(func(_skipped: bool) -> void:
 		if _opening_scene and is_instance_valid(_opening_scene):
 			_opening_scene.queue_free()
 			_opening_scene = null
+		world_root.show()
+		world_root.process_mode = Node.PROCESS_MODE_INHERIT
+		world_env.environment = previous_environment
+		hud.layer = previous_hud_layer
+		sun_light.show()
+		GameState.set_mode(GameState.PlayerMode.MENU)
 		hud.show_home()
 		AudioManager.play_music("res://assets/audio/music/warsaw_main_theme.wav", -8.0)
 	)

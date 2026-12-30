@@ -22,7 +22,7 @@ func key(code: Key) -> void:
 		Input.parse_input_event(e)
 		await process_frame
 func wait_scene(suffix: String) -> bool:
-	for i in 300:
+	for i in 1500:
 		if is_instance_valid(current_scene) and current_scene.scene_file_path.ends_with(suffix):
 			return true
 		await process_frame
@@ -60,6 +60,8 @@ func _run() -> void:
 	check(title.section == "confirm","new game has warning/confirmation")
 	title.launch_new_game()
 	await scene_changed
+	if not await wait_scene("chapter_one.tscn"):
+		return
 	await frames(3)
 	var opening: Node = current_scene
 	await key(KEY_ESCAPE)

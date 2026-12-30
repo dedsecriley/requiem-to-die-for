@@ -4,9 +4,9 @@
 
 ## Play and review
 
-Run `tools/chapter_one.sh play` from the project root. The review pack uses the local Godot 4.8 binary. After a fresh checkout run `tools/chapter_one.sh build` first or run `tools/chapter_one.sh` for the source version. Set GODOT to the engine path if the local cache is absent. The normal project main scene still opens the older campaign.
+Run `tools/chapter_one.sh play` from the project root. The review pack uses the local Godot 4.8 binary. After a fresh checkout run `tools/chapter_one.sh build` first or run `tools/chapter_one.sh` for the source version. Set GODOT to the engine path if the local cache is absent. The normal launch now enters the Retrograde studio gate on a fresh profile and opens the existing title menu for returning saves.
 
-The prologue depicts fictional wartime distress with sudden sounds. Space skips to the title. Press a key or controller button to enter the airport. Space skips the current cinematic. Press R on foot to replay the most recent cut in the current session. Esc opens accessibility settings.
+The prologue depicts fictional wartime distress with sudden sounds. Hold E / Space (or controller X) to skip the opening nightmare to the title. Continue to Puerto Solís with Enter, controller A, or the button. Later cinematics retain their existing skip binding. Press R on foot to replay the most recent cut in the current session. Esc opens accessibility settings.
 
 Use WASD and the mouse to move, Shift to run, Space to jump on foot, M to open the map and E at the gold marker. The clinic accepts keys 1–4 or a click. In the garage, enter the sedan with E. Drive south with W and reverse with S to return to the marker. The car exits automatically on return. F exits early and E near the sedan re-enters it.
 

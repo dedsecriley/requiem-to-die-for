@@ -1,0 +1,16 @@
+# Technical architecture
+
+- project.godot: startup scenes/main/opening_gate.tscn; disable image boot splash; 30 FPS rendering, 60 Hz physics.
+- scripts/main/opening_gate.gd: first launch / confirmed New Game only. Existing checkpoints and CLI modes route to the old menu. Displays actual progress aggregated across threaded request tickets; explicit Begin honors content warning, Main menu is always available. A pre-confirmed launch has a brief artistic logo hold, bypassable with E; not fake progress. On readiness, transfers warm resource references to the inherited chapter scene and activates it once. Main-thread instantiation is unavoidable for generated scene trees.
+- scripts/autoload/opening_loads.gd (OpeningLoads): asynchronous request/status/take API with deduplication and abandonment drain. Menu cancellation does not block the user or leave a ticket in progress unclaimed; requests that cannot be canceled at engine level are drained after ready/failure.
+- scripts/main/chapter_one.gd: inherited nightmare, pause menu, title, optional exploration, threaded arrival request started when title is revealed. Confirmation activates the existing Chapter I scene. On failure, return to menu instead of deadlock. Existing direct CLI preview still works.
+- cinematics/opening/cinematic_timeline.gd: retains timeline, pose/character identity, scene order and tests; fade in already licensed ambience/breath, no initial untimed blast. Bounded first-person mouse/right-stick gaze and accessibility, one-shot heartbeat, audio cleanup, title world suspension and restore on replay. Render cap is not used as the temporal clock.
+- cinematics/opening/title/title_overlay.gd: consistent Barlow, existing title art, contributor credits, explicit start/Explore actions, release-protected skip, accessibility-aware fade, actual arrival status. Controller X hold, A confirm, Start pause. Main build preserves existing campaign skip control; current-main patch also recognizes its Space binding for opening skip.
+- scripts/ui/hud_controller.gd: remove fake timer/loading tips, legacy transitions show one truthful transition frame. Legacy replay disables underlying world and restores it on finish (scripts/main/main.gd).
+- default_bus_layout.tres: music/SFX/ambience hierarchy to make existing sliders apply to the cinematic; master limiter and lowpass are retained.
+- scripts/autoload/accessibility_manager.gd: 30 FPS enforced across routes; medium opening quality default; existing settings persistence, input and level handling retained.
+- scripts/autoload/cinematic_director.gd: avoid updating stale camera during scene transition.
+
+State flow: Launch → Studio preparation → content acknowledgment (first launch) → Nightmare → title with credits → actual arrival preparation → existing airport sequence → campaign. GameState and SaveManager remain authoritative. A returning checkpoint routes to menu and existing Load/Continue. New game retains previous manual saves and existing confirmation/reset behavior.
+
+The opening branch is tested on the recovered checkpoint. The remote adaptation deliberately preserves newer Solís squad-specific models, grip alignment, connected highway, weather/combat HUD, save routing, controller bindings, and atomic export behavior. No real-device or full remote runtime claim.

@@ -22,7 +22,7 @@ func _run() -> void:
 	# 0. Verify global 60 FPS lock across entire project
 	var max_fps := int(ProjectSettings.get_setting("application/run/max_fps", 0))
 	var phys_fps := int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 0))
-	_assert(max_fps == 60, "Project application/run/max_fps must be locked to 60 (got %d)" % max_fps)
+	_assert(max_fps == 30, "Project application/run/max_fps must be locked to 30 (got %d)" % max_fps)
 	_assert(phys_fps == 60, "Project physics_ticks_per_second must be locked to 60 (got %d)" % phys_fps)
 
 	# 1. Verify all newly generated 3D weapon, soldier & battlefield destruction GLB assets exist

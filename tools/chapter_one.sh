@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 engine=${GODOT:-.tools_cache/godot}
-scene=res://scenes/main/chapter_one.tscn
+scene=res://scenes/main/opening_gate.tscn
 case "${1:-}" in
   build)
     mkdir -p build

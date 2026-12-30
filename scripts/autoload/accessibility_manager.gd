@@ -9,8 +9,10 @@ var master_volume := 1.0
 var title_live_background := false
 var fullscreen := false
 var vsync := true
-var frame_cap := 60
-var render_scale := 1.0
+var opening_quality := 1
+const FRAME_CAP := 30
+var frame_cap := FRAME_CAP
+var render_scale := 0.85
 var subtitles_enabled: bool = true
 var subtitle_scale: float = 1.0
 var dialogue_volume: float = 0.9
@@ -70,7 +72,8 @@ func update_setting(key: String, value: Variant) -> void:
 		"title_live_background": title_live_background = bool(value)
 		"fullscreen": fullscreen = bool(value)
 		"vsync": vsync = bool(value)
-		"frame_cap": frame_cap = clampi(int(value), 30, 144)
+		"frame_cap": frame_cap = FRAME_CAP
+		"opening_quality": opening_quality = clampi(int(value), 0, 2)
 		"render_scale": render_scale = clampf(float(value), 0.5, 1.0)
 		"subtitles_enabled": subtitles_enabled = bool(value)
 		"subtitle_scale": subtitle_scale = clampf(float(value), 0.75, 1.75)
@@ -97,6 +100,7 @@ func to_dict() -> Dictionary:
 		"fullscreen": fullscreen,
 		"vsync": vsync,
 		"frame_cap": frame_cap,
+		"opening_quality": opening_quality,
 		"render_scale": render_scale,
 		"subtitles_enabled": subtitles_enabled,
 		"subtitle_scale": subtitle_scale,
@@ -133,8 +137,9 @@ func load_settings() -> void:
 	title_live_background = bool(d.get("title_live_background", false))
 	fullscreen = bool(d.get("fullscreen", false))
 	vsync = bool(d.get("vsync", true))
-	frame_cap = clampi(int(d.get("frame_cap", 60)),30,144)
-	render_scale = clampf(float(d.get("render_scale", 1.0)),0.5,1.0)
+	frame_cap = FRAME_CAP
+	opening_quality = clampi(int(d.get("opening_quality", 1)),0,2)
+	render_scale = clampf(float(d.get("render_scale", 0.85)),0.5,1.0)
 	subtitles_enabled = bool(d.get("subtitles_enabled", true))
 	subtitle_scale = float(d.get("subtitle_scale", 1.0))
 	dialogue_volume = float(d.get("dialogue_volume", 0.9))
@@ -149,7 +154,7 @@ func load_settings() -> void:
 	content_warnings_acknowledged = bool(d.get("content_warnings_acknowledged", false))
 
 func apply_display_settings() -> void:
-	Engine.max_fps = frame_cap
+	Engine.max_fps = FRAME_CAP
 	get_tree().root.scaling_3d_scale = render_scale
 	if DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)

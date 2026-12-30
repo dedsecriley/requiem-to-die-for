@@ -64,7 +64,7 @@ func _ready() -> void:
 	brand.anchor_top = 0.16
 	brand.anchor_bottom = 0.61
 	title_panel.add_child(brand)
-	var subtitle := T.label("COSTA RICA  ·  1976", 24,T.COPPER)
+	var subtitle := T.label("PUERTO SOLÍS  ·  1976", 24,T.COPPER)
 	subtitle.anchor_left = 0.075
 	subtitle.anchor_top = 0.62
 	subtitle.anchor_right = 0.48
@@ -206,7 +206,8 @@ func new_game_confirmation() -> void:
 func launch_new_game() -> void:
 	AccessibilityManager.update_setting("content_warnings_acknowledged",true)
 	SaveManager.reset_campaign()
-	go("res://scenes/main/chapter_one.tscn")
+	preload("res://scripts/main/opening_gate.gd").confirmed_new_game = true
+	go("res://scenes/main/opening_gate.tscn")
 
 func load_record(slot: String) -> void:
 	if SaveManager.request_resume(slot):

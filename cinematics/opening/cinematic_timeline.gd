@@ -1,5 +1,5 @@
 extends Node3D
-## Deterministic 60-Second AAA Opening Cinematic Controller (Sequences 1–6, 60 FPS Locked).
+## Deterministic opening timeline; 30 FPS render budget, 60 Hz simulation and source animation.
 ## 0-7s:   Blackout POV + LowPass consciousness recovery + Eyelid Vignette opening amidst crossfire
 ## 7-15s:  LayToIdle + Wilhelm grabs his 1968 M16A1 service rifle + FP-to-TPS smooth transition
 ## 15-25s: Full Vietnam valley battlefield chaos — 7 US infantry squad soldiers firing/advancing,
@@ -67,6 +67,9 @@ var _sfx_climax: AudioStreamPlayer = null
 var _title_music: AudioStreamPlayer = null
 
 var _seq_entered := {}
+var _finished := false
+var _look := Vector2.ZERO
+var _suspended_world: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -95,10 +98,19 @@ func _ready() -> void:
 	_title_ui.skip_requested.connect(skip_to_title_or_exit)
 
 	_quality_mgr.call("apply_profile", _quality_mgr.call("detect_default_quality"), self)
+	AccessibilityManager.settings_changed.connect(_refresh_quality)
 	start_opening()
 
 
+func _refresh_quality() -> void:
+	if _quality_mgr.current_level != AccessibilityManager.opening_quality:
+		_quality_mgr.apply_profile(AccessibilityManager.opening_quality,self)
+
+
 func start_opening() -> void:
+	_restore_world()
+	_finished = false
+	_look = Vector2.ZERO
 	elapsed = 0.0
 	is_running = true
 	current_sequence = 1
@@ -118,11 +130,17 @@ func start_opening() -> void:
 	if _wilhelm_rifle:
 		_wilhelm_rifle.visible = false
 	if _title_ui:
-		_title_ui.set("is_title_active", false)
+		_title_ui.reset_title()
 		_title_ui.call("set_eyelid_state", 0.0, 0.65, 0.0)
-	_play_stream(_sfx_ambience, "res://assets/audio/ambience/valley_rain.wav", -1.0)
-	_play_stream(_breathing, "res://assets/audio/sfx/field_breathing.wav", 1.0)
-	_play_blast("distant_blast", -3.0)
+	# The studio is silent; environmental sound enters with the first visual beat.
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_sfx_ambience.bus = "BattlefieldAmbience"
+	_play_stream(_sfx_ambience, "res://assets/audio/ambience/valley_rain.wav", -28.0)
+	_play_stream(_breathing, "res://assets/audio/sfx/field_breathing.wav", -24.0)
+	var fade := create_tween().set_parallel(true)
+	fade.tween_property(_sfx_ambience,"volume_db",-5.0,1.5)
+	fade.tween_property(_breathing,"volume_db",-9.0,1.8)
+	advance_to_time(0.0)
 
 
 func skip_to_title_or_exit() -> void:
@@ -138,7 +156,10 @@ func _on_title_start_pressed() -> void:
 
 
 func _finish(skipped: bool) -> void:
+	if _finished: return
+	_finished = true
 	is_running = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_set_lowpass_cutoff(18000.0)
 	for p in [_body_audio, _impact_audio, _gun_audio, _breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax, _title_music]:
 		if p and is_instance_valid(p):
@@ -202,7 +223,7 @@ func _build_environment_and_lighting() -> void:
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.38, 0.41, 0.34)
 	env.fog_density = 0.011
-	env.volumetric_fog_enabled = not OS.has_feature("web")
+	env.volumetric_fog_enabled = RenderingServer.get_current_rendering_method() == "forward_plus"
 	env.volumetric_fog_density = 0.016
 	env.volumetric_fog_albedo = Color(0.39, 0.42, 0.34)
 
@@ -850,7 +871,7 @@ func _update_battlefield_actors_and_fx(t: float) -> void:
 			if muzzle:
 				var pulse := sin(t * 18.0 + ph * 5.0)
 				var burst_gate := sin(t * 2.4 + ph * 3.0)
-				muzzle.light_energy = 4.2 if (burst_gate > 0.25 and pulse > 0.45 and t < 52.0) else 0.0
+				muzzle.light_energy = 4.2*AccessibilityManager.get_effective_distortion() if (burst_gate > 0.25 and pulse > 0.45 and t < 52.0) else 0.0
 		elif role == "rifleman":
 			sol.position = base_p
 			sol.play_animation("Idle_Gun_Pointing",0.16)
@@ -883,12 +904,25 @@ func _update_battlefield_actors_and_fx(t: float) -> void:
 			sol.position = Vector3(-1.42 + 0.1*cos(adv_t2 + ph), 0.0, base_p.z - dz2)
 			_sample_stride(sol,dz2)
 			if muzzle:
-				muzzle.light_energy = 3.5 if (sin(t * 3.1 + ph) > 0.55 and sin(t * 21.0) > 0.5 and t < 52.0) else 0.0
+				muzzle.light_energy = 3.5*AccessibilityManager.get_effective_distortion() if (sin(t * 3.1 + ph) > 0.55 and sin(t * 21.0) > 0.5 and t < 52.0) else 0.0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if current_sequence == 1 and is_running and event is InputEventMouseMotion and not AccessibilityManager.reduced_motion:
+		_look += event.relative * Vector2(-0.0017,-0.0017)
+		_look = _look.clamp(Vector2(-0.15,-0.095),Vector2(0.15,0.095))
 
 
 func _process(delta: float) -> void:
 	if not is_running:
 		return
+	if current_sequence == 1 and not AccessibilityManager.reduced_motion:
+		var stick := Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y))
+		if stick.length() > 0.18:
+			_look -= stick*delta*0.4
+		_look = _look.clamp(Vector2(-0.15,-0.095),Vector2(0.15,0.095))
+	else:
+		_look = Vector2.ZERO
 	elapsed += delta
 	advance_to_time(elapsed)
 
@@ -896,6 +930,10 @@ func _process(delta: float) -> void:
 func advance_to_time(t: float) -> void:
 	elapsed = t
 	_wilhelm.visible = t >= 7.0
+	if t >= 52.0:
+		_enter_sequence_6()
+		return
+	_title_ui.set_observation_enabled(t < 7.0 and not AccessibilityManager.reduced_motion)
 	_update_battlefield_actors_and_fx(t)
 	if t < 7.0:
 		_update_sequence_1(t)
@@ -927,7 +965,7 @@ func _update_sequence_1(t: float) -> void:
 	current_sequence = 1
 	# 0-7s: Blackout -> Eyelids flutter open -> LowPass filter restores audio spectrum amidst crossfire
 	var open_p := clampf((t - 1.2) / 5.4, 0.0, 1.0)
-	var blink_dip := 0.18 * sin(t * 2.4) if (t > 2.2 and t < 4.5) else 0.0
+	var blink_dip := 0.18 * sin(t * 2.4) if (t > 2.2 and t < 4.5 and not AccessibilityManager.reduced_motion) else 0.0
 	_title_ui.call("set_eyelid_state", maxf(0.0, open_p - maxf(0.0, blink_dip)), 0.65 - open_p * 0.25, 0.0)
 	_set_lowpass_cutoff(lerpf(320.0, 4200.0, open_p))
 
@@ -948,6 +986,10 @@ func _update_sequence_1(t: float) -> void:
 	_cam.fov = 40.0
 	_cam.global_position = Vector3(0.05, 0.22 + open_p * 0.12, 0.78)
 	_cam.look_at(Vector3(-1.4, 0.95, -14.5), Vector3.UP)
+	if not AccessibilityManager.reduced_motion:
+		var envelope := smoothstep(0.5,1.7,t)*(1.0-smoothstep(5.5,7.0,t))
+		_cam.rotate_object_local(Vector3.UP,_look.x*envelope)
+		_cam.rotate_object_local(Vector3.RIGHT,_look.y*envelope)
 
 
 func _update_sequence_2(t: float) -> void:
@@ -1165,7 +1207,8 @@ func _update_sequence_5(t: float) -> void:
 			for track in [_body_audio, _impact_audio, _gun_audio, _breathing, _blast, _sfx_ambience, _sfx_huey, _sfx_climax]:
 				if track and track.playing:
 					track.stop()
-			if not _sfx_heartbeat.playing:
+			if not _seq_entered.has("heartbeat"):
+				_seq_entered.heartbeat = true
 				_play_stream(_sfx_heartbeat, "res://cinematics/opening/audio/heartbeat_tinnitus.wav", -14.0)
 			_title_ui.call("set_eyelid_state", 0.0, 1.0, 1.0)
 
@@ -1175,15 +1218,40 @@ func _enter_sequence_6() -> void:
 	if _seq_entered.has(6):
 		return
 	_seq_entered[6] = true
+	is_running = false
+	_suspend_world()
 	for p in [_body_audio, _impact_audio, _gun_audio, _breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax]:
 		if p:
 			p.stop()
 	_title_ui.call("set_eyelid_state", 0.0, 1.0, 1.0)
 	_title_ui.call("show_title_screen")
 	_set_lowpass_cutoff(18000.0)
-	_play_stream(_title_music, "res://assets/audio/music/warsaw_soft_piano.wav", 1.0)
+	_play_stream(_title_music, "res://assets/audio/music/warsaw_soft_piano.wav", -7.0)
+	_sfx_ambience.bus = "Ambience"
 	_play_stream(_sfx_ambience, "res://assets/audio/ambience/coastal_waves.wav", -20.0)
 	var fade := create_tween()
 	fade.tween_property(_sfx_ambience, "volume_db", -4.0, 2.0)
 	fade.tween_interval(11.0)
 	fade.tween_property(_sfx_ambience, "volume_db", -60.0, 2.0)
+
+
+func _suspend_world() -> void:
+	# The title is opaque. Stop skeletons, particles and scene updates while the player reads.
+	for child in get_children():
+		if child is Node3D and child != _cam:
+			_suspended_world.append({"node":child,"visible":child.visible,"mode":child.process_mode})
+			child.hide()
+			child.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _restore_world() -> void:
+	for state in _suspended_world:
+		if is_instance_valid(state.node):
+			state.node.visible = state.visible
+			state.node.process_mode = state.mode
+	_suspended_world.clear()
+
+
+func _exit_tree() -> void:
+	# Also restore the shared filter if the pause menu exits without finishing.
+	_set_lowpass_cutoff(18000.0)

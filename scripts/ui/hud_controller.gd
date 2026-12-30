@@ -9,31 +9,17 @@ signal replay_prologue_requested
 signal replay_epilogue_requested
 signal replay_opening_cinematic_requested
 
-const LOADING_TIPS := [
-	"1976 Puerto Solís — Press [V] while driving Mateo's 1974 sedan to switch into the analog first-person cockpit.",
-	"Wilhelm's Discipline — Rest at Wilhelm's bungalow bed [E] to fully restore health and stamina after major injuries.",
-	"Coastal Weather — Rain reduces asphalt tire grip and automatically engages your 1974 sedan's windshield wipers [K].",
-	"Uninterrupted Exploration — Press [H] to toggle the Minimal HUD, or [Q] to switch camera shoulders on foot.",
-	"Accessibility First — Press [ESC] at any time to adjust Subtitles, Nightmare Intensity, Reduced Motion, and Audio Buses.",
-]
-
 var _launch_overlay: Control
-var _launch_timer: float = 0.0
 var _title_card_overlay: Control
 var _title_card_main: Label
 var _title_card_sub: Label
 var _title_card_timer: float = 0.0
 
 var _loading_overlay: Control
-var _loading_bg: TextureRect
-var _loading_epigraph: Label
 var _loading_title: Label
 var _loading_status: Label
-var _loading_bar: ProgressBar
-var _loading_tip: Label
-var _loading_curtain: ColorRect
-var _loading_base_status: String = ""
 
+const MenuTheme := preload("res://scripts/ui/menu_theme.gd")
 var _home_screen: Control
 var _home_bg: TextureRect
 var _continue_btn: Button
@@ -87,9 +73,6 @@ var _hud_hidden: bool = false
 var _is_cockpit_mode: bool = false
 var _home_zoom_time: float = 0.0
 var _loading_active: bool = false
-var _loading_elapsed: float = 0.0
-var _loading_duration: float = 1.4
-var _loading_callback: Callable = Callable()
 
 
 func _ready() -> void:
@@ -124,17 +107,12 @@ func _ready() -> void:
 	_on_stamina_changed(HealthSystem.stamina, HealthSystem.max_stamina)
 	_on_time_changed(TimeWeatherManager.time_of_day_hours, TimeWeatherManager.get_formatted_clock())
 
-	# Show Branded Launch Logo -> Unhurried Atmospheric Loading Screen -> Home Screen
-	_launch_overlay.visible = true
-	_launch_timer = 1.9
-	show_loading_screen("REQUIEM TO DIE FOR", "Preparing 1976 Puerto Solís...", 3.6, func() -> void:
-		if not AccessibilityManager.content_warnings_acknowledged:
-			_home_screen.visible = true
-			_content_warning_panel.visible = true
-		else:
-			_home_screen.visible = true
-			_content_warning_panel.visible = false
-	)
+	# The legacy world is constructed by its parent before the first presented frame.
+	# No randomized artificial loading screen or compulsory wait.
+	_launch_overlay.hide()
+	_loading_overlay.hide()
+	_home_screen.show()
+	_content_warning_panel.visible = not AccessibilityManager.content_warnings_acknowledged
 
 
 func show_title_card(title_text: String, subtitle_text: String, duration_sec: float = 4.5) -> void:
@@ -146,21 +124,18 @@ func show_title_card(title_text: String, subtitle_text: String, duration_sec: fl
 	_title_card_overlay.visible = true
 
 
-func show_loading_screen(title_text: String, status_text: String, duration_sec: float, on_complete: Callable) -> void:
+func show_loading_screen(title_text: String, status_text: String, _duration_sec: float, on_complete: Callable) -> void:
+	if _loading_active: return
 	_loading_title.text = title_text
-	_loading_base_status = status_text
 	_loading_status.text = status_text
-	_loading_tip.text = LOADING_TIPS[randi() % LOADING_TIPS.size()]
-	_loading_bar.value = 0.0
-	_loading_elapsed = 0.0
-	_loading_duration = maxf(duration_sec, 0.25)
-	_loading_callback = on_complete
 	_loading_active = true
-	if _loading_bg:
-		_loading_bg.scale = Vector2(1.02, 1.02)
-	if _loading_curtain:
-		_loading_curtain.color = Color(0.03, 0.04, 0.06, 0.85 if duration_sec >= 1.5 else 0.0)
-	_loading_overlay.visible = true
+	_loading_overlay.show()
+	# Present one real transition frame before invoking synchronous legacy initialization.
+	await get_tree().process_frame
+	if not _loading_active: return
+	if on_complete.is_valid(): on_complete.call()
+	_loading_active = false
+	_loading_overlay.hide()
 
 
 func bind_navigation(world: Node) -> void:
@@ -335,40 +310,12 @@ func _process(delta: float) -> void:
 			if here.is_finite():
 				var place := navigation.catalog.nearest(here, navigation.is_chapter_map())
 				_place_label.text = str(place.get("name", navigation.region_name()))
-	if _launch_timer > 0.0:
-		_launch_timer -= delta
-		if _launch_timer <= 0.0 and _launch_overlay:
-			_launch_overlay.visible = false
 
 	if _title_card_timer > 0.0:
 		_title_card_timer -= delta
 		if _title_card_timer <= 0.0 and _title_card_overlay:
 			_title_card_overlay.visible = false
 
-	if _loading_active and _launch_timer <= 0.0:
-		_loading_elapsed += delta
-		var raw_p := clampf(_loading_elapsed / _loading_duration, 0.0, 1.0)
-		var eased_p := raw_p * raw_p * (3.0 - 2.0 * raw_p)
-		_loading_bar.value = eased_p * 100.0
-		if _loading_bg and not AccessibilityManager.reduced_motion:
-			var l_sc := 1.02 + eased_p * 0.055
-			_loading_bg.scale = Vector2(l_sc, l_sc)
-		if _loading_duration >= 2.0:
-			if raw_p < 0.35:
-				_loading_status.text = _loading_base_status
-			elif raw_p < 0.75:
-				_loading_status.text = _loading_base_status + "  ·  Synchronizing 3D character rigs & audio buses..."
-			else:
-				_loading_status.text = _loading_base_status + "  ·  Ready."
-			if _loading_curtain:
-				var fade_in_a := clampf(1.0 - (_loading_elapsed / 0.55), 0.0, 1.0) * 0.88
-				var fade_out_a := clampf((_loading_elapsed - (_loading_duration - 0.55)) / 0.55, 0.0, 1.0) * 0.92
-				_loading_curtain.color.a = maxf(fade_in_a, fade_out_a)
-		if _loading_elapsed >= _loading_duration:
-			_loading_active = false
-			_loading_overlay.visible = false
-			if _loading_callback.is_valid():
-				_loading_callback.call()
 
 	if _home_screen and _home_screen.visible and _home_bg and not AccessibilityManager.reduced_motion:
 		_home_zoom_time += delta * 0.22
@@ -584,47 +531,10 @@ func _build_ui() -> void:
 
 
 func _build_launch_overlay() -> void:
+	# Kept as a hidden compatibility node for older HUD scripts.
 	_launch_overlay = Control.new()
-	_launch_overlay.name = "BrandedLaunchOverlay"
-	_launch_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_launch_overlay.visible = false
+	_launch_overlay.hide()
 	add_child(_launch_overlay)
-
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.063, 0.078, 0.102, 1.0)
-	_launch_overlay.add_child(bg)
-
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_launch_overlay.add_child(center)
-
-	var vbox := VBoxContainer.new()
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 18)
-	center.add_child(vbox)
-
-	var logo := TextureRect.new()
-	logo.custom_minimum_size = Vector2(210, 210)
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	if ResourceLoader.exists("res://assets/ui/requiem_logo_mark.png"):
-		logo.texture = load("res://assets/ui/requiem_logo_mark.png")
-	vbox.add_child(logo)
-
-	var lbl := Label.new()
-	lbl.text = "REQUIEM TO DIE FOR"
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 32)
-	lbl.modulate = Color(0.92, 0.78, 0.44, 1.0)
-	vbox.add_child(lbl)
-
-	var sub := Label.new()
-	sub.text = "1976 · PUERTO SOLÍS"
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.add_theme_font_size_override("font_size", 14)
-	sub.modulate = Color(0.74, 0.78, 0.84, 0.85)
-	vbox.add_child(sub)
 
 
 func _build_title_card_overlay() -> void:
@@ -668,6 +578,7 @@ func _build_title_card_overlay() -> void:
 
 func _build_home_screen() -> void:
 	_home_screen = Control.new()
+	_home_screen.theme = MenuTheme.make_theme()
 	_home_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_home_screen.visible = false
 	add_child(_home_screen)
@@ -725,7 +636,7 @@ func _build_home_screen() -> void:
 	vbox.add_child(divider)
 
 	var tagline := Label.new()
-	tagline.text = "A Cinematic Open-World Narrative · v0.8 (60 FPS Locked)"
+	tagline.text = "A Cinematic Open-World Narrative · 30 FPS target"
 	tagline.add_theme_font_size_override("font_size", 13)
 	tagline.modulate = Color(0.78, 0.82, 0.86, 0.92)
 	vbox.add_child(tagline)
@@ -790,101 +701,28 @@ func _launch_mission_with_loading(title_text: String, status_text: String, cb: C
 
 
 func _build_loading_overlay() -> void:
+	var theme_helper := preload("res://scripts/ui/menu_theme.gd")
 	_loading_overlay = Control.new()
-	_loading_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_loading_overlay.visible = false
+	_loading_overlay.theme = theme_helper.make_theme()
+	_loading_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_loading_overlay.hide()
 	add_child(_loading_overlay)
-
-	var dark_bg := ColorRect.new()
-	dark_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dark_bg.color = Color(0.05, 0.07, 0.10, 1.0)
-	_loading_overlay.add_child(dark_bg)
-
-	_loading_bg = TextureRect.new()
-	_loading_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_loading_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_loading_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_loading_bg.pivot_offset = Vector2(640, 360)
-	if ResourceLoader.exists("res://assets/ui/backgrounds/bg_loading_split_memory.png"):
-		_loading_bg.texture = load("res://assets/ui/backgrounds/bg_loading_split_memory.png")
-	elif ResourceLoader.exists("res://assets/ui/backgrounds/bg_loading_screen.png"):
-		_loading_bg.texture = load("res://assets/ui/backgrounds/bg_loading_screen.png")
-	_loading_overlay.add_child(_loading_bg)
-
-	# Top subtle cinematic letterbox bar + bottom deep editorial gradient scrim
-	var top_bar := ColorRect.new()
-	top_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_bar.offset_bottom = 44
-	top_bar.color = Color(0.03, 0.04, 0.06, 0.72)
-	_loading_overlay.add_child(top_bar)
-
-	var scrim := ColorRect.new()
-	scrim.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	scrim.offset_top = -236
-	scrim.color = Color(0.04, 0.06, 0.09, 0.90)
-	_loading_overlay.add_child(scrim)
-
-	var m := MarginContainer.new()
-	m.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	m.offset_top = -222
-	m.add_theme_constant_override("margin_left", 68)
-	m.add_theme_constant_override("margin_right", 68)
-	m.add_theme_constant_override("margin_bottom", 26)
-	_loading_overlay.add_child(m)
-
+	var bg := ColorRect.new()
+	bg.color = Color("#101413")
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_loading_overlay.add_child(bg)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_loading_overlay.add_child(center)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
-	m.add_child(box)
-
-	_loading_epigraph = Label.new()
-	_loading_epigraph.text = "\"Some wars end on paper. Others follow you home.\"  —  Puerto Solís, Spring 1976"
-	_loading_epigraph.add_theme_font_size_override("font_size", 13)
-	_loading_epigraph.modulate = Color(0.85, 0.82, 0.75, 0.85) # Aged Ivory #D9D2C0
-	box.add_child(_loading_epigraph)
-
-	_loading_title = Label.new()
-	_loading_title.text = "REQUIEM TO DIE FOR"
-	_loading_title.add_theme_font_size_override("font_size", 26)
-	_loading_title.modulate = Color(0.93, 0.73, 0.40, 1.0) # Filtered Amber #C68B46
+	box.add_theme_constant_override("separation",10)
+	center.add_child(box)
+	_loading_title = theme_helper.label("",32,theme_helper.IVORY)
+	_loading_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_loading_title)
-
-	var rule := ColorRect.new()
-	rule.custom_minimum_size = Vector2(0, 1)
-	rule.color = Color(0.78, 0.55, 0.27, 0.45)
-	box.add_child(rule)
-
-	_loading_status = Label.new()
-	_loading_status.text = "Preparing 1976 Puerto Solís..."
-	_loading_status.add_theme_font_size_override("font_size", 14)
-	_loading_status.modulate = Color(0.88, 0.86, 0.81, 0.96)
+	_loading_status = theme_helper.label("",22,theme_helper.MUTED)
+	_loading_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_loading_status)
-
-	_loading_bar = ProgressBar.new()
-	_loading_bar.min_value = 0.0
-	_loading_bar.max_value = 100.0
-	_loading_bar.show_percentage = false
-	_loading_bar.custom_minimum_size = Vector2(0, 10)
-	var bar_bg := StyleBoxFlat.new()
-	bar_bg.bg_color = Color(0.12, 0.14, 0.17, 0.92)
-	bar_bg.set_corner_radius_all(3)
-	var bar_fg := StyleBoxFlat.new()
-	bar_fg.bg_color = Color(0.78, 0.55, 0.27, 0.96)
-	bar_fg.set_corner_radius_all(3)
-	_loading_bar.add_theme_stylebox_override("background", bar_bg)
-	_loading_bar.add_theme_stylebox_override("fill", bar_fg)
-	box.add_child(_loading_bar)
-
-	_loading_tip = Label.new()
-	_loading_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_loading_tip.add_theme_font_size_override("font_size", 13)
-	_loading_tip.modulate = Color(0.76, 0.80, 0.84, 0.90)
-	box.add_child(_loading_tip)
-
-	_loading_curtain = ColorRect.new()
-	_loading_curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_loading_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_loading_curtain.color = Color(0.03, 0.04, 0.06, 0.0)
-	_loading_overlay.add_child(_loading_curtain)
 
 
 func _select_chapter(chapter: Dictionary) -> void:
@@ -951,7 +789,7 @@ func _build_credits_modal() -> void:
 	var txt := Label.new()
 	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	txt.text = (
-		"Requiem to Die For — Original 1976 Puerto Solís Narrative Game\n"
+		"Requiem to Die For — Original 1976 Puerto Solís Narrative Game\nRetrograde Studio · dedsecriley · yahiko\n"
 		+ "Engine: Godot 4.8.stable (Forward+ Desktop / GL Compatibility WebGL2)\n\n"
 		+ "3D Base Human Topology: MakeHuman Community (CC0 1.0 Public Domain)\n"
 		+ "PBR Surface Textures: Poly Haven Open API (CC0 1.0 Public Domain)\n"
@@ -1286,7 +1124,6 @@ func show_completion(mission_id: String, next_id: String) -> void:
 
 
 func dismiss_intro() -> void:
-	_launch_timer = 0.0
 	_loading_active = false
 	if _prompt_label:
 		_prompt_label.visible = false
