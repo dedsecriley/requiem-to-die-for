@@ -163,12 +163,34 @@ func _build_lights_and_smoke() -> void:
 	add_child(_smoke_particles)
 
 
+func _fit_period_wheel(wheel: VehicleWheel3D, radius: float) -> void:
+	var visual := wheel.get_node_or_null("PeriodWheel") as Node3D
+	if not visual:
+		var original := wheel.get_child(0)
+		wheel.remove_child(original)
+		original.queue_free()
+		visual = preload("res://scripts/vehicle/period_car.gd").make_wheel(1 if wheel.position.x>0 else -1)
+		visual.name = "PeriodWheel"
+		wheel.add_child(visual)
+	visual.scale = Vector3.ONE*radius/.36
+
+
 func attach_model(model_path: String) -> void:
 	if not ResourceLoader.exists(model_path):
 		return
 	var packed: PackedScene = load(model_path)
 	if not packed:
 		return
+	if is_instance_valid(model_root):
+		if model_root.scene_file_path == model_path: return
+		remove_child(model_root)
+		model_root.queue_free()
+		_steering_wheel = null
+		_speedo_needle = null
+		_fuel_needle = null
+		_wiper_l = null
+		_wiper_r = null
+		_front_bumper = null
 	var inst: Node3D = packed.instantiate()
 	inst.rotation_degrees.y = 180.0
 	add_child(inst)
@@ -176,8 +198,7 @@ func attach_model(model_path: String) -> void:
 	if model_path.ends_with("NormalCar1.glb"):
 		inst.position.y = -0.10
 		for wheel in _wheels:
-			wheel.get_child(0).queue_free()
-			wheel.add_child(preload("res://scripts/vehicle/period_car.gd").make_wheel(1 if wheel.position.x > 0 else -1))
+			_fit_period_wheel(wheel,wheel.wheel_radius)
 	else:
 		_index_cockpit_nodes(inst)
 
@@ -372,6 +393,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_occupied or GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
 		return
 	if event.is_action_pressed("vehicle_exit") or event.is_action_pressed("interact"):
+		get_viewport().set_input_as_handled()
 		exit_vehicle()
 	elif event.is_action_pressed("camera_mode"):
 		_activate_camera_mode((camera_mode + 1) % CameraMode.size())
@@ -587,12 +609,7 @@ func apply_vehicle_preset(spec: Dictionary) -> void:
 		w.damping_compression = 2.0
 		w.damping_relaxation = 2.6
 		w.suspension_max_force = mass*9.81*.8
-		for child: Node in w.get_children():
-			w.remove_child(child)
-			child.queue_free()
-		var wheel := preload("res://scripts/vehicle/period_car.gd").make_wheel(1 if w.position.x>0 else -1)
-		wheel.scale = Vector3.ONE*radius/.36
-		w.add_child(wheel)
+		_fit_period_wheel(w,radius)
 	if is_instance_valid(model_root):
 		model_root.scale = Vector3.ONE*float(spec.model_scale)
 		# Match the body wheel arches to the loaded hub centre (not the

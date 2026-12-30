@@ -146,12 +146,21 @@ func _run() -> void:
 	check(player.velocity.slide(Vector3.UP).length()<.3,"bounded deceleration to rest")
 	print("Locomotion distance in 60 physics ticks: %.3f m" % travel)
 	var cars: Array[VehicleBody3D] = []
+	var specs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/vehicles/vehicle_presets.json"))
 	var ids := ["Cop","NormalCar1","NormalCar2","SUV","SportsCar","SportsCar2","Taxi"]
 	for i in ids.size():
 		var car: VehicleBody3D = Fleet.car(world,player,ids[i],Vector3(10+i*7,.55,0))
 		cars.append(car)
 		check(car.mass>900 and car.max_engine_force>0,"preset "+ids[i])
 		check(car._wheels.size()==4,"four wheels "+ids[i])
+		var original: Node3D = car.model_root
+		var hub: Node = car._wheels[0].get_child(0)
+		car.attach_model("res://assets/kits/vehicles/"+ids[i]+".glb")
+		car.apply_vehicle_preset(specs[ids[i]])
+		check(car.model_root == original,"same body retained "+ids[i])
+		check(car._wheels[0].get_child(0) == hub,"same hub retained "+ids[i])
+		for wheel: VehicleWheel3D in car._wheels:
+			check(wheel.get_child_count()==1,"one visual per wheel "+ids[i])
 	for i in 120: await physics_frame
 	for car in cars:
 		check(car.get_grounded_wheel_count()>=2,"grounded "+str(car.vehicle_name))

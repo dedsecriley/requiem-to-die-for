@@ -96,5 +96,10 @@ func _run() -> void:
 	await ticks(40)
 	Input.action_release("crouch")
 	check(actor.rig.field_pose.dive_blend > .9,"dive animation")
+	unload_current_scene()
+	# Let the audio mixer finish pending playback callbacks even under fixed FPS.
+	OS.delay_msec(100)
+	await process_frame
+	await process_frame
 	print("Coast ",checks-failures,"/",checks)
 	quit(1 if failures else 0)

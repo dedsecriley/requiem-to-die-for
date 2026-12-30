@@ -6,7 +6,7 @@ static func text(parent: VBoxContainer, value: String) -> void:
 	parent.add_child(T.label(value,22,T.MUTED))
 
 static func controls(parent: VBoxContainer) -> void:
-	text(parent, "Movement: WASD · Alt walk · C crouch · Shift sprint · Space jump\nCamera: Mouse orbit · Q shoulder · V first-person / cockpit\nInteract: E · F exit vehicle\nVehicle: W/S throttle and brake · A/D steering · Space handbrake · R radio · L lights · K wipers\nAtlas: M · Journal: J · Minimal HUD: H\nPause / Back: Esc · Controller Start / B\nCinematic skip: Space · Replay last scene on foot: R\nMenus: Arrow keys / Enter · D-pad / A")
+	text(parent, "Movement: WASD · Alt walk · C crouch · Shift sprint · Space jump\nCamera: Mouse orbit · Q shoulder · V first-person / cockpit\nInteract: E · F exit vehicle\nVehicle: W/S throttle and brake · A/D steering · Space handbrake · R radio · L lights · K wipers\nAtlas: M · Journal: J · Minimal HUD: H\nPause / Back: Esc · Controller Start / B\nCinematic skip: Space · R reload · X holster, then R replay on foot\nMenus: Arrow keys / Enter · D-pad / A")
 	text(parent, "The atlas provides its own zoom, filter, route and waypoint controls.")
 
 static func settings(parent: VBoxContainer) -> void:

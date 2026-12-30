@@ -379,11 +379,15 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+		# Chapter input runs before the player's reload handler. Even a full
+		# magazine must not let an attempted reload start a cinematic.
+		if player.weapons.is_ranged() or player.swimming or is_instance_valid(player.climbing_route):
+			return
 		if not player._active_anchor and not last_cut.is_empty() and not CinematicDirector.is_playing and GameState.player_mode == GameState.PlayerMode.ON_FOOT:
 			_replay_cut()
 			get_viewport().set_input_as_handled()
 			return
-	if stage in ["road","return"] and not sedan.is_occupied and event.is_action_pressed("interact"):
+	if stage in ["road","return"] and not sedan.is_occupied and event.is_action_pressed("interact") and sedan.can_interact() and not player.swimming and not is_instance_valid(player.climbing_route):
 		if player.global_position.distance_to(sedan.global_position) < 3.5:
 			sedan.interact(player)
 			get_viewport().set_input_as_handled()
@@ -391,7 +395,7 @@ func _input(event: InputEvent) -> void:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_4:
 			_choose(event.keycode - KEY_1)
 			get_viewport().set_input_as_handled()
-	if player._active_anchor or not TASKS.has(stage) or GameState.player_mode != GameState.PlayerMode.ON_FOOT:
+	if player._active_anchor or player.swimming or is_instance_valid(player.climbing_route) or not TASKS.has(stage) or GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
 	if event.is_action_pressed("interact") and _near(2.1) and stage not in ["street","rooms","hall","bedroom","exit","beach"]:
 		get_viewport().set_input_as_handled()

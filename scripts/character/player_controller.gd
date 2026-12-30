@@ -276,7 +276,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _handle_combat_input(event: InputEvent) -> bool:
-	if not rig or not melee or not weapons or is_crouching: return false
+	if not rig or not melee or not weapons: return false
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R and weapons.is_ranged():
+		weapons.reload()
+		return true
+	if is_crouching: return false
 	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
 			MOUSE_BUTTON_LEFT:
@@ -301,7 +305,6 @@ func _handle_combat_input(event: InputEvent) -> bool:
 			KEY_G: _queue_combat("grapple"); return true
 			KEY_Z: _queue_combat("slip_left" if Input.is_action_pressed("move_left") else ("slip_right" if Input.is_action_pressed("move_right") else "backstep")); return true
 			KEY_X: _combat_commands.clear(); melee.cancel(); weapons.select(0); return true
-			KEY_R: return weapons.reload()
 		if event.keycode>=KEY_1 and event.keycode<=KEY_6 and melee.state==0:
 			weapons.select_slot(event.keycode-KEY_1+1)
 			return true

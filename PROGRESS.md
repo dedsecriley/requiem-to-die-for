@@ -618,3 +618,9 @@ Isolated APPDATA and XDG_DATA_HOME per fixed 60 FPS suite. Latest results across
 | coast | 22/22 |
 
 Final targeted reruns covered coast, island atlas, water traversal and Esperanza. At tick 145 of the coastal drop the occupied sedan had sunk to Y -3.09 m with 10.42 seconds of air remaining. Driver exit, breath continuity, surfacing and fast-entry damage passed. The river streaming call took 2509 ms and the 26-chunk flora run took 2958 ms on the test host. These synchronous loads may hitch. No hardware FPS measurement. Inspected a Blender 1280×720 terrain and wave preview. Godot graphical playback, animated foam, real-time poses and blocked door cases remain manual checks in ANTIGRAVITY_QA.md.
+
+## Stage 5.6 integration audit
+
+- Consolidated five duplicate character albedos and three concrete maps (16,635,663 bytes). Updated wall references, texture fetch manifest, provenance and license records. Registry sync preserves reviewed and runtime entries. Validation rejects duplicate content, IDs, case-folded paths and missing or unregistered files. A temporary identical PNG was rejected and removed. Repeat sync left both files byte-identical.
+- Reserved ranged R for reload, including crouch, full magazines and repeat presses. Guarded chapter interactions during traversal and consumed vehicle exit input. Reused wheel visuals and body instances on repeated setup. Added chapter input and seven-car regression checks and cleaned up detached test UI.
+- Godot 4.8 stable headless editor import and 19 isolated suites, zero failed assertions. Combat/vehicles 9233, core 63, morality 72, HUD 37, island atlas 41, menu 28, Flores 20 routes, Wilhelm 9 and 21 clips, physics 80, coast 22, freshwater 21, Esperanza 2753, highlands 1423, flora 28574, ridge 720/720 grounded ticks, climb 29, zipline 16, footing and chapter navigation zero failures. Project validator checked 116 dialogue lines and 370 files. Graphical inspection pending in Antigravity.

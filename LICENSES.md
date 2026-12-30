@@ -9,7 +9,7 @@ Every external, procedural, and generated asset in this repository is tracked in
 - All procedurally generated 3D characters, vehicles, workshop equipment, and acoustic music cues produced by `tools/blender/` and `tools/audio/` are original studio assets.
 
 ## Offline Neural Voice Acting
-- **44 OGG Voice Lines** synthesized locally using open-source **Rhasspy Piper** (`en_US-ryan-medium`, `en_US-amy-medium`, `en_US-joe-medium`), peak-limited to `-1.5 dBFS` via `ffmpeg`, with browser **Web Speech API** fallback.
+- **120 OGG Voice Lines** use ElevenLabs eleven_v3 (73 Chapter I takes), Piper (visitor and legacy dialogue), with browser **Web Speech API** fallback.
 
 ## Puerto Solís environment kits
 
@@ -21,12 +21,11 @@ Every external, procedural, and generated asset in this repository is tracked in
 | :--- | :--- | :--- | :--- | :--- |
 | `monsoon_rain_cc` | [Wikimedia Commons Open API](https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg) | User:Caesar | Public domain | Audio field recording, peak-limited to -1.5 dBFS |
 | `door_latch_cc` | [Wikimedia Commons Open API](https://commons.wikimedia.org/wiki/File:E3-2000_door_open%26close.ogg) | Hitachi-Train (talk) | CC BY-SA 3.0 | Audio field recording, peak-limited to -1.5 dBFS |
-| `pbr_stucco_wall` | [Poly Haven: Anti Slip Concrete](https://polyhaven.com/a/anti_slip_concrete) | Charlotte Baglioni | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
-| `pbr_painted_concrete` | [Poly Haven: Concrete Wall 004](https://polyhaven.com/a/concrete_wall_004) | Charlotte Baglioni and Dario Barresi | CC0 1.0 Public Domain | 2K albedo and 1K normal and roughness from 4K sources |
 | `pbr_coastal_asphalt` | [Poly Haven: Aerial Asphalt 01](https://polyhaven.com/a/aerial_asphalt_01) | Rob Tuytel | CC0 1.0 Public Domain | 2K albedo and 1K normal and roughness from 4K sources |
 | `pbr_coastal_sand` | [Poly Haven: Aerial Beach 01](https://polyhaven.com/a/aerial_beach_01) | Rob Tuytel | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
 | `pbr_wood_planks` | [Poly Haven: Black Painted Planks](https://polyhaven.com/a/black_painted_planks) | Dimitrios Savva | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
 | `pbr_workshop_concrete` | [Poly Haven: Anti Slip Concrete](https://polyhaven.com/a/anti_slip_concrete) | Charlotte Baglioni | CC0 1.0 Public Domain | 1K PBR albedo, normal, roughness maps |
+| `pbr_painted_concrete` | [Poly Haven: Concrete Wall 004](https://polyhaven.com/a/concrete_wall_004) | Charlotte Baglioni and Dario Barresi | CC0 1.0 Public Domain | 2K albedo and 1K normal and roughness from 4K sources |
 
 ## Chapter I dialogue and props
 
@@ -185,3 +184,7 @@ Original Project Assets include the authored channel and lake cross-sections, pr
 ## Stage 5.6 — Isla Libre coast
 
 The sea grid, two travelling wave components, tidal beach material, eastern headland and floating branches are Original Project Assets generated in scripts/world/island_ocean.gd, island_sea.gdshader, island_geography.gd, island_ground.gdshader and island_terrain.gd. Shore rock scatter reuses the registered Kenney rock_largeA model under CC0. Existing Poly Haven textures retain their documented license. No new third-party files were imported.
+
+### Shared asset sources
+
+The five character albedos live in `assets/characters/textures/`. Workshop and stucco surfaces share Poly Haven Anti Slip Concrete maps in `assets/textures/pbr/workshop_concrete/` (CC0). The two MakeHuman OBJ source meshes retain their CC0 header terms.

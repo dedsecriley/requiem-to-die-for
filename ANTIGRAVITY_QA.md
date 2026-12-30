@@ -56,3 +56,7 @@ Open feat/isla-coast with Godot 4.8 stable. Keep Stage 4 deferred. Preserve loca
 4. Run tests/run_coast.gd, run_water_traversal.gd, run_esperanza.gd, run_island_atlas.gd and run_physics_tests.gd with godot --headless --fixed-fps 60 --path . --script and a fresh APPDATA and XDG_DATA_HOME for each. Check console errors as well as exit codes. Profile GPU time, memory and chunk crossing latency at 1080p. Record actual results and fixes in PROGRESS.md.
 
 Linux preview reproduction uses godot --headless --path . --script tools/export_coast.gd followed by blender -b -P tools/render_highlands.py -- --coast. This renders a snapshot with separate lighting and depth colors. Runtime animated surf, camera effects and HUD require in-engine review.
+
+## Integration check after Stage 5.6
+
+Use the cumulative fix/isla-integration branch once. Save local work before switching. Open the project in Godot 4.8 and let imports finish. Inspect all five character skins and the workshop and stucco walls for missing textures. After a Chapter I cinematic, equip a pistol with 5. Press R with a full magazine, then during a reload. Neither should replay the cinematic. Holster with X and verify R replays an available cut. Enter and exit parked cars with E and F, checking for immediate re-entry or doubled wheels. Run `node tools/validate_project.mjs` after asset changes.

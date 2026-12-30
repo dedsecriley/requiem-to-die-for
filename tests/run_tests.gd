@@ -173,6 +173,7 @@ func _test_scene_instantiation() -> void:
 		_assert(inst != null, "main.tscn must instantiate cleanly")
 		# The map stays detached because this instance never binds a world.
 		inst.get_node("HUD").navigation.free()
+		inst.get_node("HUD").pause_menu.free()
 		inst.free()
 	var m01_packed: PackedScene = load("res://scenes/missions/mission_01/mission_01_world.tscn")
 	_assert(m01_packed != null, "mission_01_world.tscn must load cleanly")
@@ -203,4 +204,5 @@ func _test_home_and_loading_ui() -> void:
 		hud.call("show_loading_screen", "TEST LOAD", "Testing status...", 0.3, func() -> void: cb_called[0] = true)
 		_assert(hud.get("_loading_active") == true, "show_loading_screen must activate loading overlay")
 		_assert(hud.get("_loading_overlay").visible == true, "Loading overlay must be visible when active")
+	if hud and not hud.navigation.get_parent(): hud.navigation.free()
 	main_inst.queue_free()

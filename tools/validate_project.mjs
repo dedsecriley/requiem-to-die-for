@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -132,6 +133,16 @@ const registryPath = path.join(ROOT, 'ASSET_REGISTRY.json');
 if (fs.existsSync(registryPath)) {
   const reg = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
   const registeredPaths = new Set((reg.assets || []).map((a) => a.path.replace(/\\/g, '/')));
+  if (reg.total_assets !== reg.assets.length) errors.push('Asset count mismatch');
+  const ids = new Set(), paths = new Set(), hashes = new Map();
+  for (const entry of [...reg.assets, ...(reg.runtime_assets || [])]) {
+    const key = entry.path.replaceAll('\\', '/').toLowerCase();
+    if (ids.has(entry.id)) errors.push('Duplicate asset ID: ' + entry.id);
+    if (paths.has(key)) errors.push('Duplicate asset path: ' + entry.path);
+    ids.add(entry.id);
+    paths.add(key);
+    if (!fs.existsSync(path.join(ROOT, entry.path))) errors.push('Missing asset: ' + entry.path);
+  }
   const assetsDir = path.join(ROOT, 'assets');
   if (fs.existsSync(assetsDir)) {
     const walkFiles = (d) => {
@@ -144,8 +155,11 @@ if (fs.existsSync(registryPath)) {
       return out;
     };
     for (const assetFile of walkFiles(assetsDir)) {
+      const hash = createHash('sha256').update(fs.readFileSync(path.join(ROOT, assetFile))).digest('hex');
+      if (hashes.has(hash)) errors.push(`Duplicate asset content: ${hashes.get(hash)} and ${assetFile}`);
+      hashes.set(hash, assetFile);
       if (!registeredPaths.has(assetFile)) {
-        warnings.push(`Unregistered asset file: ${assetFile}`);
+        errors.push(`Unregistered asset file: ${assetFile}`);
       }
     }
   }
