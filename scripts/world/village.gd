@@ -140,6 +140,8 @@ func door(parent: Node3D,pos: Vector3,type: String) -> void:
 
 func enter(a: Node3D,type: String) -> void:
 	if inside or world.player._active_anchor: return
+	world.hud._end_exchange()
+	world.hud.end_overheard()
 	world.get_node("Practice").stop()
 	if world.street.enabled: world.street.enable(false)
 	world.serving.cancel()
@@ -159,7 +161,9 @@ func enter(a: Node3D,type: String) -> void:
 
 func leave() -> void:
 	if not inside: return
+	world.hud._end_exchange()
 	inside = false
+	world.sound_tick = 0.0
 	for item in world.player._interactables.duplicate():
 		if is_instance_valid(item) and interior.is_ancestor_of(item): world.player._interactables.erase(item)
 	interior.queue_free()

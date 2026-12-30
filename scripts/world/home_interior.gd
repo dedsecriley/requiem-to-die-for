@@ -15,6 +15,7 @@ var volume := 0.0
 var flame: OmniLight3D
 var drops: CPUParticles3D
 var burner: CPUParticles3D
+var steam: CPUParticles3D
 var basin: MeshInstance3D
 var status: Label3D
 var fan: Node3D
@@ -153,6 +154,11 @@ func kitchen() -> void:
 	flame.omni_range = 2.5
 	add_child(flame)
 	burner = jet(Vector3(-4.4,0.94,-4.18),Vector3.UP*4,Color("#ff7d28"),0.23)
+	steam = jet(Vector3(-4.4,1.16,-4.34),Vector3.UP*0.65,Color.WHITE,0.84)
+	steam.mesh.material.emission_enabled = false
+	steam.mesh.material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	steam.mesh.material.albedo_color = Color(1,1,1,0.24)
+	steam.spread = 33
 	drops = jet(Vector3(-2.7,1.12,-4.35),Vector3.DOWN*9.81,Color("#82e3ff"),0.21)
 	basin = Decor.part(self,Vector3(-2.7,0.84,-4.32),Vector3(0.39,0.015,0.34),Color("#61c7d4b5"))
 	Decor.part(self,Vector3(0.43,2.43,-4.7),Vector3(1.48,0.48,0.34),Color("#c7c3b2"))
@@ -193,12 +199,18 @@ func _process(delta: float) -> void:
 	room = lerpf(room,26.0+(4.0 if cook else 0.0)-(7.0 if cooling else 0.0),1-exp(-delta/13))
 	chill = lerpf(chill,room if fridge else 4.0,1-exp(-delta/9))
 	heat = lerpf(heat,99.0 if cook else room,1-exp(-delta/(6.0 if cook else 16.0)))
-	volume = clampf(volume+delta*(0.28 if running else -0.43),0,1)
+	# Normalized tank height. Outflow slows as the pressure head falls.
+	if running:
+		volume = minf(1,volume+delta*0.28)
+	else:
+		volume = pow(maxf(0,sqrt(volume)-0.32*delta),2)
+	steam.emitting = heat>70
+	steam.speed_scale = 0.35+smoothstep(70,96,heat)
 	basin.visible = volume>0.01
 	basin.position.y = 0.84+0.085*volume
 	drops.emitting = running
 	burner.emitting = cook
-	flame.light_energy = 1.1 if cook else 0
+	flame.light_energy = (1.1 if AccessibilityManager.reduced_motion else 1.1+0.09*sin(Time.get_ticks_msec()*0.018)) if cook else 0
 	lamp.light_energy = 1.45 if fridge else 0
 	fan.rotation.x = 0.38*sin(Time.get_ticks_msec()*0.0017) if cooling else 0
 	status.text = "Fridge %d°C    Soup %d°C    Sink %d%%    Room %d°C   %s" % [roundi(chill),roundi(heat),roundi(volume*100),roundi(room),"AC" if cooling else ""]

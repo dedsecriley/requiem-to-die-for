@@ -59,7 +59,13 @@ func hear_danger(origin: Vector3,radius: float) -> void:
 	escape = spot+Vector2(position.x-origin.x,position.z-origin.z).normalized()*5
 
 func _physics_process(delta: float) -> void:
-	if not world or world.player.position.distance_squared_to(position)>6400: return
+	if not world: return
+	var focus: Node3D = world.mateo_car if world.mateo_car.is_occupied else world.player
+	var nearby := focus.position.distance_squared_to(position)<6400
+	if animator and animator.active!=nearby: animator.active = nearby
+	if not nearby: return
+	if world.mateo_car.is_occupied and world.mateo_car.linear_velocity.length()>2:
+		hear_danger(focus.position,6.5)
 	phase += delta
 	panic = maxf(0,panic-delta)
 	if world.player.velocity.length()>3.5 and panic <= 0: hear_danger(world.player.position,3.4)

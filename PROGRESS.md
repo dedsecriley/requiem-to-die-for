@@ -378,3 +378,6 @@ Godot 4.8 import, scene instantiation and mesh extent audit completed for 60 mod
 
 ### Populate Highland Farm and neighborhoods and connect furnished rooms, kitchens and harbor secret
 Godot headless village 39/39, atlas 48/48, daily, practice, physics, living world and menu checks passed. Bedroom, bath and kitchen prompts tested. Removed an unparented barn label following the first teardown check.
+
+### Link steam to pot temperature and drain rate to water depth
+Village 41/41 and daily passed with no engine errors. Distant livestock animations now pause and nearby moving cars startle wildlife.
