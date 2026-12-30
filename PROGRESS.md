@@ -668,3 +668,9 @@ Arrival skip/replay/handoff, both rigs (9 and 21 clips), and combat/vehicles (9,
 Game Studio e1a07dc generated a shared cabin for seven fleet presets and the chapter sedan. Interactive garage boarding and exit use the animated path. The modular driver moves with the vehicle and returns to the player on exit. Cockpit and exterior views were inspected on NormalCar1. Per-body fit and opening doors remain in docs/vehicle-production.md.
 
 Godot 4.8 fixed 60 Hz headless checks in the working tree passed 9,202 fleet/combat assertions. Five missions completed in 270 test frames (6.36 ms mean, 53.61 ms peak, accelerated headless run). Skip and five replays completed in 196 frames. These timings exclude rendered GPU performance. Studio recorded 99 entry, 30 seated and 59 exit frames with restored collision. The separate Bloodshot terminal motion fit and playback passed.
+
+## 2026-12-30 — Hinged front doors
+
+Game Studio 7ca8d1b generated seven playable shells with cut front doors, inner trim, grips and rear fittings. Interactive boarding uses the approached side. Exit checks the landing and door arc again before transferring control. The Studio trace now includes both hinge angles. Original static cinematic shells and rear doors remain unchanged.
+
+Godot 4.8 working-tree checks passed 9,222 assertions, including forced passenger-side exit beside a wall. Chapter I completed with 71 dialogue beats and five replays in 406 accelerated headless frames (5.85 ms mean, 51.84 ms peak). Studio recorded 150 entry, 30 seated and 140 exit frames with restored collision and passed its separate Bloodshot fit and playback. Inspected rendered fleet shells and both sides of sedan entry. Door clearance uses sampled volumes and does not continuously track moving obstacles.

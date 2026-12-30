@@ -27,6 +27,8 @@ var jump := 0.0
 var fall := 0.0
 var landing := 0.0
 var gesture := ""
+var door_handle: Node3D
+var door_hand := ".R"
 var amount := 0.0
 var stoop := 0.0
 var nod := 0.0
@@ -146,6 +148,8 @@ func _process_modification() -> void:
 				"push": hand = chest + Vector3(sign_x*0.18,0.04,0.2+swing*0.38)
 				"guard": hand = chest + Vector3(sign_x*0.14,0.225,0.235)
 				"strike": hand = chest + Vector3(-0.32,0.34,0.15).lerp(Vector3(-0.08,0.025,0.55),swing) if side == ".R" else wrist
+				"door":
+					hand = rig.to_local(door_handle.global_position) if side == door_hand and is_instance_valid(door_handle) else wrist
 				"work": hand = chest + Vector3(sign_x*0.14,-0.24,0.41)
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,wrist.lerp(hand,amount),Vector3(sign_x,-1,-0.4))
 			if gesture == "strike" and side == ".R":

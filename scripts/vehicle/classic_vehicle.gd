@@ -164,7 +164,9 @@ func _build_lights_and_smoke() -> void:
 func attach_model(model_path: String) -> void:
 	if not ResourceLoader.exists(model_path):
 		return
-	var packed: PackedScene = load(model_path)
+	var shell := "res://assets/vehicles/coachwork/" + model_path.get_file()
+	var upgraded := model_path.begins_with("res://assets/kits/vehicles/") and ResourceLoader.exists(shell)
+	var packed: PackedScene = load(shell if upgraded else model_path)
 	if not packed:
 		return
 	var inst: Node3D = packed.instantiate()
@@ -213,6 +215,35 @@ func _index_cockpit_nodes(node: Node) -> void:
 		_index_cockpit_nodes(child)
 
 
+const OPEN_ANGLE := 1.12
+
+func _door(side: float) -> Node3D:
+	if not model_root: return null
+	return model_root.find_child("DoorLeft" if side < 0 else "DoorRight",true,false) as Node3D
+
+
+func _door_clear(side: float, actor: CharacterBody3D) -> bool:
+	var hinge := _door(side)
+	if not hinge: return true
+	var grip := hinge.find_child("Grip*",true,false) as Node3D
+	var length := absf(hinge.to_local(grip.global_position).z) * hinge.global_basis.z.length() + .16
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(.26,.85,length)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.exclude = [get_rid(),actor.get_rid()]
+	query.collision_mask = 1|2|4|16
+	for i in range(1,7):
+		var axes := global_basis * Basis(Vector3.UP,side*OPEN_ANGLE*i/6.0)
+		query.transform = Transform3D(axes,hinge.global_position + axes*Vector3(0,.47,length*.5))
+		if not get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(): return false
+	return true
+
+
+func _swing(tween: Tween, hinge: Node3D, angle: float, seconds: float) -> void:
+	tween.tween_property(hinge,"rotation:y",angle,seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
 var transitioning := false
 var _board_frame := -10
 
@@ -224,7 +255,11 @@ func board(actor: CharacterBody3D) -> void:
 		return
 	var local := to_local(actor.global_position)
 	var side := -1.0 if local.x<0 else 1.0
-	var door := to_global(Vector3(side*1.32,0.12,-0.22))
+	var hinge := _door(side)
+	if not _door_clear(side,actor):
+		actor.interaction_prompt_changed.emit("Door blocked · Try the other side")
+		return
+	var door := to_global(Vector3(side*1.34,0.12,.52))
 	door.y = actor.global_position.y
 	var start := actor.global_position
 	if absf(local.z)>2.5:
@@ -249,16 +284,34 @@ func board(actor: CharacterBody3D) -> void:
 	if not is_instance_valid(actor): return
 	rig.play_animation("Idle")
 	pose.gesture = "work"
-	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-13)
+	if hinge:
+		pose.door_handle = hinge.find_child("Grip*",true,false)
+		pose.door_hand = ".R" if side < 0 else ".L"
+		pose.gesture = "door"
 	var dip := create_tween().set_trans(Tween.TRANS_SINE)
 	dip.tween_property(pose,"amount",1.0,0.22)
-	dip.tween_property(pose,"crouch",0.88,0.32)
+	dip.tween_callback(AudioManager.play_sfx.bind("res://assets/audio/sfx/door_latch.wav",false,-13))
+	if hinge:
+		_swing(dip,hinge,side*OPEN_ANGLE,.46)
+		dip.parallel().tween_property(rig,"global_position",door+global_basis.z*.25+inward*.20,.38)
+		dip.parallel().tween_property(pose,"amount",0.0,.19).set_delay(.27)
+	dip.tween_property(pose,"crouch",0.82,0.27)
+	dip.parallel().tween_property(pose,"stoop",.38,.27)
+	dip.parallel().tween_property(rig,"global_position",door-global_basis.z*.42,.27)
 	var seat := to_global(DRIVER_SEAT)
 	dip.tween_callback(rig.set_seated.bind(true,DRIVER_DROP,.42))
 	dip.parallel().tween_property(rig,"rotation:y",lerp_angle(facing,global_rotation.y,1),.42)
-	dip.parallel().tween_property(rig,"global_position",seat,0.42)
+	dip.parallel().tween_property(pose,"crouch",0.0,.42)
+	dip.parallel().tween_property(pose,"stoop",0.0,.42)
+	var near_seat := to_global(Vector3(side*absf(DRIVER_SEAT.x),DRIVER_SEAT.y,DRIVER_SEAT.z))
+	dip.parallel().tween_property(rig,"global_position",near_seat,.42)
+	if side > 0:
+		dip.tween_property(rig,"global_position",seat,.38)
+	if hinge:
+		_swing(dip,hinge,0.0,.36)
 	await dip.finished
 	if not is_instance_valid(actor): return
+	pose.door_handle = null
 	pose.amount = 0
 	pose.gesture = ""
 	pose.crouch = 0
@@ -274,7 +327,28 @@ func disembark() -> void:
 	if transitioning or not is_occupied or linear_velocity.length()>2.5: return
 	var actor = driver_player
 	var seated := is_instance_valid(_driver_rig)
-	exit_vehicle()
+	var destination := _find_safe_exit_position()
+	if not destination.is_finite(): return
+	var exit_side := signf(to_local(destination).x)
+	var hinge := _door(exit_side)
+	if hinge:
+		transitioning = true
+		AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-13)
+		var opening := create_tween()
+		_swing(opening,hinge,exit_side*OPEN_ANGLE,.42)
+		await opening.finished
+		transitioning = false
+		if not is_occupied or not is_instance_valid(actor):
+			hinge.rotation.y = 0
+			return
+	exit_vehicle(exit_side)
+	if is_occupied and hinge:
+		transitioning = true
+		var closing := create_tween()
+		_swing(closing,hinge,0.0,.34)
+		await closing.finished
+		transitioning = false
+		return
 	if is_occupied or not is_instance_valid(actor) or not actor.rig or not actor.rig.field_pose: return
 	transitioning = true
 	actor.boarding = true
@@ -291,22 +365,41 @@ func disembark() -> void:
 	if seated:
 		seat = to_global(DRIVER_SEAT)
 		rig.set_seated(true,DRIVER_DROP)
-		rig.set_seated(false,DRIVER_DROP,.48)
 	rig.global_position = seat
-	pose.crouch = 0.9
+	pose.crouch = 0.0 if seated else 0.9
 	pose.gesture = "work"
 	pose.amount = 0.85
 	rig.play_animation("Walk")
 	var rise := create_tween().set_trans(Tween.TRANS_SINE)
-	var threshold := to_global(Vector3(side*1.3,0,-0.22))
+	var threshold := to_global(Vector3(side*1.3,0,.12))
 	threshold.y = actor.global_position.y
-	rise.tween_property(rig,"global_position",threshold,0.32)
+	if seated:
+		if side > 0:
+			rise.tween_property(rig,"global_position",to_global(Vector3(-DRIVER_SEAT.x,DRIVER_SEAT.y,DRIVER_SEAT.z)),.38)
+		rise.tween_callback(rig.set_seated.bind(false,DRIVER_DROP,.48))
+	rise.tween_property(rig,"global_position",threshold,0.48)
+	rise.parallel().tween_property(pose,"stoop",.31,.24)
+	rise.parallel().tween_property(pose,"stoop",0.0,.24).set_delay(.24)
 	rise.parallel().tween_property(rig,"rotation:y",lerp_angle(rig.rotation.y,outward,1),.32)
 	rise.parallel().tween_property(pose,"crouch",0.0,0.48)
 	rise.parallel().tween_property(pose,"amount",0.0,0.53)
+	if hinge:
+		var clear := to_global(Vector3(side*1.53,0,.74))
+		clear.y = threshold.y
+		rise.tween_property(rig,"global_position",clear,.34)
+		rise.tween_callback(func():
+			pose.door_handle = hinge.find_child("Grip*",true,false)
+			pose.door_hand = ".L" if side < 0 else ".R"
+			pose.gesture = "door"
+		)
+		rise.tween_property(pose,"amount",.86,.18)
+		_swing(rise,hinge,0.0,.39)
+		rise.parallel().tween_property(pose,"amount",0.0,.24).set_delay(.15)
+		rise.tween_callback(AudioManager.play_sfx.bind("res://assets/audio/sfx/sedan_close.wav",false,-5.0))
 	rise.tween_property(rig,"position",Vector3.ZERO,0.45)
 	await rise.finished
 	if not is_instance_valid(actor): return
+	pose.door_handle = null
 	pose.gesture = ""
 	actor.boarding = false
 	transitioning = false
@@ -354,12 +447,12 @@ func interact(player: Node3D) -> void:
 	vehicle_entered.emit()
 
 
-func exit_vehicle() -> void:
+func exit_vehicle(required_side := 0.0) -> void:
 	if not is_occupied:
 		return
 	if is_fleet and get_speed_kmh()>5:
 		return
-	var exit_pos := _find_safe_exit_position()
+	var exit_pos := _find_safe_exit_position(required_side)
 	if not exit_pos.is_finite():
 		return
 	is_occupied = false
@@ -388,12 +481,12 @@ func exit_vehicle() -> void:
 	if not is_fleet and MissionManager.active_mission_id == "mission_01" and MissionManager.current_phase == MissionManager.Phase.GAMEPLAY:
 		MissionManager.set_objective("Return to Mateo’s sedan  ·  [E] Enter")
 	camera_mode_changed.emit("ON_FOOT", false)
-	AudioManager.play_sfx("res://assets/audio/sfx/sedan_close.wav", false, -5.0)
+	if required_side == 0 or not _door(required_side): AudioManager.play_sfx("res://assets/audio/sfx/sedan_close.wav", false, -5.0)
 	AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -6.0)
 	vehicle_exited.emit()
 
 
-func _find_safe_exit_position() -> Vector3:
+func _find_safe_exit_position(required_side := 0.0) -> Vector3:
 	var space := get_world_3d().direct_space_state
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = .35
@@ -401,6 +494,8 @@ func _find_safe_exit_position() -> Vector3:
 	var exclude: Array[RID] = [get_rid()]
 	if is_instance_valid(driver_player): exclude.append(driver_player.get_rid())
 	for side: float in [-2.1, 2.1, -3.0, 3.0]:
+		if required_side != 0 and required_side != signf(side): continue
+		if is_instance_valid(driver_player) and not _door_clear(signf(side),driver_player): continue
 		var candidate := global_position + global_basis.x*side
 		var floor_ray := PhysicsRayQueryParameters3D.create(candidate+Vector3.UP*1.8,candidate-Vector3.UP*2.3,1,exclude)
 		var hit := space.intersect_ray(floor_ray)

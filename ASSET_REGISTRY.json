@@ -9,6 +9,83 @@
   },
   "assets": [
     {
+      "id": "coachwork_Cop",
+      "path": "assets/vehicles/coachwork/Cop.glb",
+      "type": "3d_model_glb",
+      "source": "Quaternius Realistic Car Pack, adapted from assets/kits/vehicles/Cop.glb with Game Studio projects/requiem/coachwork.py (Blender 5.3)",
+      "author": "Quaternius and Requiem to Die For Studio",
+      "license": "CC0 1.0 Universal base mesh, original studio additions",
+      "status": "integrated",
+      "bytes": 574284,
+      "sha256": "87e241d5f93ddf5c96feaca90f095f6dfe4f1f27e4b870973a26555708c53f04"
+    },
+    {
+      "id": "coachwork_NormalCar1",
+      "path": "assets/vehicles/coachwork/NormalCar1.glb",
+      "type": "3d_model_glb",
+      "source": "Quaternius Realistic Car Pack, adapted from assets/kits/vehicles/NormalCar1.glb with Game Studio projects/requiem/coachwork.py (Blender 5.3)",
+      "author": "Quaternius and Requiem to Die For Studio",
+      "license": "CC0 1.0 Universal base mesh, original studio additions",
+      "status": "integrated",
+      "bytes": 534960,
+      "sha256": "a5a6cda029adc4a7b3accf4496991fc8c5404a209a4351b773801e7f3ed6661f"
+    },
+    {
+      "id": "coachwork_NormalCar2",
+      "path": "assets/vehicles/coachwork/NormalCar2.glb",
+      "type": "3d_model_glb",
+      "source": "Quaternius Realistic Car Pack, adapted from assets/kits/vehicles/NormalCar2.glb with Game Studio projects/requiem/coachwork.py (Blender 5.3)",
+      "author": "Quaternius and Requiem to Die For Studio",
+      "license": "CC0 1.0 Universal base mesh, original studio additions",
+      "status": "integrated",
+      "bytes": 518908,
+      "sha256": "8d69c40d813f1fcaeb55cc1bb247a6d9780170790bcf57819b56601bd700cdc2"
+    },
+    {
+      "id": "coachwork_SUV",
+      "path": "assets/vehicles/coachwork/SUV.glb",
+      "type": "3d_model_glb",
+      "source": "Quaternius Realistic Car Pack, adapted from assets/kits/vehicles/SUV.glb with Game Studio projects/requiem/coachwork.py (Blender 5.3)",
+      "author": "Quaternius and Requiem to Die For Studio",
+      "license": "CC0 1.0 Universal base mesh, original studio additions",
+      "status": "integrated",
+      "bytes": 553504,
+      "sha256": "3bd9392d198d71b48060f2fd554f9a8593fececf9dcf6d415724549cf6c6a7be"
+    },
+    {
+      "id": "coachwork_SportsCar",
+      "path": "assets/vehicles/coachwork/SportsCar.glb",
+      "type": "3d_model_glb",
+      "source": "Quaternius Realistic Car Pack, adapted from assets/kits/vehicles/SportsCar.glb with Game Studio projects/requiem/coachwork.py (Blender 5.3)",
+      "author": "Quaternius and Requiem to Die For Studio",
+      "license": "CC0 1.0 Universal base mesh, original studio additions",
+      "status": "integrated",
+      "bytes": 531808,
+      "sha256": "43487fc1d3f4fa8cf1549e2507afa0f47ebe2b2d6b9600a7f3a9290ffe56addb"
+    },
+    {
+      "id": "coachwork_SportsCar2",
+      "path": "assets/vehicles/coachwork/SportsCar2.glb",
+      "type": "3d_model_glb",
+      "source": "Quaternius Realistic Car Pack, adapted from assets/kits/vehicles/SportsCar2.glb with Game Studio projects/requiem/coachwork.py (Blender 5.3)",
+      "author": "Quaternius and Requiem to Die For Studio",
+      "license": "CC0 1.0 Universal base mesh, original studio additions",
+      "status": "integrated",
+      "bytes": 527408,
+      "sha256": "dbc6fbed2c398fcc122d87a6505cc857fc5c9f349388ceb5f2053a9583c32d12"
+    },
+    {
+      "id": "coachwork_Taxi",
+      "path": "assets/vehicles/coachwork/Taxi.glb",
+      "type": "3d_model_glb",
+      "source": "Quaternius Realistic Car Pack, adapted from assets/kits/vehicles/Taxi.glb with Game Studio projects/requiem/coachwork.py (Blender 5.3)",
+      "author": "Quaternius and Requiem to Die For Studio",
+      "license": "CC0 1.0 Universal base mesh, original studio additions",
+      "status": "integrated",
+      "bytes": 567064,
+      "sha256": "ab1a087d019c2b988e3e737279de6255ed809f12eb5ee9e73b14aa44f01f7150"
+    },
+    {
       "id": "solis_cabin_1974",
       "path": "assets/vehicles/solis_cabin.glb",
       "type": "3d_model_glb",
