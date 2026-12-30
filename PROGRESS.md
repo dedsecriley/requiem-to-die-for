@@ -381,3 +381,6 @@ Godot headless village 39/39, atlas 48/48, daily, practice, physics, living worl
 
 ### Link steam to pot temperature and drain rate to water depth
 Village 41/41 and daily passed with no engine errors. Distant livestock animations now pause and nearby moving cars startle wildlife.
+
+### Simulate household water demand and kitchen hazards, hinge appliance fronts and add Windows launcher
+Village 49/49 across thermal, drain, pressure, fire, hinge, exit and interaction checks. Launcher is untested on Windows. See ANTIGRAVITY.md.

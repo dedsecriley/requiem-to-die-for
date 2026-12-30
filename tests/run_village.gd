@@ -33,6 +33,10 @@ func run():
 			room.toggle("fridge")
 			room._process(12)
 			check(room.heat>78 and room.chill>9 and room.volume==1,"thermal model")
+			check(room.fridge_hinge.rotation.y < -1.4,"hinge")
+			room.toggle("oven_open")
+			room._process(0.6)
+			check(room.oven_hinge.rotation.x>1.4,"oven opens")
 			check(room.steam.emitting and room.drops.emitting,"hot steam and water")
 			room.toggle("cook")
 			room.toggle("running")
@@ -42,6 +46,25 @@ func run():
 			room.toggle("cooling")
 			room._process(35)
 			check(room.chill<7 and room.room<22 and room.volume==0 and room.state.served,"cooling")
+			room.main_open = false
+			room.shower_on = true
+			room.bathroom_on = true
+			room.running = true
+			room.flush_toilet()
+			var total = room.tank+room.volume*2+room.drain
+			room._process(1)
+			check(room.pressure<1 and room.shower.emitting,"shared pressure")
+			room._process(95)
+			check(room.tank<0.01 and absf(total-room.tank-room.volume*2-room.drain)<0.01,"water conservation")
+			room._process(1)
+			check(not room.drops.emitting and not room.shower.emitting,"empty tank")
+			room.cook = true
+			room._process(46)
+			check(room.burning==1,"ignition")
+			room._process(20)
+			check(room.burning==3,"spread")
+			room.extinguish()
+			check(not room.cook and room.burning==0,"suppressed")
 			for point in [Vector3(-4.4,0.05,-3.45),Vector3(4.7,0.05,-2),Vector3(5.2,0.05,3.5)]:
 				w.player.position = room.position+point
 				await physics_frame
