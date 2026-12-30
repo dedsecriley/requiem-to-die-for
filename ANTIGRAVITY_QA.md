@@ -19,3 +19,7 @@ PowerShell from the game checkout, with Python installed:
     py -3 tools/audit_external_assets.py "$source" --output "$HOME\Downloads\requiem-inventory.json"
 
 Review the report before sharing it. It contains filenames, hashes and candidate licenses, not media files. Share only approved assets and license files.
+
+## Checkpoint 5 • Sierra del Viento
+
+Open Isla Libre in Godot 4.8. Use Mountain Coach Stop (9, -611). Walk east toward the first amber post at (40, -624), follow the line to (440, -704) and walk back. Capture the trail entrance, steepest bend and top at sunrise and midday. Check the tread against the foot bones, gravel/grass boundary, tiling and transitions at x=256. Check camera and terrain visibility when driving in from Cloud Hill. Keep all existing roads intact. If an approach feels too steep, adjust trail_z or the grade in highlands.gd, preserving road clearance. Inspect grass/stone joins on both sides of the trail. Run tests/run_highlands.gd and all traversal suites before committing. For local asset upgrades, inventory game-studio, review rights and prefer matching licensed highland foliage. Keep its source checkout read-only.

@@ -162,3 +162,6 @@ The timber practice tower, collision-backed deck, fixed ladder and fixed rope in
 ## Training zipline
 
 The split rear railing in scripts/world/climb_training.gd and the frames, cable, trolley and grip in scripts/world/zipline.gd are Original Project Assets generated in Godot. No new external files were imported.
+
+## Sierra del Viento
+Rock Face by Greg Zaal (photography) and Dario Barresi (processing), [Poly Haven](https://polyhaven.com/a/rock_face), [CC0](https://polyhaven.com/license). Original 1K JPEG diffuse, OpenGL normal and roughness maps in assets/textures/pbr/rock_face. All three downloads matched the file API checksums. The ridge height function, segmented slope materials and trail posts are original procedural project work.

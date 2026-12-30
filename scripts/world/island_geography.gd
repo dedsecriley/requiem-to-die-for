@@ -1,5 +1,6 @@
 extends RefCounted
 ## Fictional Isla Libre. World metres, no imported geographic data.
+const Highlands := preload("res://scripts/world/highlands.gd")
 const ROAD := preload("res://scripts/ui/road_network.gd")
 const PATH := "res://data/map/island_atlas.json"
 const BOUNDS := Rect2(-1536,-1024,3072,2048)
@@ -9,7 +10,7 @@ var roads := ROAD.new(data.nodes, data.edges, 180.0)
 static func base_height(p: Vector2) -> float:
 	var r := Vector2(p.x / 1380.0, p.y / 940.0).length()
 	var ridge := 32.0 + 12.0 * sin(p.x * 0.006) * cos(p.y * 0.009) + 15.0 * cos(p.x * 0.003 + p.y * 0.004)
-	return (1.0 - r * r) * ridge - 2.0
+	return (1.0 - r * r) * ridge - 2.0 + Highlands.relief(p)
 
 func height(p: Vector2) -> float:
 	var h := base_height(p)
@@ -26,7 +27,8 @@ static func tint(h: float) -> Color:
 	if h < 4.0: return Color("#d5c49a")
 	if h < 19.0: return Color("#8b9e65")
 	if h < 35.0: return Color("#627e52")
-	return Color("#425e47")
+	if h < 65: return Color("#425e47")
+	return Color("#54734b").lerp(Color("#afa078"),smoothstep(65,220,h))
 
 ## Direct pedestrian estimate only when every sampled point remains on land.
 func walking_route(start: Vector2, finish: Vector2) -> Dictionary:
@@ -34,6 +36,8 @@ func walking_route(start: Vector2, finish: Vector2) -> Dictionary:
 	var n := maxi(1,ceili(start.distance_to(finish)/12.0))
 	for i in range(n+1):
 		var p := start.lerp(finish,float(i)/n)
+		if i > 0 and absf(base_height(p)-base_height(start.lerp(finish,float(i-1)/n))) > start.distance_to(finish)/n * 0.85:
+			return {"points":[],"distance":0.0,"turn_hint":"Steep terrain · follow trail posts","access_distance":0.0}
 		if not is_land(p):
 			return {"points":[],"distance":0.0,"turn_hint":"No walking route","access_distance":0.0}
 	points = [start,finish]

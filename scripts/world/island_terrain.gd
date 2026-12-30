@@ -5,6 +5,7 @@ const CHUNK := 256
 const STEP := 8
 var geography := Geo.new()
 var chunks: Dictionary = {}
+var _stone := StandardMaterial3D.new()
 var _material := StandardMaterial3D.new()
 var _road_material := StandardMaterial3D.new()
 var _tree_trunk := CylinderMesh.new()
@@ -14,6 +15,14 @@ var _rock := SphereMesh.new()
 func _ready() -> void:
 	_material.vertex_color_use_as_albedo = true
 	_material.roughness = 1.0
+	_stone.albedo_texture = preload("res://assets/textures/pbr/rock_face/Diffuse.jpg")
+	_stone.normal_enabled = true
+	_stone.normal_texture = preload("res://assets/textures/pbr/rock_face/nor_gl.jpg")
+	_stone.roughness_texture = preload("res://assets/textures/pbr/rock_face/Rough.jpg")
+	_stone.uv1_triplanar = true
+	_stone.uv1_world_triplanar = true
+	_stone.uv1_scale = Vector3.ONE * .15
+	Geo.Highlands.mark_trail(self,geography)
 	_road_material.albedo_color = Color("#817c6e")
 	_road_material.roughness = 1.0
 	var water := MeshInstance3D.new()
@@ -74,6 +83,9 @@ func _make_chunk(k: Vector2i) -> void:
 	var origin := Vector2(k * CHUNK)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cliffs := SurfaceTool.new()
+	cliffs.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rocky := false
 	var heights := PackedFloat32Array()
 	var count := CHUNK / STEP + 1
 	for z in count:
@@ -81,19 +93,32 @@ func _make_chunk(k: Vector2i) -> void:
 			heights.append(geography.height(origin + Vector2(x * STEP,z * STEP)))
 	for z in count - 1:
 		for x in count - 1:
+			var j := z*count+x
+			var grade := Vector2(heights[j+1]-heights[j],heights[j+count]-heights[j]).length()/STEP
+			var stone := heights[j] > 36 and grade > .78 and origin.y < -256
+			var builder := cliffs if stone else st
+			rocky = rocky or stone
 			for corner in [Vector2i(0,0),Vector2i(1,0),Vector2i(0,1),Vector2i(1,0),Vector2i(1,1),Vector2i(0,1)]:
 				var coord: Vector2i = Vector2i(x,z) + corner
 				var h := heights[coord.y * count + coord.x]
-				st.set_color(Geo.tint(h))
-				st.add_vertex(Vector3(coord.x * STEP,h,coord.y * STEP))
+				var color := Geo.tint(h)
+				var world := origin + Vector2(coord * STEP)
+				if world.y < -580 and Geo.Highlands.distance_to_trail(world) < 4.1:
+					color = Color("c79d67")
+				builder.set_color(color)
+				builder.add_vertex(Vector3(coord.x * STEP,h,coord.y * STEP))
 	st.generate_normals()
 	var mesh := st.commit()
+	mesh.surface_set_material(0,_material)
+	if rocky:
+		cliffs.generate_normals()
+		cliffs.commit(mesh)
+		mesh.surface_set_material(1,_stone)
 	var body := StaticBody3D.new()
 	body.position = Vector3(origin.x,0,origin.y)
 	body.set_meta("surface_type","grass")
 	var visual := MeshInstance3D.new()
 	visual.mesh = mesh
-	visual.material_override = _material
 	body.add_child(visual)
 	var col := CollisionShape3D.new()
 	col.shape = mesh.create_trimesh_shape()
@@ -138,6 +163,7 @@ func _decorate(body: Node3D, key: Vector2i, origin: Vector2) -> void:
 		var local := Vector2(rng.randf_range(5,CHUNK-5),rng.randf_range(5,CHUNK-5))
 		var world := origin+local
 		var h := geography.height(world)
+		if h > 160 or Geo.Highlands.distance_to_trail(world)<6.0: continue
 		if h < 3.0 or geography.roads.snap(world).distance < 17.0: continue
 		var occupied := false
 		for p in geography.data.pois:
