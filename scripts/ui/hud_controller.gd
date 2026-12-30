@@ -791,7 +791,7 @@ func _build_credits_modal() -> void:
 	var txt := Label.new()
 	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	txt.text = (
-		"Requiem to Die For — Original 1976 Puerto Solís Narrative Game\nRetrograde Studio · dedsecriley · yahiko\n"
+		"Requiem to Die For — Original 1976 Puerto Solís Narrative Game\nRetrograde Studio\n"
 		+ "Engine: Godot 4.8.stable (Forward+ Desktop / GL Compatibility WebGL2)\n\n"
 		+ "3D Base Human Topology: MakeHuman Community (CC0 1.0 Public Domain)\n"
 		+ "PBR Surface Textures: Poly Haven Open API (CC0 1.0 Public Domain)\n"

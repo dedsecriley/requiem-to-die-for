@@ -20,7 +20,7 @@ static func settings(parent: VBoxContainer) -> void:
 	scroll.add_child(content)
 
 static func credits(parent: VBoxContainer) -> void:
-	text(parent, "REQUIEM TO DIE FOR\nRetrograde Studio\ndedsecriley  ·  yahiko\n1976 · Puerto Solís")
+	text(parent, "REQUIEM TO DIE FOR\nRetrograde Studio\n1976 · Puerto Solís")
 	text(parent, "Developed for the Requiem project. Original title identity and environment artwork. Barlow Condensed by Jeremy Tribby (SIL Open Font License). See LICENSES.md and ASSET_REGISTRY.json for the project’s asset credits and licenses.")
 
 static func saves(parent: VBoxContainer, action: Callable, copying := false) -> void:

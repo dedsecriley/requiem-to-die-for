@@ -87,7 +87,6 @@ func _ready() -> void:
 	mark.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vbox.add_child(mark)
 	vbox.add_child(T.label("Retrograde Studio",27,T.COPPER))
-	vbox.add_child(T.label("dedsecriley  ·  yahiko",23,T.IVORY))
 	vbox.add_child(T.label("CHAPTER I  ·  THE WAR WITHIN",20,T.MUTED))
 	_start_button = T.button("Continue to Puerto Solís",_start,26)
 	vbox.add_child(_start_button)

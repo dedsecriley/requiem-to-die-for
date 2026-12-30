@@ -80,9 +80,11 @@ func run() -> void:
 	await frames(35)
 	check(current_scene==opening,"held skip does not bleed into title confirmation")
 	Input.action_release("cinematic_skip")
-	var label: Label = opening._title_ui._title_root.find_children("*","Label",true,false).filter(func(x): return x.text.contains("dedsecriley"))[0]
-	check(label.text=="dedsecriley  ·  yahiko","exact contributor credits")
-	check(label.get_rect().size.x>0 and label.get_rect().size.y>0,"credits layout resolved")
+	var labels: Array = opening._title_ui._title_root.find_children("*","Label",true,false)
+	var studio_lbls: Array = labels.filter(func(x): return x.text == "Retrograde Studio")
+	var removed_lbls: Array = labels.filter(func(x): return x.text.to_lower().contains("dedsec") or x.text.to_lower().contains("yahiko"))
+	check(studio_lbls.size() == 1 and removed_lbls.is_empty(),"studio credit clean without removed handles")
+	check(studio_lbls[0].get_rect().size.x>0 and studio_lbls[0].get_rect().size.y>0,"studio credit layout resolved")
 	opening._title_ui._start_button.pressed.emit()
 	if not await wait_scene("chapter_play.tscn"):
 		check(false,"arrival scene loaded")

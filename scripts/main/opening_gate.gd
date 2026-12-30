@@ -35,7 +35,7 @@ var _curtain: ColorRect
 func _ready() -> void:
 	_confirmed = confirmed_new_game
 	confirmed_new_game = false
-	if not _confirmed and (not SaveManager.latest_checkpoint().is_empty() or "--resume" in OS.get_cmdline_user_args() or "--island" in OS.get_cmdline_user_args()):
+	if not _confirmed and ("--resume" in OS.get_cmdline_user_args() or "--island" in OS.get_cmdline_user_args()):
 		_go_menu.call_deferred()
 		return
 	AudioManager.stop_all()

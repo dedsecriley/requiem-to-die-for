@@ -185,9 +185,5 @@ func _build_credits() -> void:
 	credits.hide()
 
 
-func credit(lines: Array, elapsed: float, duration: float) -> void:
-	credits.visible = lines.size() == 2
-	if credits.visible:
-		heading.text = lines[0]
-		caption.text = lines[1]
-		heading.get_parent().modulate.a = smoothstep(0.25,1.2,elapsed)*(1-smoothstep(duration-1.1,duration-0.1,elapsed))
+func credit(_lines: Array, _elapsed: float, _duration: float) -> void:
+	credits.visible = false

@@ -22,6 +22,8 @@ const HUTS := [Vector3(10.8, 0.0, -26.5), Vector3(-10.6, 0.0, -48.5)]
 const RUINS := [Vector3(-8.8, 0.0, -19.5), Vector3(9.2, 0.0, -38.5), Vector3(-8.6, 0.0, -61.5)]
 const WRECK := Vector3(7.4, 0.0, -51.0)
 const IMPACT_TIME := 27.0
+const OPENING_DURATION_SECONDS := 30.0
+const TIMELINE_SCALE := 52.0 / OPENING_DURATION_SECONDS
 
 var elapsed: float = 0.0
 var is_running: bool = false
@@ -923,7 +925,7 @@ func _process(delta: float) -> void:
 		_look = _look.clamp(Vector2(-0.15,-0.095),Vector2(0.15,0.095))
 	else:
 		_look = Vector2.ZERO
-	elapsed += delta
+	elapsed += delta * TIMELINE_SCALE
 	advance_to_time(elapsed)
 
 
