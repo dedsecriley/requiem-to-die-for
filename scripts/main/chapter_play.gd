@@ -419,7 +419,7 @@ func _input(event: InputEvent) -> void:
 			return
 	if stage in ["road","return"] and not sedan.is_occupied and event.is_action_pressed("interact"):
 		if player.global_position.distance_to(sedan.global_position) < 3.5:
-			sedan.interact(player)
+			sedan.board(player)
 			get_viewport().set_input_as_handled()
 	if stage == "choice" and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_4:
@@ -504,7 +504,9 @@ func _interact() -> void:
 		"rest","spare": HealthSystem.rest_and_recover()
 		"test":
 			sedan.sleeping = false
-			sedan.interact(player)
+			if sedan.transitioning: return
+			await sedan.board(player)
+			if not sedan.is_occupied or stage != "test": return
 		"payment":
 			if not GameState.get_flag("chapter_paid"):
 				GameState.business_state["cash"] = 45
@@ -534,9 +536,13 @@ func _process(delta: float) -> void:
 		_walk_talk(delta)
 	elif stage == "road" and sedan.is_occupied and sedan.global_position.z >= 166:
 		_next()
-	elif stage == "return" and sedan.is_occupied and _near(6):
-		sedan.exit_vehicle()
-		_next()
+	elif stage == "return" and _near(6):
+		if not sedan.is_occupied:
+			if not sedan.transitioning and sedan.global_position.distance_to(target) < 6: _next()
+			return
+		if sedan.transitioning or sedan.linear_velocity.length() > 2.5: return
+		await sedan.disembark()
+		if not sedan.is_occupied and stage == "return": _next()
 
 
 func _walk_talk(delta: float) -> void:

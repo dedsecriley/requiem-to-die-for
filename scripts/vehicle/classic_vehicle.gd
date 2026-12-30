@@ -23,6 +23,11 @@ var vehicle_name := "Mateo’s 1974 Sedan"
 var is_fleet := false
 var base_grip := 3.2
 var model_root: Node3D
+const DRIVER_SEAT := Vector3(-.39,-.065,.08)
+const DRIVER_DROP := .49
+var _cabin: Node3D
+var _driver_rig: Node3D
+var _rig_home: Transform3D
 var _applied_engine := 0.0
 var _driver_layer := 2
 var _driver_mask := 31
@@ -166,6 +171,12 @@ func attach_model(model_path: String) -> void:
 	inst.rotation_degrees.y = 180.0
 	add_child(inst)
 	model_root = inst
+	if model_path.begins_with("res://assets/kits/vehicles/"):
+		_cabin = preload("res://assets/vehicles/solis_cabin.glb").instantiate()
+		add_child(_cabin)
+		_index_cockpit_nodes(_cabin)
+		_glaze(inst)
+		(_cameras[CameraMode.COCKPIT] as Camera3D).position = Vector3(-.39,1.15,.14)
 	if model_path.ends_with("NormalCar1.glb"):
 		inst.position.y = -0.10
 		for wheel in _wheels:
@@ -173,6 +184,20 @@ func attach_model(model_path: String) -> void:
 			wheel.add_child(preload("res://scripts/vehicle/period_car.gd").make_wheel(1 if wheel.position.x > 0 else -1))
 	else:
 		_index_cockpit_nodes(inst)
+
+
+func _glaze(node: Node) -> void:
+	if node is MeshInstance3D and node.mesh:
+		for i in node.mesh.get_surface_count():
+			var mat = node.get_active_material(i)
+			if mat is StandardMaterial3D and mat.resource_name.begins_with("Windows"):
+				var glass := StandardMaterial3D.new()
+				glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				glass.albedo_color = Color(.20,.32,.34,.24)
+				glass.roughness = .16
+				node.set_surface_override_material(i,glass)
+	for child in node.get_children():
+		_glaze(child)
 
 
 func _index_cockpit_nodes(node: Node) -> void:
@@ -189,6 +214,7 @@ func _index_cockpit_nodes(node: Node) -> void:
 
 
 var transitioning := false
+var _board_frame := -10
 
 # Interactive entry has a performance. Cinematic restores use interact directly.
 func board(actor: CharacterBody3D) -> void:
@@ -227,9 +253,10 @@ func board(actor: CharacterBody3D) -> void:
 	var dip := create_tween().set_trans(Tween.TRANS_SINE)
 	dip.tween_property(pose,"amount",1.0,0.22)
 	dip.tween_property(pose,"crouch",0.88,0.32)
-	var seat := to_global(Vector3(side*0.53,0,-0.22))
-	seat.y = door.y
-	dip.parallel().tween_property(rig,"global_position",seat,0.32)
+	var seat := to_global(DRIVER_SEAT)
+	dip.tween_callback(rig.set_seated.bind(true,DRIVER_DROP,.42))
+	dip.parallel().tween_property(rig,"rotation:y",lerp_angle(facing,global_rotation.y,1),.42)
+	dip.parallel().tween_property(rig,"global_position",seat,0.42)
 	await dip.finished
 	if not is_instance_valid(actor): return
 	pose.amount = 0
@@ -238,13 +265,17 @@ func board(actor: CharacterBody3D) -> void:
 	rig.position = Vector3.ZERO
 	actor.boarding = false
 	transitioning = false
-	if GameState.player_mode==GameState.PlayerMode.ON_FOOT: interact(actor)
+	rig.set_seated(false)
+	if GameState.player_mode==GameState.PlayerMode.ON_FOOT:
+		_board_frame = Engine.get_process_frames()
+		interact(actor)
 
 func disembark() -> void:
 	if transitioning or not is_occupied or linear_velocity.length()>2.5: return
 	var actor = driver_player
+	var seated := is_instance_valid(_driver_rig)
 	exit_vehicle()
-	if not is_instance_valid(actor) or not actor.rig or not actor.rig.field_pose: return
+	if is_occupied or not is_instance_valid(actor) or not actor.rig or not actor.rig.field_pose: return
 	transitioning = true
 	actor.boarding = true
 	actor.velocity = Vector3.ZERO
@@ -252,10 +283,15 @@ func disembark() -> void:
 	var pose = rig.field_pose
 	var offset: Vector3 = global_position-actor.global_position
 	offset.y = 0
-	rig.rotation.y = atan2(offset.x,offset.z)
+	var outward := atan2(offset.x,offset.z)
+	rig.rotation.y = global_rotation.y if seated else outward
 	var side := signf(to_local(actor.global_position).x)
 	var seat := to_global(Vector3(side*0.53,0,-0.22))
 	seat.y = actor.global_position.y
+	if seated:
+		seat = to_global(DRIVER_SEAT)
+		rig.set_seated(true,DRIVER_DROP)
+		rig.set_seated(false,DRIVER_DROP,.48)
 	rig.global_position = seat
 	pose.crouch = 0.9
 	pose.gesture = "work"
@@ -263,8 +299,9 @@ func disembark() -> void:
 	rig.play_animation("Walk")
 	var rise := create_tween().set_trans(Tween.TRANS_SINE)
 	var threshold := to_global(Vector3(side*1.3,0,-0.22))
-	threshold.y = seat.y
+	threshold.y = actor.global_position.y
 	rise.tween_property(rig,"global_position",threshold,0.32)
+	rise.parallel().tween_property(rig,"rotation:y",lerp_angle(rig.rotation.y,outward,1),.32)
 	rise.parallel().tween_property(pose,"crouch",0.0,0.48)
 	rise.parallel().tween_property(pose,"amount",0.0,0.53)
 	rise.tween_property(rig,"position",Vector3.ZERO,0.45)
@@ -288,6 +325,14 @@ func interact(player: Node3D) -> void:
 	driver_player = player as CharacterBody3D
 	is_occupied = true
 	if driver_player:
+		if _cabin and driver_player.get("rig") and driver_player.rig.field_pose:
+			_driver_rig = driver_player.rig
+			_rig_home = _driver_rig.transform
+			_driver_rig.reparent(self,false)
+			_driver_rig.transform = Transform3D(Basis.IDENTITY,DRIVER_SEAT)
+			_driver_rig.play_animation("Idle")
+			_driver_rig.set_seated(true,DRIVER_DROP)
+			_driver_rig._seat.wheel = _steering_wheel
 		driver_player.visible = false
 		driver_player.active_vehicle = self
 		_driver_layer = driver_player.collision_layer
@@ -322,6 +367,13 @@ func exit_vehicle() -> void:
 	brake = max_brake_force * 0.6
 
 	if driver_player and is_instance_valid(driver_player):
+		if is_instance_valid(_driver_rig):
+			_driver_rig._seat.wheel = null
+			_driver_rig.set_seated(false)
+			_driver_rig.reparent(driver_player,false)
+			_driver_rig.transform = _rig_home
+			_driver_rig.visible = not driver_player.is_first_person
+			_driver_rig = null
 		driver_player.global_position = exit_pos
 		driver_player.visible = true
 		driver_player.active_vehicle = null
@@ -367,6 +419,8 @@ func _find_safe_exit_position() -> Vector3:
 
 func _activate_camera_mode(mode: int) -> void:
 	camera_mode = mode
+	if is_instance_valid(_driver_rig):
+		_driver_rig.visible = mode != CameraMode.COCKPIT
 	if _cameras.has(mode):
 		(_cameras[mode] as Camera3D).current = true
 	camera_mode_changed.emit(CameraMode.keys()[mode], mode == CameraMode.COCKPIT)
@@ -376,6 +430,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if transitioning or not is_occupied or GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
 		return
 	if event.is_action_pressed("vehicle_exit") or event.is_action_pressed("interact"):
+		# Ignore the queued entry press when the same key also means exit.
+		if Engine.get_process_frames() <= _board_frame + 1: return
 		disembark()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("camera_mode"):
@@ -552,7 +608,10 @@ func _physics_process(delta: float) -> void:
 
 func _sync_cockpit_instruments(delta: float, speed_kmh: float) -> void:
 	if _steering_wheel:
-		_steering_wheel.rotation.y = steering * 4.2
+		if _cabin:
+			_steering_wheel.rotation.z = steering * 2.0
+		else:
+			_steering_wheel.rotation.y = steering * 4.2
 	if _speedo_needle:
 		var frac := clampf(speed_kmh / 140.0, 0.0, 1.0)
 		_speedo_needle.rotation_degrees.z = lerpf(125.0, -125.0, frac)

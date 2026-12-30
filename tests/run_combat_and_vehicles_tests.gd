@@ -150,6 +150,7 @@ func _run() -> void:
 	for i in ids.size():
 		var car: VehicleBody3D = Fleet.car(world,player,ids[i],Vector3(10+i*7,.55,0))
 		cars.append(car)
+		check(is_instance_valid(car._steering_wheel) and is_instance_valid(car._speedo_needle) and is_instance_valid(car._fuel_needle),"instruments "+ids[i])
 		check(car.mass>900 and car.max_engine_force>0,"preset "+ids[i])
 		check(car._wheels.size()==4,"four wheels "+ids[i])
 	for i in 120: await physics_frame
@@ -170,6 +171,11 @@ func _run() -> void:
 	player.global_position = car.global_position+Vector3.RIGHT*2.4
 	car.interact(player)
 	check(car.is_occupied and player.active_vehicle==car,"fleet entry")
+	check(rig.get_parent()==car and rig.is_visible_in_tree() and rig._seat.active,"visible seated driver")
+	car._activate_camera_mode(car.CameraMode.COCKPIT)
+	check(not rig.visible,"unobstructed cockpit")
+	car._activate_camera_mode(car.CameraMode.CHASE)
+	check(rig.visible,"driver restored in chase view")
 	check(player.collision_layer==0,"driver collider disabled")
 	var start_pos := car.global_position
 	Input.action_press("move_forward")
@@ -183,6 +189,7 @@ func _run() -> void:
 	Input.action_release("handbrake")
 	car.exit_vehicle()
 	check(not car.is_occupied and player.active_vehicle==null,"checked fleet exit")
+	check(rig.get_parent()==player and not rig._seat.active,"driver restored on foot")
 	check(player.collision_layer==2 and player.global_position.y>=0,"exit collision restored")
 	world.queue_free()
 	melee = null

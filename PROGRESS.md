@@ -662,3 +662,9 @@ Village 49/49 across thermal, drain, pressure, fire, hinge, exit and interaction
 Applied Studio job 29 sole offsets and cinematic stride timing to terminal_exit, adjusted Wilhelm's crouch and two-hand prop alignment, and moved sedan transitions through vehicle-relative seat and door positions. At fixed 60 Hz the live sampler reported zero stopped frames in 216 and approximately 0.134 m total planted-foot travel across five windows (previously 0.508 m). Mean finger-end distance to grip bounds at pickup frame 93 fell from 4.76 to 1.44 cm. Frame 108 still measures 4.91 cm during the lift. Bounds measure proximity only. Sedan entry/exit took 74/59 sampled frames and restored collision.
 
 Arrival skip/replay/handoff, both rigs (9 and 21 clips), and combat/vehicles (9,191 checks) passed in the working tree. Verified the desktop menu on RTX 3060 Forward+ (~666 MiB RSS nine seconds after launch). No gameplay FPS benchmark.
+
+## 2026-12-30 — Playable vehicle interiors and boarding
+
+Game Studio e1a07dc generated a shared cabin for seven fleet presets and the chapter sedan. Interactive garage boarding and exit use the animated path. The modular driver moves with the vehicle and returns to the player on exit. Cockpit and exterior views were inspected on NormalCar1. Per-body fit and opening doors remain in docs/vehicle-production.md.
+
+Godot 4.8 fixed 60 Hz headless checks in the working tree passed 9,202 fleet/combat assertions. Five missions completed in 270 test frames (6.36 ms mean, 53.61 ms peak, accelerated headless run). Skip and five replays completed in 196 frames. These timings exclude rendered GPU performance. Studio recorded 99 entry, 30 seated and 59 exit frames with restored collision. The separate Bloodshot terminal motion fit and playback passed.

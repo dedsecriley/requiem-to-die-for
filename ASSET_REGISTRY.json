@@ -9,6 +9,17 @@
   },
   "assets": [
     {
+      "id": "solis_cabin_1974",
+      "path": "assets/vehicles/solis_cabin.glb",
+      "type": "3d_model_glb",
+      "source": "Game Studio projects/requiem/cabin.py (Blender 5.3)",
+      "author": "Requiem to Die For Studio",
+      "license": "Original studio asset",
+      "status": "integrated",
+      "bytes": 746068,
+      "sha256": "c2860e496494f7a471ae3b9d6ac22d999a1f094632bc32a99afb8fb715c4e3bc"
+    },
+    {
       "id": "valley_burst",
       "path": "assets/audio/sfx/valley_burst.wav",
       "type": "audio_wav",
