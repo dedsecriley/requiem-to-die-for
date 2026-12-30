@@ -83,6 +83,9 @@ func _run() -> void:
 	check(nav.waypoint_ids.is_empty(),"arrival consumes first route stop")
 	check(island.terrain.chunks.size() <= 34,"streaming bounded after travel")
 	check(island.player.is_on_floor(),"arrival collision loaded")
+	await frames(30)
+	check(island.get_node("island_east_stop").visible,"local resident active")
+	check(not island.get_node("island_market").visible,"far resident sleeps")
 	gs.set_mode(gs.PlayerMode.IN_VEHICLE)
 	check(not island.can_travel_to("island_station",nav.notes.discovered),"coach unavailable in car")
 	gs.set_mode(gs.PlayerMode.ON_FOOT)
@@ -96,6 +99,11 @@ func _run() -> void:
 	check(nav.add_waypoint("island_south_stop"),"route before leaving")
 	var persisted := Notes.new("island")
 	check(persisted.route == nav.waypoint_ids and persisted.tiles == nav.notes.tiles,"live map journal saved")
+	island.player.position = Vector3(1440,-0.8,0)
+	island.player.velocity = Vector3.ZERO
+	await frames(70)
+	check(island.player.position.x>1400 and absf(island.player.position.y+0.95)<0.3,"buoyancy at coast")
+	check(island.player.rig.field_pose.swimming,"stroke pose")
 	island.return_to_title()
 	await scene_changed
 	await frames(5)

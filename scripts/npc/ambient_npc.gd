@@ -28,7 +28,7 @@ func observe_wait(delta: float) -> void:
 
 
 func can_interact() -> bool:
-	return not busy and alarm <= 0 and GameState.player_mode == GameState.PlayerMode.ON_FOOT
+	return is_visible_in_tree() and not busy and alarm <= 0 and GameState.player_mode == GameState.PlayerMode.ON_FOOT
 
 
 func get_interaction_prompt() -> String:
@@ -143,7 +143,7 @@ var down := 0.0
 var impulse := Vector3.ZERO
 
 func take_impact(origin: Vector3, amount: float) -> void:
-	if not GameState.combat_authorized or is_essential_mission_npc or amount<=0 or not rig or busy: return
+	if not is_visible_in_tree() or not GameState.combat_authorized or is_essential_mission_npc or amount<=0 or not rig or busy: return
 	hear_danger(origin,32)
 	injury = minf(100,injury+amount)
 	down = 3.8 if injury>=55 else 0.46
@@ -169,7 +169,7 @@ func start_day(actor: Node3D, offset: Vector3) -> void:
 	_rest = 1.0 + float(npc_id.hash() % 50) / 10.0
 	_look = _rest * 0.04
 	GameState.state_restored.connect(_reset_day)
-	if not pastime.is_empty() and pastime!="cycle":
+	if pastime not in ["","cycle","local"]:
 		_dress()
 
 func _reset_day() -> void:
@@ -242,10 +242,20 @@ func _physics_process(delta: float) -> void:
 	if alarm>0 and alarm<=delta and rig: rig.set_expression("concern")
 	alarm = maxf(0,alarm-delta)
 	var fleeing := alarm > 0
-	if not pastime.is_empty() and pastime!="cycle":
+	if pastime not in ["","cycle","local"]:
 		_plan_day()
 		if not fleeing and schedule!="" and _greeting<=0:
 			_follow_day(delta)
+			return
+	if pastime=="local" and not fleeing and _greeting<=0 and near.length()>3.2:
+		var h := TimeWeatherManager.time_of_day_hours
+		var meal := "breakfast" if h>=7 and h<8 else ("lunch" if h>=12 and h<13 else ("dinner" if h>=18 and h<19 else ""))
+		if meal=="": eaten = ""
+		elif meal!=eaten:
+			rig.get_node("Gestures").start("sip" if meal=="breakfast" else "bite")
+			eaten = meal
+		if rig.get_node("Gestures").timer>0:
+			if activity!="Idle": _act("Idle")
 			return
 	if not fleeing and is_instance_valid(chat_with) and _greeting <= 0:
 		var offset := chat_with.global_position - global_position

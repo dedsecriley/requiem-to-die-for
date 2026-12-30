@@ -366,3 +366,6 @@ Daily speaker order, menu 27/27 and community 40/40 passed. Reuses existing cast
 
 ### Build roadside settlements, move cycling off the carriageway and animate coastal water
 Atlas 44/44, practice and daily suites passed. Reused project cafe, garage, market, clinic and palm assets. Terrain and waves require graphical review.
+
+### Activate destination residents, coastal swimming and local weather ambience
+48/48 island tests including coast and destination checks, practice and blast suites passed. Distant residents reuse cast models.

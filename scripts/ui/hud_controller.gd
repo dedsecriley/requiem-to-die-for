@@ -183,6 +183,8 @@ func _refresh_navigation() -> void:
 		_obj_panel.visible = show_nav and not navigation.expanded and not _pause_active
 	if _status_panel:
 		_status_panel.visible = show_nav and not navigation.expanded and not _pause_active
+	if _ambient_toast_panel:
+		_ambient_toast_panel.visible = show_nav and not navigation.expanded and not _pause_active and _toast_timer>0 and AccessibilityManager.subtitles_enabled
 	if (not show_nav or navigation.expanded or _pause_active) and _prompt_label:
 		_prompt_label.visible = false
 		_prompt_label.text = ""
@@ -306,6 +308,7 @@ func _is_gameplay_mode() -> bool:
 
 
 func _on_player_mode_changed(_new_mode: int) -> void:
+	if _ambient_toast_panel and _new_mode!=GameState.PlayerMode.ON_FOOT: _end_exchange()
 	_refresh_navigation()
 	if not _is_gameplay_mode():
 		if _prompt_label:

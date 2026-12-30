@@ -385,6 +385,7 @@ func _physics_process(delta: float) -> void:
 
 	var island := MissionManager.active_mission_id=="island_exploration"
 	var in_water := (island or global_position.x < -58.0) and global_position.y < -0.35
+	if rig and rig.get("field_pose"): rig.field_pose.swimming = in_water
 	var input_vec := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_backward") - Input.get_action_strength("move_forward")
@@ -448,7 +449,7 @@ func _physics_process(delta: float) -> void:
 		if community_carrying:
 			target_speed = minf(target_speed,walk_speed)
 		target_speed *= mobility_mult
-	elif not exerting:
+	elif not exerting and not in_water:
 		HealthSystem.recover_stamina(16.0 if velocity.length() < 0.3 else 9.0, delta)
 
 	if not wants_sprint and not in_water and not exerting and move_dir.length() > 0.1:

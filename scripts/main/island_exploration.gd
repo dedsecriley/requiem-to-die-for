@@ -11,6 +11,8 @@ var player: CharacterBody3D
 var mateo_car: VehicleBody3D
 var terrain: Node3D
 var catalog := Catalog.new(Geo.PATH)
+var residents: Array[Node3D] = []
+var sound_tick := 0.0
 var _last_player := Vector2.INF
 var _last_car := Vector2.INF
 var _last_safe := START
@@ -86,18 +88,32 @@ func _ready() -> void:
 	add_child(street)
 
 func _station_life() -> void:
-	for row in [
+	var rows := [
 		["rosa_vendor","Mar","market",Vector2(6,94.35),Vector3(-1,0,0),"stall"],
 		["ines","Inés","market",Vector2(4,89),Vector3(0,0,4),"bench"],
 		["raul","Raúl","driver",Vector2(14,85),Vector3(0,0,-6),"exercise"],
 		["luz","Luz","traveler",Vector2(5,86),Vector3(-2,0,0),"walk"],
 		["mario","Mario","attendant",Vector2(24,86),Vector3(26,0,0),"cycle"]
-	]:
+	]
+	var names := ["Ada","Celia","Tomás","Félix","Víctor","Pilar","Oscar","Noelia","Hugo","Eva","Sara","Emilio","León","Alba","Rosa","José"]
+	var index := 0
+	for stop in catalog.pois:
+		var local_name: String = names[index]
+		index += 1
+		if stop.id=="island_station": continue
+		var point: Vector2 = catalog.point(stop,true)
+		rows.append([stop.id,local_name,["traveler","market","driver","attendant"][index%4],point+Vector2(1,2),Vector3(0,0,4),"local"])
+	for row in rows:
 		var npc := preload("res://scripts/npc/ambient_npc.gd").new()
 		npc.name = row[0]
 		npc.npc_id = "station_" + row[0]
 		npc.display_name = row[1]
-		npc.ambient_pool_id = npc.npc_id
+		if row[5]!="local":
+			npc.ambient_pool_id = npc.npc_id
+		else:
+			residents.append(npc)
+			npc.hide()
+			npc.process_mode = Node.PROCESS_MODE_DISABLED
 		npc.position = _ground(row[3])
 		add_child(npc)
 		var actor := Rig.new()
@@ -178,6 +194,20 @@ func _process(_delta: float) -> void:
 	var actor: Node3D = mateo_car if driving else player
 	var p := _xz(actor.global_position)
 	var c := _xz(mateo_car.global_position)
+	sound_tick -= _delta
+	if sound_tick<=0:
+		sound_tick = 0.45
+		for resident in residents:
+			var nearby := resident.position.distance_squared_to(actor.position)<10000
+			if nearby!=resident.visible:
+				resident.visible = nearby
+				resident.process_mode = Node.PROCESS_MODE_INHERIT if nearby else Node.PROCESS_MODE_DISABLED
+		if not driving:
+			var wet := TimeWeatherManager.climate.y
+			var cue := "monsoon_rain" if wet>0.18 else ("coastal_waves" if actor.position.y<5 else ("market_square" if p.distance_to(START)<34 and TimeWeatherManager.daylight()>0.5 else ""))
+			var path := "res://assets/audio/ambience/"+cue+".wav" if cue!="" else ""
+			if path!=AudioManager.current_ambience_cue:
+				AudioManager.play_ambience(path,-17 if cue=="monsoon_rain" else -21)
 	terrain.sea.set_shader_parameter("wind",TimeWeatherManager.climate.z)
 	terrain.sea.set_shader_parameter("swimmer",p)
 	terrain.sea.set_shader_parameter("wake",clampf(player.velocity.length()*0.45,0,1) if not driving and player.position.y<0.18 else 0.0)
@@ -282,6 +312,7 @@ func return_to_title() -> void:
 
 func _exit_tree() -> void:
 	if not _campaign_state.is_empty():
+		AudioManager.play_ambience("")
 		GameState.deserialize(_campaign_state)
 		HealthSystem.reset_condition()
 		MissionManager.deserialize(_campaign_mission)
@@ -348,7 +379,7 @@ var supplies := {"bite":3,"sip":3,"medicine":1}
 func _setup_needs() -> void:
 	HealthSystem.reset_condition()
 	last_hour = TimeWeatherManager.time_of_day_hours
-	for actor in [player,$ines,$luz,$raul,$mario,$rosa_vendor]:
+	for actor in [player,$ines,$luz,$raul,$mario,$rosa_vendor]+residents:
 		var gestures = preload("res://scripts/character/daily_gestures.gd").new()
 		gestures.name = "Gestures"
 		actor.rig.add_child(gestures)
