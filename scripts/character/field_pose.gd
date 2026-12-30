@@ -7,6 +7,8 @@ var climb_phase := 0.0
 var climb_rope := false
 var swim_weight := 0.0
 var swim_effort := 0.0
+var stroke_phase := 0.0
+var dive_blend := 0.0
 var combat_pose: Dictionary = {}
 var equipped_spec: Dictionary = {}
 var aim_direction := Vector3(0,0,1)
@@ -49,6 +51,10 @@ var breath_time := 0.0
 
 func _process(delta: float) -> void:
 	breath_time += delta
+	if swim_weight > 0:
+		stroke_phase = fmod(stroke_phase+delta*lerpf(2.4,4.1,clampf(swim_effort,0,1)),TAU)
+	else:
+		dive_blend = 0
 
 
 func reset() -> void:
@@ -237,13 +243,15 @@ func _apply_climb(rig: Skeleton3D) -> void:
 
 func _apply_swim(rig: Skeleton3D) -> void:
 	var chest := rig.get_bone_global_pose(rig.find_bone("Chest")).origin
-	var phase := breath_time * lerpf(2.4, 4.1, clampf(swim_effort, 0.0, 1.0))
+	var phase := stroke_phase
+	_pitch(rig,"Chest",.12*swim_effort+.45*dive_blend)
 	for side in [".L", ".R"]:
 		var sign_x := 1.0 if side == ".L" else -1.0
 		var t := phase + (0.0 if side == ".L" else PI)
 		var wrist := chest + Vector3(sign_x * (0.33 + 0.12*cos(t)), -0.20 + 0.11*sin(t), 0.28 + 0.10*cos(t))
+		wrist = wrist.lerp(chest+Vector3(sign_x*.24,-.37+.16*sin(t),.4+.15*cos(t)),dive_blend)
 		_bend(rig, "UpperArm"+side, "LowerArm"+side, "Wrist"+side, wrist, Vector3(sign_x, -1, -0.2))
-		_pitch(rig, "UpperLeg"+side, 0.22*sin(t)-0.18)
+		_pitch(rig, "UpperLeg"+side, (.22+.18*dive_blend)*sin(t)-.18)
 		_pitch(rig, "LowerLeg"+side, 0.33+0.24*cos(t))
 		var shin := rig.find_bone("LowerLeg"+side)
 		var foot := rig.find_bone("Foot"+side)

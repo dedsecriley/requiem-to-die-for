@@ -45,3 +45,14 @@ Use feat/isla-freshwater and preserve the worktree. Keep Stage 4 deferred. Run t
 4. In a disposable APPDATA and XDG_DATA_HOME directory, run godot --headless --fixed-fps 60 --path . --script tests/run_esperanza.gd and repeat for run_water_traversal.gd, run_island_flora.gd, run_ridge_walk.gd and run_highlands.gd. Inspect logs even when exit codes are zero. Profile streaming before increasing density.
 
 To regenerate the two Linux Blender previews, run the highlands, island_flora and esperanza suites with -- --export-relief and then blender -b -P tools/render_highlands.py -- --river. These are mesh studies with separate lighting and material approximations. They omit the bridge, runtime particles, driftwood and game cameras.
+
+## Stage 5.6 — Coastal gameplay
+
+Open feat/isla-coast with Godot 4.8 stable. Keep Stage 4 deferred. Preserve local edits, use disposable saves and do not push.
+
+1. Run godot --headless --editor --path . --quit and godot --path . -- --island. Inspect the eastern headland from X 1300, Z 260 facing west and the southern beach near X 0, Z 900. Check wet sand, cliff collision, transparent foam, grid motion and pop-in from both cameras. Inspect the Río Esperanza mouth near X -720, Z -787. Compare the waterline at 17.5 and 23.5 game hours.
+2. Walk from the south beach into deep water. Hold C to dive and Space to surface. Test exhaustion, passive drift, fast water entry and camera changes. Check chest, arm and ankle poses and confirm the Atlas pauses movement. Look for any abrupt visibility change at the river mouth.
+3. In the sandbox drive Mateo’s sedan and a fleet car off the beach into deep water. Confirm loss of power, sinking and air loss. Use F before reaching the bottom. Test a blocked driver side, a steeply tilted vehicle and underwater escape with minimal HUD. Verify free movement, camera, collisions and breath after exit. Check parked-car retention after coach travel.
+4. Run tests/run_coast.gd, run_water_traversal.gd, run_esperanza.gd, run_island_atlas.gd and run_physics_tests.gd with godot --headless --fixed-fps 60 --path . --script and a fresh APPDATA and XDG_DATA_HOME for each. Check console errors as well as exit codes. Profile GPU time, memory and chunk crossing latency at 1080p. Record actual results and fixes in PROGRESS.md.
+
+Linux preview reproduction uses godot --headless --path . --script tools/export_coast.gd followed by blender -b -P tools/render_highlands.py -- --coast. This renders a snapshot with separate lighting and depth colors. Runtime animated surf, camera effects and HUD require in-engine review.

@@ -4,6 +4,7 @@ const Geo := preload("res://scripts/world/island_geography.gd")
 const WATER := preload("res://scripts/world/river_surface.gdshader")
 var drift: Array[MeshInstance3D] = []
 var fog := Environment.new()
+var marine := Environment.new()
 var submerged_camera: Camera3D
 var previous: Environment
 
@@ -20,6 +21,10 @@ func _ready() -> void:
 	fog.fog_density = .16
 	fog.background_mode = Environment.BG_COLOR
 	fog.background_color = Color("225953")
+	marine.fog_enabled = true
+	marine.fog_light_color = Color("216478")
+	marine.background_mode = Environment.BG_COLOR
+	marine.background_color = Color("103446")
 
 # Use the same grid and diagonal as the indexed terrain for partial cells.
 func bed_at(p: Vector2) -> float:
@@ -218,15 +223,25 @@ func _physics_process(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
-	if is_instance_valid(submerged_camera) and (cam != submerged_camera or cam.global_position.y >= surface_at(cam.global_position)):
+	var water: Node3D = at(get_tree(),cam.global_position) if cam else null
+	var effect: Environment = null
+	if water:
+		var depth: float = water.surface_at(cam.global_position)-cam.global_position.y
+		if depth > 0:
+			effect = fog if water == self else marine
+			effect.fog_density = clampf(.09+depth*.015,.09,.36)
+			effect.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+			effect.ambient_light_color = effect.fog_light_color
+			effect.ambient_light_energy = .8*exp(-depth*.12)
+	if is_instance_valid(submerged_camera) and (cam != submerged_camera or cam.environment != effect):
 		_restore_camera()
-	if cam and not is_instance_valid(submerged_camera) and cam.global_position.y < surface_at(cam.global_position):
+	if cam and effect and not is_instance_valid(submerged_camera):
 		submerged_camera = cam
 		previous = cam.environment
-		cam.environment = fog
+		cam.environment = effect
 
 func _restore_camera() -> void:
-	if is_instance_valid(submerged_camera) and submerged_camera.environment == fog:
+	if is_instance_valid(submerged_camera) and submerged_camera.environment in [fog,marine]:
 		submerged_camera.environment = previous
 	submerged_camera = null
 

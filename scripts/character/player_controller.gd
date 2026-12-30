@@ -66,6 +66,7 @@ var _climb_blocked_time := 0.0
 var _climb_prompt := ""
 var swimming := false
 var breath_remaining := 12.0
+var _breath_damage_timer := 0.0
 var _water_prompt := ""
 
 
@@ -606,9 +607,22 @@ func _climb_step(delta: float) -> void:
 		interaction_prompt_changed.emit(prompt)
 
 
+func update_breath(delta: float, submerged: bool) -> void:
+	if submerged:
+		breath_remaining = maxf(0,breath_remaining-delta)
+		if breath_remaining <= 0:
+			_breath_damage_timer -= delta
+			if _breath_damage_timer <= 0:
+				HealthSystem.apply_damage(4.0,"water_exhaustion",Vector3.UP)
+				_breath_damage_timer = 1.0
+	else:
+		_breath_damage_timer = 0.0
+		breath_remaining = minf(12,breath_remaining+4*delta)
+
+
 func _swim_step(delta: float, surface: float, current: Vector3, direction: Vector3) -> void:
 	if not swimming:
-		var impact_speed := maxf(0.0, -velocity.y)
+		var impact_speed := Vector2(maxf(0.0,-velocity.y),.42*velocity.slide(Vector3.UP).length()).length()
 		if impact_speed > 9.0:
 			HealthSystem.apply_damage(minf(45.0, (impact_speed - 9.0) * 4.0), "water_impact", Vector3.DOWN)
 		swimming = true
@@ -625,23 +639,26 @@ func _swim_step(delta: float, surface: float, current: Vector3, direction: Vecto
 	var target_vertical := -1.25 if diving else clampf((surface - 1.12 - global_position.y) * 3.0, -1.35, 3.0)
 	if Input.is_action_pressed("jump"): target_vertical = clampf((surface - 0.92 - global_position.y) * 4.0, -0.6, 3.0)
 	# Damped velocity convergence. Move through collision solver rather than setting position.
+	# Quadratic resistance dissipates high entry speeds over distance.
+	# Integrate the drag term directly to avoid reversing direction on long ticks.
+	var excess := velocity.y-target_vertical
+	if absf(excess) > 3.0:
+		velocity.y = target_vertical+excess/(1.0+.65*absf(excess)*delta)
 	velocity.y = move_toward(velocity.y, target_vertical, 9.0 * delta)
 	var effort := direction.length() > 0.1 or diving
-	var speed := (1.7 if HealthSystem.stamina > 1.0 else 0.65) * HealthSystem.get_mobility_multiplier()
+	var speed := lerpf(.65,1.7,smoothstep(1,24,HealthSystem.stamina))*HealthSystem.get_mobility_multiplier()
 	var target := direction * speed + current.slide(Vector3.UP)
-	var horizontal := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, 3.3 * delta)
+	var slip := Vector3(velocity.x,0,velocity.z)-target
+	if slip.length() > 4.0:
+		slip /= 1.0+.42*slip.length()*delta
+	var horizontal := target+slip.move_toward(Vector3.ZERO,3.3*delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	if effort:
 		var upstream := maxf(0.0,-direction.dot(current))
 		HealthSystem.consume_stamina(((4.0 if diving else 2.0)+upstream*1.6) * delta)
 	else: HealthSystem.recover_stamina(3.0, delta)
-	if global_position.y + 1.58 < surface:
-		breath_remaining = maxf(0.0, breath_remaining - delta)
-		if breath_remaining <= 0.0:
-			HealthSystem.apply_damage(2.0, "water_exhaustion", Vector3.UP)
-	else:
-		breath_remaining = minf(12.0, breath_remaining + 4.0 * delta)
+	update_breath(delta,global_position.y+1.58 < surface)
 	floor_snap_length = 0.0
 	move_and_slide()
 	floor_snap_length = 0.25
@@ -656,7 +673,8 @@ func _swim_step(delta: float, surface: float, current: Vector3, direction: Vecto
 		if rig.field_pose:
 			rig.set_air_pose(0.0, 0.0)
 			rig.field_pose.swim_weight = 1.0
-			rig.field_pose.swim_effort = horizontal.length() / 1.7
+			rig.field_pose.swim_effort = (horizontal-current.slide(Vector3.UP)).length()/1.7
+			rig.field_pose.dive_blend = move_toward(rig.field_pose.dive_blend,1.0 if diving else 0.0,delta*3.5)
 	var prompt := "[Space] Surface  ·  [C] Dive"
 	if breath_remaining < 4.0: prompt = "Low breath · [Space] Surface"
 	if prompt != _water_prompt:

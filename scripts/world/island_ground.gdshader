@@ -1,4 +1,5 @@
 shader_type spatial;
+uniform float tide;
 uniform sampler2D cliff : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D rock_roughness : repeat_enable, filter_linear_mipmap;
 uniform sampler2D rock_normal : hint_normal, repeat_enable, filter_linear_mipmap;
@@ -33,6 +34,8 @@ void fragment() {
 		vec3 jitter = vec3(bump.yx,0.0)*w.z + vec3(0.0,bump.yx)*w.x + vec3(bump.x,0.0,bump.y)*w.y;
 		NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX) * jitter * blend * .38);
 	}
-	ROUGHNESS = mix(ROUGHNESS,.31,UV.x);
-	ALBEDO *= 1.0-.18*UV.x;
+	float beach = UV.y*(1.-smoothstep(tide+.08,tide+.58,site.y));
+	float wet = max(UV.x,beach);
+	ROUGHNESS = mix(ROUGHNESS,.28,wet);
+	ALBEDO *= 1.0-.29*wet;
 }

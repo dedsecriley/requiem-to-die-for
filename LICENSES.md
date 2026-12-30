@@ -181,3 +181,7 @@ The island terrain and vegetation scripts, placement, collision generation and w
 ## Río Esperanza (5.4–5.5)
 
 Original Project Assets include the authored channel and lake cross-sections, procedural bridge and driftwood meshes, waterfall and river geometry, spray, mist, shader effects and synthesized filtered noise. These are generated at runtime by scripts/world/esperanza.gd, river_reach.gd, river_surface.gdshader and island_sea.gdshader. The revised terrain, bank material and scatter reuse the existing Poly Haven, Cosindra, Kenney, KayKit and Quaternius inputs documented above. No additional third-party models, recordings or source packs are distributed.
+
+## Stage 5.6 — Isla Libre coast
+
+The sea grid, two travelling wave components, tidal beach material, eastern headland and floating branches are Original Project Assets generated in scripts/world/island_ocean.gd, island_sea.gdshader, island_geography.gd, island_ground.gdshader and island_terrain.gd. Shore rock scatter reuses the registered Kenney rock_largeA model under CC0. Existing Poly Haven textures retain their documented license. No new third-party files were imported.

@@ -87,13 +87,14 @@ func populate(body: StaticBody3D, key: Vector2i, geo: RefCounted, heights: Packe
 			var p := Vector2(x*16+8,z*16+8) + Vector2(rng.randf_range(-3,3),rng.randf_range(-3,3))
 			var ground := sample_ground(p,heights,step,stride)
 			var grade := Vector2(ground.x,ground.z).length()
-			if ground.y < 1.6 or ground.y > 205 or grade > .85: continue
+			var intertidal := origin.x+p.x > 1100 and ground.y >= .65 and ground.y < 2.3
+			if (ground.y < 1.6 and not intertidal) or ground.y > 205 or grade > .85: continue
 			var world := origin+p
 			var cover := density.get_noise_2dv(world)
 			if rng.randf() > .62 + cover*.74 or protected_site(world,geo): continue
 			var kind := SMALL if rng.randf() < .55 else BROAD
 			if ground.y < 7: kind = PALM
-			if grade > .53 or ground.y > 140 or rng.randf() < .11: kind = ROCK
+			if intertidal or grade > .53 or ground.y > 140 or rng.randf() < .11: kind = ROCK
 			var size := rng.randf_range(.78,1.13)
 			var sink := .09 + grade*.49
 			if kind == ROCK:

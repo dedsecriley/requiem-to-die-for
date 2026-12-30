@@ -14,7 +14,9 @@ scene.world=bpy.data.worlds.new('Daylight')
 scene.world.use_nodes=True
 scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.53,.76,1,1)
 scene.world.node_tree.nodes['Background'].inputs[1].default_value=.75
-data=np.fromfile('/tmp/viento.bin',dtype='<f4').reshape((-1,7))
+coastal='--coast' in sys.argv
+flora='/tmp/coast.csv' if coastal else '/tmp/flora.csv'
+data=np.fromfile('/tmp/coast.bin' if coastal else '/tmp/viento.bin',dtype='<f4').reshape((-1,7))
 mesh=bpy.data.meshes.new('Isla Libre')
 mesh.from_pydata(data[:,:3].tolist(),[],np.arange(len(data)).reshape((-1,3)).tolist())
 obj=bpy.data.objects.new('Terrain',mesh)
@@ -48,13 +50,13 @@ tree.links.new(base.outputs[0],mix.inputs[1])
 tree.links.new(node.outputs[0],mix.inputs[2])
 tree.links.new(mix.outputs[0],bs.inputs['Base Color'])
 mesh.materials.append(m)
-bpy.ops.mesh.primitive_plane_add(size=50000)
+bpy.ops.mesh.primitive_plane_add(size=50000,location=(0,0,-.4 if coastal else 0))
 ocean=bpy.data.materials.new('Ocean')
 ocean.diffuse_color=(.026,.22,.30,1)
 bpy.context.object.data.materials.append(ocean)
 import csv
 from mathutils import Matrix
-if os.path.isfile('/tmp/flora.csv'):
+if os.path.isfile(flora):
     swap = Matrix.Rotation(np.pi/2,4,'X')
     templates = []
     for name in ['CommonTree_1','CommonTree_4','PalmTree_1','rock_largeA','Bush_1_A_Color1','Plant_3']:
@@ -72,13 +74,13 @@ if os.path.isfile('/tmp/flora.csv'):
         source.data.materials.clear()
         source.data.materials.append(m)
         templates.append(source.data)
-    with open('/tmp/flora.csv') as stream:
+    with open(flora) as stream:
         for row in csv.reader(stream):
             kind=int(row[0])
             xyz=list(map(float,row[1:4]))
             if '--river' in sys.argv:
                 if xyz[2]>-525 or xyz[0]>90: continue
-            elif xyz[2]>-256 or xyz[0]<-255 or xyz[0]>768: continue
+            elif not coastal and (xyz[2]>-256 or xyz[0]<-255 or xyz[0]>768): continue
             basis=Matrix(np.array(row[4:],dtype=float).reshape(3,3).T.tolist()).to_4x4()
             basis.translation=Vector(xyz)
             plant=bpy.data.objects.new('Isla',templates[kind])
@@ -95,7 +97,34 @@ scene.camera=cam
 cam.rotation_euler=(Vector((273,696,117))-cam.location).to_track_quat('-Z','Y').to_euler()
 cam.data.lens=31
 cam.data.clip_end=12000
-if '--river' in sys.argv:
+if coastal:
+    sheet=np.fromfile('/tmp/surf.bin',dtype='<f4').reshape((-1,4))
+    water=bpy.data.meshes.new('Swell')
+    a=np.arange(320*320).reshape(320,320)[:-1,:-1].ravel()
+    water.from_pydata(sheet[:,:3].tolist(),[],np.stack([a,a+320,a+321,a+1],1).tolist())
+    waves=bpy.data.objects.new('Surf',water)
+    scene.collection.objects.link(waves)
+    colors=water.color_attributes.new(name='Depth',type='FLOAT_COLOR',domain='POINT')
+    depth=np.maximum(sheet[:,3:4],0)
+    foam=1-np.clip(depth/.7,0,1)
+    tint=np.array([.008,.094,.159])+np.array([.047,.286,.181])*np.exp(-depth*.18)
+    shade=tint*(1-.7*foam)+.7*foam*np.array([.84,.94,.91])
+    colors.data.foreach_set('color',np.column_stack((shade,np.ones(len(sheet)))).astype('f').ravel())
+    surf=bpy.data.materials.new('Tide')
+    surf.use_nodes=True
+    tree=surf.node_tree
+    bs=tree.nodes['Principled BSDF']
+    bs.inputs['Roughness'].default_value=.24
+    node=tree.nodes.new('ShaderNodeVertexColor')
+    node.layer_name='Depth'
+    tree.links.new(node.outputs[0],bs.inputs['Base Color'])
+    water.materials.append(surf)
+    cam.location=(1368,-387,55)
+    cam.rotation_euler=(Vector((1245,-252,6))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.lens=35
+    scene.render.filepath='/tmp/Isla-Coast.png'
+    bpy.ops.render.render(write_still=True)
+elif '--river' in sys.argv:
     # Run run_esperanza.gd with --export-relief to export the water triangles.
     sheet=np.fromfile('/tmp/river.bin',dtype='<f4').reshape((-1,4))
     river=bpy.data.meshes.new('Esperanza')
@@ -134,7 +163,7 @@ if '--river' in sys.argv:
 else:
     scene.render.filepath='/tmp/Sierra-del-Viento.png'
     bpy.ops.render.render(write_still=True)
-    if os.path.isfile('/tmp/flora.csv'):
+    if os.path.isfile(flora):
         cam.location = (-6,580,16)
         cam.rotation_euler=(Vector((120,661,46))-cam.location).to_track_quat('-Z','Y').to_euler()
         cam.data.lens = 27

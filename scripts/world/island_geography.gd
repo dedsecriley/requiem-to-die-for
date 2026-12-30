@@ -37,7 +37,13 @@ func road_point(p: Vector2) -> Vector2:
 static func base_height(p: Vector2) -> float:
 	var r := Vector2(p.x / 1380.0, p.y / 940.0).length()
 	var ridge := 32.0 + 12.0 * sin(p.x * 0.006) * cos(p.y * 0.009) + 15.0 * cos(p.x * 0.003 + p.y * 0.004)
-	return River.carve(p,(1.0 - r * r) * ridge - 2.0 + Highlands.relief(p))
+	var h := (1.0 - r * r) * ridge - 2.0 + Highlands.relief(p)
+	# A wave-cut headland east of the lookout. Preserve the low southern beach.
+	if p.x > 1100 and p.y > 120 and p.y < 460:
+		var shelf := 1280.0-.29*(p.y-180)+12*sin(p.y*.078)+5*cos(p.y*.17)
+		var mask := smoothstep(1100,1200,p.x)*smoothstep(120,210,p.y)*(1.0-smoothstep(365,460,p.y))
+		h += mask*((16.0+3.0*sin(p.y*.089))*(1.0-smoothstep(shelf-16,shelf+5,p.x))-4.0*smoothstep(shelf-8,shelf+10,p.x))
+	return River.carve(p,h)
 
 func height(p: Vector2) -> float:
 	var h := base_height(p)

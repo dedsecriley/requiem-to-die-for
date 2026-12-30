@@ -134,12 +134,9 @@ func _process(_delta: float) -> void:
 	var actor: Node3D = player.active_vehicle if driving else player
 	var p := _xz(actor.global_position)
 	var c := _xz(mateo_car.global_position)
-	# On-foot ocean exploration uses the real water surface and buoyancy.
-	# Vehicle watercraft physics is a later milestone; retain legacy car rescue.
-	var water: Node3D = preload("res://scripts/world/water_volume.gd").at(get_tree(), actor.global_position)
-	var vehicle_unsafe := driving and (not Geo.is_land(p) or actor.global_position.y < -1.0)
-	var outside_world := not driving and water == null and actor.global_position.y < -20.0
-	if vehicle_unsafe or outside_world:
+	# Submerged cars stay in the world. Reserve recovery for leaving the
+	# simulated world or falling through its collision mesh.
+	if not Geo.BOUNDS.has_point(p) or actor.global_position.y < Geo.base_height(p)-12.0:
 		terrain.stream_at(_last_safe,c if not driving else _last_safe)
 		actor.global_position = _ground(_last_safe,0.7)
 		if driving:
@@ -159,6 +156,10 @@ func _process(_delta: float) -> void:
 			if is_ancestor_of(car) and not car.is_occupied:
 				car.freeze = not terrain.chunks.has(terrain._key(_xz(car.global_position)))
 	var active: VehicleBody3D = actor if driving else mateo_car
+	if driving and active.immersion > .34:
+		hud.show_interaction_prompt("[F] Escape vehicle  ·  %.0f s air" % player.breath_remaining)
+	elif driving:
+		hud.show_interaction_prompt("")
 	hud.set_vehicle_camera_hud(driving and active.camera_mode == Sedan.CameraMode.COCKPIT,active.get_speed_kmh(),active.current_gear,active.damage_pct)
 
 func can_travel_to(id: String, discovered: Dictionary) -> bool:

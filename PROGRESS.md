@@ -585,3 +585,36 @@ Godot 4.8 stable editor import, headless island launch and project validation (1
 | esperanza | 2753/2753 |
 
 After the bank polish, corrected a strict type inference error and repeated highlands, island_flora and esperanza. The river test checked downhill progression, bed rays, dry banks, walking through the ford, drift, upstream swimming, the camera environment and a dry 31.05 m input-driven bridge crossing. Final river streaming call took 2271 ms on the test host without Blender, versus 4946 ms during rendering. These are synchronous multi-chunk loads, not frame times. Profile boundary stalls on hardware. Blender 4.3.2 Cycles mesh previews inspected at 1280×720. No graphical Godot or audible playback verification. Inspect shoreline seams, mist, lighting, sound balance and save restoration locally using ANTIGRAVITY_QA.md.
+
+## Stage 5.6 — Coastal water and vehicle escape
+
+Started feat/isla-coast from f692a60. Replaced the static ocean with a camera-centred, variable spacing grid. Shared two gravity-wave coefficients, the physics clock and a semidiurnal tide with the shader. Added depth-driven surf, wet sand, an eastern wave-cut cliff, coastal rock placement, twelve drifting branches and a quiet estuary transition. Underwater cameras now receive different ocean and river lighting and fog. Added continuous stroke phase, a dive pose, stamina-based swim speed, velocity-dependent entry damage and drag, and shared cabin/swimming breath.
+
+Removed automatic recovery on water entry. Four keel probes supply displacement and drag. Flooding reduces sealed volume, stalls the engine and lets cars sink. F or interact chooses a capsule-checked side or overhead exit and moves the driver over 0.45 seconds before restoring collisions and carrying velocity into swimming. Out-of-bounds and below-terrain safeguards remain. Tide and breakage are approximations. No dynamic sediment simulation, door animation, rigid-body debris or boats. Existing car save data does not persist flooding or submersion state.
+
+Initial testing caught an unavailable autoload identifier in direct script runs, doubled height in the escape endpoint and a parked-car regression. Fixed the clock lookup, exit transform and dry-vehicle early return. Checked logs as well as return codes. Godot 4.8 stable editor import and headless island launch completed. Project validator passed 116 dialogue lines.
+
+Isolated APPDATA and XDG_DATA_HOME per fixed 60 FPS suite. Latest results across development, zero failed checks:
+
+| Suite | Result |
+|---|---|
+| combat_and_vehicles_tests | 9191 passed |
+| tests | 63 passed with existing exit warnings for one CanvasItem RID and two ObjectDB instances |
+| morality_tests | 72 passed |
+| hud_atlas | 37/37 |
+| island_atlas | 41/41 |
+| menu_flow | 28/28 |
+| flores | 20 room routes |
+| wilhelm_rig | both variants passed, 9 and 21 clips |
+| physics_tests | 80 passed |
+| climb_traversal | 29/29 |
+| zipline | 16/16 |
+| footing | zero failures |
+| ridge_walk | 720/720 grounded ticks |
+| highlands | 1423/1423 |
+| island_flora | 28574/28574 |
+| water_traversal | 21/21 |
+| esperanza | 2753/2753 |
+| coast | 22/22 |
+
+Final targeted reruns covered coast, island atlas, water traversal and Esperanza. At tick 145 of the coastal drop the occupied sedan had sunk to Y -3.09 m with 10.42 seconds of air remaining. Driver exit, breath continuity, surfacing and fast-entry damage passed. The river streaming call took 2509 ms and the 26-chunk flora run took 2958 ms on the test host. These synchronous loads may hitch. No hardware FPS measurement. Inspected a Blender 1280×720 terrain and wave preview. Godot graphical playback, animated foam, real-time poses and blocked door cases remain manual checks in ANTIGRAVITY_QA.md.

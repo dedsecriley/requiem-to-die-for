@@ -4124,7 +4124,7 @@
       "id": "viento_island_ground",
       "path": "scripts/world/island_ground.gdshader",
       "type": "shader",
-      "source": "Original cliff and bank shader with wetness attribute. Reuses registered Poly Haven rock textures.",
+      "source": "Original wet sand, tidal strand line and bank material using registered Poly Haven textures",
       "author": "Requiem to Die For studio",
       "license": "Original Project Asset",
       "status": "integrated"
@@ -4142,7 +4142,7 @@
       "id": "viento_island_flora",
       "path": "scripts/world/island_flora.gd",
       "type": "runtime_mesh_and_collision",
-      "source": "Original vegetation placement, bank thickets and rock shoulders. Reuses registered CC0 island models.",
+      "source": "Original scatter, bank thickets, coastal rocks and collision. Reuses registered CC0 island models.",
       "author": "Requiem to Die For studio",
       "license": "Original Project Asset",
       "status": "integrated"
@@ -4151,7 +4151,7 @@
       "id": "viento_island_terrain",
       "path": "scripts/world/island_terrain.gd",
       "type": "runtime_mesh_and_collision",
-      "source": "Original terrain grid and collision, carved channel, sediment and shared mouth mask.",
+      "source": "Original terrain grid and collision, carved channel, eastern cliffs and sediment",
       "author": "Requiem to Die For studio",
       "license": "Original Project Asset",
       "status": "integrated"
@@ -4187,7 +4187,16 @@
       "id": "esperanza_island_sea",
       "path": "scripts/world/island_sea.gdshader",
       "type": "shader",
-      "source": "Original sea-level cutout for freshwater below sea level",
+      "source": "Original two-component travelling swell, depth-based surf and Río Esperanza sea cutout",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated"
+    },
+    {
+      "id": "isla_ocean",
+      "path": "scripts/world/island_ocean.gd",
+      "type": "runtime_mesh",
+      "source": "Original procedural ocean grid and twelve floating timber fragments",
       "author": "Requiem to Die For studio",
       "license": "Original Project Asset",
       "status": "integrated"
