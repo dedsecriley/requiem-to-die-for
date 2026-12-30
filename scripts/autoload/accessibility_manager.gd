@@ -154,3 +154,12 @@ func apply_display_settings() -> void:
 	if DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if DisplayServer.get_name() == "headless" or OS.has_feature("web"):
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed):
+			update_setting("fullscreen", not fullscreen)
+			get_viewport().set_input_as_handled()
