@@ -372,3 +372,6 @@ Atlas 44/44, practice and daily suites passed. Reused project cafe, garage, mark
 
 ### Synchronize grenade windup with release and account for civilian aim depth
 Practice and impact suites passed, including held and released projectile states.
+
+### Import selected CC0 village, farm, animal, food and restaurant assets
+Godot 4.8 import, scene instantiation and mesh extent audit completed for 60 models. Node registry validation passed.

@@ -108,3 +108,8 @@ The studio made `cinematics/opening/environment/valley_pond.glb` in Blender from
 ## Field boot sounds
 
 The eight `assets/audio/sfx/field_walk_0.wav` through `field_walk_3.wav` and `field_run_0.wav` through `field_run_3.wav` effects are original project foley synthesized by `tools/audio/field_boots.py`. Project rights reserved. No third-party samples.
+
+## Village and homesteads
+
+Quaternius, CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+User-supplied Farm Buildings, Furniture, Ultimate House Interior, Ultimate Food, Ultimate Animated Animals, Ultimate Modular Men and Women, and Sushi Restaurant Kit (https://quaternius.com/packs/sushirestaurantkit.html). See ASSET_REGISTRY.json for source paths. Selected OBJ/MTL pairs converted to GLB in Blender 4.3 and embedded glTF buffers repacked as GLB. Godot extracts the embedded sushi atlas PNGs during import.
