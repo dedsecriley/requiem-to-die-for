@@ -9,6 +9,30 @@ const AIRCRAFT := "res://assets/audio/sfx/solis_landing.wav"
 const CABIN := "res://assets/audio/ambience/solis_cabin.wav"
 var flight_beat := {}
 var exit_step := -1
+# Studio job 29, terminal_exit only. Horizontal sole corrections in mm at 20 Hz.
+const EXIT_PLANTS := [
+	Vector2(0,0), Vector2(0,0), Vector2(0,0), Vector2(3,-4), Vector2(5,-7),
+	Vector2(4,-8), Vector2(2,-6), Vector2(1,-2), Vector2(-1,6), Vector2(-3,18),
+	Vector2(-5,35), Vector2(-6,47), Vector2(-2,19), Vector2(0,0), Vector2(0,0),
+	Vector2(-2,-11), Vector2(-6,-26), Vector2(-6,-26), Vector2(-5,-23), Vector2(-3,-14),
+	Vector2(0,-2), Vector2(2,12), Vector2(4,24), Vector2(6,34), Vector2(7,39),
+	Vector2(5,24), Vector2(0,2), Vector2(0,0), Vector2(0,0), Vector2(0,0),
+	Vector2(2,-2), Vector2(4,-4), Vector2(4,-3), Vector2(3,-4), Vector2(2,-4),
+	Vector2(0,-1), Vector2(-1,6), Vector2(-3,17), Vector2(-5,32), Vector2(-7,53),
+	Vector2(-4,32), Vector2(0,3), Vector2(0,0), Vector2(-1,-5), Vector2(-5,-22),
+	Vector2(-6,-27), Vector2(-5,-25), Vector2(-3,-17), Vector2(-1,-7), Vector2(1,7),
+	Vector2(3,21), Vector2(5,31), Vector2(7,38), Vector2(6,32), Vector2(1,8),
+	Vector2(0,0), Vector2(0,0), Vector2(0,0), Vector2(1,-14), Vector2(4,-57),
+	Vector2(4,-67), Vector2(4,-54), Vector2(2,-37), Vector2(1,-14), Vector2(-1,16),
+	Vector2(-3,54), Vector2(-4,90), Vector2(-4,90), Vector2(-3,72), Vector2(-1,18),
+	Vector2(0,0), Vector2(0,0), Vector2.ZERO,
+]
+
+func _exit_offset(seconds: float) -> Vector2:
+	var sample := clampf(seconds*20.0,0.0,EXIT_PLANTS.size()-1)
+	var index := mini(floori(sample),EXIT_PLANTS.size()-2)
+	return EXIT_PLANTS[index].lerp(EXIT_PLANTS[index+1],sample-index)*0.001
+
 const Flight = preload("res://scripts/main/arrival_flight.gd")
 var flight: Flight
 var flight_shot := ""
@@ -130,12 +154,19 @@ func _arrival_motion() -> void:
 		# Short deceleration at the doors. Keep Walk animation running naturally.
 		var end := maxf(0,u-0.8)
 		var distance := 3.75*(u-2.5*end*end)/0.9
-		rig.global_position.z = -3.25+distance
+		var offset := _exit_offset(t)
+		rig.global_position.x = -2.6+offset.x
+		rig.global_position.z = -3.25+distance+offset.y
 		var animation: AnimationPlayer = rig._anim_player
-		if animation:
-			animation.speed_scale = 1.0
+		if animation and animation.has_animation("Walk"):
+			# Match the sampled step cycle without mutating the shared Walk clip.
 			if animation.current_animation != "Walk":
 				rig.play_animation("Walk", 0.12, 1.0)
+			var cycle := animation.get_animation("Walk").length
+			# Studio recorded 85 frames per stride including the terminal pose.
+			var phase := fposmod(t,85.0/60.0)
+			animation.speed_scale = clampf((cycle-phase-0.001)/maxf(get_process_delta_time(),0.001),0.0,1.0)
+			animation.seek(minf(phase,cycle-0.001),true)
 		var heel := floori(distance/0.75)
 		if heel != exit_step and heel < 5:
 			exit_step = heel

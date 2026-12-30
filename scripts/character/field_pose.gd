@@ -102,7 +102,7 @@ func _process_modification() -> void:
 		pose.origin.y = 0.83
 		pose.basis = Basis(Vector3.UP,0.09)
 		pose.origin.z = 0.02 + sin(breath_time * 2.2) * 0.006
-	pose.origin.y -= pickup * 0.435
+	pose.origin.y -= pickup * 0.48
 	pose.basis = Basis(Vector3.RIGHT, stoop + pickup * 1.21 - fall * 0.45 + landing * 0.14 + jump * 0.35) * pose.basis
 	rig.set_bone_global_pose(body,pose)
 	if sleeping:
@@ -344,6 +344,23 @@ func _plant_foot(rig: Skeleton3D, side: String, hit: Dictionary) -> void:
 	shoe.origin = rig.get_bone_global_pose(shin)*offset
 	shoe.basis = Basis(Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP,hit.normal),planted))*shoe.basis
 	rig.set_bone_global_pose(id,shoe)
+
+
+# Match the curled fingers to the visible prop after its cinematic handoff.
+# Keep the wrist orientation and the authored arm lengths during the correction.
+func align_grip(sk: Skeleton3D, side: String, target: Vector3, weight: float) -> void:
+	var wrist := sk.find_bone("Wrist"+side)
+	var palm := sk.get_bone_global_pose(wrist)
+	var center := Vector3.ZERO
+	for digit in ["Index4","Middle4","Ring4","Pinky4"]:
+		var id := sk.find_bone(digit+side)
+		if id < 0: return
+		center += sk.get_bone_global_pose(id).origin*0.25
+	var correction := (sk.to_local(target)-center).limit_length(0.09)*weight
+	var sign_x := -1.0 if side == ".R" else 1.0
+	_bend(sk,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,palm.origin+correction,Vector3(sign_x,-0.65,-0.45))
+	palm.origin = sk.get_bone_global_pose(wrist).origin
+	sk.set_bone_global_pose(wrist,palm)
 
 
 func _close_hand(rig: Skeleton3D, side: String, weight: float) -> void:

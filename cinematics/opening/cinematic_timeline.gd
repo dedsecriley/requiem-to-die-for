@@ -587,6 +587,8 @@ func _attach_rifle_to_actor(actor: Node3D, rifle_name: String) -> Dictionary:
 			rifle.name = rifle_name
 			actor.add_child(rifle)
 			actor.field_pose.modification_processed.connect(_sync_two_hand_rifle.bind(rifle,skel))
+		if actor == _wilhelm:
+			actor.field_pose.modification_processed.connect(_align_pickup.bind(skel))
 	return {"rifle": rifle, "skel": skel, "bone_attach": ba}
 
 
@@ -626,6 +628,19 @@ func _sync_two_hand_rifle(rifle: Node3D, skel: Skeleton3D) -> void:
 		var anchor := _ground_rifle.to_global(Vector3(0,0,0.045))+Vector3.UP*0.14
 		rifle.global_position = pos_r + (_ground_rifle.global_position-anchor).lerp(-rifle.global_basis.z*0.095-Vector3.UP*0.055,lift)
 		rifle.global_transform = _ground_rifle.global_transform.interpolate_with(rifle.global_transform,smoothstep(0.0,0.09,lift))
+
+
+func _align_pickup(skel: Skeleton3D) -> void:
+	if current_sequence != 2 or not _ground_rifle or not _wilhelm_rifle: return
+	var weight := smoothstep(10.12,10.55,elapsed)*(1.0-smoothstep(14.45,15.0,elapsed))
+	if weight <= 0: return
+	var prop := _wilhelm_rifle if _wilhelm_rifle.visible else _ground_rifle
+	for side in [".R",".L"]:
+		var part := prop.get_node("PistolGrip" if side == ".R" else "TriHandguard") as MeshInstance3D
+		var bounds := part.get_aabb()
+		var surface := bounds.get_center()
+		surface.x += bounds.size.x*0.48*(1 if side == ".R" else -1)
+		_wilhelm.field_pose.align_grip(skel,side,part.to_global(surface),weight)
 
 
 func _create_mortar_event(trigger_t: float, pos: Vector3) -> void:

@@ -209,13 +209,16 @@ func board(actor: CharacterBody3D) -> void:
 	actor.velocity = Vector3.ZERO
 	actor.interaction_prompt_changed.emit("")
 	var rig = actor.rig
-	rig.play_animation("Walk")
+	var approach := clampf(start.distance_to(door)/1.5,0.18,1.15)
+	rig.play_animation("Walk",0.12,clampf(start.distance_to(door)/(approach*1.5),0.5,1.3))
 	var pose = rig.field_pose
 	var yaw: float = atan2(start.x-door.x,start.z-door.z)
 	rig.rotation.y = yaw
 	var motion := create_tween()
-	motion.tween_property(actor,"global_position",door,clampf(start.distance_to(door)/2,0.18,1.15))
-	motion.tween_property(rig,"rotation:y",lerp_angle(yaw,side*PI/2,1),0.18)
+	motion.tween_property(actor,"global_position",door,approach)
+	var inward := global_basis.x*side
+	var facing := atan2(inward.x,inward.z)
+	motion.tween_property(rig,"rotation:y",lerp_angle(yaw,facing,1),0.18)
 	await motion.finished
 	if not is_instance_valid(actor): return
 	rig.play_animation("Idle")
@@ -224,13 +227,15 @@ func board(actor: CharacterBody3D) -> void:
 	var dip := create_tween().set_trans(Tween.TRANS_SINE)
 	dip.tween_property(pose,"amount",1.0,0.22)
 	dip.tween_property(pose,"crouch",0.88,0.32)
-	dip.parallel().tween_property(rig,"position:x",-side*0.65,0.32)
+	var seat := to_global(Vector3(side*0.53,0,-0.22))
+	seat.y = door.y
+	dip.parallel().tween_property(rig,"global_position",seat,0.32)
 	await dip.finished
 	if not is_instance_valid(actor): return
 	pose.amount = 0
 	pose.gesture = ""
 	pose.crouch = 0
-	rig.position.x = 0
+	rig.position = Vector3.ZERO
 	actor.boarding = false
 	transitioning = false
 	if GameState.player_mode==GameState.PlayerMode.ON_FOOT: interact(actor)
@@ -248,15 +253,21 @@ func disembark() -> void:
 	var offset: Vector3 = global_position-actor.global_position
 	offset.y = 0
 	rig.rotation.y = atan2(offset.x,offset.z)
-	rig.global_position = actor.global_position+offset*0.64
+	var side := signf(to_local(actor.global_position).x)
+	var seat := to_global(Vector3(side*0.53,0,-0.22))
+	seat.y = actor.global_position.y
+	rig.global_position = seat
 	pose.crouch = 0.9
 	pose.gesture = "work"
 	pose.amount = 0.85
 	rig.play_animation("Walk")
 	var rise := create_tween().set_trans(Tween.TRANS_SINE)
-	rise.tween_property(rig,"position",Vector3.ZERO,0.66)
+	var threshold := to_global(Vector3(side*1.3,0,-0.22))
+	threshold.y = seat.y
+	rise.tween_property(rig,"global_position",threshold,0.32)
 	rise.parallel().tween_property(pose,"crouch",0.0,0.48)
 	rise.parallel().tween_property(pose,"amount",0.0,0.53)
+	rise.tween_property(rig,"position",Vector3.ZERO,0.45)
 	await rise.finished
 	if not is_instance_valid(actor): return
 	pose.gesture = ""

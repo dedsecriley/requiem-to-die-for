@@ -656,3 +656,9 @@ Village 41/41 and daily passed with no engine errors. Distant livestock animatio
 
 ### Simulate household water demand and kitchen hazards, hinge appliance fronts and add Windows launcher
 Village 49/49 across thermal, drain, pressure, fire, hinge, exit and interaction checks. Launcher is untested on Windows. See ANTIGRAVITY.md.
+
+### 2026-12-30 — Phase 7B in-game animation pass
+
+Applied Studio job 29 sole offsets and cinematic stride timing to terminal_exit, adjusted Wilhelm's crouch and two-hand prop alignment, and moved sedan transitions through vehicle-relative seat and door positions. At fixed 60 Hz the live sampler reported zero stopped frames in 216 and approximately 0.134 m total planted-foot travel across five windows (previously 0.508 m). Mean finger-end distance to grip bounds at pickup frame 93 fell from 4.76 to 1.44 cm. Frame 108 still measures 4.91 cm during the lift. Bounds measure proximity only. Sedan entry/exit took 74/59 sampled frames and restored collision.
+
+Arrival skip/replay/handoff, both rigs (9 and 21 clips), and combat/vehicles (9,191 checks) passed in the working tree. Verified the desktop menu on RTX 3060 Forward+ (~666 MiB RSS nine seconds after launch). No gameplay FPS benchmark.
