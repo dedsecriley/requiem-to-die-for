@@ -4124,7 +4124,7 @@
       "id": "viento_island_ground",
       "path": "scripts/world/island_ground.gdshader",
       "type": "shader",
-      "source": "Original island rendering and placement code. Inputs registered separately.",
+      "source": "Original cliff and bank shader with wetness attribute. Reuses registered Poly Haven rock textures.",
       "author": "Requiem to Die For studio",
       "license": "Original Project Asset",
       "status": "integrated"
@@ -4142,7 +4142,7 @@
       "id": "viento_island_flora",
       "path": "scripts/world/island_flora.gd",
       "type": "runtime_mesh_and_collision",
-      "source": "Original island rendering and placement code. Inputs registered separately.",
+      "source": "Original vegetation placement, bank thickets and rock shoulders. Reuses registered CC0 island models.",
       "author": "Requiem to Die For studio",
       "license": "Original Project Asset",
       "status": "integrated"
@@ -4151,7 +4151,43 @@
       "id": "viento_island_terrain",
       "path": "scripts/world/island_terrain.gd",
       "type": "runtime_mesh_and_collision",
-      "source": "Original island rendering and placement code. Inputs registered separately.",
+      "source": "Original terrain grid and collision, carved channel, sediment and shared mouth mask.",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated"
+    },
+    {
+      "id": "esperanza_esperanza",
+      "path": "scripts/world/esperanza.gd",
+      "type": "runtime_terrain",
+      "source": "Authored river profile, lake basin, bed, banks and currents",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated"
+    },
+    {
+      "id": "esperanza_river_reach",
+      "path": "scripts/world/river_reach.gd",
+      "type": "runtime_mesh_and_collision",
+      "source": "Water ribbon, timber footbridge, drifting timber, spray and mist, synthesized low-pass water sound",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated"
+    },
+    {
+      "id": "esperanza_river_surface",
+      "path": "scripts/world/river_surface.gdshader",
+      "type": "shader",
+      "source": "Original moving ripples and waterfall foam",
+      "author": "Requiem to Die For studio",
+      "license": "Original Project Asset",
+      "status": "integrated"
+    },
+    {
+      "id": "esperanza_island_sea",
+      "path": "scripts/world/island_sea.gdshader",
+      "type": "shader",
+      "source": "Original sea-level cutout for freshwater below sea level",
       "author": "Requiem to Die For studio",
       "license": "Original Project Asset",
       "status": "integrated"

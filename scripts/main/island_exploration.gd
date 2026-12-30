@@ -75,8 +75,9 @@ func _ready() -> void:
 	# Underwater checkpoint positions retain depth instead of spawning on seabed.
 	if saved_world.get("position") is Array and saved_world.position.size() == 3:
 		var saved_y := float(saved_world.position[1])
-		if is_finite(saved_y) and saved_y < -0.48 and terrain.geography.height(spawn_2d) < -0.60:
-			player.position.y = clampf(saved_y, terrain.geography.height(spawn_2d)+0.1, -0.48)
+		var surface := maxf(0.0,Geo.River.level(spawn_2d))
+		if is_finite(saved_y) and saved_y < surface-.48 and terrain.geography.height(spawn_2d) < surface-.60:
+			player.position.y = clampf(saved_y, terrain.geography.height(spawn_2d)+0.1, surface-.48)
 	add_child(player)
 	var rig := Node3D.new()
 	rig.set_script(Rig)

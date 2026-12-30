@@ -555,3 +555,33 @@ Godot 4.8 stable editor import and headless island launch completed. Project val
 | physics_tests | 80 passed |
 
 The initial headless MultiMesh transform readback returned identity. The test now observes the submitted transforms directly and independently probes ground with convex obstacles disabled. Corrected the terrain shader sampler mismatch and checked final logs. The final vegetation run streamed 26 chunks synchronously in 815 ms on the test host, including 2,337 trees, 399 rocks and 5,598 understory instances. This is startup work, not frame time. Profile chunk crossings on target hardware. The test walk covers a single ridge segment and the remainder has ray-based coverage. Blender Cycles renders inspected at 1280×720 using Godot terrain and placements. No graphical Godot display available. Wind, lighting, culling transitions, full trail feel and GPU performance remain manual QA items in ANTIGRAVITY_QA.md.
+
+## 2026-12-30 — Stage 5.4–5.5, Río Esperanza
+
+Branch feat/isla-freshwater starts at 8668490. Added a westward channel on the northern flank of Sierra del Viento, spanning X -32 to -720, falling from 38 m to sea level. An authored profile drives terrain, river geometry, atlas tint, flow direction, foam and swimming. A 14 m gravity-shaped waterfall drops into a plunge pool. The lake centre is near (-212,-737), the timber footbridge near (-364,-728), the ford near (-480,-751) and the outlet near (-720,-787). Kept the previous story, roads and training grounds. No Stage 4 changes.
+
+Shared the terrain grid diagonal with depth probes. Added sediment and wetness, rock shoulders, clustered bank plants, a sea-plane cutout, shallow-water drag, current drift, upstream stamina cost, freshwater save-depth restoration, camera fog, spray, mist and five spatial noise emitters. Current and water levels are prescribed, with no dynamic fluid solver. Floating wood follows the flow kinematically and has no collision. Boats and vehicle water rescue changes are deferred.
+
+Godot 4.8 stable editor import, headless island launch and project validation (116 dialogue lines) completed. Isolated fixed 60 FPS headless results during implementation, zero failures:
+
+| Suite | Result |
+|---|---|
+| combat_and_vehicles_tests | 9191 passed |
+| tests | 63 passed, existing shutdown warnings for one CanvasItem RID and two ObjectDB instances |
+| morality_tests | 72 passed |
+| hud_atlas | 37/37 |
+| island_atlas | 41/41 |
+| menu_flow | 28/28 |
+| flores | 20 room routes |
+| wilhelm_rig | both variants passed, 9 and 21 clips |
+| water_traversal | 21/21 |
+| climb_traversal | 29/29 |
+| zipline | 16/16 |
+| footing | zero failures |
+| physics_tests | 80 passed |
+| ridge_walk | 720/720 grounded ticks |
+| highlands | 1423/1423, max trail slope 32.715 degrees |
+| island_flora | 28574/28574 |
+| esperanza | 2753/2753 |
+
+After the bank polish, corrected a strict type inference error and repeated highlands, island_flora and esperanza. The river test checked downhill progression, bed rays, dry banks, walking through the ford, drift, upstream swimming, the camera environment and a dry 31.05 m input-driven bridge crossing. Final river streaming call took 2271 ms on the test host without Blender, versus 4946 ms during rendering. These are synchronous multi-chunk loads, not frame times. Profile boundary stalls on hardware. Blender 4.3.2 Cycles mesh previews inspected at 1280×720. No graphical Godot or audible playback verification. Inspect shoreline seams, mist, lighting, sound balance and save restoration locally using ANTIGRAVITY_QA.md.

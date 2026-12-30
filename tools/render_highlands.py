@@ -1,5 +1,5 @@
 """Render the Godot test export using Blender Cycles. Run from project root."""
-import bpy, numpy as np, os
+import bpy, numpy as np, os, sys
 from mathutils import Vector
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
@@ -76,7 +76,9 @@ if os.path.isfile('/tmp/flora.csv'):
         for row in csv.reader(stream):
             kind=int(row[0])
             xyz=list(map(float,row[1:4]))
-            if xyz[2]>-256 or xyz[0]<-255 or xyz[0]>768: continue
+            if '--river' in sys.argv:
+                if xyz[2]>-525 or xyz[0]>90: continue
+            elif xyz[2]>-256 or xyz[0]<-255 or xyz[0]>768: continue
             basis=Matrix(np.array(row[4:],dtype=float).reshape(3,3).T.tolist()).to_4x4()
             basis.translation=Vector(xyz)
             plant=bpy.data.objects.new('Isla',templates[kind])
@@ -93,15 +95,52 @@ scene.camera=cam
 cam.rotation_euler=(Vector((273,696,117))-cam.location).to_track_quat('-Z','Y').to_euler()
 cam.data.lens=31
 cam.data.clip_end=12000
-scene.render.filepath='/tmp/Sierra-del-Viento.png'
-bpy.ops.render.render(write_still=True)
-if os.path.isfile('/tmp/flora.csv'):
-    cam.location = (-6,580,16)
-    cam.rotation_euler=(Vector((120,661,46))-cam.location).to_track_quat('-Z','Y').to_euler()
-    cam.data.lens = 27
-    scene.render.filepath='/tmp/Forest-Approach.png'
+if '--river' in sys.argv:
+    # Run run_esperanza.gd with --export-relief to export the water triangles.
+    sheet=np.fromfile('/tmp/river.bin',dtype='<f4').reshape((-1,4))
+    river=bpy.data.meshes.new('Esperanza')
+    river.from_pydata(sheet[:,:3].tolist(),[],np.arange(len(sheet)).reshape((-1,3)).tolist())
+    stream=bpy.data.objects.new('River',river)
+    scene.collection.objects.link(stream)
+    attr=river.color_attributes.new(name='Flow',type='FLOAT_COLOR',domain='POINT')
+    shade=sheet[:,3,None]
+    water=(1-shade)*np.array([.019,.22,.21])+shade*np.array([.71,.88,.94])
+    attr.data.foreach_set('color',np.column_stack((water,np.ones(len(sheet)))).astype('f').ravel())
+    material=bpy.data.materials.new('Fresh water')
+    material.use_nodes=True
+    tree=material.node_tree
+    bs=tree.nodes['Principled BSDF']
+    bs.inputs['Roughness'].default_value=.24
+    node=tree.nodes.new('ShaderNodeVertexColor')
+    node.layer_name='Flow'
+    tree.links.new(node.outputs[0],bs.inputs['Base Color'])
+    texture=tree.nodes.new('ShaderNodeTexNoise')
+    texture.inputs['Scale'].default_value=1.7
+    tree.links.new(tree.nodes.new('ShaderNodeTexCoord').outputs['Object'],texture.inputs[0])
+    bump=tree.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value=.23
+    bump.inputs['Distance'].default_value=.22
+    tree.links.new(texture.outputs[0],bump.inputs['Height'])
+    tree.links.new(bump.outputs[0],bs.inputs['Normal'])
+    river.materials.append(material)
+    for title,eye,target,lens in [
+        ('Cascada-Blanca',(-126,722,32),(-72,745,18),34),
+        ('Laguna-Esperanza',(-314,686,82),(-192,746,7),34)]:
+        cam.location=eye
+        cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
+        cam.data.lens=lens
+        scene.render.filepath='/tmp/'+title+'.png'
+        bpy.ops.render.render(write_still=True)
+else:
+    scene.render.filepath='/tmp/Sierra-del-Viento.png'
     bpy.ops.render.render(write_still=True)
-    cam.location = (-84,480,20.6)
-    cam.rotation_euler=(Vector((-42,519,19))-cam.location).to_track_quat('-Z','Y').to_euler()
-    scene.render.filepath='/tmp/Viento-Grove.png'
-    bpy.ops.render.render(write_still=True)
+    if os.path.isfile('/tmp/flora.csv'):
+        cam.location = (-6,580,16)
+        cam.rotation_euler=(Vector((120,661,46))-cam.location).to_track_quat('-Z','Y').to_euler()
+        cam.data.lens = 27
+        scene.render.filepath='/tmp/Forest-Approach.png'
+        bpy.ops.render.render(write_still=True)
+        cam.location = (-84,480,20.6)
+        cam.rotation_euler=(Vector((-42,519,19))-cam.location).to_track_quat('-Z','Y').to_euler()
+        scene.render.filepath='/tmp/Viento-Grove.png'
+        bpy.ops.render.render(write_still=True)

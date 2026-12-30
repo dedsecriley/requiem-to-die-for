@@ -14,6 +14,9 @@ func contains_horizontal(point: Vector3) -> bool:
 func surface_at(point: Vector3) -> float:
 	return global_position.y if contains_horizontal(point) else -INF
 
+func flow_at(_point: Vector3) -> Vector3:
+	return flow
+
 static func at(tree: SceneTree, point: Vector3) -> Node3D:
 	var best: Node3D = null
 	var height := -INF

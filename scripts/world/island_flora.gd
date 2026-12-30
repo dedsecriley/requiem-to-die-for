@@ -3,6 +3,7 @@ extends RefCounted
 ## its batches and collision so unloading never leaves invisible obstacles.
 # The headless dummy renderer cannot read MultiMesh transforms back.
 signal batch_ready(body: StaticBody3D, kind: int, placements: Array)
+const River := preload("res://scripts/world/esperanza.gd")
 const Highlands := preload("res://scripts/world/highlands.gd")
 const WIND := preload("res://scripts/world/island_wind.gdshader")
 const MODELS := [
@@ -65,6 +66,7 @@ static func sample_ground(local: Vector2, heights: PackedFloat32Array, step: Vec
 	return Vector3((b-a)/step.x,a+f.x*(b-a)+f.y*(c-a),(c-a)/step.y)
 
 static func protected_site(world: Vector2, geo: RefCounted) -> bool:
+	if River.margin(world) < 4 or absf(world.x+River.BRIDGE)<5 and absf(world.y-River.center(River.BRIDGE))<22: return true
 	if world.distance_to(Vector2(9,89)) < 62 or Highlands.distance_to_trail(world) < 10:
 		return true
 	if geo.road_point(world).is_finite(): return true
@@ -115,6 +117,37 @@ func populate(body: StaticBody3D, key: Vector2i, geo: RefCounted, heights: Packe
 				var form := tilt * Basis(Vector3.UP,rng.randf()*TAU)
 				form = form.scaled(Vector3.ONE*rng.randf_range(.62,1.25))
 				batches[BUSH if j == 0 else HERB].append(Transform3D(form,Vector3(q.x,soil.y-.09,q.y)))
+	# Close-set soft plants along damp silt, clear of the bridge approaches.
+	if key.y <= -3 and key.x >= -3 and key.x < 0:
+		for x in range(2,256,2):
+			var s := -(origin.x+x)
+			if s < 42 or s > 705 or absf(s-River.BRIDGE)<6: continue
+			for side in [-1,1]:
+				var shore: float = River.center(s)+side*River.section(s).z
+				var thicket := density.get_noise_2d(s*6,shore*4)
+				var ledge := s >= 46 and s < 108 and x % 4 == 2
+				if not ledge and thicket < -.05: continue
+				for n in (1 if ledge else rng.randi_range(1,4)):
+					var z: float = shore+side*rng.randf_range(4.3,8.0 if ledge else 15.0)-origin.y
+					if z < 0 or z >= 256: continue
+					var q := Vector2(x+rng.randf_range(-.85,.85),z)
+					var pos := origin+q
+					if protected_site(pos,geo): continue
+					var soil := sample_ground(q,heights,step,stride)
+					var grade := Vector2(soil.x,soil.z).length()
+					if soil.y < .6 or grade > (1.35 if ledge else .6): continue
+					var size := rng.randf_range(.72,1.36)
+					var kind := ROCK if ledge else BUSH if thicket > .15 and n == 0 else HERB
+					var up := Vector3(-soil.x,1,-soil.z).normalized()
+					var basis := Basis(Quaternion(Vector3.UP,up))*Basis(Vector3.UP,rng.randf()*TAU)
+					basis = basis.scaled(Vector3.ONE*size)
+					var at := Transform3D(basis,Vector3(q.x,soil.y-(.4 if ledge else .12),z))
+					batches[kind].append(at)
+					if ledge:
+						var stone := CollisionShape3D.new()
+						stone.shape = hulls[ROCK]
+						stone.transform = at
+						body.add_child(stone)
 	for i in meshes.size():
 		if batches[i].is_empty(): continue
 		var mm := MultiMesh.new()

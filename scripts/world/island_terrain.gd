@@ -20,9 +20,12 @@ func _ready() -> void:
 	var water := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(8000,8000)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#327b90")
-	mat.roughness = 0.35
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/world/island_sea.gdshader")
+	var channel := Image.create(Geo.River.MOUTH+1,1,false,Image.FORMAT_RGF)
+	for s in channel.get_width():
+		channel.set_pixel(s,0,Color(Geo.River.center(s),Geo.River.section(s).z,0))
+	mat.set_shader_parameter("channel",ImageTexture.create_from_image(channel))
 	plane.material = mat
 	water.mesh = plane
 	water.position.y = 0.0
@@ -32,6 +35,7 @@ func _ready() -> void:
 	volume.extent = plane.size
 	add_child(volume)
 	_build_roads()
+	add_child(preload("res://scripts/world/river_reach.gd").new())
 
 func _key(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / CHUNK), floori(p.y / CHUNK))
@@ -60,12 +64,13 @@ func _make_chunk(k: Vector2i) -> void:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
+	var moisture := PackedVector2Array()
 	var indices := PackedInt32Array()
 	var heights := PackedFloat32Array()
 	# Refine independent world axes so both sides of every seam have
 	# identical vertices, even where the neighbouring chunk is coarser.
-	var dx := 4 if k.x >= -1 and k.x <= 2 else STEP
-	var dz := 4 if k.y <= -3 else STEP
+	var dx := 2 if k.x == -1 else 4 if k.x >= -3 and k.x <= 2 else STEP
+	var dz := 2 if k.y <= -3 else STEP
 	var count := floori(float(CHUNK) / dx) + 1
 	var rows := floori(float(CHUNK) / dz) + 1
 	for z in rows:
@@ -87,7 +92,16 @@ func _make_chunk(k: Vector2i) -> void:
 				color = color.darkened(.12*(1.0+sin(world.x*.11)*cos(world.y*.14)))
 			var trail := 1.0-smoothstep(1,4.5,Geo.Highlands.distance_to_trail(world)) if world.y < -580 else 0.0
 			color = color.lerp(Color("bd915e"),trail)
+			var bank := Geo.River.margin(world)
+			moisture.append(Vector2(1.0-smoothstep(.2,3.5,bank),0))
+			if bank < 40 and world.x > -600 and h > .45:
+				var growth := smoothstep(1,7,bank)*(1.0-smoothstep(20,40,bank))
+				color = color.lerp(Color("728447"),growth*.78*(1.0-smoothstep(5,16,h)))
+			if bank < 5:
+				color = Color("645442").lerp(color,smoothstep(-1,5,bank))
 			color.a = smoothstep(.55,1.25,grade)*smoothstep(22,50,h)*(1.0-trail)
+			if bank < 28 and world.x > -110 and world.x < -32:
+				color.a = maxf(color.a,smoothstep(.25,.82,grade)*(1.0-smoothstep(12,28,bank)))
 			vertices.append(Vector3(x*dx,h,z*dz))
 			normals.append(Vector3(-gx,1,-gz).normalized())
 			colors.append(color)
@@ -98,6 +112,7 @@ func _make_chunk(k: Vector2i) -> void:
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = moisture
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)

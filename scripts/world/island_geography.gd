@@ -1,5 +1,6 @@
 extends RefCounted
 ## Fictional Isla Libre. World metres, no imported geographic data.
+const River := preload("res://scripts/world/esperanza.gd")
 const Highlands := preload("res://scripts/world/highlands.gd")
 const ROAD := preload("res://scripts/ui/road_network.gd")
 const PATH := "res://data/map/island_atlas.json"
@@ -36,7 +37,7 @@ func road_point(p: Vector2) -> Vector2:
 static func base_height(p: Vector2) -> float:
 	var r := Vector2(p.x / 1380.0, p.y / 940.0).length()
 	var ridge := 32.0 + 12.0 * sin(p.x * 0.006) * cos(p.y * 0.009) + 15.0 * cos(p.x * 0.003 + p.y * 0.004)
-	return (1.0 - r * r) * ridge - 2.0 + Highlands.relief(p)
+	return River.carve(p,(1.0 - r * r) * ridge - 2.0 + Highlands.relief(p))
 
 func height(p: Vector2) -> float:
 	var h := base_height(p)
@@ -46,7 +47,7 @@ func height(p: Vector2) -> float:
 	return h
 
 static func is_land(p: Vector2) -> bool:
-	return base_height(p) > 1.0
+	return base_height(p) > maxf(1.0,River.level(p))
 
 static func tint(h: float) -> Color:
 	if h < 0.0: return Color("#295c70")
@@ -81,5 +82,6 @@ func relief_texture() -> ImageTexture:
 			if h > 0:
 				var slope := base_height(p + Vector2(-10,-10)) - h
 				color = color.lightened(clampf(slope * 0.09,0,0.15)).darkened(clampf(-slope * 0.09,0,0.15))
+			if River.level(p) > h: color = Color("287a84")
 			img.set_pixel(x,z,color)
 	return ImageTexture.create_from_image(img)

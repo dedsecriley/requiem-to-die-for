@@ -387,7 +387,7 @@ func _physics_process(delta: float) -> void:
 
 	# Water owns movement and combat arbitration until the body reaches shallows.
 	if in_water:
-		_swim_step(delta, surface, water.flow, move_dir)
+		_swim_step(delta, surface, water.flow_at(global_position), move_dir)
 		return
 	if swimming:
 		swimming = false
@@ -446,6 +446,9 @@ func _physics_process(delta: float) -> void:
 		else:
 			target_speed = jog_speed
 		target_speed *= mobility_mult
+		if water != null and surface > global_position.y:
+			var depth := smoothstep(.05,.8,surface-global_position.y)
+			target_speed *= 1.0-.48*depth
 	# Work against gravity depends on direction. Traversing a contour costs
 	# no extra stamina. Charge for actual ascent, never pushing into a wall.
 	var effort := 0.0
@@ -465,6 +468,8 @@ func _physics_process(delta: float) -> void:
 		HealthSystem.consume_stamina(effort * delta)
 
 	var desired_vel := move_dir * target_speed * float(melee.mobility())
+	if water != null and surface > global_position.y and is_on_floor():
+		desired_vel += Vector3(water.flow_at(global_position))*smoothstep(.12,.85,surface-global_position.y)*.38
 	if melee.state == 1: desired_vel = Vector3.ZERO
 	if aim and weapons.is_ranged(): desired_vel *= .55
 	var dodge: Vector3 = melee.dodge_velocity()
@@ -627,7 +632,9 @@ func _swim_step(delta: float, surface: float, current: Vector3, direction: Vecto
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, 3.3 * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
-	if effort: HealthSystem.consume_stamina((4.0 if diving else 2.0) * delta)
+	if effort:
+		var upstream := maxf(0.0,-direction.dot(current))
+		HealthSystem.consume_stamina(((4.0 if diving else 2.0)+upstream*1.6) * delta)
 	else: HealthSystem.recover_stamina(3.0, delta)
 	if global_position.y + 1.58 < surface:
 		breath_remaining = maxf(0.0, breath_remaining - delta)

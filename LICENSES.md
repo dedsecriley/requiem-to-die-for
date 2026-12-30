@@ -177,3 +177,7 @@ The following files in `assets/environment/isla/` were normalized, recolored and
 Cosindra 6 Free Heightmaps supplied the mountain-pass and river-valley inputs for viento_detail.png. The pack README allows personal and commercial projects without attribution and prohibits resale or standalone redistribution of the files. Only the combined, downsampled local deviations are included in the game. Original maps are excluded.
 
 The island terrain and vegetation scripts, placement, collision generation and wind and ground shaders are original project work. The cliff textures retain the previously documented Poly Haven license.
+
+## Río Esperanza (5.4–5.5)
+
+Original Project Assets include the authored channel and lake cross-sections, procedural bridge and driftwood meshes, waterfall and river geometry, spray, mist, shader effects and synthesized filtered noise. These are generated at runtime by scripts/world/esperanza.gd, river_reach.gd, river_surface.gdshader and island_sea.gdshader. The revised terrain, bank material and scatter reuse the existing Poly Haven, Cosindra, Kenney, KayKit and Quaternius inputs documented above. No additional third-party models, recordings or source packs are distributed.

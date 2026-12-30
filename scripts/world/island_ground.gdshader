@@ -33,4 +33,6 @@ void fragment() {
 		vec3 jitter = vec3(bump.yx,0.0)*w.z + vec3(0.0,bump.yx)*w.x + vec3(bump.x,0.0,bump.y)*w.y;
 		NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX) * jitter * blend * .38);
 	}
+	ROUGHNESS = mix(ROUGHNESS,.31,UV.x);
+	ALBEDO *= 1.0-.18*UV.x;
 }

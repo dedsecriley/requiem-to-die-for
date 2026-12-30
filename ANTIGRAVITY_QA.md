@@ -34,3 +34,14 @@ Work in feat/living-island-geography. Keep Stage 4 deferred. Use Godot 4.8 stabl
 4. After fixes, run `godot --headless --fixed-fps 60 --path . --script tests/run_ridge_walk.gd` and repeat with run_island_flora.gd and run_highlands.gd. Inspect logs for ERROR even on success. Keep new art registered. Record changes and real measurements in PROGRESS.md.
 
 Linux preview reproduction uses both run_highlands.gd and run_island_flora.gd with `-- --export-relief` after each script path, followed by `blender -b -P tools/render_highlands.py`. Re-export both before rendering. Blender uses separate lighting, flat ocean and simplified materials. It omits roads, posts, HUD and gameplay actors.
+
+## Stage 5.4–5.5 — Río Esperanza
+
+Use feat/isla-freshwater and preserve the worktree. Keep Stage 4 deferred. Run the Godot 4.8 editor import and launch Isla Libre. Use a disposable save. From Mountain Coach Stop walk northwest towards the spring. Coordinates below are world X and Z in metres. Use the remote inspector to locate issues and record video, render settings, frame times and XYZ. Do not push.
+
+1. Follow the stream from (-38, -744) to the lip at (-64, -744). Inspect the drop from a bank. Check foam, mist, noise falloff, rock collision and the pool at (-78, -744). Check that the falling sheet cannot be climbed by swimming.
+2. Follow the river west. Swim and dive at the lake, checking the camera above and below the waterline in both views. Verify the ocean does not show through the bed. Save and reload underwater. Swim against the flow in the outlet and compare stamina with the same trip downstream.
+3. Cross the timber footbridge along Z at X -364. Walk across the shallow ford at X -480, checking current and footing. Inspect shorelines at X -256 and -512 during chunk changes. Follow the mouth to X -720 and check for cracks or stranded objects.
+4. In a disposable APPDATA and XDG_DATA_HOME directory, run godot --headless --fixed-fps 60 --path . --script tests/run_esperanza.gd and repeat for run_water_traversal.gd, run_island_flora.gd, run_ridge_walk.gd and run_highlands.gd. Inspect logs even when exit codes are zero. Profile streaming before increasing density.
+
+To regenerate the two Linux Blender previews, run the highlands, island_flora and esperanza suites with -- --export-relief and then blender -b -P tools/render_highlands.py -- --river. These are mesh studies with separate lighting and material approximations. They omit the bridge, runtime particles, driftwood and game cameras.
