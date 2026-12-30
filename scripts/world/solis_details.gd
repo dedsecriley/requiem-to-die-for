@@ -6,6 +6,9 @@ const GARAGE := "res://assets/kits/garage/"
 var chest: AnimationPlayer
 
 
+var prop_scene: Callable
+
+
 func _ready() -> void:
 	var landscape := preload("res://scripts/world/coastal_landscape.gd").new()
 	landscape.name = "Coast"
@@ -15,7 +18,7 @@ func _ready() -> void:
 
 
 func _place(folder: String, model: String, pos: Vector3, yaw: float, extent := Vector3.ZERO) -> Node3D:
-	var scene: PackedScene = load(folder + model + ".glb")
+	var scene: PackedScene = prop_scene.call(folder + model + ".glb")
 	var prop := scene.instantiate() as Node3D
 	prop.name = model
 	prop.position = pos

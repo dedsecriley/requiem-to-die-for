@@ -39,8 +39,6 @@ func _ready() -> void:
 	aircraft.stream = load(AIRCRAFT)
 	aircraft.volume_db = -7.0
 	add_child(aircraft)
-	flight = Flight.new()
-	add_child(flight)
 	CinematicDirector.beat_changed.connect(_flight_beat)
 	CinematicDirector.sequence_finished.connect(_flight_finished)
 	var resume_slot := SaveManager.consume_resume_slot()
@@ -179,6 +177,10 @@ func _stage_reunion() -> void:
 func _flight_beat(sequence: String, id: String, _beat: Dictionary) -> void:
 	if sequence != "airport_preview":
 		return
+	# Restored chapters never need the airborne city or cabin until replay.
+	if not flight:
+		flight = Flight.new()
+		add_child(flight)
 	var rig = _mission_scene.wilhelm_rig
 	flight_beat = _beat
 	flight.credits.hide()

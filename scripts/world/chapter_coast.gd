@@ -39,6 +39,16 @@ func _ready():
 	terrain.position = Vector3(0, -1, SHIFT.y)
 	terrain.geography.connect_highway(START - SHIFT, NORTH)
 	add_child(terrain)
+	# The far shore is visible looking north. Keep the ground and sea, but
+	# stop submitting town detail hundreds of metres beyond the causeway.
+	for mesh: MeshInstance3D in chapter._mission_scene.find_children("*", "MeshInstance3D", true, false):
+		if mesh.visibility_range_end > 0 or mesh.mesh == null:
+			continue
+		var size := mesh.get_aabb().size * mesh.global_basis.get_scale().abs()
+		var extent := size[size.max_axis_index()]
+		if extent < 60:
+			mesh.visibility_range_end = 350 if extent < 8 else 480
+			mesh.visibility_range_end_margin = 12
 	_bridge(chapter._mission_scene)
 	_update_stream()
 
@@ -81,6 +91,13 @@ func _bridge(town):
 		town._add_static_box(self,sign.position - Vector3.UP * 1.2,Vector3(0.12,2.4,0.12),concrete)
 		town._add_static_box(self,sign.position + Vector3(0,0,0.09 * side),Vector3(3,0.7,0.12),town._make_mat(Color("20554a")))
 
+# Keep collision and doors synchronous on restore. Instantiate each resident or
+# animal once, ahead of the player's arrival, one rig per process frame.
+var _waiting: Array[Dictionary] = []
+
+func build_actor(point: Vector2, action: Callable) -> void:
+	_waiting.append({"point":point, "spawn":action})
+
 func _process(delta):
 	_rescan -= delta
 	if not build_queue.is_empty():
@@ -118,6 +135,10 @@ func _update_stream():
 		build_part(village.populate)
 	if _rescan <= 0:
 		_rescan = 0.45
+		for i in range(_waiting.size()-1,-1,-1):
+			if p.distance_squared_to(_waiting[i].point) <= 180.0 * 180.0:
+				build_queue.append(_waiting[i].spawn)
+				_waiting.remove_at(i)
 		for npc in residents:
 			npc.visible = npc.position.distance_squared_to(actor.position) < 10000
 			npc.process_mode = Node.PROCESS_MODE_INHERIT if npc.visible else Node.PROCESS_MODE_DISABLED

@@ -217,6 +217,15 @@ func _enter(id: String, restoring := false) -> void:
 		if prior not in MissionManager.completed_missions:
 			MissionManager.completed_missions.append(prior)
 	if stage == "complete":
+		if restoring and saved_chapter.get("exploring",false):
+			# Seed terrain streaming before the completion menu's first frame.
+			player.global_position = _vector(saved_chapter.position)
+			player.velocity = Vector3.ZERO
+			player.reset_physics_interpolation()
+			cinematic_camera.global_position = player.global_position + Vector3(4,3,6)
+			cinematic_camera.look_at(player.global_position + Vector3.UP)
+			cinematic_camera.current = true
+			_apply_lighting_preset("afternoon_coast")
 		chapter_finished = true
 		GameState.set_flag("CH01_COMPLETE", true)
 		MissionManager.current_phase = MissionManager.Phase.COMPLETE
@@ -511,6 +520,9 @@ func _interact() -> void:
 
 
 func _process(delta: float) -> void:
+	# Keep the restored location in view instead of drifting back to the airport.
+	if stage == "complete" and saved_chapter.get("exploring",false) and GameState.player_mode == GameState.PlayerMode.MENU:
+		return
 	super(delta)
 	if not replay_state.is_empty() or not TASKS.has(stage) or player._active_anchor:
 		return

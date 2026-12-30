@@ -11,6 +11,15 @@ var _memory_wall: Node3D = null
 var _memory_apc: Node3D = null
 
 
+# Hold scene resources for this district so repeated props share one import.
+var _props: Dictionary[String, PackedScene] = {}
+
+func _prop_scene(path: String) -> PackedScene:
+	if not _props.has(path):
+		_props[path] = load(path)
+	return _props[path]
+
+
 func _make_mat(color: Color, roughness: float = 0.8, metallic: float = 0.0, pbr_slot: String = "", uv_scale: float = 0.35) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
@@ -55,7 +64,7 @@ func _add_static_box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Material, w
 func _add_prop(parent: Node3D, glb_path: String, pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
 	if not ResourceLoader.exists(glb_path):
 		return null
-	var packed: PackedScene = load(glb_path)
+	var packed := _prop_scene(glb_path)
 	if not packed:
 		return null
 	var inst: Node3D = packed.instantiate()
@@ -436,6 +445,7 @@ func _build_coastal_highway_and_warsaw() -> void:
 	root.add_child(sign_lbl)
 	details = preload("res://scripts/world/solis_details.gd").new()
 	details.name = "SolisDetails"
+	details.prop_scene = _prop_scene
 	root.add_child(details)
 
 

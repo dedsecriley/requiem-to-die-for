@@ -1,5 +1,16 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## 2026-12-30 — PC checkpoint and population
+
+The connected scene now restores exploration coordinates before showing its
+menu, loads the aircraft set on demand and queues nearby villagers and animals.
+A single PC check reached 715 peak streaming draws and a 2166 ms reload
+interval. The subsequent town distance change measured 840 draws in the
+isolated checkpoint test. A bridge batching experiment measured 886 and was
+discarded. The 800 draw target and reload latency remain open. The arrival
+skip and replay test passed at normal speed. Accelerated shutdown produced
+an audio cleanup warning. No new assets.
+
 ## 2026-12-30 — Chapter I coastal highway
 
 The Chapter I highway now crosses a 553 m causeway from the viewpoint at Z 235

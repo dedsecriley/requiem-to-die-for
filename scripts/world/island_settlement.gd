@@ -34,6 +34,9 @@ func build_part(action: Callable) -> void:
 	else:
 		action.call()
 
+func build_actor(_point: Vector2, action: Callable) -> void:
+	build_part(action)
+
 func _build_landmarks(include_coaches := true) -> void:
 	_roadside()
 	for p in catalog.pois:
@@ -51,6 +54,7 @@ func _landmark(p: Dictionary, include_coaches: bool) -> void:
 	sign_text.text = p.name
 	sign_text.position = Vector3(0,2.75,0.11)
 	sign_text.font_size = 48
+	sign_text.visibility_range_end = 95
 	sign_text.pixel_size = 0.008
 	sign_text.modulate = Color.WHITE
 	sign_text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -62,6 +66,8 @@ func _landmark(p: Dictionary, include_coaches: bool) -> void:
 			var center: Vector2 = at+Vector2(16,13)
 			block.position = _ground(center)
 			block.rotation.y = PI
+			for mesh in block.find_children("*","MeshInstance3D",true,false):
+				mesh.visibility_range_end = 240
 			add_child(block)
 			village.door(block,Vector3(0,0,4.2),"café" if p.id=="island_station" else ("workshop" if p.id=="island_workshop" else ("market" if p.id=="island_market" else "clinic")))
 			var shape := BoxShape3D.new()
@@ -96,6 +102,7 @@ func _box(parent: Node3D, pos: Vector3, dimensions: Vector3, color: Color) -> vo
 	var mesh := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = dimensions
+	mesh.visibility_range_end = 220 if dimensions.y > 1 else 150
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	box.material = mat
@@ -129,6 +136,8 @@ func _road_segment(edge: Array, rng: RandomNumberGenerator, paints: Array) -> vo
 			palm.position = _ground(plot)
 			palm.rotation.y = rng.randf()*TAU
 			palm.scale = Vector3.ONE*rng.randf_range(0.75,1.22)
+			for mesh in palm.find_children("*","MeshInstance3D",true,false):
+				mesh.visibility_range_end = 190
 			add_child(palm)
 			continue
 		var house := Node3D.new()
@@ -148,4 +157,4 @@ func _road_segment(edge: Array, rng: RandomNumberGenerator, paints: Array) -> vo
 				var glass = art.part(house,Vector3(x,1.5+floor_index*2.55,2.53),Vector3(1.1,1.25,0.09),Color("#263f45"))
 				glass.add_to_group("island_windows")
 		for node in house.find_children("*","MeshInstance3D",true,false):
-			node.visibility_range_end = 380
+			node.visibility_range_end = 220 if node.get_parent() is StaticBody3D else 100
