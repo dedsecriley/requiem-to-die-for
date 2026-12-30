@@ -91,7 +91,7 @@ func _station_life() -> void:
 		["ines","Inés","market",Vector2(4,89),Vector3(0,0,4),"bench"],
 		["raul","Raúl","driver",Vector2(14,85),Vector3(0,0,-6),"exercise"],
 		["luz","Luz","traveler",Vector2(5,86),Vector3(-2,0,0),"walk"],
-		["mario","Mario","attendant",Vector2(18,91),Vector3(0,0,-16),"cycle"]
+		["mario","Mario","attendant",Vector2(24,86),Vector3(26,0,0),"cycle"]
 	]:
 		var npc := preload("res://scripts/npc/ambient_npc.gd").new()
 		npc.name = row[0]
@@ -178,7 +178,10 @@ func _process(_delta: float) -> void:
 	var actor: Node3D = mateo_car if driving else player
 	var p := _xz(actor.global_position)
 	var c := _xz(mateo_car.global_position)
-	if not Geo.is_land(p) or actor.global_position.y < -1.0:
+	terrain.sea.set_shader_parameter("wind",TimeWeatherManager.climate.z)
+	terrain.sea.set_shader_parameter("swimmer",p)
+	terrain.sea.set_shader_parameter("wake",clampf(player.velocity.length()*0.45,0,1) if not driving and player.position.y<0.18 else 0.0)
+	if (driving and not Geo.is_land(p)) or not Geo.BOUNDS.has_point(p) or actor.global_position.y < -4.0:
 		terrain.stream_at(_last_safe,c if not driving else _last_safe)
 		actor.global_position = _ground(_last_safe,0.7)
 		if driving:
@@ -220,6 +223,7 @@ func travel_to(id: String, discovered: Dictionary) -> bool:
 	return true
 
 func _build_landmarks() -> void:
+	_roadside()
 	for p in catalog.pois:
 		var at := catalog.point(p,true)
 		var base := Node3D.new()
@@ -236,7 +240,20 @@ func _build_landmarks() -> void:
 		sign_text.modulate = Color.WHITE
 		sign_text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		base.add_child(sign_text)
-		if p.category == "transport" or p.category == "service":
+		if p.category in ["transport","service"]:
+			var models := {"island_market":"market_rosa","island_workshop":"warsaw_garage","island_station":"cafe_solis","island_crossroads":"clinic_ruiz"}
+			if models.has(p.id):
+				var block: Node3D = load("res://assets/architecture/bldg_%s.glb"%models[p.id]).instantiate()
+				var center: Vector2 = at+Vector2(16,13)
+				block.position = _ground(center)
+				block.rotation.y = PI
+				add_child(block)
+				var shape := BoxShape3D.new()
+				shape.size = Vector3(13 if p.id=="island_workshop" else 8,4,4.4)
+				var wall := StaticBody3D.new()
+				block.add_child(wall)
+				_collision(wall,shape,Vector3.UP*2)
+				continue
 			base.set_meta("shop",true)
 			_box(base,Vector3(4,1.4,0),Vector3(4,2.8,3),Color("#bfad88"))
 			_box(base,Vector3(4,2.95,0),Vector3(4.6,0.35,3.6),Color("#a06647"))
@@ -391,3 +408,43 @@ func _needs(delta: float) -> void:
 				if npc.position.distance_to(player.position)<4 and npc.alarm<=0:
 					hud.show_morality_notification(npc.display_name+" · Sit under the awning a while, Wilhelm.")
 					break
+
+# Leave junctions and survey stops open. Build small clusters alongside existing roads.
+func _roadside() -> void:
+	var roads = terrain.geography.roads
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1976
+	var paints := ["#e0ae74","#cbdbbc","#c1785b","#e4d1ac","#91bdb7"]
+	for edge in roads.edges:
+		var a: Vector2 = roads.nodes[edge[0]]
+		var b: Vector2 = roads.nodes[edge[1]]
+		var axis := a.direction_to(b)
+		var normal := axis.orthogonal()
+		for n in range(36,int(a.distance_to(b))-32,36):
+			var side := 1 if n%72==0 else -1
+			var plot := a+axis*n+normal*side*17
+			if roads.snap(plot).distance<13 or not Geo.is_land(plot): continue
+			if n%108==0 or plot.y < -320:
+				var palm = preload("res://assets/architecture/prop_palm_realistic.glb").instantiate()
+				palm.position = _ground(plot)
+				palm.rotation.y = rng.randf()*TAU
+				palm.scale = Vector3.ONE*rng.randf_range(0.75,1.22)
+				add_child(palm)
+				continue
+			var house := Node3D.new()
+			house.position = _ground(plot)
+			house.rotation.y = atan2(-normal.x*side,-normal.y*side)
+			add_child(house)
+			var width := rng.randf_range(5.4,8.2)
+			var height := 3.25 if rng.randf()<0.75 else 5.9
+			_box(house,Vector3(0,height/2-0.4,0),Vector3(width,height+0.8,5),Color(paints[rng.randi()%paints.size()]))
+			_box(house,Vector3(0,height+0.14,0),Vector3(width+0.72,0.3,6),Color("#914c39"))
+			var art = preload("res://scripts/world/station_outdoors.gd")
+			art.part(house,Vector3(0,1.08,2.53),Vector3(1.12,2.23,0.1),Color("#664332"))
+			art.part(house,Vector3(0,2.45,3),Vector3(2.25,0.1,1.3),Color("#486459")).rotation.x = 0.19
+			for floor_index in (2 if height>5 else 1):
+				for x in [-1.7,1.7]:
+					var glass = art.part(house,Vector3(x,1.5+floor_index*2.55,2.53),Vector3(1.1,1.25,0.09),Color("#263f45"))
+					glass.add_to_group("island_windows")
+			for node in house.find_children("*","MeshInstance3D",true,false):
+				node.visibility_range_end = 380

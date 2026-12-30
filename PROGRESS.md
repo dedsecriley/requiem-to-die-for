@@ -363,3 +363,6 @@ Island atlas 44/44 including lock and release, physics 85/85, overnight 25/25 an
 
 ### Separate speaker turns and expressions, write resident dialogue and move controls clear of the map
 Daily speaker order, menu 27/27 and community 40/40 passed. Reuses existing cast and facial rig.
+
+### Build roadside settlements, move cycling off the carriageway and animate coastal water
+Atlas 44/44, practice and daily suites passed. Reused project cafe, garage, market, clinic and palm assets. Terrain and waves require graphical review.

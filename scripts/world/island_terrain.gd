@@ -9,6 +9,7 @@ var _material := StandardMaterial3D.new()
 var _road_material := StandardMaterial3D.new()
 var _tree_trunk := CylinderMesh.new()
 var _tree_canopy := SphereMesh.new()
+var sea := ShaderMaterial.new()
 var _rock := SphereMesh.new()
 
 func _ready() -> void:
@@ -19,10 +20,34 @@ func _ready() -> void:
 	var water := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(8000,8000)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#327b90")
-	mat.roughness = 0.35
-	plane.material = mat
+	plane.subdivide_width = 384
+	plane.subdivide_depth = 384
+	plane.size = Vector2(3600,2600)
+	sea.shader = Shader.new()
+	sea.shader.code = """
+shader_type spatial;
+render_mode cull_disabled;
+uniform float wind = 0.2;
+uniform vec2 swimmer;
+uniform float wake;
+varying vec2 sea_pos;
+void vertex(){
+	sea_pos = VERTEX.xz;
+	VERTEX.y += (0.09+0.18*wind)*(sin(sea_pos.x*0.19+TIME)+0.45*sin(sea_pos.y*0.25-TIME*1.4));
+}
+void fragment(){
+	vec2 p = sea_pos;
+	float a = sin(p.x*1.9+p.y*0.6+TIME*2.2);
+	float b = sin(p.y*2.8-p.x*0.4-TIME*1.8);
+	float r = distance(p,swimmer);
+	float ring = wake*(1.0-smoothstep(0.2,2.6,r))*sin(r*15.0-TIME*7.0);
+	float rim = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),3.0);
+	ALBEDO = mix(vec3(0.012,0.165,0.185),vec3(0.14,0.44,0.51),rim)+vec3(0.22)*max(ring,0.0);
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX*vec4(a+ring,0.0,b+ring,0.0)).xyz*(0.045+wind*0.09));
+	ROUGHNESS = 0.14+wind*0.17;
+}
+"""
+	plane.material = sea
 	water.mesh = plane
 	water.position.y = 0.0
 	add_child(water)
@@ -84,7 +109,9 @@ func _make_chunk(k: Vector2i) -> void:
 			for corner in [Vector2i(0,0),Vector2i(1,0),Vector2i(0,1),Vector2i(1,0),Vector2i(1,1),Vector2i(0,1)]:
 				var coord: Vector2i = Vector2i(x,z) + corner
 				var h := heights[coord.y * count + coord.x]
-				st.set_color(Geo.tint(h))
+				var patch := origin+Vector2(coord*STEP)
+				var variation := sin(patch.x*0.09)*cos(patch.y*0.15)*0.065
+				st.set_color(Geo.tint(h).lightened(variation))
 				st.add_vertex(Vector3(coord.x * STEP,h,coord.y * STEP))
 	st.generate_normals()
 	var mesh := st.commit()
@@ -134,18 +161,18 @@ func _decorate(body: Node3D, key: Vector2i, origin: Vector2) -> void:
 	var trunks: Array[Transform3D] = []
 	var crowns: Array[Transform3D] = []
 	var rocks: Array[Transform3D] = []
-	for i in 55:
+	for i in 185:
 		var local := Vector2(rng.randf_range(5,CHUNK-5),rng.randf_range(5,CHUNK-5))
 		var world := origin+local
 		var h := geography.height(world)
-		if h < 3.0 or geography.roads.snap(world).distance < 17.0: continue
+		if h < 3.0 or geography.roads.snap(world).distance < 9.0: continue
 		var occupied := false
 		for p in geography.data.pois:
 			if world.distance_to(Vector2(p.position[0],p.position[1])) < 22.0:
 				occupied = true
 				break
 		if occupied: continue
-		var scale_factor := rng.randf_range(0.7,1.45)
+		var scale_factor := rng.randf_range(0.72,2.05)
 		var basis := Basis.from_scale(Vector3.ONE * scale_factor)
 		if h < 7.0 or rng.randf() < 0.22:
 			rocks.append(Transform3D(basis,Vector3(local.x,h+0.2,local.y)))

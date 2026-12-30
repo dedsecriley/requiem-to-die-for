@@ -383,7 +383,8 @@ func _physics_process(delta: float) -> void:
 		var target_fov := 61.0 if locomotion_state == LocomotionState.SPRINT else 55.0
 		player_camera.fov = lerpf(player_camera.fov, target_fov, 5.0 * delta)
 
-	var in_water := global_position.x < -58.0 and global_position.y < -0.35
+	var island := MissionManager.active_mission_id=="island_exploration"
+	var in_water := (island or global_position.x < -58.0) and global_position.y < -0.35
 	var input_vec := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_backward") - Input.get_action_strength("move_forward")
@@ -397,7 +398,7 @@ func _physics_process(delta: float) -> void:
 
 	# Physically plausible gravity (9.81 m/s^2), takeoff, falling & height-based landing
 	if in_water:
-		var depth := -0.35 - global_position.y
+		var depth := (-0.95 if island else -0.35) - global_position.y
 		velocity.y += (depth * 14.0 - velocity.y * 3.5) * delta
 		HealthSystem.consume_stamina(4.5 * delta)
 	elif not is_on_floor():
@@ -537,6 +538,8 @@ func _update_locomotion_state_and_rig(delta: float, horiz_vel: Vector3, in_water
 					rig.call("play_animation", "CrouchWalk", 0.18, clampf(spd / 0.9, 0.6, 1.4))
 				else:
 					rig.call("play_animation", "CrouchIdle", 0.20, 1.0)
+			LocomotionState.SWIM:
+				rig.call("play_animation","Walk",0.25,0.6)
 			LocomotionState.WALK:
 				rig.call("play_animation", "Walk", 0.18, clampf(spd / 1.5, 0.65, 1.35))
 			LocomotionState.JOG:
