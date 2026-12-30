@@ -50,6 +50,15 @@ func _ready() -> void:
 	_build_scenic_viewpoint()
 	_spawn_cast_and_vehicles()
 	_spawn_training_fleet()
+	if not OS.get_cmdline_user_args().has("--legacy-forecourt"):
+		var pump := preload("res://scripts/world/solis_pump.gd").new()
+		pump.name = "RegularPump"
+		pump.position = Vector3(7.83,0.9,137.8)
+		pump.sedan = mateo_car
+		pump.driver = player
+		add_child(pump)
+		player.register_interactable(pump)
+	preload("res://scripts/world/district_visibility.gd").apply(self)
 	CinematicDirector.cinematic_event_triggered.connect(_on_cinematic_event)
 
 

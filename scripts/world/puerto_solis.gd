@@ -6,6 +6,7 @@ const DestructibleWallScript := preload("res://scripts/world/destructible_wall.g
 const PeriodCar := preload("res://scripts/vehicle/period_car.gd")
 var story_rooms := preload("res://scripts/world/story_rooms.gd").new()
 var details: Node3D
+var street_cafe: Node3D
 var use_modular_cast := false
 var connected_highway := false
 var _memory_wall: Node3D = null
@@ -381,6 +382,7 @@ func _build_neighborhood_and_shops() -> void:
 	var cafe := _add_prop(root, "res://assets/architecture/bldg_cafe_solis.glb", Vector3(31.5, 0.0, 38.0), 0.0 if pilot else 180.0)
 	if pilot and cafe:
 		MarketFrontage.cafe(self, cafe)
+		street_cafe = cafe
 		_add_prop(root, "res://assets/props/solis_cafe.glb", Vector3(28.45, 0.16, 33.25))
 		_add_prop(root, "res://assets/props/solis_cafe.glb", Vector3(34.55, 0.16, 33.25))
 	else:
@@ -456,6 +458,8 @@ func _build_coastal_highway_and_warsaw() -> void:
 	details.name = "SolisDetails"
 	details.prop_scene = _prop_scene
 	root.add_child(details)
+	if not OS.get_cmdline_user_args().has("--legacy-forecourt"):
+		preload("res://scripts/world/solis_forecourt.gd").build(self,root,street_cafe)
 
 
 func _build_scenic_viewpoint() -> void:
