@@ -3,6 +3,7 @@ extends Node3D
 const FX := preload("res://scripts/world/impact_effects.gd")
 var world
 var gear := 0
+var targets: Array[Node3D] = []
 var rounds := [0,6,4]
 var shots: Array[Dictionary] = []
 var cooldown := 0.0
@@ -44,6 +45,9 @@ func begin() -> void:
 	if world.street.enabled: world.street.enable(false)
 	if active or not available() or world.player._active_anchor: return
 	active = true
+	targets.clear()
+	for npc in world.get_children():
+		if npc.has_method("take_impact"): targets.append(npc)
 	GameState.combat_authorized = true
 	rounds = [0,6,4]
 	cooldown = 0
@@ -95,6 +99,7 @@ func model(kind: int) -> MeshInstance3D:
 	return obj
 
 func equip(kind: int) -> void:
+	if active and gear==1 and cooldown>0.31: return
 	if swing > 0: reset_swing()
 	gear = kind
 	if world.player.rig.field_pose:
@@ -148,10 +153,11 @@ func _process(_delta: float) -> void:
 		held.global_position = sk.to_global(sk.get_bone_global_pose(sk.find_bone("Wrist.R")).origin)
 		if player.is_first_person:
 			held.global_position = player.camera_pivot.to_global(Vector3(0.24,-0.25,-0.56+pose.recoil*0.06))
-		held.visible = rounds[gear]>0 and (gear!=1 or cooldown<0.12)
+		held.visible = (gear==2 or rounds[gear]>0 and cooldown<0.12 or cooldown>0.31)
+		sight.modulate = Color("#ee935b") if rounds[gear]<=0 else Color.WHITE
 	info.visible = available() and not world.street.enabled
 	sight.visible = info.visible and gear > 0
-	info.text = "U  Weapons     I  Street events     5  Eat     6  Tea     7  Medicine" if not active else "[U] End   [Z] Grenade %d   [X] Rocket %d   [0] Holster   •   %s" % [rounds[1],rounds[2],["Strike crate · %d" % strikes,"Grenade","Rocket"][gear]]
+	info.text = "U  Weapons     I  Street events     5  Eat     6  Tea     7  Medicine" if not active else "[U] End   [Z] Grenade %d   [X] Rocket %d   [0] Holster   •   %s" % [rounds[1],rounds[2],["Unarmed","Grenade" if rounds[1]>0 else "Empty · X switch","Launcher" if rounds[2]>0 else "Empty · Z switch"][gear]]
 
 func reset_swing() -> void:
 	swing = 0
@@ -202,8 +208,20 @@ func fire() -> void:
 	var ray := cam.project_ray_normal(get_viewport().get_visible_rect().size/2)
 	var aim := trace(cam.global_position,cam.global_position+ray*70)
 	var target: Vector3 = aim.get("position",cam.global_position+ray*70)
+	var best := cam.global_position.distance_to(target)
+	for npc in targets:
+		if not is_instance_valid(npc) or not npc.visible or npc.down>0: continue
+		var center: Vector3 = npc.position+Vector3.UP
+		var along := (center-cam.global_position).dot(ray)
+		if along<=0 or along>=best: continue
+		var offset := center-(cam.global_position+ray*along)
+		if Vector2(offset.x,offset.z).length()<0.4 and absf(offset.y)<0.82:
+			target = center
+			best = along
 	var velocity := start.direction_to(target)*(12.0 if gear == 1 else 29.0)
-	if gear == 1: velocity.y += 3.9
+	if gear == 1:
+		var flight := clampf(start.distance_to(target)/12,0.35,1.35)
+		velocity = (target-start).limit_length(16)/flight+Vector3.UP*(5*flight)
 	alert(start)
 	AudioManager.play_sfx("res://assets/audio/sfx/"+("metal_drop.wav" if gear==1 else "valley_burst.wav"),true,-12)
 	var mesh := model(gear)
@@ -213,7 +231,8 @@ func fire() -> void:
 		mesh.scale *= 0.55
 		mesh.look_at(start+velocity)
 		mesh.rotate_object_local(Vector3.RIGHT,PI/2)
-	shots.append({"mesh":mesh,"v":velocity,"life":1.65 if gear == 1 else 3.0,"kind":gear})
+	mesh.visible = gear==2
+	shots.append({"delay":0.28 if gear==1 else 0.0,"mesh":mesh,"v":velocity,"life":1.65 if gear == 1 else 3.0,"kind":gear})
 	rounds[gear] -= 1
 	cooldown = 0.6
 
@@ -233,13 +252,18 @@ func _physics_process(delta: float) -> void:
 		fire()
 	for i in range(shots.size()-1,-1,-1):
 		var s := shots[i]
+		if s.delay>0:
+			s.delay -= delta
+			if s.delay>0: continue
+			s.mesh.visible = true
+			s.mesh.global_position = world.player.global_position+Vector3.UP*1.45
 		s.life -= delta
 		var pos: Vector3 = s.mesh.global_position
 		if s.kind == 1: s.v.y -= 10*delta
 		var dest: Vector3 = pos+s.v*delta
 		var hit := trace(pos,dest)
-		for npc in world.get_children():
-			if not npc.has_method("take_impact") or npc.down>0: continue
+		for npc in targets:
+			if not is_instance_valid(npc) or not npc.visible or npc.down>0: continue
 			var center: Vector3 = npc.position+Vector3.UP*0.95
 			var closest := Geometry3D.get_closest_point_to_segment(center,pos,dest)
 			var diff := closest-center

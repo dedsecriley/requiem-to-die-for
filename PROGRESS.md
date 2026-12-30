@@ -369,3 +369,6 @@ Atlas 44/44, practice and daily suites passed. Reused project cafe, garage, mark
 
 ### Activate destination residents, coastal swimming and local weather ambience
 48/48 island tests including coast and destination checks, practice and blast suites passed. Distant residents reuse cast models.
+
+### Synchronize grenade windup with release and account for civilian aim depth
+Practice and impact suites passed, including held and released projectile states.
