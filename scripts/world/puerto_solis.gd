@@ -1,6 +1,7 @@
 extends Node3D
 ## Shared Puerto Solís scenery and memory set construction.
 
+const MarketFrontage := preload("res://scripts/world/market_frontage.gd")
 const DestructibleWallScript := preload("res://scripts/world/destructible_wall.gd")
 const PeriodCar := preload("res://scripts/vehicle/period_car.gd")
 var story_rooms := preload("res://scripts/world/story_rooms.gd").new()
@@ -360,7 +361,10 @@ func _build_neighborhood_and_shops() -> void:
 	crowd.play()
 
 	# Reconstructed 1976 Open-Air Coastal Market Pavilion (Doña Rosa) + collision bounds
-	_add_prop(root, "res://assets/architecture/bldg_market_rosa.glb", Vector3(18.0, 0.0, 35.8), 180.0)
+	var pilot := not OS.get_cmdline_user_args().has("--legacy-storefronts")
+	var market := _add_prop(root, "res://assets/architecture/bldg_market_rosa.glb", Vector3(18.0, 0.0, 35.8), 0.0 if pilot else 180.0)
+	if pilot and market:
+		MarketFrontage.market(self, market)
 	_add_static_box(root, Vector3(18.0, 1.0, 36.2), Vector3(7.0, 2.0, 1.4), _make_mat(Color(0, 0, 0, 0)), true, "concrete").visible = false
 
 	for x in [16.2, 17.05]:
@@ -374,10 +378,15 @@ func _build_neighborhood_and_shops() -> void:
 	_add_prop(root, "res://assets/kits/market/Banana.glb", Vector3(15.3, 0.905, 33.88), 45, 0.15)
 
 	# Reconstructed 1976 Corner Coastal Café (Café Solís — Tomás) + veranda seating
-	_add_prop(root, "res://assets/architecture/bldg_cafe_solis.glb", Vector3(31.5, 0.0, 38.0), 180.0)
-	_add_static_box(root, Vector3(31.5, 2.1, 38.0), Vector3(10.0, 4.2, 7.0), _make_mat(Color(0, 0, 0, 0)), true, "concrete").visible = false
-	_add_prop(root, "res://assets/props/solis_cafe.glb", Vector3(29.0, 0.16, 32.6), 0.0)
-	_add_prop(root, "res://assets/props/solis_cafe.glb", Vector3(33.2, 0.16, 32.6), 35.0)
+	var cafe := _add_prop(root, "res://assets/architecture/bldg_cafe_solis.glb", Vector3(31.5, 0.0, 38.0), 0.0 if pilot else 180.0)
+	if pilot and cafe:
+		MarketFrontage.cafe(self, cafe)
+		_add_prop(root, "res://assets/props/solis_cafe.glb", Vector3(28.45, 0.16, 33.25))
+		_add_prop(root, "res://assets/props/solis_cafe.glb", Vector3(34.55, 0.16, 33.25))
+	else:
+		_add_static_box(root, Vector3(31.5, 2.1, 38.0), Vector3(10.0, 4.2, 7.0), _make_mat(Color(0, 0, 0, 0)), true, "concrete").visible = false
+		_add_prop(root, "res://assets/props/solis_cafe.glb", Vector3(29.0, 0.16, 32.6), 0.0)
+		_add_prop(root, "res://assets/props/solis_cafe.glb", Vector3(33.2, 0.16, 32.6), 35.0)
 	_add_prop(root, "res://assets/props/solis_bench.glb", Vector3(24.5, 0.16, 32.6), 180.0)
 
 	# Reconstructed 1976 Coastal Clinic & Residential Buildings across the avenue

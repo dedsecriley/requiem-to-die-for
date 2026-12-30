@@ -1,5 +1,23 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## 2026-12-30 — Phase 7 storefront pilot
+
+Reoriented Café Solís and Doña Rosa's pavilion toward the sidewalk. The
+selected café now has a walkable threshold and an open counter. The second
+instance and registered source meshes remain intact. Updated the first pass
+after review with framed windows, louvers, painted panels, Spanish signs and
+batched produce displays. Use `-- --legacy-storefronts` for placement rollback.
+
+The Studio mission probe confirmed both clearances, one parts interaction,
+repair reload and completion. All 53 campaign checks passed. Fixed boarding
+and disembarking on the campaign rig without a field pose. The animated
+boarding path remains available for modular rigs. Forward+ 1280×720 captures
+matched the second café and restored all four baseline views on rollback.
+Headless connected travel reached 20 southbound and 10 northbound arrival
+chunks, with save restoration in both directions. Concurrent capture makes
+the 16.434 and 4.207 ms p95 simulation intervals unsuitable for FPS claims.
+See Game Studio phase7 for evidence. Revised art awaits owner review.
+
 ## 2026-12-30 — Phase 2 structured QA
 
 Game Studio jobs 11 and 12 validated the new schema 1 test output. Headless

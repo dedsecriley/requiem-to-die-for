@@ -193,7 +193,7 @@ var transitioning := false
 # Interactive entry has a performance. Cinematic restores use interact directly.
 func board(actor: CharacterBody3D) -> void:
 	if not can_interact() or linear_velocity.length()>1.2: return
-	if not actor.rig:
+	if not actor.rig or not actor.rig.field_pose:
 		interact(actor)
 		return
 	var local := to_local(actor.global_position)
@@ -239,7 +239,7 @@ func disembark() -> void:
 	if transitioning or not is_occupied or linear_velocity.length()>2.5: return
 	var actor = driver_player
 	exit_vehicle()
-	if not is_instance_valid(actor) or not actor.rig: return
+	if not is_instance_valid(actor) or not actor.rig or not actor.rig.field_pose: return
 	transitioning = true
 	actor.boarding = true
 	actor.velocity = Vector3.ZERO
