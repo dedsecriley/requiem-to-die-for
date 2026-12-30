@@ -348,16 +348,25 @@ func _plant_foot(rig: Skeleton3D, side: String, hit: Dictionary) -> void:
 
 func _close_hand(rig: Skeleton3D, side: String, weight: float) -> void:
 	var wrist := rig.get_bone_global_pose(rig.find_bone("Wrist"+side))
-	var center := wrist.origin + wrist.basis.y*0.062
+	var center := wrist.origin + wrist.basis.y*0.055
 	for finger in ["Index","Middle","Ring","Pinky"]:
-		for joint in [2,3]:
+		for joint in [1,2,3]:
 			var bone := rig.find_bone(finger+str(joint)+side)
 			if bone < 0:
 				continue
 			var pose := rig.get_bone_global_pose(bone)
 			var curl := Quaternion(pose.basis.y.normalized(),(center-pose.origin).normalized())
-			pose.basis = Basis(Quaternion.IDENTITY.slerp(curl,weight*0.31))*pose.basis
+			var amount := weight * (0.62 if joint == 1 else (0.78 if joint == 2 else 0.88))
+			pose.basis = Basis(Quaternion.IDENTITY.slerp(curl,clampf(amount,0.0,1.0)))*pose.basis
 			rig.set_bone_global_pose(bone,pose)
+	for joint in [1,2]:
+		var thumb := rig.find_bone("Thumb"+str(joint)+side)
+		if thumb < 0:
+			continue
+		var pose := rig.get_bone_global_pose(thumb)
+		var curl := Quaternion(pose.basis.y.normalized(),(center-pose.origin).normalized())
+		pose.basis = Basis(Quaternion.IDENTITY.slerp(curl,clampf(weight*0.45,0.0,1.0)))*pose.basis
+		rig.set_bone_global_pose(thumb,pose)
 
 
 func _pitch(rig: Skeleton3D, bone: String, angle: float) -> void:
