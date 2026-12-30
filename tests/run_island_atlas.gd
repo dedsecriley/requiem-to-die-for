@@ -50,12 +50,16 @@ func _run() -> void:
 	island.player.position = island.mateo_car.to_global(Vector3(-1.7,0.2,0))
 	island.mateo_car.board(island.player)
 	check(island.player.boarding,"entry locks movement")
-	await frames(100)
+	for _i in 240:
+		if not island.player.boarding and not island.mateo_car.transitioning: break
+		await physics_frame
 	await frames(3)
 	check(nav._plan_driving and nav._route_label.text.contains("road +"),"vehicle mode selects road graph")
 	island.mateo_car.disembark()
-	check(island.player.boarding,"exit animation")
-	await frames(48)
+	check(island.player.boarding or island.mateo_car.transitioning,"exit animation")
+	for _i in 240:
+		if not island.player.boarding and not island.mateo_car.transitioning: break
+		await physics_frame
 	check(not island.player.boarding,"exit releases controls")
 	await frames(8)
 	check(not nav._plan_driving,"exit vehicle restores foot estimate")

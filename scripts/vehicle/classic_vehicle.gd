@@ -226,7 +226,7 @@ func _door_clear(side: float, actor: CharacterBody3D) -> bool:
 	var hinge := _door(side)
 	if not hinge: return true
 	var grip := hinge.find_child("Grip*",true,false) as Node3D
-	var length := absf(hinge.to_local(grip.global_position).z) * hinge.global_basis.z.length() + .16
+	var length := (absf(hinge.to_local(grip.global_position).z) * hinge.global_basis.z.length() + .16) if grip else 1.05
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(.26,.85,length)
 	var query := PhysicsShapeQueryParameters3D.new()
