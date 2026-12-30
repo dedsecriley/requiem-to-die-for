@@ -11,14 +11,17 @@ var time_of_day_hours: float = 14.5 # 2:30 PM
 var time_scale_hours_per_sec: float = 0.008 # ~1 game hour every 2 minutes
 var current_weather: int = Weather.CLEAR
 var clock_paused: bool = false
+var fast_clock_active: bool = false
 
 
 func _process(delta: float) -> void:
-	if clock_paused or GameState.player_mode == GameState.PlayerMode.CINEMATIC or GameState.player_mode == GameState.PlayerMode.MENU:
+	if clock_paused or get_tree().paused or GameState.player_mode == GameState.PlayerMode.CINEMATIC or GameState.player_mode == GameState.PlayerMode.MENU:
+		fast_clock_active = false
 		return
-	var island := MissionManager.active_mission_id == "island_exploration"
-	var fast := island and GameState.player_mode == GameState.PlayerMode.ON_FOOT and Input.is_physical_key_pressed(KEY_N)
-	advance_time(delta * time_scale_hours_per_sec * (24 if fast else 1))
+	var in_play := GameState.player_mode == GameState.PlayerMode.ON_FOOT or GameState.player_mode == GameState.PlayerMode.IN_VEHICLE
+	fast_clock_active = in_play and Input.is_physical_key_pressed(KEY_N)
+	# Never alter Engine.time_scale so physics and character animations stay at 1x speed.
+	advance_time(delta * time_scale_hours_per_sec * (24.0 if fast_clock_active else 1.0))
 
 
 func advance_time(delta_hours: float) -> void:

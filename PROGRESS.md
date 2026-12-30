@@ -1,5 +1,44 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## 2026-12-30 — Standalone Windows x64 Build & Weather/Clock Repair
+
+Audited repository history (`main` at `14f7c57`; commit `9d845fe` is **not present** locally or on `origin`, so weather/clock fixes were diagnosed and implemented directly). Confirmed official Godot `4.8.stable` standard Windows x64 binary and matching `4.8.stable` Windows x86_64 release export templates were already installed.
+
+### Weather & Clock Repairs
+- **`scripts/autoload/time_weather_manager.gd`**: Added `fast_clock_active` and allowed holding `N` (`24x` in-game time) while both `ON_FOOT` and `IN_VEHICLE` (and cleared immediately when paused/menu/cinematic). `Engine.time_scale` remains `1.0` so physics and character animations are never sped up.
+- **`scripts/main/island_exploration.gd`**: Enabled `Y` weather cycling across all 6 presets (`Clear`, `Overcast`, `Light Rain`, `Coastal Fog`, `Heavy Rain`, `Windy`) on foot, while driving, and indoors (with HUD toast feedback and `forecast` reset). Added cabin-muffled rain ambience (`monsoon_rain.wav` at `-20.0` dB) while driving in rain/storm.
+- **`tests/run_weather_clock.gd`**: Added new 26-check regression test suite covering `Y` cycling (on foot, driving, indoors), `24x` clock math and `Engine.time_scale == 1.0`, dynamic forecast transitions, dawn/dusk/night street lighting, puddles/wetness, `SurfaceRegistry` wet-road grip (`0.72`), rain particles, automatic windshield wipers, and cabin rain ambience.
+
+### Verification (All 16 Suites + Node Validation + Visual Capture)
+- `node tools/validate_project.mjs`: **120 dialogue lines checked — 0 errors, 0 warnings**
+- `tests/run_tests.gd`: **63/63 passed**
+- `tests/run_physics_tests.gd`: **85/85 passed**
+- `tests/run_campaign_tests.gd`: **53/53 passed**
+- `cinematics/opening/tests/test_opening_cinematic.gd`: **86/86 passed**
+- `tests/run_village.gd`: **49/49, 0 failures**
+- `tests/run_combat_and_vehicles_tests.gd`: **9,191/9,191 passed**
+- `tests/run_morality_tests.gd`: **72/72 passed**
+- `tests/run_hud_atlas.gd`: **37/37 passed**
+- `tests/run_island_atlas.gd`: **48/48 passed**
+- `tests/run_menu_flow.gd`: **28/28 passed**
+- `tests/run_daily.gd`: **0 failures**
+- `tests/run_living_world.gd`: **0 failures**
+- `tests/run_community_bonds.gd`: **40/40 passed**
+- `tests/run_flores.gd`: **20/20 room routes, 0 failures**
+- `tests/run_wilhelm_rig.gd`: **`wilhelm` (9 clips) & `wilhelm_field` (21 clips) passed**
+- `tests/run_weather_clock.gd`: **26/26 passed**
+- **Graphical screenshot review (Vulkan 1.4.357 Forward+, RTX 5050 Laptop GPU, 1280×720)**: Inspected all 9 rendered captures (`01_title_screen` through `09_driving_storm_wipers`). Verified no black screens, no missing textures, visible Wilhelm and Mateo's car, all 6 weather presets (clear, overcast, light rain with puddles/umbrellas, coastal fog, heavy rain/storm, windy with drifting leaves), nighttime street lamps & lit windows at `11:12 PM`, and first-person cockpit view in Heavy Rain.
+
+### Standalone Windows Build & ZIP Packaging
+- Updated `export_presets.cfg` `[preset.1]` `"Windows Desktop"` target to `build/windows/Requiem.exe` (official Godot `4.8.stable` release template, `x86_64`, `embed_pck=false`, `s3tc_bptc=true`).
+- Output in `build/windows/`: `Requiem.exe` (`99.63 MB`), `Requiem.pck` (`205.63 MB`), `Play-Island.bat`, `Play-Story.bat`, `Play-Compatibility.bat`, `Run-Diagnostics.bat`, `README.txt`, `LICENSES.md`.
+- Verified independently outside the repo in a spaced path (`%TEMP%\Requiem Standalone Build Test\windows\`): Story mode `STORY_EXIT=0`, Island mode `ISLAND_EXIT=0`, zero script or resource-loading errors.
+- Packaged `build/Requiem-to-Die-For-Windows-x64.zip` (`224.17 MB`), extracted to `%TEMP%\Requiem Zip Extract Test\`, and verified Island mode `ZIP_ISLAND_EXIT=0` with zero script or resource-loading errors.
+
+### Known Remaining Limitations
+- Minor visual polish: NPC rain umbrellas currently lack a visible handle shaft from the default third-person camera angle, and Mateo's car windshield wipers sit low along the dashboard line in first-person cockpit view.
+- Benign abrupt-exit diagnostic: headless `--quit-after` runs can log `2 ObjectDB instances were leaked at exit` / `1 resources still in use at exit` when quitting mid-scene.
+
 ## 2026-12-30 — Unified WebGL2 Release (Combat/Arsenal/Fleet + Neighborhoods/Highland Farm/Kitchen & Sushi)
 
 Unified `unified-2026-12-29` (`64d288c` — Puerto Solís + Calle Flores + Isla Libre two-scale Atlas & Coach Transit, Community Bonds, grounded melee combat, 15 period weapons, tropical gazebo, Quaternius CC0 vehicle fleet) with `Requiem-Antigravity` (`a15e92de` — Neighborhoods, 114 walkable interiors, Highland Farm, livestock/dogs/wildlife, refrigerator/oven/AC/cooking/plumbing/4-stage kitchen fire & extinguisher, hidden West Harbor Sushi Restaurant).

@@ -252,8 +252,15 @@ func _process(_delta: float) -> void:
 			if nearby!=resident.visible:
 				resident.visible = nearby
 				resident.process_mode = Node.PROCESS_MODE_INHERIT if nearby else Node.PROCESS_MODE_DISABLED
-		if not driving:
-			var wet := TimeWeatherManager.climate.y
+		var wet := TimeWeatherManager.climate.y
+		if driving:
+			var rain_path := "res://assets/audio/ambience/monsoon_rain.wav"
+			if wet > 0.18 or TimeWeatherManager.is_wet_weather():
+				if AudioManager.current_ambience_cue != rain_path:
+					AudioManager.play_ambience(rain_path, -20.0)
+			elif AudioManager.current_ambience_cue == rain_path:
+				AudioManager.play_ambience("")
+		else:
 			var cue := "monsoon_rain" if wet>0.18 else ("coastal_waves" if actor.position.y<5 else ("market_square" if p.distance_to(START)<34 and TimeWeatherManager.daylight()>0.5 else ""))
 			var path := "res://assets/audio/ambience/"+cue+".wav" if cue!="" else ""
 			if path!=AudioManager.current_ambience_cue:
@@ -471,15 +478,21 @@ func _sky() -> void:
 		lamps[i].light_energy = 3.4*(1-smoothstep(0.1+i*0.13,0.45+i*0.13,day))
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not event.pressed or event.echo or (not $Practice.available() and not village.inside): return
+	if not event.pressed or event.echo or get_tree().paused:
+		return
+	if event.keycode == KEY_Y and not CinematicDirector.is_playing and not hud.navigation.expanded:
+		if GameState.player_mode in [GameState.PlayerMode.ON_FOOT, GameState.PlayerMode.IN_VEHICLE]:
+			TimeWeatherManager.set_weather((TimeWeatherManager.current_weather + 1) % 6)
+			TimeWeatherManager.forecast = 2.0
+			hud.show_morality_notification("Weather: " + TimeWeatherManager.get_weather_name())
+			return
+	if not $Practice.available() and not village.inside:
+		return
 	match event.keycode:
 		KEY_5: serve("bite")
 		KEY_6: serve("sip")
 		KEY_7: serve("medicine")
 		KEY_8: if OS.is_debug_build(): HealthSystem.fever = 1.0
-	if event.keycode == KEY_Y and not village.inside:
-		TimeWeatherManager.set_weather((TimeWeatherManager.current_weather+1)%6)
-		TimeWeatherManager.forecast = 2
 
 var last_hour := 0.0
 var cough_in := 8.0
