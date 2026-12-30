@@ -112,6 +112,7 @@ func _ready() -> void:
 	HealthSystem.health_changed.connect(_on_health_changed)
 	HealthSystem.stamina_changed.connect(_on_stamina_changed)
 	TimeWeatherManager.time_changed.connect(_on_time_changed)
+	TimeWeatherManager.weather_cycled_manually.connect(_on_weather_cycled_manually)
 	GameState.mode_changed.connect(_on_player_mode_changed)
 	MoralityManager.notification_requested.connect(show_morality_notification)
 	MoralityManager.morality_changed.connect(_on_morality_state_changed)
@@ -1260,6 +1261,11 @@ func _on_time_changed(_h: float, formatted: String) -> void:
 		_clock_label.text = "%s · %s · %s" % [reg, formatted, TimeWeatherManager.get_weather_name()]
 
 
+func _on_weather_cycled_manually(_w: int, weather_name: String) -> void:
+	_on_time_changed(TimeWeatherManager.time_of_day_hours, TimeWeatherManager.get_formatted_clock())
+	show_morality_notification("Weather: " + weather_name)
+
+
 func set_vehicle_camera_hud(is_cockpit: bool, speed_kmh: float, gear: String, dmg: float) -> void:
 	_is_cockpit_mode = is_cockpit
 	if not _vehicle_hud_label:
@@ -1315,9 +1321,9 @@ func _build_morality_notification() -> void:
 	_morality_note_panel.name = "MoralityNotificationPanel"
 	_morality_note_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_morality_note_panel.offset_left = -210
-	_morality_note_panel.offset_top = 16
+	_morality_note_panel.offset_top = 112
 	_morality_note_panel.offset_right = 210
-	_morality_note_panel.offset_bottom = 52
+	_morality_note_panel.offset_bottom = 148
 	_morality_note_panel.visible = false
 	_morality_note_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_morality_note_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.07, 0.09, 0.13, 0.84), Color(0.76, 0.68, 0.52, 0.35)))

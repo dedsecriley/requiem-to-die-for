@@ -35,34 +35,36 @@ func _run() -> void:
 	var audio := root.get_node("AudioManager")
 	var gs := root.get_node("GameState")
 
-	# 1. Verify all 6 weather presets cycle via KEY_Y on foot
+	# 1. Verify all 6 weather presets cycle via real KEY_Y dispatch on foot (no double-cycle)
 	clock.set_weather(0)
 	var seen := {clock.current_weather: true}
 	for i in 6:
-		w._unhandled_key_input(_press_key(KEY_Y))
+		var prev_w: int = clock.current_weather
+		clock._input(_press_key(KEY_Y))
+		check(clock.current_weather == (prev_w + 1) % 6, "KEY_Y advances exactly 1 preset on foot (no double-cycle)")
 		seen[clock.current_weather] = true
 	check(seen.size() == 6, "KEY_Y cycles through all 6 weather presets on foot")
 	check(clock.current_weather == 0, "KEY_Y wraps back to Clear after 6 presses")
 
 	# 2. Verify KEY_Y works while driving (IN_VEHICLE)
 	gs.set_mode(gs.PlayerMode.IN_VEHICLE)
-	w._unhandled_key_input(_press_key(KEY_Y))
+	clock._input(_press_key(KEY_Y))
 	check(clock.current_weather == 1, "KEY_Y cycles weather while driving (IN_VEHICLE)")
-	w._unhandled_key_input(_press_key(KEY_Y))
+	clock._input(_press_key(KEY_Y))
 	check(clock.current_weather == 2, "KEY_Y reaches Light Rain while driving")
+	check(clock.climate.y > 0.15 and clock.wetness >= 0.35, "Light Rain nudges climate and wetness immediately on KEY_Y")
 
 	# 3. Verify wipers & wet-road traction respond to rain/storm
 	check(w.mateo_car.wipers_on, "Automatic windshield wipers turn on in Light Rain")
 	var wet_surf: Dictionary = surf.get_surface("dry_asphalt")
 	check(is_equal_approx(float(wet_surf.get("grip", 1.0)), 0.72), "Wet asphalt traction grip is 0.72 during rain")
 
-	# 4. Verify storm builds wetness/puddles, rain particles, and ambience
+	# 4. Verify storm builds wetness/puddles, rain particles, and ambience rapidly at 1x speed
 	clock.set_weather(clock.Weather.STORM)
-	clock.advance_time(0.5)
-	for i in 6:
+	for i in 25:
 		await process_frame
-	check(clock.climate.y > 0.5, "Storm raises rainfall intensity")
-	check(clock.wetness > 0.1, "Storm accumulates surface wetness/puddles")
+	check(clock.climate.y > 0.5, "Storm raises rainfall intensity rapidly at 1x speed")
+	check(clock.wetness > 0.1, "Storm accumulates surface wetness/puddles rapidly at 1x speed")
 	var outdoors = null
 	for c in w.get_children():
 		if c.get("rain") != null:
@@ -87,7 +89,7 @@ func _run() -> void:
 		await physics_frame
 	check(w.village.inside, "Entered home interior for indoor weather test")
 	var before_indoor_w: int = clock.current_weather
-	w._unhandled_key_input(_press_key(KEY_Y))
+	clock._input(_press_key(KEY_Y))
 	check(clock.current_weather == (before_indoor_w + 1) % 6, "KEY_Y cycles weather while indoors")
 	w.village.leave()
 	for i in 5:

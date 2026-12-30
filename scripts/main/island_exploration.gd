@@ -389,12 +389,6 @@ func _sky() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or event.echo or get_tree().paused:
 		return
-	if event.keycode == KEY_Y and not CinematicDirector.is_playing and not hud.navigation.expanded:
-		if GameState.player_mode in [GameState.PlayerMode.ON_FOOT, GameState.PlayerMode.IN_VEHICLE]:
-			TimeWeatherManager.set_weather((TimeWeatherManager.current_weather + 1) % 6)
-			TimeWeatherManager.forecast = 2.0
-			hud.show_morality_notification("Weather: " + TimeWeatherManager.get_weather_name())
-			return
 	if not $Practice.available() and not village.inside:
 		return
 	match event.keycode:

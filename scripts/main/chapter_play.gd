@@ -86,11 +86,39 @@ func _ready() -> void:
 	interiors.install(self)
 	chapter = JSON.parse_string(FileAccess.get_file_as_string("res://data/campaign/chapter_one.json"))
 	CinematicDirector.beat_changed.connect(_stage_shot)
+	TimeWeatherManager.weather_changed.connect(_on_live_weather_changed)
 	actors[W].field_pose.modification_processed.connect(_follow_hand)
 	if saved_chapter.has("stage") and STEPS.has(saved_chapter.stage):
 		_enter(saved_chapter.stage, true)
 	coast = preload("res://scripts/world/chapter_coast.gd").new()
 	add_child(coast)
+
+
+func _on_live_weather_changed(_w: int, _weather_name: String) -> void:
+	if CinematicDirector.is_playing:
+		return
+	if GameState.player_mode != GameState.PlayerMode.ON_FOOT and GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
+		return
+	_apply_live_weather()
+
+
+func _apply_live_weather() -> void:
+	var wet := TimeWeatherManager.is_wet_weather()
+	if sets and sets.storm:
+		sets.storm.emitting = wet
+	var rain_path := "res://assets/audio/ambience/monsoon_rain.wav"
+	if wet:
+		if AudioManager.current_ambience_cue != rain_path:
+			AudioManager.play_ambience(rain_path, -20.0 if GameState.player_mode == GameState.PlayerMode.IN_VEHICLE else -16.0)
+	elif AudioManager.current_ambience_cue == rain_path:
+		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -15.0)
+	if world_env and world_env.environment:
+		var env := world_env.environment
+		var targets := TimeWeatherManager.weather_targets(TimeWeatherManager.current_weather)
+		env.fog_enabled = true
+		env.fog_density = lerpf(0.0022, 0.042, targets.w)
+		if sun_light:
+			sun_light.light_energy = 1.0 * (1.0 - 0.65 * targets.x)
 
 
 func _on_cinematic_finished(sequence: String, skipped: bool) -> void:
