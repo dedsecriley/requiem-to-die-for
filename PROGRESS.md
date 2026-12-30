@@ -357,3 +357,6 @@ All twelve runners listed in OVERNIGHT_LOG.md passed with isolated profiles, inc
 
 ### Connect island weapons to wrist poses, civilian hits, injury and flight
 Godot 4.8 headless impact, practice and daily tests passed. Includes civilian blast check. Injuries are temporary, essential characters protected. Hand and particle visuals need graphical QA.
+
+### Animate interactive sedan entry and exit, pace sprint drain and alternate isolated footfalls
+Island atlas 44/44 including lock and release, physics 85/85, overnight 25/25 and navigation passed. Story transitions retain scripted entry. Door panel itself is static.

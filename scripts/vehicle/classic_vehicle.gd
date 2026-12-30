@@ -180,8 +180,83 @@ func _index_cockpit_nodes(node: Node) -> void:
 		_index_cockpit_nodes(child)
 
 
+var transitioning := false
+
+# Interactive entry has a performance. Cinematic restores use interact directly.
+func board(actor: CharacterBody3D) -> void:
+	if not can_interact() or linear_velocity.length()>1.2: return
+	if not actor.rig:
+		interact(actor)
+		return
+	var local := to_local(actor.global_position)
+	var side := -1.0 if local.x<0 else 1.0
+	var door := to_global(Vector3(side*1.32,0.12,-0.22))
+	door.y = actor.global_position.y
+	var start := actor.global_position
+	if absf(local.z)>2.5:
+		actor.interaction_prompt_changed.emit("Walk around to the front door")
+		return
+	transitioning = true
+	actor.boarding = true
+	actor.velocity = Vector3.ZERO
+	actor.interaction_prompt_changed.emit("")
+	var rig = actor.rig
+	rig.play_animation("Walk")
+	var pose = rig.field_pose
+	var yaw: float = atan2(start.x-door.x,start.z-door.z)
+	rig.rotation.y = yaw
+	var motion := create_tween()
+	motion.tween_property(actor,"global_position",door,clampf(start.distance_to(door)/2,0.18,1.15))
+	motion.tween_property(rig,"rotation:y",lerp_angle(yaw,side*PI/2,1),0.18)
+	await motion.finished
+	if not is_instance_valid(actor): return
+	rig.play_animation("Idle")
+	pose.gesture = "work"
+	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-13)
+	var dip := create_tween().set_trans(Tween.TRANS_SINE)
+	dip.tween_property(pose,"amount",1.0,0.22)
+	dip.tween_property(pose,"crouch",0.88,0.32)
+	dip.parallel().tween_property(rig,"position:x",-side*0.65,0.32)
+	await dip.finished
+	if not is_instance_valid(actor): return
+	pose.amount = 0
+	pose.gesture = ""
+	pose.crouch = 0
+	rig.position.x = 0
+	actor.boarding = false
+	transitioning = false
+	if GameState.player_mode==GameState.PlayerMode.ON_FOOT: interact(actor)
+
+func disembark() -> void:
+	if transitioning or not is_occupied or linear_velocity.length()>2.5: return
+	var actor = driver_player
+	exit_vehicle()
+	if not is_instance_valid(actor) or not actor.rig: return
+	transitioning = true
+	actor.boarding = true
+	actor.velocity = Vector3.ZERO
+	var rig = actor.rig
+	var pose = rig.field_pose
+	var offset: Vector3 = global_position-actor.global_position
+	offset.y = 0
+	rig.rotation.y = atan2(offset.x,offset.z)
+	rig.global_position = actor.global_position+offset*0.64
+	pose.crouch = 0.9
+	pose.gesture = "work"
+	pose.amount = 0.85
+	rig.play_animation("Walk")
+	var rise := create_tween().set_trans(Tween.TRANS_SINE)
+	rise.tween_property(rig,"position",Vector3.ZERO,0.66)
+	rise.parallel().tween_property(pose,"crouch",0.0,0.48)
+	rise.parallel().tween_property(pose,"amount",0.0,0.53)
+	await rise.finished
+	if not is_instance_valid(actor): return
+	pose.gesture = ""
+	actor.boarding = false
+	transitioning = false
+
 func can_interact() -> bool:
-	return not is_occupied and GameState.player_mode == GameState.PlayerMode.ON_FOOT
+	return not transitioning and not is_occupied and GameState.player_mode == GameState.PlayerMode.ON_FOOT
 
 
 func get_interaction_prompt() -> String:
@@ -253,10 +328,11 @@ func _activate_camera_mode(mode: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_occupied or GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
+	if transitioning or not is_occupied or GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
 		return
 	if event.is_action_pressed("vehicle_exit") or event.is_action_pressed("interact"):
-		exit_vehicle()
+		disembark()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("camera_mode"):
 		_activate_camera_mode((camera_mode + 1) % CameraMode.size())
 	elif event.is_action_pressed("radio_toggle"):
@@ -345,7 +421,7 @@ func _physics_process(delta: float) -> void:
 			HealthSystem.apply_damage(clampf(dmg * 0.6, 5.0, 30.0), "vehicle_collision")
 	_last_speed_mps = speed_mps
 
-	if not is_occupied or GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
+	if transitioning or not is_occupied or GameState.player_mode != GameState.PlayerMode.IN_VEHICLE:
 		engine_force = 0.0
 		brake = 12.0
 		steering = move_toward(steering, 0.0, 2.5 * delta)

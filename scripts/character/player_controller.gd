@@ -42,7 +42,10 @@ var _interactables: Array[Node] = []
 var _nearest_interactable: Node = null
 var _active_anchor: Node3D = null
 var _gravity: float = 9.81
-var _step_timer: float = 0.0
+var boarding := false
+var _stride := 0.0
+var _shoe := 0
+@onready var _footfalls := AudioStreamPlayer.new()
 var _fall_peak_y: float = 0.0
 var _was_on_floor: bool = true
 var _still_time := 0.0
@@ -67,6 +70,8 @@ func _ready() -> void:
 	GameState.state_restored.connect(_stop_practice)
 	GameState.mode_changed.connect(_stop_practice)
 	GameState.mode_changed.connect(_clear_jump)
+	_footfalls.max_polyphony = 2
+	add_child(_footfalls)
 	floor_max_angle = deg_to_rad(42.0)
 	floor_snap_length = 0.25
 	collision_layer = 2
@@ -241,6 +246,7 @@ func _finish_practice(result: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if boarding: return
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_B, KEY_T]:
@@ -259,6 +265,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			refresh_interaction_prompt()
 		if _active_anchor:
 			exit_interaction_anchor()
+		elif _nearest_interactable and _nearest_interactable.has_method("board"):
+			_nearest_interactable.board(self)
+			get_viewport().set_input_as_handled()
 		elif _nearest_interactable and _nearest_interactable.has_method("interact"):
 			_nearest_interactable.call("interact", self)
 	elif event.is_action_pressed("crouch") and _active_anchor == null:
@@ -341,6 +350,7 @@ var exerting := false
 var street_lock := 0.0
 
 func _physics_process(delta: float) -> void:
+	if boarding: return
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
 
@@ -429,7 +439,7 @@ func _physics_process(delta: float) -> void:
 			target_speed = crouch_speed
 		elif wants_sprint:
 			target_speed = sprint_speed
-			HealthSystem.consume_stamina(14.0 * delta)
+			HealthSystem.consume_stamina(5.25 * delta)
 		elif is_walk_toggled:
 			target_speed = walk_speed
 		else:
@@ -537,12 +547,20 @@ func _update_locomotion_state_and_rig(delta: float, horiz_vel: Vector3, in_water
 				rig.call("play_animation", "Idle", 0.22, 1.0)
 
 	# Surface-aware footsteps synced to stride speed
-	if is_on_floor() and spd > 0.35:
-		_step_timer -= delta
-		if _step_timer <= 0.0:
-			_step_timer = clampf(0.82 / maxf(spd * 0.48, 0.5), 0.26, 0.65)
-			var surf := SurfaceRegistry.get_surface(current_surface)
-			AudioManager.play_sfx(str(surf.get("footstep_sfx", "res://assets/audio/sfx/footstep_walk.wav")), false, float(surf.get("footstep_db", -10.0)))
+	if not is_on_floor() or in_water or spd<0.35:
+		_stride = 0
+		return
+	var travel := get_position_delta()
+	_stride += Vector2(travel.x,travel.z).length()
+	var step := clampf(0.52+spd*0.17,0.56,1.55)
+	if _stride>=step:
+		_stride = fmod(_stride,step)
+		_shoe = (_shoe+1)%4
+		var soft := current_surface in ["sand","grass","mud"]
+		_footfalls.stream = load("res://assets/audio/sfx/field_%s_%d.wav" % ["run" if spd>2.7 else "walk",_shoe])
+		_footfalls.volume_db = float(SurfaceRegistry.get_surface(current_surface).footstep_db)-5.0-(6 if is_crouching else 0)
+		_footfalls.pitch_scale = (0.89 if soft else 1.03)+[0.01,-0.04,0.04,-0.01][_shoe]
+		_footfalls.play()
 
 
 func _record_collision(msg: String) -> void:

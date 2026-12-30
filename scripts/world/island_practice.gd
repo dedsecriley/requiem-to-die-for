@@ -39,7 +39,7 @@ func _mode(mode: int) -> void:
 		stop()
 
 func available() -> bool:
-	return GameState.player_mode == GameState.PlayerMode.ON_FOOT and world.hud._is_map_available() and not world.hud.navigation.expanded and not get_tree().paused
+	return not world.player.boarding and GameState.player_mode == GameState.PlayerMode.ON_FOOT and world.hud._is_map_available() and not world.hud.navigation.expanded and not get_tree().paused
 
 func begin() -> void:
 	if world.street.enabled: world.street.enable(false)
