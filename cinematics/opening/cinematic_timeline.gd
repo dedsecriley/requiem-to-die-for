@@ -8,6 +8,8 @@ extends Node3D
 ## 43-52s: Hurdle, concealed pit collapse and hard cut to black
 ## 52-60s: Silence -> piano and surf -> Interactive Distressed Title Screen
 
+signal cue_started(at: float, path: String, db: float, pitch: float)
+
 signal opening_finished(skipped: bool)
 
 const CharacterRigScript := preload("res://scripts/character/character_rig.gd")
@@ -50,6 +52,7 @@ var _title_ui: CanvasLayer = null
 var _quality_mgr: Node = null
 
 var _breathing: AudioStreamPlayer
+var _body_audio: AudioStreamPlayer
 var _impact_audio: AudioStreamPlayer
 var _gun_audio: AudioStreamPlayer
 var _opponent: Node3D
@@ -137,7 +140,7 @@ func _on_title_start_pressed() -> void:
 func _finish(skipped: bool) -> void:
 	is_running = false
 	_set_lowpass_cutoff(18000.0)
-	for p in [_impact_audio, _gun_audio, _breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax, _title_music]:
+	for p in [_body_audio, _impact_audio, _gun_audio, _breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax, _title_music]:
 		if p and is_instance_valid(p):
 			p.stop()
 	opening_finished.emit(skipped)
@@ -165,6 +168,7 @@ func _play_stream(player: AudioStreamPlayer, path: String, vol_db: float) -> voi
 		return
 	player.stream = load(path)
 	player.volume_db = vol_db
+	cue_started.emit(elapsed,path,vol_db,player.pitch_scale)
 	player.play()
 
 
@@ -671,6 +675,7 @@ func _add_ember_sparks(pos: Vector3, amt: int) -> CPUParticles3D:
 
 func _build_audio_players() -> void:
 	_breathing = _mk_audio("VocalPerformance")
+	_body_audio = _mk_audio("CharacterFoley")
 	_impact_audio = _mk_audio("BattlefieldAmbience")
 	_gun_audio = _mk_audio("BattlefieldAmbience")
 	_blast = _mk_audio("BattlefieldAmbience")
@@ -1055,7 +1060,12 @@ func _update_sequence_4(t: float) -> void:
 	# Cut back to Wilhelm once the wreck is visible through the fire.
 	# Shot 4B (31-37.5s): Dynamic Front-Quarter Side Tracking showing Wilhelm's face & two-handed M16A1 carry!
 	# Shot 4C (37.5-43s): Wide High Tracking Shot revealing burning Huey wreckage & advancing squad behind him
-	if t < 28.65:
+	# Return to his breath and expression instead of holding the distant wreck.
+	if t >= 38.6 and t < 41.3:
+		_cam.fov = 39
+		_cam.global_position = Vector3(wx-0.87,1.58,wz-1.53)
+		_cam.look_at(Vector3(wx,1.44,wz),Vector3.UP)
+	elif t < 28.65:
 		_cam.fov = 48
 		_cam.global_position = WRECK + Vector3(-9,4.1,17-t+25)
 		_cam.look_at(WRECK+Vector3(1,5.3-3.1*smoothstep(25,27,t),0),Vector3.UP)
@@ -1093,6 +1103,12 @@ func _update_sequence_5(t: float) -> void:
 		_wilhelm.position = Vector3(0,arc_y,wz)
 		_mud_splash.position = Vector3(0,0.06,wz+0.18)
 		_mud_splash.emitting = arc_y <= 0
+		if air > 0 and air < 0.76 and not _seq_entered.has("push"):
+			_seq_entered.push = true
+			_play_stream(_body_audio,"res://assets/audio/sfx/startled_gasp.wav",-10)
+		if air >= 0.76 and not _seq_entered.has("land"):
+			_seq_entered.land = true
+			_play_stream(_body_audio,"res://assets/audio/sfx/field_run_2.wav",-3)
 		if arc_y > 0:
 			_sfx_steps.stop()
 		_run_pose(-wz-4.5,arc_y>0)
@@ -1113,20 +1129,25 @@ func _update_sequence_5(t: float) -> void:
 			if _sfx_steps:
 				_sfx_steps.stop()
 			_play_blast("wood_debris", 1.0)
-			_play_stream(_sfx_climax, "res://cinematics/opening/audio/climax_scream_cut.wav", -2.0)
+			var loud := AccessibilityManager.get_effective_sudden_noise()
+			if loud > 0.01:
+				_play_stream(_sfx_climax, "res://cinematics/opening/audio/climax_scream_cut.wav", -4.0+linear_to_db(loud))
 			_wilhelm.call("play_animation", "FallIntoTrap", 0.10, 0.75)
 			_wilhelm.call("set_expression", "fear")
 			_wilhelm.call("begin_speech", "Aaaahhh!", 2.0)
 		if _trap_node:
 			_collapse_cover(falling)
-		var drop_y := -minf(3.1, 2.35 * pow(falling,2.0))
+		var drop_y := -minf(3.1, 4.905 * falling * falling)
+		if falling >= 0.79 and not _seq_entered.has("ground"):
+			_seq_entered.ground = true
+			_loud_cue(_body_audio,"wood_debris",-9)
 		_wilhelm.position = Vector3(0.0, drop_y, -81.8 - 0.7 * smoothstep(0,0.58,falling))
 		# Front-facing high-angle pit-rim camera looking directly at Wilhelm's face & outstretched hands as he plummets!
 		_cam.fov = 46.0
 		_cam.global_position = Vector3(0.65, 3.65, -84.25)
 		_cam.look_at(Vector3(0.0, 0.66 + drop_y * 0.58, -82.5), Vector3.UP)
 		if falling > 1.44:
-			for track in [_impact_audio, _gun_audio, _breathing, _blast, _sfx_ambience, _sfx_huey, _sfx_climax]:
+			for track in [_body_audio, _impact_audio, _gun_audio, _breathing, _blast, _sfx_ambience, _sfx_huey, _sfx_climax]:
 				if track and track.playing:
 					track.stop()
 			if not _sfx_heartbeat.playing:
@@ -1139,7 +1160,7 @@ func _enter_sequence_6() -> void:
 	if _seq_entered.has(6):
 		return
 	_seq_entered[6] = true
-	for p in [_impact_audio, _gun_audio, _breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax]:
+	for p in [_body_audio, _impact_audio, _gun_audio, _breathing, _blast, _sfx_ambience, _sfx_heartbeat, _sfx_huey, _sfx_steps, _sfx_climax]:
 		if p:
 			p.stop()
 	_title_ui.call("set_eyelid_state", 0.0, 1.0, 1.0)

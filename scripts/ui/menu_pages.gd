@@ -6,7 +6,7 @@ static func text(parent: VBoxContainer, value: String) -> void:
 	parent.add_child(T.label(value,22,T.MUTED))
 
 static func controls(parent: VBoxContainer) -> void:
-	text(parent, "Movement: WASD · Alt walk · C crouch · Shift sprint · Space jump\nCamera: Mouse orbit · Q shoulder · V first-person / cockpit\nInteract: E · F exit vehicle\nVehicle: W/S throttle and brake · A/D steering · Space handbrake · R radio · L lights · K wipers\nAtlas: M · Journal: J · Minimal HUD: H\nPause / Back: Esc · Controller Start / B\nCinematic skip: Space · Replay last scene on foot: R\nMenus: Arrow keys / Enter · D-pad / A")
+	text(parent, "Movement: WASD · Alt walk · C crouch · Shift sprint · Space jump\nCamera: Mouse orbit · Q shoulder · V first-person / cockpit\nInteract: E · F exit vehicle\nVehicle: W/S throttle and brake · A/D steering · Space handbrake · R radio · L lights · K wipers\nAtlas: M · Journal: J · Minimal HUD: H\nCommunity delivery: G returns carried crate to pickup\nPause / Back: Esc · Controller Start / B\nCinematic skip: Space · Replay last scene on foot: R\nMenus: Arrow keys / Enter · D-pad / A")
 	text(parent, "The atlas provides its own zoom, filter, route and waypoint controls.")
 
 static func settings(parent: VBoxContainer) -> void:
@@ -43,6 +43,8 @@ static func journal(parent: VBoxContainer) -> void:
 	text(parent,"Humanity %d / 100 — %s" % [GameState.humanity,str(summary.humanity_tier.get("label",""))])
 	text(parent,"Regression %d / 100 — %s" % [GameState.regression,str(summary.regression_tier.get("label",""))])
 	text(parent,"Community trust %d / 100" % int(GameState.relationships.get("community",45)))
+	if not str(summary.get("community_favor","")).is_empty():
+		text(parent,str(summary.community_favor))
 	for entry in summary.get("choices",[]).slice(-5):
 		text(parent,str(entry))
 	for entry in summary.get("consequences",[]).slice(-3):

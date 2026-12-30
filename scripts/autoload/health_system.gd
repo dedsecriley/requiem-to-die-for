@@ -122,6 +122,8 @@ func recover_stamina(rate: float, delta: float) -> void:
 	if stamina >= max_stamina:
 		return
 	var fatigue_factor := clampf(1.0 - (fatigue / 250.0), 0.55, 1.0)
+	if MissionManager.active_mission_id == "island_exploration":
+		fatigue_factor *= 1.0 - fever*0.42 - hunger*0.14 - thirst*0.2
 	stamina = minf(max_stamina, stamina + rate * fatigue_factor * delta)
 	fatigue = maxf(0.0, fatigue - delta * 1.2)
 	stamina_changed.emit(stamina, max_stamina)
@@ -169,3 +171,39 @@ func deserialize(data: Dictionary) -> void:
 	_update_injury_state()
 	health_changed.emit(health, max_health, injury_state)
 	stamina_changed.emit(stamina, max_stamina)
+
+# Island-only condition. Hours are simulated time, including travel and midnight.
+var hunger := 0.0
+var thirst := 0.0
+var fever := 0.0
+var warmth := 0.0
+var treatment := 0.0
+
+func reset_condition() -> void:
+	hunger = 0
+	thirst = 0
+	fever = 0
+	warmth = 0
+	treatment = 0
+
+func live_hours(hours: float, sheltered: bool, resting: bool) -> void:
+	hunger = minf(1,hunger+hours/14)
+	thirst = minf(1,thirst+hours/9)
+	var cold := TimeWeatherManager.daylight()<0.25 or TimeWeatherManager.climate.y>0.65
+	var rate := 0.25 if stamina<8 else -0.07
+	if cold and not sheltered and warmth<=0: rate += 0.48
+	if sheltered: rate -= 0.23
+	if resting: rate -= 0.48
+	if treatment>0 or warmth>0: rate -= 0.65
+	fever = clampf(fever+hours*rate,0,1)
+	warmth = maxf(0,warmth-hours)
+	treatment = maxf(0,treatment-hours)
+
+func finish_serving(kind: String) -> void:
+	if kind=="medicine":
+		treatment = 2
+		return
+	if kind=="sip": thirst = maxf(0,thirst-0.75)
+	else: hunger = maxf(0,hunger-0.72)
+	warmth = 1.25
+	apply_nourishment(0,18 if kind=="sip" else 30,"hibiscus tea" if kind=="sip" else "soup")

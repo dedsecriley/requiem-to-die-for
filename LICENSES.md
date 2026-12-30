@@ -150,3 +150,15 @@ The eight `assets/audio/sfx/field_walk_0.wav` through `field_walk_3.wav` and `fi
 ## Grounded gameplay fleet and arsenal
 - `assets/kits/vehicles/{Cop,NormalCar2,SUV,SportsCar,SportsCar2}.glb`: Quaternius Realistic Car Pack (November 2018), user-supplied OBJ archive with included CC0 1.0 Universal public domain dedication. Body-only conversion using Blender 4.3.2; procedural wheels remain independent. Existing NormalCar1 and Taxi registrations are unchanged.
 - `assets/weapons/{baseball_bat,crowbar,kabar,machete,fire_axe,sledgehammer,m1911,revolver,m3,m16,akm,shotgun,hunting_rifle,m79,m67}.glb` and `assets/props/tropical_gazebo_1976.glb`: Original Project Assets generated using `tools/build_1976_arsenal.py` from original low-poly geometry; no third-party meshes, textures or proprietary artwork copied. Project rights reserved.
+
+## Valley opening effects
+
+The studio generated `assets/audio/sfx/valley_impact.wav` and `assets/audio/sfx/valley_burst.wav` with OpenAI Sound for this project. Project terms apply. No separate redistribution license is granted.
+
+## Valley rain pond
+
+The studio made `cinematics/opening/environment/valley_pond.glb` in Blender from original geometry and materials. The editable source and build script are in the game-studio repository at `projects/requiem/work/valley_pond.blend` and `projects/requiem/work/valley_pond.py`. Project terms apply.
+
+## Field boot sounds
+
+The eight `assets/audio/sfx/field_walk_0.wav` through `field_walk_3.wav` and `field_run_0.wav` through `field_run_3.wav` effects are original project foley synthesized by `tools/audio/field_boots.py`. Project rights reserved. No third-party samples.

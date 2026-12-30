@@ -2,7 +2,53 @@
   "schema_version": "1.0.0",
   "region": "puerto_solis_1976",
   "default_cooldown_sec": 18.0,
+  "quirks": {
+    "missing_tide": true,
+    "quiet_chance": 0.12,
+    "long_wait": true,
+    "familiar_hour": true
+  },
+  "station_lines": [
+    {"dialogue_id":"station_01","spoken_text":"They painted the bench again.","emotion":"weary","delivery_speed":0.91},
+    {"dialogue_id":"station_02","spoken_text":"One day they’ll send a bus to match.","emotion":"dry","delivery_speed":0.97},
+    {"dialogue_id":"station_03","spoken_text":"My sister used to meet me here.","emotion":"wistful","delivery_speed":0.86},
+    {"dialogue_id":"station_04","spoken_text":"I know. She always brought two oranges.","emotion":"gentle","delivery_speed":0.89}
+  ],
   "pools": [
+    {
+      "pool_id": "long_wait",
+      "category": "civilian_greetings",
+      "lines": [
+        {
+          "dialogue_id": "amb_long_wait_01",
+          "weight": 1.0,
+          "min_familiarity": 0,
+          "npc_line": "Twice now you've stood there long enough for the ice to melt.",
+          "emotion": "dry",
+          "delivery_speed": 0.86,
+          "wilhelm_reply": "I'll bring another tray.",
+          "reply_emotion": "gentle",
+          "reply_delivery_speed": 0.92
+        }
+      ]
+    },
+    {
+      "pool_id": "familiar_hour",
+      "category": "civilian_greetings",
+      "lines": [
+        {
+          "dialogue_id": "amb_familiar_hour_01",
+          "weight": 1.0,
+          "min_familiarity": 0,
+          "npc_line": "I keep saying good morning. So far it hasn't helped.",
+          "emotion": "weary",
+          "delivery_speed": 0.86,
+          "wilhelm_reply": "There's still the afternoon.",
+          "reply_emotion": "gentle",
+          "reply_delivery_speed": 0.92
+        }
+      ]
+    },
     {
       "pool_id": "market_dona_rosa",
       "character_id": "char_shopkeeper_market",

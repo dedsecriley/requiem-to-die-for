@@ -66,11 +66,13 @@ func _ready() -> void:
 	sets.door.position.z = 4.15
 	sets.door.open_angle_deg = 90
 	player._interactables.clear()
-	for node_name in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift","TerminalCoachStop","ViewpointCoachStop"]:
+	for node_name in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","npc_neighbor_01","npc_neighbor_02","npc_fisherman","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift","CafeRefreshmentPickup","TerminalCoachStop","ViewpointCoachStop"]:
 		if _mission_scene.has_node(node_name):
 			player.register_interactable(_mission_scene.get_node(node_name))
 	for node: Node in get_tree().get_nodes_in_group("fleet_vehicle")+get_tree().get_nodes_in_group("combat_targets"):
 		if _mission_scene.is_ancestor_of(node): player.register_interactable(node)
+	for endpoint in [_mission_scene.community_delivery.pickup,_mission_scene.community_delivery.drop]:
+		player.register_interactable(endpoint)
 	sedan.can_sleep = false
 	ride_car = _mission_scene.street_car(sets,Sets.Cars.SEDAN,Vector3.ZERO,0)
 	ride_car.hide()
@@ -132,6 +134,7 @@ func _reset_performances() -> void:
 		rig.field_pose.reset()
 		if rig == actors[W]:
 			rig.set_glasses_visible(interiors.state.get("glasses",false))
+		rig.field_pose.nod = 0
 		rig.set_gaze_target(null)
 		rig.set_expression("neutral")
 		if rig == actors[W] or rig == actors[M] or rig == actors[E]:
@@ -161,6 +164,8 @@ func _enter(id: String, restoring := false) -> void:
 	_mission_scene.arrival_target = Vector3.INF
 	_mission_scene.mateo_companion.active_following = false
 	_mission_scene.mateo_companion.visible = false
+	# Keep the service bay private until Mateo returns. The fisherman is a separate ambient actor.
+	_mission_scene.get_node("npc_fisherman").visible = stage not in ["memory","customer","incident","returning"]
 	sets.visitor.hide()
 	sets.customer.hide()
 	sets.visitor_car.hide()
@@ -401,10 +406,12 @@ func _input(event: InputEvent) -> void:
 func _replay_cut() -> void:
 	CinematicDirector.begin_preview()
 	replay_state = {"stage":stage, "nodes":{}, "hour":TimeWeatherManager.time_of_day_hours}
-	for node in [player, actors[W], actors[M], actors[E], actors[A], actors[C], _mission_scene.mateo_companion, sets.taxi, ride_car, sedan, sets.wrench, sets.visitor_car, sets.night_light, sets.supper]:
+	for node in [player, actors[W], actors[M], actors[E], actors[A], actors[C], _mission_scene.mateo_companion, sets.taxi, ride_car, sedan, sets.wrench, sets.visitor_car, _mission_scene.get_node("npc_fisherman"), sets.night_light, sets.supper]:
 		replay_state.nodes[node] = [node.transform,node.visible]
 	stage = last_cut
+	if stage in ["incident","customer","returning","memory"]: _mission_scene.get_node("npc_fisherman").hide()
 	if last_cut in ["airport_preview","ch01_taxi"]:
+		exit_step = -1
 		_show_sequence(ARRIVAL if last_cut == "airport_preview" else TAXI)
 	elif last_cut in ["photo","radio"]:
 		_inspect(last_cut)
@@ -413,6 +420,7 @@ func _replay_cut() -> void:
 
 
 func _end_replay() -> void:
+	if stage == "airport_preview": actors[W].play_animation("Idle",0.1,1.0)
 	if trip and trip.is_valid():
 		trip.kill()
 	_reset_performances()
@@ -539,12 +547,12 @@ func _show_choices() -> void:
 
 
 func _choose(index: int) -> void:
-	if stage != "choice":
+	if stage != "choice" or index < 0 or index > 3 or CinematicDirector.is_playing:
 		return
 	choice_panel.queue_free()
 	GameState.set_flag("clinic_response", index)
 	GameState.set_flag("treatment_plan", true)
-	_next()
+	_scene()
 
 
 func _place(id: String, pos: Vector3, yaw: float) -> void:
@@ -591,7 +599,7 @@ func _lines(mission: int, first: int, last: int, beats: Array) -> void:
 		if stage == "visitor" and line.character_id == A:
 			eye = point + Vector3(0.95,0.12,1.45)
 		if stage == "returning" and line.character_id == W:
-			point = Vector3(11.8,0.35,144)
+			point = Vector3(11.38,0.35,144)
 			eye = point + Vector3(-0.9,1.2,1.35)
 		var beat := _shot(line.dialogue_id,eye,point,2.0,eye.lerp(point,0.07))
 		beat.camera.fov = 38
@@ -647,6 +655,16 @@ func _scene() -> void:
 			waking.music_cue = "none"
 			waking.dialogue_id = "ch01_m01_05"
 			beats.append(waking)
+		"choice":
+			_seat_clinic()
+			var answer := clampi(int(GameState.get_flag("clinic_response", 3)),0,3)
+			var reply := "ch01_ruiz_" + str(answer)
+			var pause := [0.7,1.1,0.45,2.6]
+			beats.append(_shot("listen",Vector3(70,1.48,3.5),Vector3(70,1.14,0),pause[answer]))
+			var close := _shot(reply,Vector3(70.38,1.32,0.78),Vector3(71.4,1.16,-0.6),3.0)
+			close.dialogue_id = reply
+			close.actors = [{"actor_id":E,"animation":"Converse"}]
+			beats.append(close)
 		"therapy":
 			_seat_clinic()
 			_lines(2,1,9,beats)
@@ -839,6 +857,12 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 		# Enter the pose only once the director owns movement and the camera.
 		"sleep":
 			_lie_down(Vector3(39.4,0.69,-0.72))
+		"listen":
+			actors[E].set_expression("concern")
+			actors[W].field_pose.nod = 0.21 if GameState.get_flag("clinic_response") == 3 else 0.08
+		"ch01_ruiz_0","ch01_ruiz_1","ch01_ruiz_2","ch01_ruiz_3":
+			if id == "ch01_ruiz_2": _gesture(actors[E],"work",1.0)
+			if id == "ch01_ruiz_3": actors[E].field_pose.nod = 0.12
 		"wake":
 			actors[W].field_pose.sleeping = false
 			_place(W,Vector3(39.0,0.55,-1.6),90)
@@ -902,6 +926,7 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 			actors[W].set_expression("concern")
 		"strike":
 			sets.wrench.show()
+			sets.wrench.rotation = Vector3.ZERO
 			var pose = actors[W].field_pose
 			pose.gesture = "strike"
 			pose.amount = 0.0
@@ -944,3 +969,8 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 			_apply_lighting_preset("afternoon_coast")
 			AudioManager.stop_music()
 			AudioManager.play_ambience("res://assets/audio/ambience/monsoon_rain.wav")
+
+func _save_community_checkpoint() -> void:
+	# Do not overwrite a Chapter I checkpoint with the inherited legacy save format.
+	if TASKS.has(stage) and stage not in ["road","return"] and GameState.player_mode == GameState.PlayerMode.ON_FOOT and MissionManager.current_phase == MissionManager.Phase.GAMEPLAY and not CinematicDirector.is_playing and not CinematicDirector.is_previewing():
+		_save_stage()

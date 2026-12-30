@@ -42,6 +42,10 @@ func _ready() -> void:
 		var mat_decor := StandardMaterial3D.new()
 		mat_decor.albedo_color = Color(entry[1])
 		entry[0].material = mat_decor
+	var canopy := ShaderMaterial.new()
+	canopy.shader = Shader.new()
+	canopy.shader.code = "shader_type spatial; uniform float wind; void vertex(){VERTEX.x += wind*0.19*(VERTEX.y+1.5)*sin(TIME*2.1+MODEL_MATRIX[3].x);} void fragment(){ALBEDO=vec3(0.06,0.13,0.05);}"
+	_tree_canopy.material = canopy
 	_build_roads()
 
 func _key(p: Vector2) -> Vector2i:

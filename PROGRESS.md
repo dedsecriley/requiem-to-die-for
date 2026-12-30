@@ -453,3 +453,88 @@ The new suite additionally ran with headless `--fixed-fps 30`, `60`, and `120`; 
 
 ### Remaining validation and intentional approximations
 A dummy Xorg launch was attempted; the environment refused display sockets (cannot establish listening sockets). No actual rendered game screenshots or visual animation inspection, 1976 silhouette review, GPU FPS, or full-world wheel clipping certification is claimed. Numeric collision and floor checks are from controlled scenes. The 35 moves are original procedural gameplay trajectories, not captured professional martial arts, and exact foot contact under arbitrary slopes and two-person synchronized grapples need a graphical animation pass. Throws use bounded opponent velocity/knockdown and validated range/clearance, not a fully authored paired animation. Weapon geometry, grip/reload visuals and muzzle effects remain stylized; individual firearm mechanical animations, sound variations and historical visual details require artist/playtest review. Fleet uses Godot VehicleBody3D approximations, not a full tire/engine simulation; extra fleet positions/inventory are not persisted in campaign saves. User assets with unclear provenance were excluded. Training bag and target are runtime geometry; no real actors or copyrighted game artwork replicated.
+## 2026-12-29 — Mechanic 01: The War Within / Community Bonds
+Implemented the first new complete morality-linked optional encounter at Café Solís, using the existing Chapter I world and original props. Tomás requests a delivery, a resident questions Wilhelm, and a pause-owning choice gives peaceful, coercive and walk-away branches. Physical pickup/carry (procedural two-arm pose, slower locomotion, G to return), delivery, reward handover, journal tracking and checkpoint restoration are working. Peaceful delivery grants +10 Humanity and refreshments; intimidation grants +10 Regression with lasting resident/Tomás memories and no refreshments. Local witnesses use visibility, distance and raycast occlusion; sourced reports cannot originate from uninvolved NPCs. Doña Rosa's existing favor also resynchronizes physical rewards and uses actual nearby witnesses. Added an explicitly authorization-gated future combat stat adapter without changing damage or activating combat. No new assets.
+
+Latest headless integration: Community Bonds 40/40 (10,690 ms elapsed with fixed simulation step, not graphical FPS), existing morality 72/72, core 63/63, physics 80/80, campaign 53/53, menu 27/27, HUD atlas 33/33, island atlas 41/41, both navigation suites zero failures, full Chapter I skip/replay completion. Node validation checked 116 dialogue lines. The workspace has no graphical display or GPU device; the carry pose and UI require native graphical review. See docs/mechanics/01-community-bonds.md for state machine and limitations.
+
+### Gameplay mechanics organization
+The mechanics work now lives on one cumulative development branch, `gameplay-mechanics`. The [mechanics index](docs/mechanics/README.md) links the numbered design/QA documents and implementation tests. Mechanic 01 is retained in full; its design document was relocated into the index. Runtime scene/script paths are unchanged.
+
+### Overnight — landing input
+Player controller retains a jump for 120 ms across ordinary landings. Blocked actions, pause, mode changes and restore clear it. Node validation and 85 headless physics checks passed.
+
+### Overnight — optional timing drill
+Neighbor B practice, B/T/B response, best streak checkpoint flag. No combat authorization. Five headless drill and 85 physics checks passed. Animation and live visual review pending.
+
+### Overnight — landing feedback
+Successful hard landing damage triggers a brief accessibility-scaled camera dip and limited footstep cue. Eight overnight checks and 85 physics checks passed headless.
+
+### Overnight — Familiar hour
+Existing ambient pools supply a tagged, once-per-neighbor aside on the third consecutive greeting. Headless overnight and core suites passed.
+
+### Overnight — long waits
+Count two separate stationary visits beside the same neighbor, then acknowledge them once. Existing checkpoint flags retain the count and response. 20 overnight and 85 physics checks passed.
+
+### Overnight — missing tide
+One quiet chance per 24-second on-foot stop using AudioManager. Restores ambience after four seconds or on context switch. Fixed the first observer resetting the roll timer. 25 overnight and 85 physics checks passed.
+
+### Living world — local routines
+Extended AmbientNPC with short work routes, proximity attention, morning jogging, weather returns and bounded danger reactions. Living world checks, overnight 25 and community 40 passed headless.
+
+### Living world — authorized blast effects
+Blast response uses existing injury, vehicle, masonry, awareness and audio systems. Transient particles, optional blood and reduced motion. Six impact and 27 menu checks passed.
+
+### Island practice
+Optional U toggle in Isla Libre. Two projectile behaviors, ammo, reticle, physical masonry target and holster. Seven practice and 41 island atlas checks passed headless. Temporary equipment geometry needs art review.
+
+### Station life
+Four named residents use the existing ambient and rig systems with sitting, walking, exercise and a procedural bicycle. Fixed teardown during campaign restore. Practice, island, impacts, living-world and overnight checks passed.
+
+### Station conversations
+Inés and Luz exchange short subtitled lines with facial cues and interruptions for danger or direct interaction. 11 practice checks and 41 island checks passed.
+
+### Practice contact
+Unarmed click spends stamina and resolves a single forward contact against the practice crate. Uses existing strike gesture, movable props and audio. 13 practice and six impact checks passed.
+
+### Living world verification
+Godot 4.8 headless, 14 successful runners across the final pass with individual cleanup reruns. 439 prior checks plus 24 new checks. Chapter I skip/replay reached CH01_COMPLETE and resume verified walk and taxi. Four existing QA scripts and the impact runner were corrected for detached UI and asynchronous audio teardown. No shutdown errors in their final reruns. No native display or GPU, rendered performance and visuals pending.
+
+### Valley memory
+Adapted selected repository animation, VFX, boot and combat foley work from 7e9e8b5, retaining local cycling and delivery IK. Added a return to Wilhelm’s face, takeoff breath, landing and fall sounds, noise-scaled scream and gravity-driven fall. Godot opening checks 86/86. No real incident recreated.
+
+### Chapter I continuity
+Four choices lead to four seated responses with individual camera holds. Dialogue metadata and subtitles included, native recorded lines pending. The fisherman is now on the coastal side and excluded from the closed workshop. Adapted the joint-driven collapses and hand release from 7e9e8b5. All four headless routes completed with 71 dialogue beats each.
+
+### Airport handoff
+3.6 second distance-sampled walk and taxi glance. Restored practice strike extension. Airport audio, walk, menu 27/27 and practice passed headless.
+
+### Drive island lighting and forecasts from the shared clock with 24x time advance
+Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Add wet station scenery, wind and weather-responsive strays and crows
+Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Link hunger, exposure and gradual recovery to standing and seated servings
+Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Schedule station meals, sweeping, rain shelter, shopping and evening routines
+Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Add opt-in station disputes and stamina-based close combat with stagger and recovery
+Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Weight street events by light and crowds and resolve demands, pickpockets and stall chases
+Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Verify real time and encounter inputs through a full bystander dispute
+Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Prevent stacked stamina recovery and clear guard and dodge on interruption
+Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Animate sagging wires, leaves and wind postures and respect reduced motion during fever
+Godot headless daily simulation and project validation passed. Native visual check pending.
+
+### Nature review checkpoint
+All twelve runners listed in OVERNIGHT_LOG.md passed with isolated profiles, including the island daily input sequence. No rendered performance measurements available. No remote changes.

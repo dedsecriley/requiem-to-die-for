@@ -15,6 +15,7 @@ const RestStationScript := preload("res://scripts/world/rest_station.gd")
 const InteractionAnchorScript := preload("res://scripts/world/interaction_anchor.gd")
 const CommunityFavorScript := preload("res://scripts/world/community_favor_interactable.gd")
 const RegionalCoachStopScript := preload("res://scripts/world/regional_coach_stop.gd")
+const CommunityDeliveryScript := preload("res://scripts/world/community_delivery.gd")
 
 var player: CharacterBody3D = null
 var wilhelm_rig: Node3D = null
@@ -27,6 +28,9 @@ var _parts_station: Node3D = null
 var dona_rosa_crate: Node3D = null
 var dona_rosa_basket: Node3D = null
 var doorstep_gift: Node3D = null
+var community_delivery: Node3D
+var cafe_reward: Node3D
+signal community_progressed
 signal checkpoint_reached
 signal epilogue_requested
 const VIEWPOINT := Vector3(0.0, 0.0, 222.0)
@@ -179,7 +183,7 @@ func restore_world_state(world_data: Dictionary) -> void:
 	TimeWeatherManager.time_of_day_hours = float(world_data.get("hour", 14.5))
 	TimeWeatherManager.advance_time(0)
 	TimeWeatherManager.set_weather(int(world_data.get("weather", 0)))
-	for favor_node in [dona_rosa_crate, dona_rosa_basket, doorstep_gift]:
+	for favor_node in [dona_rosa_crate, dona_rosa_basket, doorstep_gift, cafe_reward, community_delivery]:
 		if favor_node and is_instance_valid(favor_node) and favor_node.has_method("sync_visual_state"):
 			favor_node.call("sync_visual_state")
 
@@ -295,7 +299,7 @@ func _spawn_cast_and_vehicles() -> void:
 	_spawn_ambient_npc("npc_tomas", "Tomás", "cafe_tomas", "Talk to", "res://assets/kits/cast/solis_tomas.glb", Vector3(31.0, 0.16, 31.0), 180.0)
 	_spawn_ambient_npc("npc_neighbor_01", "Neighbor", "civilian_greetings", "Greet", "res://assets/kits/cast/solis_neighbor.glb", Vector3(13.0, 0.16, 20.5), 0.0)
 	_spawn_ambient_npc("npc_neighbor_02", "Puerto Solís Resident", "civilian_greetings", "Greet", "res://assets/kits/cast/solis_resident.glb", Vector3(25.5, 0.16, 21.0), 15.0)
-	_spawn_ambient_npc("npc_fisherman", "Harbor Fisherman", "civilian_greetings", "Talk to", "res://assets/kits/cast/solis_fisherman.glb", Vector3(11.0, 0.0, 148.5), -65.0)
+	_spawn_ambient_npc("npc_fisherman", "Harbor Fisherman", "civilian_greetings", "Talk to", "res://assets/kits/cast/solis_fisherman.glb", Vector3(-12.0, 0.0, 148.5), -65.0)
 
 	# 5b. The War Within — Doña Rosa Produce Assistance & Physical Fruit Basket Vertical Slice
 	dona_rosa_crate = Node3D.new()
@@ -337,6 +341,29 @@ func _spawn_cast_and_vehicles() -> void:
 	doorstep_gift.call("attach_prop", "res://assets/props/prop_homemade_meal_1976.glb")
 	doorstep_gift.call("sync_visual_state")
 	player.call("register_interactable", doorstep_gift)
+
+	# 5c. A complete optional delivery with a choice, carried prop and handover reward.
+	community_delivery = CommunityDeliveryScript.new()
+	community_delivery.name = "CommunityDelivery"
+	community_delivery.configure(self,player)
+	add_child(community_delivery)
+	get_node("npc_tomas").community_delivery = community_delivery
+	community_delivery.progressed.connect(func(): community_progressed.emit())
+	for endpoint in [community_delivery.pickup,community_delivery.drop]:
+		player.register_interactable(endpoint)
+
+	cafe_reward = CommunityFavorScript.new()
+	cafe_reward.name = "CafeRefreshmentPickup"
+	cafe_reward.kind = "reward_pickup"
+	cafe_reward.reward_id = "reward_hibiscus_tea_juice"
+	cafe_reward.prompt_text = "[E] Accept Tomás's hibiscus tea and fruit juice"
+	cafe_reward.position = Vector3(33.0,0.88,30.4)
+	add_child(cafe_reward)
+	cafe_reward.attach_prop("res://assets/props/prop_hibiscus_tea_1976.glb")
+	player.register_interactable(cafe_reward)
+	for favor in [dona_rosa_crate,dona_rosa_basket,doorstep_gift,cafe_reward]:
+		favor.favor_completed.connect(func(_id: String): community_progressed.emit())
+		favor.reward_picked_up.connect(func(_id: String): community_progressed.emit())
 
 	# 6. Mission 02 Interactive Workshop & Parts Stations
 	_truck_station = Node3D.new()
@@ -464,6 +491,8 @@ func _spawn_ambient_npc(npc_id: String, dname: String, pool_id: String, verb: St
 	rig.rotation_degrees.y = rot_y
 	npc.add_child(rig)
 	npc.set("rig", rig)
+	var routes := {"npc_neighbor_01": Vector3(0,0,3.5), "npc_fisherman": Vector3(0,0,-4.0), "npc_tomas": Vector3(0.7,0,0), "npc_dona_rosa": Vector3(-0.6,0,0)}
+	npc.start_day(player,routes.get(npc_id,Vector3(0.6,0,0)))
 	player.call("register_interactable", npc)
 
 
@@ -485,7 +514,6 @@ func navigation_goal() -> Dictionary:
 			return {"point": _parts_station.global_position, "label": "Market crate"}
 	return {}
 
-
 func _spawn_training_fleet() -> void:
 	var fleet := preload("res://scripts/world/training_fleet.gd")
 	var ids := ["Cop","SportsCar","SUV","NormalCar2","Taxi"]
@@ -494,3 +522,24 @@ func _spawn_training_fleet() -> void:
 	fleet.target(self,player,"bag","Heavy Bag",Vector3(27,.04,145))
 	fleet.target(self,player,"partner","Sparring Partner Carlos",Vector3(31,.04,145))
 	fleet.gazebo(self,Vector3(20,0,188))
+
+
+## Only visible, nearby civilians with a clear line to the incident witness it.
+## Direct participants are recorded separately by MoralityManager.
+func community_witnesses(at: Vector3, target_id: String) -> Dictionary:
+	var witnesses: Array = []
+	if not is_inside_tree():
+		return {"witnesses":witnesses,"allow_rumour":false}
+	var origin := at + Vector3.UP * 1.35
+	for npc in get_children():
+		if not npc.has_method("attempt_offensive_combat") or not npc.is_visible_in_tree():
+			continue
+		var id := str(npc.npc_id)
+		if id == target_id or npc.global_position.distance_to(at) > 10.0:
+			continue
+		var query := PhysicsRayQueryParameters3D.create(origin,npc.global_position + Vector3.UP * 1.35,1 | 4 | 16)
+		if is_instance_valid(player):
+			query.exclude = [player.get_rid()]
+		if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+			witnesses.append(id)
+	return {"witnesses":witnesses,"allow_rumour":false}

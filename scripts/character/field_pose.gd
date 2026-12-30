@@ -10,7 +10,10 @@ var hurdle_reach := 0.0
 var stride_phase := -1.0
 var aiming := false
 var recoil := 0.0
+var cycling := false
+var pedal := 0.0
 var armed := false
+var community_carry := false
 var crouch := 0.0
 var pickup := 0.0
 var brace := 0.0
@@ -22,6 +25,7 @@ var fall := 0.0
 var landing := 0.0
 var gesture := ""
 var amount := 0.0
+var stoop := 0.0
 var nod := 0.0
 var hand_scale := 1.0
 var collapse := 0.0
@@ -93,7 +97,7 @@ func _process_modification() -> void:
 		pose.basis = Basis(Vector3.UP,0.09)
 		pose.origin.z = 0.02 + sin(breath_time * 2.2) * 0.006
 	pose.origin.y -= pickup * 0.435
-	pose.basis = Basis(Vector3.RIGHT, pickup * 1.21 - fall * 0.45 + landing * 0.14 + jump * 0.35) * pose.basis
+	pose.basis = Basis(Vector3.RIGHT, stoop + pickup * 1.21 - fall * 0.45 + landing * 0.14 + jump * 0.35) * pose.basis
 	rig.set_bone_global_pose(body,pose)
 	if sleeping:
 		var head_id := rig.find_bone("Head")
@@ -111,14 +115,26 @@ func _process_modification() -> void:
 		if sleeping:
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest + (Vector3(0.29,-0.44,0.01) if sign_x > 0 else Vector3(-0.29,-0.41,0.01)),Vector3(sign_x,-0.3,-1))
 			_close_hand(rig,side,0.28)
+		elif cycling:
+			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest+Vector3(sign_x*0.26,-0.33,0.47),Vector3(sign_x,-1,0))
+		elif community_carry:
+			# Support a small wooden crate with both wrists; locomotion still animates the legs.
+			var hand := chest + Vector3(sign_x * 0.28,-0.22,0.42)
+			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-1,-0.4))
 		elif gesture != "" and amount > 0.0:
 			var wrist := rig.get_bone_global_pose(rig.find_bone("Wrist"+side)).origin
 			var hand := chest + Vector3(sign_x*0.18,-0.15,0.36)
 			match gesture:
 				"embrace": hand = chest + Vector3(sign_x*0.26,0.03,0.46)
+				"bite","sip","medicine","cough": hand = chest + Vector3(-0.2,-0.18,0.35).lerp(Vector3(-0.045,0.225 if gesture=="sip" else 0.19,0.185),swing) if side==".R" else wrist
+				"collar": hand = chest + Vector3(sign_x*0.11,0.09,0.15)
+				"watch": hand = chest + Vector3(sign_x*0.05,-0.04,0.36)
+				"wipe","yawn": hand = chest + Vector3(-0.02,0.32 if gesture=="wipe" else 0.2,0.19) if side==".R" else wrist
 				"meal": hand = chest + Vector3(sign_x*0.15,-0.20,0.32)
 				"shock": hand = chest + Vector3(sign_x*0.22,-0.25,0.35)
 				"reach": hand = chest + Vector3(sign_x*0.25,0.23,0.34)
+				"push": hand = chest + Vector3(sign_x*0.18,0.04,0.2+swing*0.38)
+				"guard": hand = chest + Vector3(sign_x*0.14,0.225,0.235)
 				"strike": hand = chest + Vector3(-0.32,0.34,0.15).lerp(Vector3(-0.08,0.025,0.55),swing) if side == ".R" else wrist
 				"work": hand = chest + Vector3(sign_x*0.14,-0.24,0.41)
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,wrist.lerp(hand,amount),Vector3(sign_x,-1,-0.4))
@@ -154,7 +170,15 @@ func _process_modification() -> void:
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-0.5,-1))
 		if armed and pickup <= 0.0:
 			_close_hand(rig,side,1.0)
-		if recovery >= 0:
+		if cycling:
+			var shoe := Vector3(sign_x*0.15,0.38+sign_x*cos(pedal)*0.14,0.12+sign_x*sin(pedal)*0.14)
+			_bend(rig,"UpperLeg"+side,"LowerLeg"+side,"",shoe,Vector3(0,0,1))
+			var foot_id := rig.find_bone("Foot"+side)
+			if foot_id >= 0:
+				var control := rig.get_bone_global_pose(foot_id)
+				control.origin = shoe
+				rig.set_bone_global_pose(foot_id,control)
+		elif recovery >= 0:
 			_recovery_leg(rig,side,sign_x)
 		elif stride_phase >= 0:
 			_run_leg(rig,side)
@@ -262,7 +286,6 @@ func _apply_weapon_pose(rig: Skeleton3D) -> void:
 		support = support.lerp(chest+Vector3(.10,-.26,.25),reload_blend)
 		_bend(rig,"UpperArm.L","LowerArm.L","Wrist.L",support,Vector3(1,-1,-.35))
 		_close_hand(rig,".L",.92)
-
 
 func sample_ground(actor: CharacterBody3D, delta: float) -> void:
 	var rig := get_skeleton()

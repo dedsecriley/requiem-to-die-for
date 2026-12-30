@@ -20,6 +20,7 @@ var nightmare_intensity: float = 0.75
 var sudden_noise_intensity: float = 0.65
 var screen_distortion_enabled: bool = true
 var camera_shake_scale: float = 0.7
+var blood_effects := true
 var reduced_motion: bool = false
 var content_warnings_acknowledged: bool = false
 
@@ -80,6 +81,7 @@ func update_setting(key: String, value: Variant) -> void:
 		"sudden_noise_intensity": sudden_noise_intensity = clampf(float(value), 0.0, 1.0)
 		"screen_distortion_enabled": screen_distortion_enabled = bool(value)
 		"camera_shake_scale": camera_shake_scale = clampf(float(value), 0.0, 1.0)
+		"blood_effects": blood_effects = bool(value)
 		"reduced_motion": reduced_motion = bool(value)
 		"content_warnings_acknowledged": content_warnings_acknowledged = bool(value)
 	apply_audio_settings()
@@ -105,6 +107,7 @@ func to_dict() -> Dictionary:
 		"sudden_noise_intensity": sudden_noise_intensity,
 		"screen_distortion_enabled": screen_distortion_enabled,
 		"camera_shake_scale": camera_shake_scale,
+		"blood_effects": blood_effects,
 		"reduced_motion": reduced_motion,
 		"content_warnings_acknowledged": content_warnings_acknowledged,
 	}
@@ -141,6 +144,7 @@ func load_settings() -> void:
 	sudden_noise_intensity = float(d.get("sudden_noise_intensity", 0.65))
 	screen_distortion_enabled = bool(d.get("screen_distortion_enabled", true))
 	camera_shake_scale = float(d.get("camera_shake_scale", 0.7))
+	blood_effects = bool(d.get("blood_effects", true))
 	reduced_motion = bool(d.get("reduced_motion", false))
 	content_warnings_acknowledged = bool(d.get("content_warnings_acknowledged", false))
 

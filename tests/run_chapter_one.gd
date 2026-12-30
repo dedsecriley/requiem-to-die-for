@@ -73,6 +73,14 @@ func _run() -> void:
 		if director.is_playing:
 			var id: String = director.current_sequence.beats[director.current_beat_index].id
 			var beat: Dictionary = director.current_sequence.beats[director.current_beat_index]
+			if stage == "incident" and (game.sets.visitor.visible or game._mission_scene.get_node("npc_fisherman").visible or game._mission_scene.mateo_companion.visible or not game.sets.customer.visible):
+				push_error("Incorrect garage witnesses")
+				quit(1)
+				return
+			if stage == "choice" and id != "listen" and id != "ch01_ruiz_" + str(root.get_node("GameState").get_flag("clinic_response")):
+				push_error("Mismatched response")
+				quit(1)
+				return
 			if beat.has("dialogue_id"):
 				lines[beat.dialogue_id] = true
 			if shot != id:
@@ -161,13 +169,14 @@ func _run() -> void:
 	print("Dialogue beats ",lines.size(), " + ",game.walk_line," beach lines")
 	print("Frames ",frames," mean ms ",elapsed/1000.0/frames," max ms ",worst/1000.0)
 	print("Balance ",state.business_state," flags ",state.story_flags)
-	var all_lines: bool = "--skip" in args or "--resume" in args or lines.size() + game.walk_line == 70
+	var all_lines: bool = "--skip" in args or "--resume" in args or lines.size() + game.walk_line == 71
 	var completed: bool = game.chapter_finished and root.get_node("MissionManager").completed_missions.size() == 5
 	var paid: bool = state.business_state.cash == 45 and state.business_state.contracts_completed == 1
 	var ending: bool = state.get_flag("garage_incident") and state.get_flag("graviera_investigating")
 	root.get_node("AudioManager").stop_all()
 	root.get_node("AudioManager").stop_tree_audio()
-	for _step in 20:
+	game.queue_free()
+	for _step in 30:
 		OS.delay_msec(10)
 		await process_frame
 	quit(0 if all_lines and completed and paid and ending else 1)

@@ -27,6 +27,7 @@ var spring_arm: SpringArm3D = null
 var player_camera: Camera3D = null
 var fp_camera: Camera3D = null
 
+var community_carrying := false
 var locomotion_state: int = LocomotionState.IDLE
 var current_surface: String = "dry_asphalt"
 var is_crouching: bool = false
@@ -53,6 +54,13 @@ var _gravity: float = 9.81
 var _step_timer: float = 0.0
 var _fall_peak_y: float = 0.0
 var _was_on_floor: bool = true
+var _still_time := 0.0
+var _observer: Node
+var _practice_partner: Node3D
+var _beat := 0
+var _window := 0.0
+var _impact_left := 0.0
+var _jump_buffer := 0.0
 var _jump_takeoff_timer: float = 0.0
 var _land_recover_timer: float = 0.0
 var _landing_blend := 0.0
@@ -61,6 +69,14 @@ var _pending_mouse_capture: bool = false
 
 
 func _ready() -> void:
+	GameState.state_restored.connect(_reset_impact)
+	GameState.mode_changed.connect(_reset_impact)
+	GameState.state_restored.connect(_end_wait)
+	GameState.mode_changed.connect(_end_wait)
+	GameState.state_restored.connect(_clear_jump)
+	GameState.state_restored.connect(_stop_practice)
+	GameState.mode_changed.connect(_stop_practice)
+	GameState.mode_changed.connect(_clear_jump)
 	floor_max_angle = deg_to_rad(42.0)
 	floor_snap_length = 0.25
 	collision_layer = 2
@@ -138,6 +154,9 @@ func activate_camera() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		_stop_practice()
+		_clear_jump()
 	if what != NOTIFICATION_APPLICATION_FOCUS_IN and what != NOTIFICATION_WM_WINDOW_FOCUS_IN:
 		return
 	if not _pending_mouse_capture or OS.has_feature("web"):
@@ -224,8 +243,51 @@ func exit_interaction_anchor() -> void:
 	interaction_prompt_changed.emit("")
 
 
+func _stop_practice(_mode: int = -1) -> void:
+	if _window > 0.0:
+		_window = 0.0
+		_practice_partner = null
+		_beat = 0
+		interaction_prompt_changed.emit("")
+
+
+func _practice_step(key: int) -> void:
+	var partner = _nearest_interactable
+	if not is_instance_valid(partner) or not partner.has_method("offers_practice") or not partner.offers_practice() or community_carrying or _active_anchor:
+		return
+	if global_position.distance_to(partner.global_position) > 3.2:
+		return
+	if _window <= 0.0:
+		if key != KEY_B:
+			return
+		_practice_partner = partner
+	elif partner == _practice_partner:
+		if key != (KEY_T if _beat == 1 else KEY_B) or HealthSystem.stamina < 4.0:
+			_finish_practice("Rest and retry")
+			return
+		HealthSystem.consume_stamina(4.0)
+		_beat += 1
+		if _beat > int(GameState.get_flag("practice_best", 0)):
+			GameState.set_flag("practice_best", _beat)
+		if _beat == 3:
+			_finish_practice("Clean round")
+			return
+	else:
+		return
+	_window = 2.0
+	interaction_prompt_changed.emit("%d/3   %s" % [_beat + 1, "[T] Counter" if _beat == 1 else "[B] Guard"])
+
+
+func _finish_practice(result: String) -> void:
+	_stop_practice()
+	interaction_prompt_changed.emit("%s · Best %d/3   [B] Retry   [E] Greet" % [result, GameState.get_flag("practice_best", 0)])
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_B, KEY_T]:
+		_practice_step(event.keycode)
 		return
 	if _active_anchor == null and not CinematicDirector.is_playing and _handle_combat_input(event):
 		get_viewport().set_input_as_handled()
@@ -239,6 +301,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity, -0.82, 0.55)
 			camera_pivot.rotation = Vector3(_pitch, _yaw, 0.0)
 	elif event.is_action_pressed("interact"):
+		if _window > 0.0:
+			_stop_practice()
+			refresh_interaction_prompt()
 		if _active_anchor:
 			exit_interaction_anchor()
 		else:
@@ -316,6 +381,61 @@ func _apply_crouch_collider() -> void:
 		camera_pivot.position.y = 1.15 if is_crouching else 1.58
 
 
+func _reset_impact(_mode: int = -1) -> void:
+	_impact_left = 0.0
+	player_camera.v_offset = 0.0
+	fp_camera.v_offset = 0.0
+
+
+func _step_impact(delta: float) -> void:
+	_impact_left = maxf(0.0, _impact_left - delta)
+	var offset := -0.06 * sin(PI * _impact_left / 0.18) * AccessibilityManager.get_effective_camera_shake()
+	player_camera.v_offset = offset
+	fp_camera.v_offset = offset * 0.5
+
+
+func _clear_jump(_mode: int = -1) -> void:
+	_jump_buffer = 0.0
+
+
+func _jump_ready(delta: float, pressed: bool, grounded: bool, blocked: bool) -> bool:
+	if blocked:
+		_clear_jump()
+		return false
+	_jump_buffer = 0.12 if pressed else maxf(0.0, _jump_buffer - delta)
+	if grounded and _jump_buffer > 0.0:
+		_clear_jump()
+		return true
+	return false
+
+
+func _end_wait(_mode: int = -1) -> void:
+	_still_time = 0.0
+	if is_instance_valid(_observer):
+		_observer._wait_time = 0.0
+	_observer = null
+
+
+func _observe_idle(delta: float) -> void:
+	if is_instance_valid(_observer) and (_observer != _nearest_interactable or velocity.length() > 0.1 or _window > 0.0 or _active_anchor):
+		_end_wait()
+	if velocity.length() > 0.1 or _window > 0.0 or _active_anchor:
+		_still_time = 0.0
+	elif _still_time < 24.0:
+		_still_time += delta
+		if _still_time >= 24.0:
+			AudioManager.try_quiet(randf())
+
+	if velocity.length() <= 0.1 and _window <= 0.0 and not _active_anchor and is_instance_valid(_nearest_interactable) and _nearest_interactable.has_method("observe_wait"):
+		_observer = _nearest_interactable
+		_observer.observe_wait(delta)
+
+
+var wear := 0.0
+var street_step := Vector3.ZERO
+var exerting := false
+var street_lock := 0.0
+
 func _physics_process(delta: float) -> void:
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing:
 		if not _combat_suspended:
@@ -330,11 +450,21 @@ func _physics_process(delta: float) -> void:
 		_combat_suspended = false
 		if rig and is_instance_valid(rig.weapon_mesh): rig.weapon_mesh.show()
 
+	if _window > 0.0:
+		if not is_instance_valid(_practice_partner) or _practice_partner != _nearest_interactable or community_carrying or _active_anchor:
+			_stop_practice()
+			refresh_interaction_prompt()
+		elif delta >= _window:
+			_finish_practice("Time up")
+		else:
+			_window -= delta
+
 	# Smooth seated / sleeping state (press movement or E to stand cleanly)
 	if _active_anchor != null:
 		melee.cancel()
 		_combat_commands.clear()
 		if rig and rig.field_pose: rig.field_pose.armed = false
+		_clear_jump()
 		HealthSystem.recover_stamina(22.0, delta)
 		var exit_input := Input.get_action_strength("move_forward") + Input.get_action_strength("move_backward") + Input.get_action_strength("move_left") + Input.get_action_strength("move_right")
 		if exit_input > 0.35 or Input.is_action_just_pressed("jump"):
@@ -385,17 +515,23 @@ func _physics_process(delta: float) -> void:
 			var fall_dist := _fall_peak_y - global_position.y
 			if fall_dist > 3.5:
 				var dmg := clampf((fall_dist - 3.0) * 14.0, 8.0, 55.0)
-				HealthSystem.apply_damage(dmg, "fall", Vector3.DOWN)
+				if HealthSystem.apply_damage(dmg, "fall", Vector3.DOWN):
+					_impact_left = 0.18
+					AudioManager.play_sfx("res://assets/audio/sfx/footstep_walk.wav", true, -6.0)
 				_land_recover_timer = 0.50
 				_record_collision("Hard landing (%.1fm fall, %.0f dmg)" % [fall_dist, dmg])
 			elif fall_dist > 0.65:
 				_land_recover_timer = 0.22
 		velocity.y = 0.0
-		if Input.is_action_just_pressed("jump") and not is_crouching and _land_recover_timer <= 0.0 and HealthSystem.stamina >= 10.0:
-			velocity.y = jump_velocity
-			_jump_takeoff_timer = 0.14
-			HealthSystem.consume_stamina(10.0)
 
+	var blocked := in_water or is_crouching or community_carrying or _land_recover_timer > 0.0 or HealthSystem.stamina < 10.0
+	if _jump_ready(delta, Input.is_action_just_pressed("jump"), is_on_floor(), blocked):
+		velocity.y = jump_velocity
+		_jump_takeoff_timer = 0.14
+		HealthSystem.consume_stamina(10.0)
+
+	if _impact_left > 0.0:
+		_step_impact(delta)
 	_was_on_floor = is_on_floor()
 
 	var aim := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
@@ -403,7 +539,7 @@ func _physics_process(delta: float) -> void:
 	weapons.update(delta,aim)
 	if weapons.is_ranged(): melee.cancel()
 	else: melee.update(delta,aim,weapons.equipped())
-	var wants_sprint: bool = Input.is_action_pressed("sprint") and move_dir.length() > 0.1 and not is_crouching and HealthSystem.can_sprint() and melee.state == 0 and not aim
+	var wants_sprint: bool = Input.is_action_pressed("sprint") and move_dir.length() > 0.1 and not is_crouching and not community_carrying and HealthSystem.can_sprint() and melee.state == 0 and not aim
 	var target_speed := 0.0
 	if move_dir.length() > 0.1 and _land_recover_timer <= 0.18:
 		if in_water:
@@ -417,15 +553,21 @@ func _physics_process(delta: float) -> void:
 			target_speed = walk_speed
 		else:
 			target_speed = jog_speed
+		if community_carrying:
+			target_speed = minf(target_speed,walk_speed)
 		target_speed *= mobility_mult
-	if not wants_sprint and not in_water and melee.state == 0:
-		HealthSystem.recover_stamina(12.0 if move_dir.length() < 0.1 else 6.0, delta)
+	elif not exerting and melee.state == 0:
+		HealthSystem.recover_stamina(16.0 if velocity.length() < 0.3 else 9.0, delta)
 
-	var desired_vel := move_dir * target_speed * float(melee.mobility())
+	if not wants_sprint and not in_water and not exerting and melee.state == 0 and move_dir.length() > 0.1:
+		HealthSystem.recover_stamina(6.0, delta)
+
+	var desired_vel := move_dir * target_speed * (1.0-wear*0.25) * float(melee.mobility())
 	if melee.state == 1: desired_vel = Vector3.ZERO
 	if aim and weapons.is_ranged(): desired_vel *= .55
 	var dodge: Vector3 = melee.dodge_velocity()
 	if not dodge.is_zero_approx(): desired_vel = dodge
+	street_lock = maxf(0,street_lock-delta)
 	var horiz_vel := Vector3(velocity.x, 0.0, velocity.z)
 	var braking := desired_vel.length() < horiz_vel.length() or horiz_vel.dot(desired_vel) < 0
 	var rate := (deceleration if braking else acceleration) * friction_mult
@@ -434,6 +576,9 @@ func _physics_process(delta: float) -> void:
 	horiz_vel = horiz_vel.move_toward(desired_vel, rate * delta)
 	velocity.x = horiz_vel.x
 	velocity.z = horiz_vel.z
+	if street_lock>0 or street_step!=Vector3.ZERO:
+		velocity.x = street_step.x if street_lock<=0 else 0.0
+		velocity.z = street_step.z if street_lock<=0 else 0.0
 
 	if not in_water:
 		preload("res://scripts/character/ground_motion.gd").step(self,delta)
@@ -450,6 +595,7 @@ func _physics_process(delta: float) -> void:
 	if rig and rig.get("field_pose") and is_on_floor() and not in_water:
 		rig.field_pose.sample_ground(self,delta)
 	_update_nearest_interactable()
+	_observe_idle(delta)
 
 
 func _inspect_floor_and_collisions() -> void:
