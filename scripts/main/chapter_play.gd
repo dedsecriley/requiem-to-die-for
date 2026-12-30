@@ -55,7 +55,11 @@ var last_cut := ""
 var replay_state := {}
 
 
+var coast: Node3D
+var exploration_buttons: Array[Button] = []
+
 func _ready() -> void:
+	connected_highway = true
 	super()
 	cinematic_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	player = _mission_scene.player
@@ -85,6 +89,8 @@ func _ready() -> void:
 	actors[W].field_pose.modification_processed.connect(_follow_hand)
 	if saved_chapter.has("stage") and STEPS.has(saved_chapter.stage):
 		_enter(saved_chapter.stage, true)
+	coast = preload("res://scripts/world/chapter_coast.gd").new()
+	add_child(coast)
 
 
 func _on_cinematic_finished(sequence: String, skipped: bool) -> void:
@@ -229,6 +235,7 @@ func _enter(id: String, restoring := false) -> void:
 		var home := Button.new()
 		home.text = "Return to title"
 		hud.add_child(home)
+		exploration_buttons.assign([explore, home])
 		home.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 		home.offset_left = -130
 		home.offset_right = 130
@@ -253,7 +260,15 @@ func _enter(id: String, restoring := false) -> void:
 		_save_stage()
 
 
-func _save_stage() -> void:
+func save_coast_checkpoint() -> bool:
+	if stage != "complete" or not replay_state.is_empty() or CinematicDirector.is_playing:
+		return false
+	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or (coast.village and coast.village.inside):
+		return false
+	return _save_stage()
+
+
+func _save_stage() -> bool:
 	GameState.active_region = "puerto_solis"
 	var pos: Vector3 = player._before_anchor if player._active_anchor else player.global_position
 	var car := sedan.global_position
@@ -261,6 +276,8 @@ func _save_stage() -> void:
 		"yaw":sedan.rotation.y, "damage":sedan.damage_pct, "fuel":sedan.fuel_level, "walk_line":walk_line, "hour":TimeWeatherManager.time_of_day_hours}
 	if not SaveManager.save_game(save_slot, payload):
 		push_error("Chapter checkpoint could not be saved")
+		return false
+	return true
 
 
 func can_travel_to_region(region: String) -> bool:
@@ -368,6 +385,9 @@ func _vector(values: Array) -> Vector3:
 
 func _input(event: InputEvent) -> void:
 	if stage == "complete" and GameState.player_mode == GameState.PlayerMode.MENU and event.is_action_pressed("interact"):
+		for button in exploration_buttons:
+			button.hide()
+		player.register_interactable(sedan)
 		hud._title_card_overlay.hide()
 		hud._title_card_timer = 0
 		GameState.set_mode(GameState.PlayerMode.ON_FOOT)
@@ -378,7 +398,7 @@ func _input(event: InputEvent) -> void:
 		player.face_destination(Vector3(35,0,4))
 		player.activate_camera()
 		_apply_lighting_preset("afternoon_coast")
-		MissionManager.set_objective("Explore Puerto Solís")
+		MissionManager.set_objective("Explore Puerto Solís  ·  Take the coastal highway south to Isla Libre")
 		AudioManager.stop_music()
 		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav",-15)
 		get_viewport().set_input_as_handled()

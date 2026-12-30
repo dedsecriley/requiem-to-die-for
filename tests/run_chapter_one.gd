@@ -45,6 +45,10 @@ func _run() -> void:
 		stage_frames += 1
 		var current: String = game.stage if not game.stage.is_empty() else "airport"
 		if current != stage:
+			if stage == "choice" and (current != "exit" or root.get_node("GameState").player_mode != root.get_node("GameState").PlayerMode.ON_FOOT):
+				push_error("Clinic response did not return control to the player")
+				quit(1)
+				return
 			stage = current
 			stage_frames = 0
 			Input.action_release("move_forward")
@@ -127,8 +131,9 @@ func _run() -> void:
 				click.position = center
 				click.pressed = down
 				root.push_input(click, true)
-			if game.stage != "exit" or root.get_node("GameState").get_flag("clinic_response") != choice:
-				push_error("Clinic response did not return control to the player")
+			# The reply cinematic owns control until chapter_choice finishes.
+			if not director.is_playing or director.current_sequence_id != "chapter_choice" or root.get_node("GameState").get_flag("clinic_response") != choice:
+				push_error("Clinic response did not start the selected reply")
 				quit(1)
 				return
 		elif stage in ["road","return"]:

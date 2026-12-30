@@ -1,5 +1,30 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## 2026-12-30 — Chapter I coastal highway
+
+The Chapter I highway now crosses a 553 m causeway from the viewpoint at Z 235
+to the northern junction at Z 788. The existing chapter scene keeps its player,
+sedan, mission and town coordinates. Isla Libre uses a 1408 m Z offset and a
+1 m lower sea level. Its terrain, roads, landmarks, village, residents and
+interiors share code with the standalone island. The latter retains its
+station activities and separate coach travel. Select Isla Libre from the
+Chapter I map's region list to plan a drive. After completion use E to explore,
+enter the sedan and head south. Save on foot outdoors after exiting.
+
+The studio harness drove both ways using isolated completed-chapter saves,
+restored both checkpoints and tested the atlas coach buttons at the oil stage.
+A rendered southbound rehearsal at 960 × 540 confirmed the bridge and junction.
+The final headless fixed-step crossing had 20 chunks southbound and 10 northbound
+at arrival. Wall-time p95 was 4.74 and 4.60 ms per simulation step respectively,
+with maxima 62.06 and 46.27 ms. These are not rendered frame rates. Settlement
+creation is staggered on approach. Distant buildings stay resident after entry.
+
+Core 63/63, campaign 53/53, physics 85/85, HUD atlas 37/37, island atlas 48/48
+and village 49/49 passed during implementation. Chapter I completed with skips
+and five replay checks after correcting the clinic test to wait for the reply.
+Project validation passed. WebGL2 release export succeeded in a temporary copy.
+Browser gameplay on this revision and full island activity parity remain open.
+
 ## 2026-12-30 — Unified WebGL2 Release (Combat/Arsenal/Fleet + Neighborhoods/Highland Farm/Kitchen & Sushi)
 
 Unified `unified-2026-12-29` (`64d288c` — Puerto Solís + Calle Flores + Isla Libre two-scale Atlas & Coach Transit, Community Bonds, grounded melee combat, 15 period weapons, tropical gazebo, Quaternius CC0 vehicle fleet) with `Requiem-Antigravity` (`a15e92de` — Neighborhoods, 114 walkable interiors, Highland Farm, livestock/dogs/wildlife, refrigerator/oven/AC/cooking/plumbing/4-stage kitchen fire & extinguisher, hidden West Harbor Sushi Restaurant).

@@ -6,6 +6,7 @@ const PeriodCar := preload("res://scripts/vehicle/period_car.gd")
 var story_rooms := preload("res://scripts/world/story_rooms.gd").new()
 var details: Node3D
 var use_modular_cast := false
+var connected_highway := false
 var _memory_wall: Node3D = null
 var _memory_apc: Node3D = null
 
@@ -446,10 +447,14 @@ func _build_scenic_viewpoint() -> void:
 	var mat_pave := _make_mat(Color(0.58, 0.56, 0.52), 0.85)
 
 	_add_static_box(root, Vector3(0.0, 0.04, 224.0), Vector3(18.0, 0.12, 16.0), mat_pave)
-	_add_static_box(root, Vector3(0.0, 0.6, 231.5), Vector3(18.0, 1.1, 0.7), mat_stone)
+	if connected_highway:
+		for side in [-1, 1]:
+			_add_static_box(root, Vector3(side * 6.6, 0.6, 231.5), Vector3(4.8, 1.1, 0.7), mat_stone)
+	else:
+		_add_static_box(root, Vector3(0.0, 0.6, 231.5), Vector3(18.0, 1.1, 0.7), mat_stone)
 	_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(-7.5, 0.0, 228.0), 40.0)
 	_add_prop(root, "res://assets/architecture/prop_palm_realistic.glb", Vector3(7.5, 0.0, 228.0), -60.0)
-	_add_prop(root, "res://assets/props/solis_bench.glb", Vector3(-3.6, 0.10, 229.6), 180.0)
+	_add_prop(root, "res://assets/props/solis_bench.glb", Vector3(-5.6 if connected_highway else -3.6, 0.10, 229.6), 180.0)
 
 
 func dress_airport() -> void:

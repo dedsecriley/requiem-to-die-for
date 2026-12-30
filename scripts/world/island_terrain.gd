@@ -76,7 +76,14 @@ void fragment(){
 func _key(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / CHUNK), floori(p.y / CHUNK))
 
-func stream_at(p: Vector2, parked: Vector2) -> void:
+var pending: Array[Vector2i] = []
+
+func _process(_delta: float) -> void:
+	if not pending.is_empty():
+		_make_chunk(pending.pop_front())
+
+func stream_at(p: Vector2, parked: Vector2, incremental := false) -> void:
+	pending.clear()
 	var needed := {}
 	for focus in [p, parked]:
 		var c := _key(focus)
@@ -92,7 +99,11 @@ func stream_at(p: Vector2, parked: Vector2) -> void:
 			chunks[k].queue_free()
 			chunks.erase(k)
 	for k in needed:
-		if not chunks.has(k):
+		if chunks.has(k): continue
+		# Keep collision under both bodies synchronous, including checkpoint restores.
+		if incremental and k != _key(p) and k != _key(parked):
+			pending.append(k)
+		else:
 			_make_chunk(k)
 
 func _make_chunk(k: Vector2i) -> void:
