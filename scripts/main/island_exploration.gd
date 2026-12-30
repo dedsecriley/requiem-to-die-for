@@ -73,7 +73,7 @@ func _ready() -> void:
 	hud.bind_navigation(self)
 	hud.dismiss_intro()
 	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
-	MissionManager.set_objective("Survey Isla Libre · M opens the atlas")
+	MissionManager.set_objective("Explore Isla Libre   ·   M Map   ·   N Wait   ·   Y Weather")
 	player.face_destination(mateo_car.position)
 	var practice := preload("res://scripts/world/island_practice.gd").new()
 	practice.name = "Practice"
@@ -97,6 +97,7 @@ func _station_life() -> void:
 		npc.name = row[0]
 		npc.npc_id = "station_" + row[0]
 		npc.display_name = row[1]
+		npc.ambient_pool_id = npc.npc_id
 		npc.position = _ground(row[3])
 		add_child(npc)
 		var actor := Rig.new()
@@ -160,6 +161,8 @@ func _station_chat(delta: float) -> void:
 	chat_active = true
 	a.chat_with = b
 	b.chat_with = a
+	speaker.rig.set_expression("reflective" if chat_line>=2 else "subtle_amusement")
+	speaker.rig.set_gaze_target(b if speaker==a else a)
 	speaker.rig.begin_speech(line.spoken_text,2.6)
 	hud.show_overheard(speaker.display_name + ": " + line.spoken_text)
 	chat_line = (chat_line+1)%lines.size()
@@ -340,8 +343,9 @@ func _setup_needs() -> void:
 	add_child(bench)
 	bench.add_child(preload("res://assets/architecture/prop_bench_1976.glb").instantiate())
 	player.register_interactable(bench)
-	hud.add_child(condition)
-	condition.position = Vector2(24,190)
+	hud._status_box.add_child(condition)
+	condition.add_theme_font_size_override("font_size",13)
+	condition.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	condition.add_theme_constant_override("outline_size",4)
 	hud.add_child(haze)
 	haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -375,9 +379,9 @@ func _needs(delta: float) -> void:
 	var cold: bool = not cover and (clock.daylight()<0.25 or clock.climate.y>0.65) and h.warmth<=0
 	player.rig.field_pose.stoop = h.fever*0.15+player.wear*0.16+(0.024*sin(Time.get_ticks_msec()*0.033) if cold else 0.0)
 	haze.material.set_shader_parameter("heat",smoothstep(0.6,1,h.fever)*0.26)
-	condition.visible = $Practice.available() and not $Practice.active
-	haze.visible = condition.visible and AccessibilityManager.screen_distortion_enabled and not AccessibilityManager.reduced_motion
-	condition.text = "%s   ·   Food %d%%   Water %d%%   %s" % [clock.phase_name(),roundi(100-h.hunger*100),roundi(100-h.thirst*100),"Fever" if h.fever>=0.7 else ("Chills" if cold or h.fever>0.35 else ("Warm" if h.warmth>0 else ""))]
+	condition.visible = $Practice.available() and not $Practice.active and not street.enabled
+	haze.visible = $Practice.available() and AccessibilityManager.screen_distortion_enabled and not AccessibilityManager.reduced_motion
+	condition.text = "%s   %s\nFood %d%%    Water %d%%" % [clock.phase_name(),"Fever" if h.fever>=0.7 else ("Chills" if cold or h.fever>0.35 else ("Warm" if h.warmth>0 else "")),roundi(100-h.hunger*100),roundi(100-h.thirst*100)]
 	if not street.enabled and h.fever>0.48 and condition.visible and serving.timer<=0:
 		cough_in -= delta
 		if cough_in<=0:

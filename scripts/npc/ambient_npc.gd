@@ -113,8 +113,8 @@ func interact(player: Node3D) -> void:
 	if ex.is_empty():
 		ex = DialogueManager.pick_ambient_exchange(ambient_pool_id, npc_id)
 	if not ex.is_empty() and hud and hud.has_method("show_ambient_exchange"):
-		if rig and rig.has_method("begin_speech"): rig.begin_speech(str(ex["npc_line"]),2.5)
-		hud.call("show_ambient_exchange", "%s: %s" % [display_name, str(ex["npc_line"])], str(ex["wilhelm_reply"]))
+		hud.call("show_ambient_exchange", "%s: %s" % [display_name, str(ex["npc_line"])], str(ex["wilhelm_reply"]), self, player, ex)
+		_greeting = 9
 		if npc_id == "npc_tomas" and not GameState.get_flag("talked_to_tomas",false):
 			GameState.set_flag("talked_to_tomas", true)
 			GameState.adjust_relationship("community", 2)
@@ -203,6 +203,7 @@ func _act(next: String) -> void:
 func hear_danger(source: Vector3, reach: float) -> void:
 	if global_position.distance_to(source) <= reach and is_visible_in_tree():
 		if alarm<=0 and rig:
+			rig.set_gaze_target(null)
 			rig.set_expression("fear")
 			rig.set_speaking(false)
 		danger = source

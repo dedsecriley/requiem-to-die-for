@@ -360,3 +360,6 @@ Godot 4.8 headless impact, practice and daily tests passed. Includes civilian bl
 
 ### Animate interactive sedan entry and exit, pace sprint drain and alternate isolated footfalls
 Island atlas 44/44 including lock and release, physics 85/85, overnight 25/25 and navigation passed. Story transitions retain scripted entry. Door panel itself is static.
+
+### Separate speaker turns and expressions, write resident dialogue and move controls clear of the map
+Daily speaker order, menu 27/27 and community 40/40 passed. Reuses existing cast and facial rig.

@@ -18,8 +18,7 @@ var requested := false
 
 func _ready() -> void:
 	world = get_parent()
-	world.hud.add_child(info)
-	info.position = Vector2(24,138)
+	world.hud.context_label(info)
 	info.add_theme_color_override("font_color",Color("#fff2c9"))
 	info.add_theme_constant_override("outline_size",5)
 	world.hud.add_child(sight)
@@ -152,7 +151,7 @@ func _process(_delta: float) -> void:
 		held.visible = rounds[gear]>0 and (gear!=1 or cooldown<0.12)
 	info.visible = available() and not world.street.enabled
 	sight.visible = info.visible and gear > 0
-	info.text = "[U] Start practice" if not active else "[U] End   [Z] Grenade %d   [X] Rocket %d   [0] Holster   •   %s" % [rounds[1],rounds[2],["Strike crate · %d" % strikes,"Grenade","Rocket"][gear]]
+	info.text = "U  Weapons     I  Street events     5  Eat     6  Tea     7  Medicine" if not active else "[U] End   [Z] Grenade %d   [X] Rocket %d   [0] Holster   •   %s" % [rounds[1],rounds[2],["Strike crate · %d" % strikes,"Grenade","Rocket"][gear]]
 
 func reset_swing() -> void:
 	swing = 0

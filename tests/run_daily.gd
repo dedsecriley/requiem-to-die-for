@@ -79,6 +79,12 @@ func run() -> void:
 	h.live_hours(2,true,true)
 	check(h.fever==0,"recovery")
 	w.player.exit_interaction_anchor()
+	luz.position = w.player.position+Vector3.RIGHT
+	luz.interact(w.player)
+	check(w.hud._ambient_toast_label.text.begins_with("Luz") and not w.hud._answer.is_empty(),"first speaker")
+	w.hud._process(9)
+	check(w.hud._ambient_toast_label.text.begins_with("Wilhelm"),"delayed reply")
+	w.hud._end_exchange()
 	var s = w.street
 	s.fight()
 	check(s.stage=="","gate")
