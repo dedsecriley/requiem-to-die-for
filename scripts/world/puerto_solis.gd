@@ -13,8 +13,9 @@ var _memory_wall: Node3D = null
 var _memory_apc: Node3D = null
 
 
-# Hold scene resources for this district so repeated props share one import.
+# Hold scene resources and shared materials for this district so repeated props share one import/state.
 var _props: Dictionary[String, PackedScene] = {}
+var _mats: Dictionary[String, StandardMaterial3D] = {}
 
 func _prop_scene(path: String) -> PackedScene:
 	if not _props.has(path):
@@ -23,6 +24,9 @@ func _prop_scene(path: String) -> PackedScene:
 
 
 func _make_mat(color: Color, roughness: float = 0.8, metallic: float = 0.0, pbr_slot: String = "", uv_scale: float = 0.35) -> StandardMaterial3D:
+	var key := "%s|%.3f|%.3f|%s|%.3f" % [color.to_html(true), roughness, metallic, pbr_slot, uv_scale]
+	if _mats.has(key):
+		return _mats[key]
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.roughness = roughness
@@ -39,6 +43,7 @@ func _make_mat(color: Color, roughness: float = 0.8, metallic: float = 0.0, pbr_
 			m.normal_scale = 0.65
 		if ResourceLoader.exists(base + "roughness.jpg"):
 			m.roughness_texture = load(base + "roughness.jpg")
+	_mats[key] = m
 	return m
 
 
