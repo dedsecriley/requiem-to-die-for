@@ -198,3 +198,17 @@ func pay_once(receipt: String, cost: int) -> bool:
 	wallet.paid[receipt] = cost
 	set_flag("personal_wallet", wallet)
 	return true
+
+
+## Personal completion credits are separate from business revenue and one-shot
+## even across reload. Old wallets have no earned map; lazily upgrade them.
+func credit_once(receipt:String,amount:int)->bool:
+	if receipt.is_empty() or amount<=0: return false
+	var wallet:Dictionary=get_flag("personal_wallet",{"balance":1800,"paid":{}}).duplicate(true)
+	var earned:Dictionary=wallet.get("earned",{}).duplicate(true)
+	if earned.has(receipt): return false
+	earned[receipt]=amount
+	wallet.earned=earned
+	wallet.balance=wallet_cents()+amount
+	set_flag("personal_wallet",wallet)
+	return true

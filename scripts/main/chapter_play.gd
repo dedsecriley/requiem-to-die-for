@@ -92,6 +92,9 @@ var chapter_finished := false
 var last_cut := ""
 var replay_state := {}
 var coast: Node3D
+var consequences: Node3D
+const REPLAYABLE := ["airport_preview","ch01_taxi","ride","photo","radio","nightmare","therapy","reunion","drive","offer","overnight","commute","garage","visitor","truth","day","memory","customer","incident","returning","hospital","ending"]
+const CHAPTER_PERSONAL_PAY := 500
 
 
 func _ready() -> void:
@@ -356,6 +359,7 @@ func _next() -> void:
 
 
 func _enter(id: String, restoring := false) -> void:
+	var previous_stage := stage
 	stage = id
 	sets.wrench.hide()
 	interiors.routine_step = -1
@@ -383,6 +387,9 @@ func _enter(id: String, restoring := false) -> void:
 	sets.storm.emitting = index >= STEPS.find("memory") and index < STEPS.find("hospital")
 	TimeWeatherManager.set_weather(TimeWeatherManager.Weather.RAIN if sets.storm.emitting else TimeWeatherManager.Weather.CLEAR)
 	if restoring:
+		last_cut = str(saved_chapter.get("last_cut", last_cut))
+		if last_cut not in REPLAYABLE:
+			last_cut = ""
 		TimeWeatherManager.time_of_day_hours = float(saved_chapter.get("hour",14.5))
 		sedan.global_position = _vector(saved_chapter.car)
 		sedan.rotation.y = float(saved_chapter.get("yaw",0.0))
@@ -426,6 +433,7 @@ func _enter(id: String, restoring := false) -> void:
 		if prior not in MissionManager.completed_missions:
 			MissionManager.completed_missions.append(prior)
 	if stage == "complete":
+		var newly_finished := previous_stage == "ending" and bool(GameState.get_flag("discharged")) and not bool(GameState.get_flag("CH01_COMPLETE")) and not restoring
 		chapter_finished = true
 		# Arrival removes legacy interactions; restore the actual player sedan
 		# once exploration begins, without allowing early story detours.
@@ -437,6 +445,11 @@ func _enter(id: String, restoring := false) -> void:
 			city_incidents.install(self, palmas)
 			city_citizens = preload("res://scripts/world/city_citizens.gd").new()
 			city_citizens.install(self)
+		if not is_instance_valid(consequences):
+			consequences = preload("res://scripts/world/chapter_consequences.gd").new()
+			consequences.install(self)
+		else:
+			consequences.sync()
 		GameState.set_flag("CH01_COMPLETE", true)
 		GameState.unlock_isla_libre()
 		MissionManager.current_phase = MissionManager.Phase.COMPLETE
@@ -458,8 +471,12 @@ func _enter(id: String, restoring := false) -> void:
 		_apply_lighting_preset("afternoon_coast")
 		AudioManager.stop_music()
 		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav",-15)
-		if not restoring:
-			hud.show_title_card("MISSION COMPLETE", "A Stranger at Home", 3.5)
+		if newly_finished:
+			var earned := GameState.credit_once("ch01_personal_pay", CHAPTER_PERSONAL_PAY)
+			var reward := " · +$%.2f personal earnings" % (CHAPTER_PERSONAL_PAY / 100.0) if earned else ""
+			hud.show_title_card("MISSION COMPLETE", str(chapter[mission].title) + reward, 4.5)
+			if earned:
+				AudioManager.play_receipt_cue()
 	elif stage == "choice":
 		_apply_lighting_preset("afternoon_coast")
 		cinematic_camera.fov = 46.0
@@ -473,13 +490,20 @@ func _enter(id: String, restoring := false) -> void:
 		_task(restoring)
 	else:
 		_scene()
+	if restoring:
+		var weather: Variant = saved_chapter.get("weather", {})
+		if weather is Dictionary and not weather.is_empty():
+			TimeWeatherManager.restore_snapshot(weather)
+		var view: Variant = saved_chapter.get("view", [])
+		if GameState.player_mode == GameState.PlayerMode.ON_FOOT and view is Array and view.size() == 3:
+			player.restore_view(view)
 	if not (restoring and stage == "complete"):
 		_save_stage()
 
 
 # Optional community actions use the chapter's actual resume schema.
 func _save_community_checkpoint() -> void:
-	if stage=="" or not is_instance_valid(player) or GameState.player_mode!=GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing or CinematicDirector.is_previewing() or player.swimming or player._active_anchor or is_instance_valid(player.climbing_route):
+	if stage=="" or not is_instance_valid(player) or GameState.player_mode!=GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing or CinematicDirector.is_previewing() or player.swimming or player._active_anchor or is_instance_valid(player.climbing_route) or player.impact_reaction.active():
 		return
 	if is_instance_valid(solis_neighborhood_doors) and solis_neighborhood_doors.inside:
 		return
@@ -489,6 +513,9 @@ func _save_community_checkpoint() -> void:
 # Stable free-roam records always restore Wilhelm on foot, even if the
 # checkpoint was taken from a parked/driven vehicle or a paid ride.
 func _save_stage(checkpoint_position := Vector3.INF) -> bool:
+	# A cinematic preview cannot become an authoritative checkpoint.
+	if not replay_state.is_empty() or CinematicDirector.is_previewing():
+		return false
 	var pos: Vector3 = checkpoint_position
 	if not pos.is_finite():
 		pos = player._before_anchor if player._active_anchor else player.global_position
@@ -506,7 +533,7 @@ func _save_stage(checkpoint_position := Vector3.INF) -> bool:
 	GameState.active_region = SaveManager.connected_region(pos) if stage == "complete" else "puerto_solis"
 	var car := sedan.global_position
 	var payload := {"visit":visit,"region":"puerto_solis","location_region":GameState.active_region,"exploring":stage=="complete","interiors":interiors.state,"stage":stage, "position":[pos.x,pos.y,pos.z], "car":[car.x,car.y,car.z],
-		"view":player._anchor_view if player._active_anchor else player.view_state(), "yaw":sedan.rotation.y, "damage":sedan.damage_pct, "fuel":sedan.fuel_level, "walk_line":walk_line, "hour":TimeWeatherManager.time_of_day_hours}
+		"view":player._anchor_view if player._active_anchor else player.view_state(), "yaw":sedan.rotation.y, "damage":sedan.damage_pct, "fuel":sedan.fuel_level, "walk_line":walk_line, "hour":TimeWeatherManager.time_of_day_hours, "weather":TimeWeatherManager.snapshot(), "last_cut":last_cut}
 	if not SaveManager.save_game(save_slot, payload):
 		push_error("Chapter checkpoint could not be saved")
 		return false
@@ -536,7 +563,7 @@ func _sync_connected_region() -> void:
 func can_travel_to_region(region: String) -> bool:
 	if region != "isla_libre" or not GameState.is_isla_libre_unlocked():
 		return false
-	if CinematicDirector.is_playing or CinematicDirector.is_previewing() or GameState.combat_authorized:
+	if CinematicDirector.is_playing or CinematicDirector.is_previewing() or GameState.combat_authorized or player.impact_reaction.active():
 		return false
 	return GameState.player_mode == GameState.PlayerMode.ON_FOOT
 
@@ -655,7 +682,13 @@ func _vector(values: Array) -> Vector3:
 
 
 func _input(event: InputEvent) -> void:
+	if get_tree().paused:
+		return
 	if booking:
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause_menu"):
+			_cancel_booking()
+			get_viewport().set_input_as_handled()
+			return
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_1,KEY_2,KEY_3]:
 			_book(event.keycode - KEY_1)
 			get_viewport().set_input_as_handled()
@@ -679,7 +712,7 @@ func _input(event: InputEvent) -> void:
 		# magazine must not let an attempted reload start a cinematic.
 		if player.weapons.is_ranged() or player.swimming or is_instance_valid(player.climbing_route):
 			return
-		if not player._active_anchor and not last_cut.is_empty() and not CinematicDirector.is_playing and GameState.player_mode == GameState.PlayerMode.ON_FOOT:
+		if not player._active_anchor and not player.impact_reaction.active() and last_cut in REPLAYABLE and not CinematicDirector.is_playing and GameState.player_mode == GameState.PlayerMode.ON_FOOT:
 			_replay_cut()
 			get_viewport().set_input_as_handled()
 			return
@@ -691,7 +724,7 @@ func _input(event: InputEvent) -> void:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_4:
 			_choose(event.keycode - KEY_1)
 			get_viewport().set_input_as_handled()
-	if player._active_anchor or player.swimming or is_instance_valid(player.climbing_route) or not TASKS.has(stage) or GameState.player_mode != GameState.PlayerMode.ON_FOOT:
+	if player._active_anchor or player.swimming or player.impact_reaction.active() or is_instance_valid(player.climbing_route) or not TASKS.has(stage) or GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
 	if stage == "clinic" and target == TASKS.clinic[0]:
 		return
@@ -701,10 +734,21 @@ func _input(event: InputEvent) -> void:
 
 
 func _replay_cut() -> void:
+	if last_cut not in REPLAYABLE or CinematicDirector.is_playing or CinematicDirector.is_previewing() or not player.can_use_combat() or GameState.combat_authorized or player.weapons.is_ranged() or player.melee.state != 0:
+		return
 	CinematicDirector.begin_preview()
-	replay_state = {"stage":stage, "nodes":{}, "hour":TimeWeatherManager.time_of_day_hours}
-	for node in [player, actors[W], actors[M], actors[E], actors[A], actors[C], _mission_scene.mateo_companion, sets.taxi, ride_car, sedan, sets.wrench, sets.visitor_car, sets.night_light, sets.supper, lamp, sets.clock_hands[0], sets.clock_hands[1]]:
-		replay_state.nodes[node] = [node.transform,node.visible]
+	replay_state = {"stage":stage,"nodes":{},"view":player.view_state(),"velocity":player.velocity,"poses":{},"pending":pending.duplicate(),"wait":wait_voice,"speech":speech_time,"title":[hud._title_card_overlay.visible,hud._title_card_timer,hud._title_card_main.text,hud._title_card_sub.text]}
+	var nodes: Array = [player,_mission_scene.mateo_companion,sets.taxi,ride_car,sedan,sets.wrench,sets.visitor_car,sets.night_light,sets.supper,lamp,sets.clock_hands[0],sets.clock_hands[1],sets.photo,cap,prescription,blade,bench_tool,lifted_car,creeper,corridor,dream_will,dream_mateo,papers,_mission_scene.get_node("char_taxi_driver")]
+	nodes.append_array(actors.values())
+	nodes.append_array(workers)
+	nodes.append_array(pills)
+	nodes.append_array(cash_notes)
+	nodes.append_array(leads)
+	for node in nodes:
+		if is_instance_valid(node):
+			replay_state.nodes[node] = [node.get_parent(),node.transform,node.visible,node.process_mode]
+			if node.has_method("capture_pose"):
+				replay_state.poses[node] = node.capture_pose()
 	stage = last_cut
 	if last_cut in ["airport_preview","ch01_taxi"]:
 		_show_sequence(ARRIVAL if last_cut == "airport_preview" else TAXI)
@@ -719,18 +763,34 @@ func _end_replay() -> void:
 		trip.kill()
 	_reset_performances()
 	stage = replay_state.stage
-	if stage == "complete":
-		AudioManager.stop_music()
-		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav",-15)
-	TimeWeatherManager.time_of_day_hours = replay_state.hour
 	for node in replay_state.nodes:
+		if not is_instance_valid(node):
+			continue
 		var saved: Array = replay_state.nodes[node]
-		node.transform = saved[0]
-		node.visible = saved[1]
+		if is_instance_valid(saved[0]) and node.get_parent() != saved[0]:
+			node.reparent(saved[0], false)
+		node.transform = saved[1]
+		node.visible = saved[2]
+		node.process_mode = saved[3]
+	player.restore_view(replay_state.view)
+	player.velocity = replay_state.velocity
+	# restore_view sets rig rotation and visibility; the captured pose wins.
+	actors[W].transform = replay_state.nodes[actors[W]][1]
+	actors[W].visible = replay_state.nodes[actors[W]][2]
+	for node in replay_state.poses:
+		if is_instance_valid(node):
+			node.restore_pose(replay_state.poses[node])
+	pending = replay_state.pending
+	wait_voice = replay_state.wait
+	speech_time = replay_state.speech
+	var title: Array = replay_state.title
+	hud._title_card_overlay.visible = title[0]
+	hud._title_card_timer = title[1]
+	hud._title_card_main.text = title[2]
+	hud._title_card_sub.text = title[3]
 	replay_state.clear()
 	hud.set_nightmare_overlay(false)
-	_apply_lighting_preset("afternoon_coast")
-	player.activate_camera()
+	player.refresh_interaction_prompt()
 
 
 # Approach points are on walkable floor, separate from the fixture being used.
@@ -799,8 +859,19 @@ func _morning_tick(delta: float) -> void:
 		MissionManager.set_objective(label)
 
 
+func _cancel_booking() -> void:
+	if not booking:
+		return
+	booking = false
+	if is_instance_valid(choice_panel):
+		choice_panel.queue_free()
+	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
+	player.activate_camera()
+	_update_clinic_goal()
+
+
 func _book(slot: int) -> void:
-	if not booking or stage != "clinic":
+	if not booking or stage != "clinic" or slot < 0 or slot > 2 or get_tree().paused:
 		return
 	booking = false
 	choice_panel.queue_free()
@@ -812,7 +883,7 @@ func _book(slot: int) -> void:
 		delay = 1.0
 	elif slot == 2:
 		delay = 33.0 - now
-	visit = {"hours":delay, "clock":now, "seconds":60.0, "checked":slot==0}
+	visit = {"hours":delay, "clock":now, "seconds":60.0, "checked":slot==0, "slot":slot}
 	_update_clinic_goal()
 	_save_stage()
 
@@ -838,7 +909,7 @@ func _update_clinic_goal(delta := 0.0) -> void:
 		elif not visit.checked:
 			label = "Check in with Carmen [E]" if inside else "Return to reception"
 		else:
-			if visit.seconds > 0 and inside and at.y >= 1.5 and not get_tree().paused and GameState.player_mode == GameState.PlayerMode.ON_FOOT:
+			if visit.seconds > 0 and inside and at.y >= 1.5 and not get_tree().paused and GameState.player_mode == GameState.PlayerMode.ON_FOOT and player.velocity.slide(Vector3.UP).length() < 0.25:
 				var before := ceili(visit.seconds / 15.0)
 				visit.seconds = maxf(0,visit.seconds - delta)
 				checkpoint = before != ceili(visit.seconds / 15.0)
@@ -967,8 +1038,7 @@ func _shop_tick(delta: float) -> void:
 		"avocados":
 			shop_step = "checkout"
 		"checkout":
-			if not GameState.pay_once("m1_groceries",GROCERY_COST):
-				GameState.set_flag("navarro_due_cents",GROCERY_COST)
+			GameState.set_flag("navarro_due_cents", 0 if GameState.pay_once("m1_groceries", GROCERY_COST) else GROCERY_COST)
 			GameState.set_flag("navarro_bag",["Bananas","Avocados"])
 			_next()
 			return
@@ -1064,7 +1134,7 @@ func _process(delta: float) -> void:
 		if stage == "hospital":
 			ward_time += delta
 			_monitor()
-	if not replay_state.is_empty() or not TASKS.has(stage) or (player._active_anchor and stage != "clinic"):
+	if not replay_state.is_empty() or not TASKS.has(stage) or player.impact_reaction.active() or (player._active_anchor and stage != "clinic"):
 		return
 	if stage == "clinic":
 		_update_clinic_goal(delta)
@@ -1103,6 +1173,8 @@ func _walk_talk(delta: float) -> void:
 
 
 func _show_choices() -> void:
+	if is_instance_valid(choice_panel) and not choice_panel.is_queued_for_deletion():
+		choice_panel.queue_free()
 	GameState.set_mode(GameState.PlayerMode.CINEMATIC)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	choice_panel = VBoxContainer.new()
@@ -1123,15 +1195,19 @@ func _show_choices() -> void:
 		button.custom_minimum_size = Vector2(320,42)
 		button.pressed.connect(_book.bind(i) if booking else _choose.bind(i))
 		choice_panel.add_child(button)
+	if booking:
+		var cancel := Button.new()
+		cancel.text = "Return to reception"
+		cancel.pressed.connect(_cancel_booking)
+		choice_panel.add_child(cancel)
 	choice_panel.get_child(0).grab_focus()
 
 
 func _choose(index: int) -> void:
-	if stage != "choice":
+	if stage != "choice" or index < 0 or index >= AFTERCARE.size() or not is_instance_valid(choice_panel) or get_tree().paused:
 		return
 	choice_panel.queue_free()
-	if not GameState.pay_once("m1_therapy",400):
-		GameState.set_flag("clinic_balance_due_cents",400)
+	GameState.set_flag("clinic_balance_due_cents", 0 if GameState.pay_once("m1_therapy", 400) else 400)
 	GameState.set_flag("clinic_response", index)
 	GameState.set_flag("navarro_step","followup")
 	GameState.set_flag("ruiz_note",["I told her about the door. I want to write it down while I remember.","She asked where I could meet a friend and still feel free to leave.","I need to keep her number somewhere I can find it.","I couldn’t answer. She didn’t ask twice."][index])

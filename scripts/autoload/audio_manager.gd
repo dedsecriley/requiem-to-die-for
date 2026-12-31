@@ -312,3 +312,50 @@ func stop_all() -> void:
 func _exit_tree() -> void:
 	stop_all()
 	stop_tree_audio()
+
+# Original non-musical mechanical receipt cue: two muted metal contacts,
+# deterministic decaying resonances, no sampled media or external license.
+var receipt_cue:AudioStreamWAV
+func build_receipt_cue()->AudioStreamWAV:
+	if receipt_cue: return receipt_cue
+	receipt_cue=AudioStreamWAV.new()
+	receipt_cue.format=AudioStreamWAV.FORMAT_16_BITS
+	receipt_cue.mix_rate=44100
+	var bytes:=PackedByteArray()
+	bytes.resize(22050*2)
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=1976
+	for i in 22050:
+		var t:=float(i)/44100.0
+		var sample:=0.0
+		for offset:float in [0.0,.095]:
+			var u:=t-offset
+			if u>=0:
+				var attack:=minf(1,u/.002)
+				sample+=attack*exp(-u*24)*(sin(TAU*1463*u)*.15+sin(TAU*2187*u)*.11+sin(TAU*3479*u)*.07)
+				sample+=rng.randf_range(-1,1)*attack*exp(-u*145)*.07
+		bytes.encode_s16(i*2,roundi(clampf(sample,-.5,.5)*32767))
+	receipt_cue.data=bytes
+	return receipt_cue
+
+func play_receipt_cue()->void:
+	if DisplayServer.get_name()=="headless" or CinematicDirector.is_previewing(): return
+	_sfx_player.stop()
+	_sfx_player.stream=build_receipt_cue()
+	_sfx_player.volume_db=-12
+	_sfx_player.play()
+
+
+# Preserve the mix at replay handoff (not speech or one-shot sound effects).
+func snapshot_preview_mix()->Dictionary:
+	return {"music":current_music_cue,"ambience":current_ambience_cue,"music_db":_music_player.volume_db,"ambience_db":_ambience_player.volume_db,"music_time":_music_player.get_playback_position(),"ambience_time":_ambience_player.get_playback_position(),"music_playing":_music_player.playing,"ambience_playing":_ambience_player.playing}
+
+func restore_preview_mix(saved:Dictionary)->void:
+	play_music(str(saved.music),float(saved.music_db))
+	play_ambience(str(saved.ambience),float(saved.ambience_db))
+	_music_player.volume_db=float(saved.music_db)
+	_ambience_player.volume_db=float(saved.ambience_db)
+	if saved.music_playing and _music_player.stream: _music_player.seek(float(saved.music_time))
+	elif not saved.music_playing: _music_player.stop()
+	if saved.ambience_playing and _ambience_player.stream: _ambience_player.seek(float(saved.ambience_time))
+	elif not saved.ambience_playing: _ambience_player.stop()

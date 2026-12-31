@@ -13,6 +13,7 @@ var _anim_player: AnimationPlayer = null
 var _skeleton: Skeleton3D = null
 var _head_mesh: MeshInstance3D = null
 var _glasses_nodes: Array[Node3D] = []
+var _glasses_requested:=false
 var _facial_ctrl: Node = null
 var _current_anim: String = ""
 var _seat_transition: Tween
@@ -225,6 +226,7 @@ func set_gaze_target(target_node: Node3D) -> void:
 
 
 func set_glasses_visible(vis: bool) -> void:
+	_glasses_requested=vis
 	if model_path.ends_with("/wilhelm.glb") and _facial_ctrl._skin and _facial_ctrl._skin.shader == preload("res://scripts/character/portrait_skin.gdshader"):
 		_facial_ctrl._skin.set_shader_parameter("glasses", vis)
 	for g in _glasses_nodes:
@@ -232,8 +234,16 @@ func set_glasses_visible(vis: bool) -> void:
 			g.visible = vis
 
 
+# Preview snapshots preserve authored overlays as well as the base clip.
+const PREVIEW_FIELDS:=["gesture","amount","nod","stoop","crouch","pickup","brace","lift","jump","landing","fall","swing","collapse","faint","sleeping","squeeze","alertness","contact_point","contact_side","contact_weight","breath_time","impact_collapse","impact_lean","impact_direction"]
 func capture_pose() -> Dictionary:
-	var pose := {"animation": _current_anim, "glasses": [], "expression": _facial_ctrl.get("_target_expr").duplicate()}
+	var pose := {"animation": _current_anim, "glasses": [], "expression": _facial_ctrl.get("_target_expr").duplicate(),"gaze":_facial_ctrl.gaze_target,"lids":_facial_ctrl.closed_lids}
+	if field_pose:
+		pose["overlay"]={}
+		for key in PREVIEW_FIELDS: pose.overlay[key]=field_pose.get(key)
+	if _model_root: pose["model_position"]=_model_root.position
+	if _seat: pose["seat"]=[_seat.active,_seat.influence,_seat.seat_drop]
+	pose["shader_glasses"]=_glasses_requested
 	for glasses in _glasses_nodes:
 		pose.glasses.append(glasses.visible)
 	if _anim_player:
@@ -246,6 +256,23 @@ func capture_pose() -> Dictionary:
 func restore_pose(pose: Dictionary) -> void:
 	set_speaking(false)
 	_facial_ctrl.set("_target_expr", pose.expression)
+	_facial_ctrl.closed_lids=float(pose.get("lids",0))
+	var gaze:Variant=pose.get("gaze")
+	set_gaze_target(gaze if is_instance_valid(gaze) else null)
+	if pose.has("shader_glasses"): set_glasses_visible(bool(pose.shader_glasses))
+	if field_pose:
+		for key in pose.get("overlay",{}): field_pose.set(key,pose.overlay[key])
+	if _seat_transition and _seat_transition.is_valid(): _seat_transition.kill()
+	if pose.has("seat"):
+		set_seated(bool(pose.seat[0]),float(pose.seat[2]))
+		if _seat:
+			_seat.active=bool(pose.seat[0])
+			_seat.influence=float(pose.seat[1])
+			_seat.seat_drop=float(pose.seat[2])
+	elif _seat:
+		_seat.active=false
+		_seat.influence=0
+	if _model_root and pose.has("model_position"): _model_root.position=pose.model_position
 	for i in range(_glasses_nodes.size()):
 		_glasses_nodes[i].visible = pose.glasses[i]
 	if _anim_player:

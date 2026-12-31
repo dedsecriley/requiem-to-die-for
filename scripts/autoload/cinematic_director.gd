@@ -39,6 +39,7 @@ func set_cinematic_camera(cam: Camera3D) -> void:
 
 
 func play_sequence_from_file(path: String) -> bool:
+	if is_playing: return false
 	if not FileAccess.file_exists(path):
 		push_error("Cinematic sequence file not found: %s" % path)
 		return false
@@ -63,6 +64,7 @@ func replay_last_sequence() -> bool:
 
 
 func play_sequence(seq_data: Dictionary) -> bool:
+	if is_playing: return false
 	var beats: Array = seq_data.get("beats", [])
 	if beats.is_empty():
 		return false
@@ -157,11 +159,14 @@ func _advance_beat() -> void:
 
 
 var _camera_end_focus: Vector3
+var _camera_has_motion:=false
 
 
 func _apply_camera_beat(cam_data: Dictionary) -> void:
-	if not _cinematic_camera or cam_data.is_empty():
+	_camera_has_motion=false
+	if not is_instance_valid(_cinematic_camera) or cam_data.is_empty():
 		return
+	_camera_has_motion=true
 	_camera_start_pos = _vec3_from_array(cam_data.get("position", [0.0, 2.0, 5.0]))
 	_camera_end_pos = _vec3_from_array(cam_data.get("end_position", cam_data.get("position", [0.0, 2.0, 5.0])))
 	_camera_look_at = _vec3_from_array(cam_data.get("look_at", [0.0, 1.5, 0.0]))
@@ -173,7 +178,7 @@ func _apply_camera_beat(cam_data: Dictionary) -> void:
 
 
 func _update_camera_motion() -> void:
-	if not is_instance_valid(_cinematic_camera) or not _cinematic_camera.is_inside_tree() or _beat_duration <= 0.001:
+	if not _camera_has_motion or not is_instance_valid(_cinematic_camera) or not _cinematic_camera.is_inside_tree() or _beat_duration <= 0.001:
 		return
 	var t := clampf(_beat_elapsed / _beat_duration, 0.0, 1.0)
 	var smooth_t := t * t * (3.0 - 2.0 * t)
@@ -223,15 +228,15 @@ func _set_lighting(preset: String) -> void:
 
 
 func begin_preview() -> void:
+	if is_previewing() or is_playing: return
 	var actors := {}
 	for actor in _actor_registry.values():
 		if is_instance_valid(actor):
 			actors[actor] = {"transform": actor.transform, "visible": actor.visible}
 			if actor.has_method("capture_pose"):
 				actors[actor]["pose"] = actor.capture_pose()
-	_preview = {"actors": actors, "lighting": _lighting, "music": AudioManager.current_music_cue,
-		"ambience": AudioManager.current_ambience_cue, "mode": GameState.player_mode,
-		"health": HealthSystem.serialize(), "game": GameState.serialize(), "path": _last_sequence_path}
+	_preview = {"actors": actors,"lighting":_lighting,"mix":AudioManager.snapshot_preview_mix(),"mode":GameState.player_mode,
+		"health": HealthSystem.serialize(), "game": GameState.serialize(), "mission":MissionManager.serialize(), "weather":TimeWeatherManager.snapshot(), "path": _last_sequence_path}
 
 
 func is_previewing() -> bool:
@@ -251,10 +256,11 @@ func restore_preview() -> void:
 	_set_lighting(_preview.lighting)
 	_last_sequence_path = _preview.path
 	AudioManager.stop_voice()
-	AudioManager.play_music(_preview.music)
-	AudioManager.play_ambience(_preview.ambience)
+	AudioManager.restore_preview_mix(_preview.mix)
 	GameState.deserialize(_preview.game)
 	HealthSystem.deserialize(_preview.health)
+	MissionManager.deserialize(_preview.mission)
+	TimeWeatherManager.restore_snapshot(_preview.weather)
 	GameState.set_mode(_preview.mode)
 	_preview.clear()
 

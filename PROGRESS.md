@@ -957,3 +957,7 @@ Added a post-chapter street circuit with signals, pedestrian clearance, night an
 
 ## Passenger service on Calle de las Palmas
 Added motorcycle taxis, driver and pillion poses, rotating wheels, visible taxi passenger and a commuter who takes the sedan between curbs. Godot 4.8 headless street suite passed 48 checks across three crossing phases, including fare isolation, cancellation and local pose measurements. Transit unlock and validation passed. Offline pose review found missing face materials in export. Check in-engine hand contact, wardrobe, transitions, chapter shutdown objects and 30 FPS on hardware.
+
+## Living City Phases 3-6 Integration (2026-12-31)
+- Integrated Phase 3 (city_incidents, 40/40), Phase 4 (city_citizens, 49/49; community_bonds 40/40), Phase 5 (impact_reaction, 42/42; combat_and_vehicles 9264/9264; physics 85/85), and Phase 6 (chapter_consequences, 77/77; aftercare 68/68; campaign 53/53) onto 8fdbd04 while preserving all 8fdbd04 connected-save, causeway, MultiMesh rail, and audio soak repairs.
+

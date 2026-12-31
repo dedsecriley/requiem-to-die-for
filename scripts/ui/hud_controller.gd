@@ -219,6 +219,11 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("pause_menu") or (_pause_active and event.is_action_pressed("ui_cancel")):
+		var scene:=get_tree().current_scene
+		if not _pause_active and is_instance_valid(scene) and scene.has_method("_cancel_booking") and scene.booking:
+			scene._cancel_booking()
+			get_viewport().set_input_as_handled()
+			return
 		if _pause_active:
 			pause_menu.back()
 		elif _journal_panel.visible:
@@ -1249,6 +1254,14 @@ func populate_scenic_links(box: VBoxContainer) -> void:
 		box.add_child(button)
 
 
+func _add_journal_route(label:String,id:String)->void:
+	var button:=Button.new()
+	button.text=label
+	button.custom_minimum_size.y=34
+	button.pressed.connect(_open_destination.bind(id))
+	_scenic_box.add_child(button)
+
+
 func _open_destination(id: String) -> void:
 	if _journal_panel.visible:
 		toggle_journal()
@@ -1309,10 +1322,19 @@ func _refresh_journal() -> void:
 		var entry := "Dr. Ruiz  ·  " + str(GameState.get_flag("ruiz_note"))
 		if GameState.get_flag("medicine_collected"):
 			entry += "\nMedicine collected at reception."
+		if int(GameState.get_flag("clinic_balance_due_cents",0))>0:
+			entry+="\nConsultation account: $%.2f owed to Carmen."%(float(GameState.get_flag("clinic_balance_due_cents"))/100.0)
 		if GameState.get_flag("navarro_bag",[]).size() > 0:
 			entry += "\nColmado Navarro · Bananas and avocados · " + ("$0.75 owed" if GameState.get_flag("navarro_due_cents",0) else "$0.75 paid")
 		if GameState.get_flag("beach_reflection","") != "":
 			entry += "\n\nWaterfront  ·  " + str(GameState.get_flag("beach_reflection"))
+		if GameState.get_flag("CH01_COMPLETE"):
+			var route:String=GameState.get_flag("ruiz_followup","")
+			var lines:Dictionary=preload("res://scripts/world/chapter_consequences.gd").ROUTES
+			var note:String=GameState.get_flag("ruiz_post_discharge_note","")
+			if not note.is_empty(): entry += "\n\nAfter discharge · "+note
+			elif lines.has(route): entry += "\n\nOptional · "+lines[route][1]
+			if GameState.get_flag("personal_wallet",{}).get("earned",{}).has("ch01_personal_pay"): entry+="\nChapter I personal earnings: $5.00."
 		if not MissionManager.current_objective.is_empty():
 			entry += "\n\n" + MissionManager.current_objective
 		_journal_summary_label.text = entry + "\n\n" + _journal_summary_label.text
@@ -1320,6 +1342,12 @@ func _refresh_journal() -> void:
 	for child in _scenic_box.get_children():
 		_scenic_box.remove_child(child)
 		child.queue_free()
+	if navigation.is_chapter_map() and GameState.get_flag("CH01_COMPLETE"):
+		var route:String=GameState.get_flag("ruiz_followup","")
+		if str(GameState.get_flag("ruiz_post_discharge","")).is_empty() and route in ["dream","company","phone","quiet"]:
+			_add_journal_route("Optional · Route to reflection", "home" if route in ["dream","phone"] else "cafe")
+		if int(GameState.get_flag("clinic_balance_due_cents",0))>0: _add_journal_route("Route to clinic account","clinic")
+		if int(GameState.get_flag("navarro_due_cents",0))>0: _add_journal_route("Route to grocery account","shop")
 	populate_scenic_links(_scenic_box)
 	for ch in _journal_rewards_box.get_children():
 		_journal_rewards_box.remove_child(ch)

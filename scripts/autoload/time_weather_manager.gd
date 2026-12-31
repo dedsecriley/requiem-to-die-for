@@ -145,3 +145,18 @@ func phase_name() -> String:
 	if h < 7: return "Dawn"
 	if h < 12: return "Morning"
 	return "Afternoon" if h < 17 else "Dusk"
+
+
+# Serializable weather snapshot for chapter checkpoints and reversible previews.
+func snapshot()->Dictionary:
+	return {"hour":time_of_day_hours,"weather":current_weather,"climate":[climate.x,climate.y,climate.z,climate.w],"wetness":wetness,"forecast":forecast}
+
+func restore_snapshot(data:Dictionary)->void:
+	time_of_day_hours=fposmod(float(data.get("hour",time_of_day_hours)),24.0)
+	set_weather(clampi(int(data.get("weather",current_weather)),0,5))
+	var v:Variant=data.get("climate",[])
+	if v is Array and v.size()==4:
+		climate=Vector4(float(v[0]),float(v[1]),float(v[2]),float(v[3])).clamp(Vector4.ZERO,Vector4.ONE)
+	wetness=clampf(float(data.get("wetness",wetness)),0,1)
+	forecast=maxf(0.0,float(data.get("forecast",forecast)))
+	time_changed.emit(time_of_day_hours,get_formatted_clock())
