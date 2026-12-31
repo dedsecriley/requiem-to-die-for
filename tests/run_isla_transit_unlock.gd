@@ -50,7 +50,7 @@ func _run() -> void:
 	_check(nav.catalog.find_poi("coastal_train_0",true).is_empty(),"no station pins before unlock")
 
 	# 3. Complete Mission 1 -> Isla Libre unlocks with active Bus & Train transit
-	gs.unlock_isla_libre()
+	root_scene._enter("complete")
 	await process_frame
 	nav._sync_scope_ui()
 	_check(gs.is_isla_libre_unlocked(), "Isla Libre must unlock after Mission 1 completion")
@@ -76,6 +76,8 @@ func _run() -> void:
 	world.player.global_position = solis_train_stop.global_position + Vector3(0.5, 0.0, 0.0)
 	_check(solis_train_stop.can_interact(), "Player must be able to board 1976 Coastal Train at Puerto Solís")
 	solis_train_stop.interact(world.player)
+	root_scene.palmas._physics_process(0.016)
+	_check(root_scene.palmas.visible,"Palmas stays visible during ticket selection")
 	_check(transit.selected=="train" and not transit.riding,"ticket menu before payment")
 	var cash: int = gs.wallet_cents()
 	_check(not transit._buy(0),"reject same stop")
@@ -84,6 +86,8 @@ func _run() -> void:
 	_check(gs.wallet_cents()==cash-transit._fare("train",0,2),"distance charge once")
 	_check(transit.vehicle.doors[0][0].position.z!=transit.vehicle.doors[0][1],"doors open at boarding")
 	_check(transit.travel_cam.current and transit.vehicle.passengers.size()==6,"window camera and occupied train")
+	root_scene.palmas._physics_process(0.016)
+	_check(root_scene.palmas.visible,"Palmas stays visible during transit")
 	transit._process(10.0)
 	_check(is_equal_approx(transit.vehicle.doors[0][0].position.z,transit.vehicle.doors[0][1]),"doors closed during ride")
 	_check(world.player.global_position.z>18 and world.player.global_position.z<219,"intermediate train position")
@@ -108,6 +112,12 @@ func _run() -> void:
 			break
 	_check(gs.active_region=="isla_libre" and world.player.global_position.z>700,"island arrival")
 	_check(world.player.visible and gs.player_mode==gs.PlayerMode.ON_FOOT,"control restored")
+	var sm = root.get_node("SaveManager")
+	var slot: String = root_scene.save_slot
+	var payload: Dictionary = sm.read_payload(slot)
+	_check(payload.world_state.get("location_region")=="isla_libre" and payload.game_state.active_region=="isla_libre","island location persisted")
+	_check(sm.resume_scene_for_slot(slot)=="res://scenes/main/chapter_play.tscn","connected world resume")
+	_check(sm.slot_description(slot).begins_with("Isla Libre"),"island checkpoint label")
 	var isla_bus_stop: Node3D = transit.get_node("IslaBusStop")
 	world.player.global_position = isla_bus_stop.global_position
 	isla_bus_stop.interact(world.player)
@@ -153,6 +163,8 @@ func _run() -> void:
 	_check(not transit._buy(2) and not transit.riding,"insufficient cash")
 	transit._finish(0)
 
+	root_scene._enter("commute")
+	_check(sm.read_payload(slot).world_state.stage=="commute" and sm.valid_checkpoint(slot),"commute checkpoint accepted")
 	if _errors.is_empty():
 		print("ISLA LIBRE UNLOCK & BUS/TRAIN TRANSIT TEST PASSED (all checks green)")
 		quit(0)

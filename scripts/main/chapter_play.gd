@@ -461,10 +461,12 @@ func _enter(id: String, restoring := false) -> void:
 
 
 func _save_stage() -> void:
-	GameState.active_region = "puerto_solis"
+	# region selects the scene. Transit uses the connected chapter coordinate system.
+	if stage!="complete":
+		GameState.active_region = "puerto_solis"
 	var pos: Vector3 = player._before_anchor if player._active_anchor else player.global_position
 	var car := sedan.global_position
-	var payload := {"visit":visit,"region":"puerto_solis","exploring":stage=="complete" and GameState.player_mode==GameState.PlayerMode.ON_FOOT,"interiors":interiors.state,"stage":stage, "position":[pos.x,pos.y,pos.z], "car":[car.x,car.y,car.z],
+	var payload := {"visit":visit,"region":"puerto_solis","location_region":GameState.active_region,"exploring":stage=="complete" and GameState.player_mode==GameState.PlayerMode.ON_FOOT,"interiors":interiors.state,"stage":stage, "position":[pos.x,pos.y,pos.z], "car":[car.x,car.y,car.z],
 		"yaw":sedan.rotation.y, "damage":sedan.damage_pct, "fuel":sedan.fuel_level, "walk_line":walk_line, "hour":TimeWeatherManager.time_of_day_hours}
 	if not SaveManager.save_game(save_slot, payload):
 		push_error("Chapter checkpoint could not be saved")

@@ -487,7 +487,9 @@ func _damage(value: float) -> void:
 				blink.tween_property(beacon,"light_energy",0.1,0.44)
 
 func _physics_process(dt: float) -> void:
-	active = chapter.is_free_roam_active() or aboard
+	var transit = chapter.inter_island_transit
+	var travelling: bool = is_instance_valid(transit) and transit.selected!=""
+	active = chapter.is_free_roam_active() or aboard or travelling
 	visible = active
 	if ride_paused:
 		return

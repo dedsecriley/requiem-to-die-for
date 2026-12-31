@@ -88,7 +88,7 @@ func valid_checkpoint(slot: String) -> bool:
 	if str(world.get("region", "")) == "isla_libre":
 		return _valid_vector(world.get("position")) and _valid_vector(world.get("car"))
 	if world.has("stage"):
-		return str(world.stage) in ["ride","street","enter","bag","rooms","hall","photo","radio","bedroom","rest","nightmare","clinic","therapy","choice","exit","shop","reunion","beach","drive","offer","spare","overnight","garage","clean","inspect","repair","oil","parts","test","road","return","payment","visitor","truth","day","work","memory","customer","incident","returning","hospital","ending","complete"] and _valid_vector(world.get("position")) and _valid_vector(world.get("car"))
+		return str(world.stage) in ["ride","street","enter","bag","rooms","hall","photo","radio","bedroom","rest","nightmare","clinic","therapy","choice","exit","shop","reunion","beach","drive","offer","spare","overnight","commute","garage","clean","inspect","repair","oil","parts","test","road","return","payment","visitor","truth","day","work","memory","customer","incident","returning","hospital","ending","complete"] and _valid_vector(world.get("position")) and _valid_vector(world.get("car"))
 	return str(world.get("scene", "")) in ["taxi", "walk"]
 
 func checkpoint_slots() -> Array:
@@ -105,7 +105,7 @@ func slot_description(slot: String) -> String:
 	if not valid_checkpoint(slot):
 		return "Unreadable record" if has_save(slot) else "Empty"
 	var data := read_payload(slot)
-	var label := "Isla Libre" if str(data.world_state.get("region", "")) == "isla_libre" else str(data.world_state.get("stage", data.world_state.get("scene", ""))).capitalize()
+	var label := "Isla Libre" if str(data.world_state.get("location_region",data.world_state.get("region", ""))) == "isla_libre" else str(data.world_state.get("stage", data.world_state.get("scene", ""))).capitalize()
 	return "%s  ·  %s UTC" % [label, str(data.get("timestamp", "")).replace("T", " ")]
 
 
