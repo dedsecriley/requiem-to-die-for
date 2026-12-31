@@ -3,6 +3,20 @@ extends Node
 
 const SAVE_DIR := "user://saves"
 const DEFAULT_SLOT := "slot_01"
+# The connected chapter declares this boundary with the causeway road/sign.
+const CONNECTED_REGION_BOUNDARY_Z := 235.0
+
+func connected_region(position: Vector3) -> String:
+	return "isla_libre" if position.z >= CONNECTED_REGION_BOUNDARY_Z else "puerto_solis"
+
+func checkpoint_region(world: Dictionary) -> String:
+	if str(world.get("region", "")) == "isla_libre":
+		return "isla_libre"
+	# Older connected saves may have a stale region even though their coordinates
+	# are intact. Do not use the location label to route the scene.
+	if world.get("stage") == "complete" and bool(world.get("exploring", false)) and _valid_vector(world.get("position")):
+		return connected_region(Vector3(world.position[0], world.position[1], world.position[2]))
+	return "puerto_solis"
 
 
 func get_slot_path(slot: String = DEFAULT_SLOT) -> String:
@@ -105,7 +119,9 @@ func slot_description(slot: String) -> String:
 	if not valid_checkpoint(slot):
 		return "Unreadable record" if has_save(slot) else "Empty"
 	var data := read_payload(slot)
-	var label := "Isla Libre" if str(data.world_state.get("location_region",data.world_state.get("region", ""))) == "isla_libre" else str(data.world_state.get("stage", data.world_state.get("scene", ""))).capitalize()
+	var label := "Isla Libre" if checkpoint_region(data.world_state) == "isla_libre" else str(data.world_state.get("stage", data.world_state.get("scene", ""))).capitalize()
+	if label == "Complete":
+		label = "Puerto Solís"
 	return "%s  ·  %s UTC" % [label, str(data.get("timestamp", "")).replace("T", " ")]
 
 

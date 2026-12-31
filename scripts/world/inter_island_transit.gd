@@ -96,6 +96,10 @@ var panel: Label
 var staff_time := 0.0
 var phase := {"train":8.0,"bus":14.0}
 var island_height := 0.0
+const RAIL_BATCH_METRES := 100.0
+var _rail_batches := {}
+var rail_segment_count := 0
+var rail_batch_count := 0
 
 func _z(kind: String, index: int) -> float:
 	return (18.0 if kind=="train" else 4.5) if index==0 else (219.0 if index==1 else 788.0)
@@ -123,11 +127,12 @@ func _build_rail_and_platforms() -> void:
 	ties.mesh = timber
 	ties.instance_count = 1000
 	var sleepers := MultiMeshInstance3D.new()
+	sleepers.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	sleepers.multimesh = ties
-	rail_root.add_child(sleepers)
 	for i in 1000:
 		var z := 5.0+0.8*i
 		ties.set_instance_transform(i,Transform3D(Basis.looking_at(_track(z+0.2)-_track(z)),_track(z)-Vector3.UP*0.15))
+	rail_root.add_child(sleepers)
 	var z := 5.0
 	while z < 805:
 		var next := minf(805,z+(4.0 if z<220 else 20.0))
@@ -137,11 +142,11 @@ func _build_rail_and_platforms() -> void:
 		for side in [-1,0,1]:
 			var size := Vector3(3.2,0.32,a.distance_to(b)+0.03) if side==0 else Vector3(0.10,0.11,a.distance_to(b)+0.025)
 			var p: Vector3 = (a+b)*0.5+basis.x*side*0.72-Vector3.UP*(0.36 if side==0 else 0.055)
-			var piece := _box(rail_root,p,size,Color("756e61") if side==0 else Color("696969"),0.48,0.5)
-			piece.basis = basis
+			_rail_piece(p,size,basis,"bed" if side==0 else "rail")
 		if z>220:
-			_box(rail_root,a-Vector3.UP*5.52,Vector3(1.1,10,1.2),Color("8a8272"))
+			_rail_piece(a-Vector3.UP*5.52,Vector3(1.1,10,1.2),Basis.IDENTITY,"pier")
 		z = next
+	_flush_rail_batches()
 	for i in 3:
 		var p := _track(_z("train",i))
 		var platform := _box(rail_root,p+Vector3(-3.35,0.13,0),Vector3(3.5,0.4,17),Color("bcb09b"))
@@ -164,6 +169,41 @@ func _build_rail_and_platforms() -> void:
 		var bus := Vector3(-4.5,_height(_z("bus",i)),_z("bus",i))
 		_box(rail_root,bus+Vector3.LEFT*0.55+Vector3.UP*1.25,Vector3(0.08,2.5,0.08),Color("3f4948"))
 		_sign(bus+Vector3(-0.55,2.32,0),"BUS   /   "+NAMES[i].to_upper())
+
+# These are visual-only static boxes, never platform colliders. Batch by
+# material and 100m length to reduce submissions while retaining culling.
+func _rail_piece(pos: Vector3, size: Vector3, basis: Basis, kind: String) -> void:
+	var key := "%s/%d" % [kind, floori(pos.z/RAIL_BATCH_METRES)]
+	if not _rail_batches.has(key):
+		_rail_batches[key] = {"kind":kind,"transforms":[]}
+	_rail_batches[key].transforms.append(Transform3D(basis.scaled_local(size),pos))
+	rail_segment_count += 1
+
+func _flush_rail_batches() -> void:
+	for batch in _rail_batches.values():
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3.ONE
+		var mat := StandardMaterial3D.new()
+		match batch.kind:
+			"bed": mat.albedo_color = Color("756e61")
+			"rail": mat.albedo_color = Color("696969")
+			"pier": mat.albedo_color = Color("8a8272")
+		mat.roughness = 0.75 if batch.kind=="pier" else 0.48
+		mat.metallic = 0.0 if batch.kind=="pier" else 0.5
+		mesh.material = mat
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = batch.transforms.size()
+		for i in mm.instance_count:
+			mm.set_instance_transform(i,batch.transforms[i])
+		var group := MultiMeshInstance3D.new()
+		group.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		group.multimesh = mm
+		rail_root.add_child(group)
+		rail_batch_count += 1
+	_rail_batches.clear()
+
 
 func _support(item: MeshInstance3D) -> void:
 	var body := StaticBody3D.new()
@@ -240,6 +280,10 @@ func _place_service(kind: String,z: float,dir: int) -> void:
 	var node := train_node if kind=="train" else bus_node
 	var p := _track(z) if kind=="train" else Vector3(-1.85*dir,_height(z)+0.06,z)
 	var ahead := _track(z+dir) if kind=="train" else Vector3(p.x,_height(z+dir)+0.06,z+dir)
+	var distance: float = node.position.distance_to(p)
+	# Timetable seeks can reposition a service; the visible rotation is
+	# modulo one turn rather than accumulated unbounded angles.
+	node.roll_wheels(distance)
 	node.transform = Transform3D(Basis.looking_at(ahead-p),p)
 
 func _departures(kind: String) -> Array:
@@ -297,12 +341,23 @@ func _menu() -> void:
 func _buy(to: int) -> bool:
 	if selected=="" or riding or to==origin or to<0 or to>2:
 		return false
-	var serial := int(GameState.get_flag("coastal_ticket",0))+1
+	var old_wallet: Dictionary = GameState.get_flag("personal_wallet", {"balance":1800,"paid":{}}).duplicate(true)
+	var old_serial := int(GameState.get_flag("coastal_ticket",0))
+	var serial := old_serial+1
 	if not GameState.pay_once("coastal_%d"%serial,_fare(selected,origin,to)):
 		denied = true
 		panel.text = "Not enough cash for this fare.   [Esc]  Cancel"
 		return false
 	GameState.set_flag("coastal_ticket",serial)
+	var scene := get_parent()
+	# Persist the fare and a safe platform before hiding the player. On an
+	# interrupted trip the passenger resumes on foot, not inside a moving coach.
+	if scene.get("stage") == "complete" and not scene._save_stage(_platform(selected, origin)):
+		GameState.set_flag("personal_wallet", old_wallet)
+		GameState.set_flag("coastal_ticket", old_serial)
+		denied = true
+		panel.text = "Ticket could not be saved. No fare charged.   [Esc] Cancel"
+		return false
 	destination = to
 	direction = signi(to-origin)
 	segment = origin
@@ -374,6 +429,9 @@ func _ride(dt: float) -> void:
 			return
 		dwell = DWELL
 		elapsed = 0
+		var scene := get_parent()
+		if scene.get("stage") == "complete":
+			scene._save_stage(_platform(selected, segment))
 		stop = segment+direction
 		duration = _duration(selected,segment,stop)
 	var z := _motion(selected,segment,stop,elapsed)
@@ -401,6 +459,7 @@ func _finish(index: int) -> void:
 				break
 		vehicle.vacate()
 		travel_cam.queue_free()
+		travel_cam = null
 		player.global_position = _platform(selected,index)
 		if selected=="bus" and index!=2:
 			player.global_position.z += 1.15
@@ -422,7 +481,6 @@ func _finish(index: int) -> void:
 	var scene := get_parent()
 	if paid and scene.get("stage")=="complete" and scene.has_method("_save_stage"):
 		scene._save_stage()
-		GameState.active_region = "isla_libre" if index==2 else "puerto_solis"
 
 func _process(delta: float) -> void:
 	if not _unlocked or paused_trip:

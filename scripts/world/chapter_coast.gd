@@ -110,9 +110,12 @@ func _sync_isla_gate() -> void:
 		_isla_sign.visible = unlocked
 	if is_instance_valid(_causeway_gate):
 		_causeway_gate.visible = not unlocked
-		var sb := _causeway_gate.get_node_or_null("StaticBody3D")
-		if sb:
-			sb.collision_layer = 0 if unlocked else 1
+		# _add_static_box creates an unnamed StaticBody3D; its generated
+		# node name is not guaranteed to be "StaticBody3D".
+		for child in _causeway_gate.get_children():
+			if child is StaticBody3D:
+				child.collision_layer = 0 if unlocked else 1
+				child.collision_mask = 0 if unlocked else 1
 
 # Keep collision and doors synchronous on restore. Instantiate each resident or
 # animal once, ahead of the player's arrival, one rig per process frame.

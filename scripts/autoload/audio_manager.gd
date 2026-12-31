@@ -299,7 +299,9 @@ func stop_tree_audio(node: Node = null) -> void:
 
 func stop_all() -> void:
 	_end_quiet()
-	for channel in [_music_player, _ambience_player, _voice_player, _sfx_player]:
+	_pause_active = false
+	voice_serial += 1
+	for channel in [_music_player, _pause_music_player, _ambience_player, _voice_player, _sfx_player]:
 		if channel:
 			channel.stop()
 			channel.stream = null

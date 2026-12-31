@@ -1,5 +1,14 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## 2026-12-31 — Living City integration repair (local review branch)
+
+- Started from the full authorized main checkout at `66b92ede7eaf537ed88165ae9deb527ae23948b9`; verified and applied the supplied four-file correction. No asset, license, credits, or graphics-setting changes.
+- Hardened connected-world checkpoint routing and location labels, stable paid-ride receipts and on-foot recovery, manual/exit saves, legacy compatibility, camera restoration and region transitions. Restored the post-story sedan interaction and removed the unlocked causeway gate's physical collision.
+- Kept Palmas visible independently of interaction/simulation state; improved booking cancellation, payment rollback, passenger cleanup, taxi seated clearance and motorcycle camera framing. Batched 282 static rail pieces into 25 material/chunk groups and animated existing wheel hubs.
+- Kept impact audio enabled; use pre-solver impact speed and explicit pause/voice teardown; added a real-time mixer drain to the test harness.
+- Supplied full QA runner: 17/17 jobs passed on integration candidate (five existing shutdown-warning suites); focused final regression: Palmas 58/58, rail/transit suite passed, both-way driven causeway crossing and restore passed. Fresh-process save probes exercised all six station markers, interrupted trip, manual, commute, legacy; audio impact soak recorded eight audible-trigger checks per timing mode with stable resource counts.
+- Rendered 1280×720 Compatibility software-OpenGL evidence is not a Forward+ hardware performance certification. Actual RTX-class 30 FPS/60 Hz physics, full visual polish and broader city/vehicle/crew feature work remain review gates. No push, PR or merge performed.
+
 ## 2026-12-30 — Puerto Solís Full Parity, AAA Two-Column Pause Hub & CC0 Audio
 
 Brought full Isla Libre atmospheric and mechanical parity into **1976 Puerto Solís**, redesigned the Pause Menu into an AAA two-column FPS/open-world hub, cleared all HUD clutter, and integrated legally verified **CC0 1.0 Public Domain** soothing pause music and 1976 car radio stations.

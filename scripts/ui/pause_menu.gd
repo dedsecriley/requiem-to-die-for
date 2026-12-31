@@ -403,7 +403,7 @@ func show_section(page := "main", message := "") -> void:
 			Pages.text(body, "Workshop contracts: %d · Reputation: %d" % [int(GameState.business_state.get("contracts_completed", 0)), int(GameState.business_state.get("reputation", 0))])
 			Pages.text(body, "Checkpoint: " + MissionManager.current_checkpoint)
 		"save":
-			var sc := _add_card("Save & Load Records", "Copies the last stable autosave checkpoint.")
+			var sc := _add_card("Save & Load Records", "Records the current stable exploration position, or the last story checkpoint.")
 			var sw := HBoxContainer.new()
 			sw.add_theme_constant_override("separation", 8)
 			sc.add_child(sw)
@@ -422,15 +422,21 @@ func show_section(page := "main", message := "") -> void:
 	T.focus_first(body)
 
 
+# Refresh only stable campaign checkpoints; a failed write must not replace
+# a manual/exit record with a misleading stale autosave.
+func _refresh_checkpoint() -> bool:
+	var scene := get_tree().current_scene
+	if is_instance_valid(scene) and scene.has_method("save_coast_checkpoint"):
+		return scene.save_coast_checkpoint()
+	if is_instance_valid(scene) and scene.has_method("save_island_checkpoint") and bool(scene.get("campaign_integrated")):
+		return scene.save_island_checkpoint()
+	return checkpoint_available()
+
+
 func confirm_copy(slot: String) -> void:
 	previous = "save"
-	confirmation("Save " + SaveManager.slot_name(slot) + "?", "This replaces that record with the last stable campaign checkpoint.", func():
-		var scene := get_tree().current_scene
-		if is_instance_valid(scene) and scene.has_method("save_coast_checkpoint"):
-			scene.save_coast_checkpoint()
-		elif is_instance_valid(scene) and scene.has_method("save_island_checkpoint") and bool(scene.get("campaign_integrated")):
-			scene.call("save_island_checkpoint")
-		var ok := SaveManager.copy_checkpoint(slot) if checkpoint_available() else false
+	confirmation("Save " + SaveManager.slot_name(slot) + "?", "This replaces that record with the current stable campaign checkpoint.", func():
+		var ok := _refresh_checkpoint() and SaveManager.copy_checkpoint(slot)
 		show_section("save", "Checkpoint copied." if ok else "Save failed. The previous record has not been replaced."))
 
 
@@ -455,12 +461,7 @@ func confirm_leave(destination: String) -> void:
 	add_action("Quit to Desktop", func(): leave_requested.emit("quit"))
 	if checkpoint_available():
 		add_action("Copy Checkpoint & Exit", func():
-			var scene := get_tree().current_scene
-			if is_instance_valid(scene) and scene.has_method("save_coast_checkpoint"):
-				scene.save_coast_checkpoint()
-			elif is_instance_valid(scene) and scene.has_method("save_island_checkpoint") and bool(scene.get("campaign_integrated")):
-				scene.call("save_island_checkpoint")
-			if SaveManager.copy_checkpoint(SaveManager.EXIT_SLOT):
+			if _refresh_checkpoint() and SaveManager.copy_checkpoint(SaveManager.EXIT_SLOT):
 				leave_requested.emit(destination)
 			else:
 				show_section("main", "Exit backup failed. Your game is still paused."))

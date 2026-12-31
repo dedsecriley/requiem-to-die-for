@@ -378,9 +378,9 @@ func _enter(id: String, restoring := false) -> void:
 	sets.storm.emitting = index >= STEPS.find("memory") and index < STEPS.find("hospital")
 	TimeWeatherManager.set_weather(TimeWeatherManager.Weather.RAIN if sets.storm.emitting else TimeWeatherManager.Weather.CLEAR)
 	if restoring:
-		TimeWeatherManager.time_of_day_hours = float(saved_chapter.hour)
+		TimeWeatherManager.time_of_day_hours = float(saved_chapter.get("hour",14.5))
 		sedan.global_position = _vector(saved_chapter.car)
-		sedan.rotation.y = float(saved_chapter.yaw)
+		sedan.rotation.y = float(saved_chapter.get("yaw",0.0))
 		sedan.apply_vehicle_damage(float(saved_chapter.get("damage",0)))
 		sedan.fuel_level = float(saved_chapter.get("fuel",0.78))
 		walk_line = int(saved_chapter.get("walk_line",0))
@@ -422,6 +422,9 @@ func _enter(id: String, restoring := false) -> void:
 			MissionManager.completed_missions.append(prior)
 	if stage == "complete":
 		chapter_finished = true
+		# Arrival removes legacy interactions; restore the actual player sedan
+		# once exploration begins, without allowing early story detours.
+		player.register_interactable(sedan)
 		if not is_instance_valid(palmas):
 			palmas = preload("res://scripts/world/palmas_traffic.gd").new()
 			palmas.install(self)
@@ -433,9 +436,14 @@ func _enter(id: String, restoring := false) -> void:
 		var resume_walk := restoring and bool(saved_chapter.get("exploring",false))
 		player.global_position = _vector(saved_chapter.position) if resume_walk else Vector3(46,0.15,155.5)
 		player.velocity = Vector3.ZERO
+		GameState.active_region = SaveManager.connected_region(player.global_position)
 		player.show()
 		actors[W].transform = Transform3D.IDENTITY
 		player.face_destination(player.global_position+Vector3.FORWARD)
+		var saved_view: Variant = saved_chapter.get("view")
+		if restoring and saved_view is Array and saved_view.size() == 3 and (saved_view[0] is float or saved_view[0] is int) and (saved_view[1] is float or saved_view[1] is int) and saved_view[2] is bool and is_finite(float(saved_view[0])) and is_finite(float(saved_view[1])):
+			player.restore_view(saved_view)
+		player.reset_physics_interpolation()
 		player.activate_camera()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		_apply_lighting_preset("afternoon_coast")
@@ -460,24 +468,59 @@ func _enter(id: String, restoring := false) -> void:
 		_save_stage()
 
 
-func _save_stage() -> void:
-	# region selects the scene. Transit uses the connected chapter coordinate system.
-	if stage!="complete":
-		GameState.active_region = "puerto_solis"
-	var pos: Vector3 = player._before_anchor if player._active_anchor else player.global_position
+# Stable free-roam records always restore Wilhelm on foot, even if the
+# checkpoint was taken from a parked/driven vehicle or a paid ride.
+func _save_stage(checkpoint_position := Vector3.INF) -> bool:
+	var pos: Vector3 = checkpoint_position
+	if not pos.is_finite():
+		pos = player._before_anchor if player._active_anchor else player.global_position
+		if stage == "complete":
+			if is_instance_valid(inter_island_transit) and inter_island_transit.selected != "":
+				pos = inter_island_transit._platform(inter_island_transit.selected, inter_island_transit.segment if inter_island_transit.riding else inter_island_transit.origin)
+			elif is_instance_valid(palmas) and palmas.aboard:
+				pos = palmas.BIKE_STANDS[palmas.requested] if palmas.service == 3 else palmas.STANDS[palmas.requested]
+			elif is_instance_valid(player.active_vehicle):
+				pos = player.active_vehicle._find_safe_exit_position()
+				if not pos.is_finite():
+					return false
+			elif GameState.player_mode != GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing or CinematicDirector.is_previewing():
+				return false
+	GameState.active_region = SaveManager.connected_region(pos) if stage == "complete" else "puerto_solis"
 	var car := sedan.global_position
-	var payload := {"visit":visit,"region":"puerto_solis","location_region":GameState.active_region,"exploring":stage=="complete" and GameState.player_mode==GameState.PlayerMode.ON_FOOT,"interiors":interiors.state,"stage":stage, "position":[pos.x,pos.y,pos.z], "car":[car.x,car.y,car.z],
-		"yaw":sedan.rotation.y, "damage":sedan.damage_pct, "fuel":sedan.fuel_level, "walk_line":walk_line, "hour":TimeWeatherManager.time_of_day_hours}
+	var payload := {"visit":visit,"region":"puerto_solis","location_region":GameState.active_region,"exploring":stage=="complete","interiors":interiors.state,"stage":stage, "position":[pos.x,pos.y,pos.z], "car":[car.x,car.y,car.z],
+		"view":player._anchor_view if player._active_anchor else player.view_state(), "yaw":sedan.rotation.y, "damage":sedan.damage_pct, "fuel":sedan.fuel_level, "walk_line":walk_line, "hour":TimeWeatherManager.time_of_day_hours}
 	if not SaveManager.save_game(save_slot, payload):
 		push_error("Chapter checkpoint could not be saved")
+		return false
+	return true
+
+
+func _save_checkpoint() -> void:
+	if not stage.is_empty() and is_instance_valid(player):
+		_save_stage()
+	else:
+		super()
+
+
+func save_coast_checkpoint() -> bool:
+	if stage != "complete" or CinematicDirector.is_previewing() or not replay_state.is_empty():
+		return SaveManager.valid_checkpoint(save_slot)
+	return _save_stage()
+
+
+func _sync_connected_region() -> void:
+	if stage != "complete" or not is_free_roam_active() or CinematicDirector.is_previewing():
+		return
+	var actor: Node3D = player.active_vehicle if is_instance_valid(player.active_vehicle) else player
+	GameState.active_region = SaveManager.connected_region(actor.global_position)
 
 
 func can_travel_to_region(region: String) -> bool:
-	if region != "isla_libre":
+	if region != "isla_libre" or not GameState.is_isla_libre_unlocked():
 		return false
 	if CinematicDirector.is_playing or CinematicDirector.is_previewing() or GameState.combat_authorized:
 		return false
-	return GameState.player_mode == GameState.PlayerMode.ON_FOOT or stage == "complete"
+	return GameState.player_mode == GameState.PlayerMode.ON_FOOT
 
 
 func travel_to_region(region: String, stop_id: String = "island_station") -> bool:
@@ -995,6 +1038,7 @@ func _tick_voice(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
+	_sync_connected_region()
 	_tick_voice(delta)
 	if CinematicDirector.is_playing:
 		_sample_performance(CinematicDirector._beat_elapsed)

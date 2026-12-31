@@ -114,6 +114,16 @@ func _run() -> void:
 		check(traffic.aboard and traffic.fare_cam.current,"passenger camera")
 		if not traffic.aboard: break
 		check(state.wallet_cents()==cash-25*(i+1),"single fare")
+		if i==0:
+			# Verify the actual seated modifier, not the standing rest pose.
+			for actor in car.node.get_children():
+				if actor.get("_seat"):
+					actor._seat._process_modification()
+					var sk: Skeleton3D = actor._skeleton
+					var head: Vector3 = car.node.to_local(sk.to_global(sk.get_bone_global_pose(sk.find_bone("Head")).origin))
+					var foot: Vector3 = car.node.to_local(sk.to_global(sk.get_bone_global_pose(sk.find_bone("Foot.L")).origin))
+					check(head.y+0.18<1.43,"head clears taxi roof")
+					check(foot.y>0.16 and foot.y<0.40,"seated foot above chassis floor")
 		for tick in 3300:
 			step(1)
 			if not traffic.aboard: break
@@ -159,6 +169,9 @@ func _run() -> void:
 			if traffic.aboard: break
 		check(traffic.aboard and traffic.passenger.visible and traffic.passenger.get_parent()==traffic.cars[3].node,"visible passenger on bike")
 		check(traffic.passenger.field_pose.pillion and traffic.passenger.get_bone_count()>0,"pillion rig")
+		if traffic.aboard:
+			step(1)
+			check(absf(traffic.fare_cam.position.z)<3.2 and traffic.fare_cam.position.y>2.8,"moto camera clears following traffic")
 		check(state.wallet_cents()==before-15*(i+1),"moto fare")
 		if i==0:
 			for actor in traffic.cars[3].node.get_children():
@@ -191,6 +204,19 @@ func _run() -> void:
 		check(not traffic.aboard and game.player.global_position.distance_to(traffic.BIKE_STANDS[1-i])<1,"moto sidewalk exit")
 		check(game.player.visible and not traffic.passenger.visible and game.player.collision_layer!=0,"restore rider")
 	game.player.global_position = traffic.STANDS[0]
+	var timeout_cash: int = state.wallet_cents()
+	traffic.request_cab(0)
+	traffic.wait_time = 106.0
+	step(1)
+	check(traffic.requested<0 and state.wallet_cents()==timeout_cash,"request timeout is free")
+	game.player.swimming = true
+	traffic.request_cab(0)
+	check(traffic.requested<0,"swimming blocks request")
+	game.player.swimming = false
+	state.combat_authorized = true
+	traffic.request_cab(0)
+	check(traffic.requested<0,"combat blocks request")
+	state.combat_authorized = false
 	state.pay_once("empty_cash",state.wallet_cents())
 	traffic.request_cab(0)
 	check(traffic.requested<0,"reject unfunded fare")
@@ -203,5 +229,8 @@ func _run() -> void:
 	traffic.last_damage = 40
 	traffic._damage(62)
 	check(is_instance_valid(game._mission_scene.response),"severe crash dispatch")
+	var response: Node3D = game._mission_scene.response
+	traffic._damage(65)
+	check(game._mission_scene.response==response,"no repeated dispatch for continuous high damage")
 	print("Palmas checks ",checks," failures ",failed," walk phases ",walks)
 	quit(1 if failed else 0)

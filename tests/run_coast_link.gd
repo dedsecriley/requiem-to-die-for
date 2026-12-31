@@ -34,7 +34,9 @@ func run():
 	for i in 45: await physics_frame
 	print("BOARD ",player.position," car ",car.position," speed ",car.get_speed_kmh())
 	player._unhandled_input(e)
-	for i in 155: await physics_frame
+	for i in 360:
+		if car.is_occupied: break
+		await physics_frame
 	var nav = chapter.hud.navigation
 	nav.clear_waypoints()
 	var north = nav.catalog.find_poi("island_north_stop",true)
@@ -67,6 +69,9 @@ func run():
 	if (car.position.z > 212 if returning else car.position.z < 815) or not car.is_occupied or current_scene != chapter or player != chapter.player or chapter.stage != "complete":
 		return fail("continuous drive")
 	Input.action_release("move_forward")
+	var gs := root.get_node("GameState")
+	if gs.active_region != ("puerto_solis" if returning else "isla_libre"):
+		return fail("active region while driving")
 	intervals.sort()
 	print("CROSSING_US steps=",intervals.size()," p95=",intervals[ceili(intervals.size()*0.95)-1]," max=",intervals.back())
 	print("CROSSING_OK ",car.position," chunks ",chapter.coast.terrain.chunks.size())
@@ -86,7 +91,7 @@ func run():
 	for i in 20: await physics_frame
 	current_scene._input(e)
 	for i in 30: await physics_frame
-	if current_scene.player.position.distance_to(saved_pos)>1 or current_scene.stage!="complete":
+	if current_scene.player.position.distance_to(saved_pos)>1 or current_scene.stage!="complete" or gs.active_region != ("puerto_solis" if returning else "isla_libre"):
 		return fail("coast restore")
 	print("RESTORE_OK ",current_scene.player.position)
 	root.get_node("AudioManager").stop_all()

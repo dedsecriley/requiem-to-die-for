@@ -46,6 +46,8 @@ func _run() -> void:
 	_check(transit != null and not transit.visible, "InterIslandTransit (Bus & Train) must be hidden before Mission 1")
 	_check(coast._isla_sign != null and not coast._isla_sign.visible, "ISLA LIBRE highway sign must be hidden before Mission 1")
 	_check(coast._causeway_gate != null and coast._causeway_gate.visible, "Causeway gate must be closed before Mission 1")
+	var gate_body := coast._causeway_gate.find_children("*","StaticBody3D",false,false)[0] as StaticBody3D
+	_check(gate_body.collision_layer==1,"locked gate collider")
 
 	_check(nav.catalog.find_poi("coastal_train_0",true).is_empty(),"no station pins before unlock")
 
@@ -58,6 +60,7 @@ func _run() -> void:
 	_check(bus_stop.visible and bus_stop.can_interact(), "Regional Bus stop must activate after Mission 1")
 	_check(transit.visible and transit.bus_node != null and transit.train_node != null, "Active Bus & Train shuttles must be visible after Mission 1")
 	_check(coast._isla_sign.visible and not coast._causeway_gate.visible, "ISLA LIBRE sign visible and causeway gate open after Mission 1")
+	_check(gate_body.collision_layer==0 and gate_body.collision_mask==0,"unlocked gate collider removed")
 
 	for mode in ["bus","train"]:
 		for station in 3:
@@ -65,11 +68,15 @@ func _run() -> void:
 			var platform: Vector3 = transit._platform(mode,station)
 			_check(not poi.is_empty() and nav.catalog.point(poi,true).is_equal_approx(Vector2(platform.x,platform.z)),"station map position")
 	# 4. Verify Bus & Train shuttles actively animate along the route
+	_check(transit.rail_segment_count>200 and transit.rail_batch_count<40,"rail batching preserves static pieces with fewer submissions")
+	print("Rail pieces ",transit.rail_segment_count," batches ",transit.rail_batch_count)
+	var wheel_before: float = transit.train_node.wheel_angle
 	var bus_z0: float = transit.bus_node.position.z
 	var train_z0: float = transit.train_node.position.z
 	transit._process(1.5)
 	_check(not is_equal_approx(transit.bus_node.position.z, bus_z0), "1976 Bus shuttle must actively move")
 	_check(not is_equal_approx(transit.train_node.position.z, train_z0), "1976 Coastal Train must actively move")
+	_check(not is_equal_approx(transit.train_node.wheel_angle,wheel_before),"rail wheels rotate with distance")
 
 	# 5. Board Train from Puerto Solís -> Isla Libre, then Bus from Isla Libre -> Puerto Solís
 	var solis_train_stop: Node3D = transit.get_node("SolisTrainStop")

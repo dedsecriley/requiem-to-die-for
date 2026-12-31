@@ -11,6 +11,9 @@ const HALF := STRAIGHT+PI*R
 const LOOP := 2*HALF
 const CROSS := 45.0
 const FARE := 25
+# The low-roof traffic body shells need a deeper seated pose than the
+# standard bench. Keep motorcycle saddle and peg calibration independent.
+const CAR_SEAT_DROP := 0.58
 const STANDS := [Vector3(20,0.16,31.9),Vector3(72,0.16,20)]
 enum Phase { GREEN, AMBER, CLEAR, WALK, HOLD }
 var phase := Phase.GREEN
@@ -49,10 +52,10 @@ class TaxiRank extends Node3D:
 	var index := 0
 	var bike := false
 	func can_interact() -> bool:
-		return host.active and host.chapter.is_free_roam_active() and GameState.player_mode==GameState.PlayerMode.ON_FOOT and not GameState.combat_authorized and not host.chapter.player.swimming
+		return host.active and host._can_request()
 	func get_interaction_prompt() -> String:
 		if host.requested==index and bike==(host.service==3):
-			return "[E] Cancel taxi"
+			return "[E] Cancel moto" if bike else "[E] Cancel taxi"
 		return ("[E] Moto to %s · $0.15" if bike else "[E] Taxi to %s · $0.25") % ("clinic" if index==0 else "market")
 	func interact(_who: Node3D) -> void:
 		if can_interact():
@@ -78,6 +81,7 @@ func install(owner_scene: Node) -> void:
 	passenger.model_path = chapter.player.rig.model_path
 	add_child(passenger)
 	passenger.hide()
+	passenger.process_mode = Node.PROCESS_MODE_DISABLED
 	ride_banner = Label.new()
 	chapter.hud.add_child(ride_banner)
 	ride_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -214,7 +218,7 @@ func _spawn(i: int) -> void:
 		driver.field_pose.pedal = PI/2
 	else:
 		driver.position = Vector3(0.38,0.22,0.19)
-		driver.set_seated(true,0.39)
+		driver.set_seated(true,CAR_SEAT_DROP)
 	var beam := SpotLight3D.new()
 	node.add_child(beam)
 	beam.position = Vector3(0,0.83,0.72 if i==3 else 2.38)
@@ -283,7 +287,7 @@ func _walkers() -> void:
 		_show_signals()
 
 func _player_pos() -> Vector3:
-	if aboard:
+	if aboard or not chapter.player.visible:
 		return Vector3.INF
 	var player = chapter.player
 	return player.active_vehicle.global_position if is_instance_valid(player.active_vehicle) else player.global_position
@@ -365,7 +369,7 @@ func _exchange(dt: float) -> void:
 		commuter.reparent(sedan,false)
 		commuter.position = Vector3(-0.38,0.22,-0.6)
 		commuter.rotation.y = PI
-		commuter.set_seated(true,0.39)
+		commuter.set_seated(true,CAR_SEAT_DROP)
 		commute_stop = 1-commute_stop
 	seated = not seated
 	commute_time = 0
@@ -374,18 +378,22 @@ func _exchange(dt: float) -> void:
 	if not seated:
 		cars[1].s += 0.05
 
+func _can_request() -> bool:
+	var p = chapter.player
+	return chapter.is_free_roam_active() and GameState.player_mode == GameState.PlayerMode.ON_FOOT and not GameState.combat_authorized and not CinematicDirector.is_previewing() and not p.swimming and not p._active_anchor and not p.boarding and not is_instance_valid(p.climbing_route)
+
 func request_cab(i: int,bike := false) -> void:
 	var ranks := BIKE_STANDS if bike else STANDS
-	if aboard or i not in [0,1] or not chapter.is_free_roam_active() or chapter.player.global_position.distance_to(ranks[i])>3.2:
+	if aboard or i not in [0,1] or not _can_request() or chapter.player.global_position.distance_to(ranks[i])>3.2:
 		return
-	if requested==i:
+	if requested==i and bike==(service==3):
 		requested = -1
 		chapter.hud.show_morality_notification("Taxi cancelled")
 		return
-	service = 3 if bike else 0
 	if GameState.wallet_cents()<(15 if bike else FARE):
 		chapter.hud.show_morality_notification("Moto · $0.15 needed" if bike else "Taxi fare · $0.25 needed")
 		return
+	service = 3 if bike else 0
 	requested = i
 	wait_time = 0.0
 	chapter.hud.show_morality_notification(("Moto" if bike else "Taxi")+" called · Stay by the sign or press E to cancel")
@@ -395,11 +403,22 @@ func _cab_stop() -> void:
 	cab.speed = 0
 	var p = chapter.player
 	if not aboard:
-		var serial := int(GameState.get_flag("palmas_fare",0))+1
+		if not _can_request():
+			requested = -1
+			return
+		var old_wallet: Dictionary = GameState.get_flag("personal_wallet", {"balance":1800,"paid":{}}).duplicate(true)
+		var old_serial := int(GameState.get_flag("palmas_fare",0))
+		var serial := old_serial+1
 		if not GameState.pay_once("palmas_taxi_%d"%serial,15 if service==3 else FARE):
 			requested = -1
 			return
 		GameState.set_flag("palmas_fare",serial)
+		if not chapter._save_stage(BIKE_STANDS[requested] if service==3 else STANDS[requested]):
+			GameState.set_flag("personal_wallet", old_wallet)
+			GameState.set_flag("palmas_fare", old_serial)
+			requested = -1
+			chapter.hud.show_morality_notification("Fare could not be saved · No charge")
+			return
 		aboard = true
 		curb_stop = -1.0
 		ride_paused = false
@@ -408,13 +427,14 @@ func _cab_stop() -> void:
 		p.collision_mask = 0
 		p.velocity = Vector3.ZERO
 		p.hide()
+		passenger.process_mode = Node.PROCESS_MODE_INHERIT
 		passenger.reparent(cab.node,false)
 		passenger.position = Vector3(0,0,-0.51) if service==3 else Vector3(-0.38,0.22,-0.6)
 		passenger.rotation.y = PI
 		passenger.play_animation("Idle")
 		passenger.field_pose.cycling = service==3
 		passenger.field_pose.pillion = service==3
-		passenger.set_seated(service!=3,0.39)
+		passenger.set_seated(service!=3,CAR_SEAT_DROP)
 		passenger.show()
 		GameState.set_mode(GameState.PlayerMode.CINEMATIC)
 		fare_cam = Camera3D.new()
@@ -424,6 +444,7 @@ func _cab_stop() -> void:
 		look = 0
 		ride_banner.text = ("MOTO · $0.15" if service==3 else "TAXI · $0.25")+"    ·    Mouse to look    ·    E next curb    ·    Esc pause"
 		ride_banner.show()
+		chapter.hud.show_morality_notification("Moto boarded" if service==3 else "Taxi boarded")
 	else:
 		_leave_cab()
 
@@ -435,9 +456,14 @@ func _leave_cab() -> void:
 	p.collision_mask = collision.y
 	passenger.hide()
 	passenger.set_seated(false)
+	passenger.field_pose.cycling = false
+	passenger.field_pose.pillion = false
+	passenger.reparent(self, false)
+	passenger.process_mode = Node.PROCESS_MODE_DISABLED
 	p.show()
 	p.reset_physics_interpolation()
 	fare_cam.queue_free()
+	fare_cam = null
 	ride_banner.hide()
 	aboard = false
 	requested = -1
@@ -489,8 +515,10 @@ func _damage(value: float) -> void:
 func _physics_process(dt: float) -> void:
 	var transit = chapter.inter_island_transit
 	var travelling: bool = is_instance_valid(transit) and transit.selected!=""
-	active = chapter.is_free_roam_active() or aboard or travelling
-	visible = active
+	# The physical street is not a UI mode. Simulate only during supported
+	# activity, but do not hide scenery during pause, map or replay.
+	visible = chapter.stage == "complete"
+	active = visible and (chapter.is_free_roam_active() or aboard or travelling)
 	if ride_paused:
 		return
 	if not active:
@@ -498,7 +526,7 @@ func _physics_process(dt: float) -> void:
 		return
 	if requested>=0 and not aboard:
 		wait_time += dt
-		if chapter.player.global_position.distance_to(BIKE_STANDS[requested] if service==3 else STANDS[requested])>3.5 or GameState.player_mode!=GameState.PlayerMode.ON_FOOT or wait_time>105:
+		if chapter.player.global_position.distance_to(BIKE_STANDS[requested] if service==3 else STANDS[requested])>3.5 or not _can_request() or wait_time>105:
 			requested = -1
 			chapter.hud.show_morality_notification("Taxi cancelled · No fare charged")
 	_signal(dt)
@@ -509,7 +537,11 @@ func _physics_process(dt: float) -> void:
 		_drive(car,dt,night)
 	if aboard:
 		chapter.player.global_position = cars[service].node.global_position
-		fare_cam.position = Vector3(0,2.75,-5.6).rotated(Vector3.UP,look)
+		# The shorter motorcycle boom keeps the camera ahead of the following
+		# car's bonnet at minimum traffic spacing. The higher view clears
+		# the pillion and preserves the taxi's wider framing.
+		var boom := Vector3(0,2.9,-3.0) if service==3 else Vector3(0,2.75,-5.6)
+		fare_cam.position = boom.rotated(Vector3.UP,look)
 		fare_cam.look_at(cars[service].node.global_position+Vector3.UP,Vector3.UP)
 		TimeWeatherManager.advance_time(dt*TimeWeatherManager.time_scale_hours_per_sec)
 

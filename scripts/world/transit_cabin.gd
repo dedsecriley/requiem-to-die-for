@@ -10,6 +10,8 @@ var crew: Node3D
 var cabin_light: OmniLight3D
 var half := 0.0
 var floor_y := 0.0
+var wheel_hubs: Array[Node3D] = []
+var wheel_angle := 0.0
 
 func material(key: String) -> StandardMaterial3D:
 	if fabrics.has(key):
@@ -53,6 +55,10 @@ func part(pos: Vector3, size: Vector3, key: String, interior := false) -> MeshIn
 	return item
 
 func wheel(pos: Vector3) -> void:
+	var hub := Node3D.new()
+	hub.position = pos
+	add_child(hub)
+	wheel_hubs.append(hub)
 	for i in 2:
 		var item := MeshInstance3D.new()
 		var shape := CylinderMesh.new()
@@ -62,9 +68,13 @@ func wheel(pos: Vector3) -> void:
 		shape.height = 0.22 if i==0 else 0.24
 		item.mesh = shape
 		item.rotation.z = PI/2
-		item.position = pos
 		item.material_override = material("222326" if i==0 else "metal_plate_02")
-		add_child(item)
+		hub.add_child(item)
+
+func roll_wheels(distance: float) -> void:
+	wheel_angle = fposmod(wheel_angle - distance/0.43,TAU)
+	for hub in wheel_hubs:
+		hub.rotation.x = wheel_angle
 
 func build(is_train: bool) -> void:
 	rail = is_train

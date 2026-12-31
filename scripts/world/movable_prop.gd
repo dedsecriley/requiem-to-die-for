@@ -8,6 +8,7 @@ extends RigidBody3D
 @export var prop_color: Color = Color(0.56, 0.42, 0.26)
 
 var _sound_cooldown: float = 0.0
+var _previous_speed: float = 0.0
 
 
 func _ready() -> void:
@@ -47,8 +48,12 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var speed := linear_velocity.length()
 	if _sound_cooldown > 0.0:
 		_sound_cooldown = maxf(0.0, _sound_cooldown - delta)
-	elif get_contact_count() > 0 and linear_velocity.length() > 1.8:
+	elif get_contact_count() > 0 and maxf(speed, _previous_speed) > 1.8:
+		# Contact reporting follows the physics solve. A hard landing may
+		# already have lost its velocity when the contact becomes visible.
 		_sound_cooldown = 0.45
 		AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav", false, -12.0)
+	_previous_speed = speed

@@ -310,10 +310,15 @@ func save_island_checkpoint() -> bool:
 	if not campaign_integrated or not is_instance_valid(player) or not is_instance_valid(mateo_car):
 		return false
 	GameState.active_region = "isla_libre"
-	var pos := player.global_position
+	var pos: Vector3 = player._before_anchor if player._active_anchor else player.global_position
+	if is_instance_valid(player.active_vehicle):
+		pos = player.active_vehicle._find_safe_exit_position()
+		if not pos.is_finite():
+			return false
 	var car := mateo_car.global_position
 	return SaveManager.save_game(SaveManager.CHAPTER_AUTOSAVE, {
 		"region": "isla_libre",
+		"location_region": "isla_libre",
 		"position": [pos.x, pos.y, pos.z],
 		"car": [car.x, car.y, car.z],
 		"yaw": mateo_car.rotation.y,

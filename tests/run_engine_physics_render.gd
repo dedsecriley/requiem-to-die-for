@@ -129,7 +129,14 @@ func _run_suite() -> void:
 	env = null
 	asphalt = null
 	mats.clear()
-	await process_frame
+	# AudioServer releases playback references asynchronously on the mixer.
+	# Stop actual playback and pump frames for wall-clock time, not simulated
+	# fixed-fps time. Otherwise immediate quit can race WAV playback teardown.
+	root.get_node("AudioManager").stop_all()
+	var drain_until := Time.get_ticks_msec() + 300
+	while Time.get_ticks_msec() < drain_until:
+		await process_frame
+		OS.delay_msec(5)
 
 	if _failures.is_empty():
 		print("ALL ENGINE PHYSICS & PBR RENDER TESTS PASSED.")
