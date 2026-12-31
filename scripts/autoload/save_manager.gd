@@ -1,6 +1,7 @@
 extends Node
 ## Handles atomic JSON save/load persistence for WARSAW campaign and checkpoints.
 
+const CURRENT_SCHEMA := "1.2.0"
 const SAVE_DIR := "user://saves"
 const DEFAULT_SLOT := "slot_01"
 # The connected chapter declares this boundary with the causeway road/sign.
@@ -26,7 +27,7 @@ func get_slot_path(slot: String = DEFAULT_SLOT) -> String:
 func save_game(slot: String = DEFAULT_SLOT, extra_world_state: Dictionary = {}) -> bool:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	var payload := {
-		"schema_version": "1.2.0",
+		"schema_version": CURRENT_SCHEMA,
 		"timestamp": Time.get_datetime_string_from_system(true),
 		"game_state": GameState.serialize(),
 		"mission_state": MissionManager.serialize(),
@@ -48,10 +49,15 @@ func read_payload(slot: String = DEFAULT_SLOT) -> Dictionary:
 	var path := get_slot_path(slot)
 	if not FileAccess.file_exists(path):
 		return {}
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		return {}
+	var parsed: Variant = json.data
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return {}
 	var data: Dictionary = parsed
+	if data.get("schema_version") not in ["1.0.0", "1.1.0", CURRENT_SCHEMA]:
+		return {}
 	for key in ["game_state", "mission_state", "world_state"]:
 		if not data.get(key) is Dictionary:
 			return {}
@@ -60,6 +66,9 @@ func read_payload(slot: String = DEFAULT_SLOT) -> Dictionary:
 	for key in ["relationships", "business_state", "story_flags", "npc_familiarity"]:
 		if not data.game_state.get(key, {}) is Dictionary:
 			return {}
+	var flags: Dictionary = data.game_state.get("story_flags", {})
+	if flags.has("personal_wallet") and not _valid_wallet(flags.personal_wallet):
+		return {}
 	for dict_key in ["processed_morality_events", "npc_moral_memories", "reward_ledger"]:
 		if data.game_state.has(dict_key) and not data.game_state[dict_key] is Dictionary:
 			return {}
@@ -71,9 +80,30 @@ func read_payload(slot: String = DEFAULT_SLOT) -> Dictionary:
 	return data
 
 
+func _valid_cents(value: Variant) -> bool:
+	# JSON numbers must round-trip without loss of integer precision.
+	return (value is int or value is float) and value >= 0 and value <= 9007199254740991 and floor(value) == value
+
+
+func _valid_wallet(wallet: Variant) -> bool:
+	if not wallet is Dictionary or not _valid_cents(wallet.get("balance")):
+		return false
+	# pay_once requires paid. Older wallets predate credit_once and earned.
+	for key in ["paid", "earned"]:
+		if key == "earned" and not wallet.has(key):
+			continue
+		if not wallet.get(key) is Dictionary:
+			return false
+		for receipt in wallet[key]:
+			var amount: Variant = wallet[key][receipt]
+			if receipt.is_empty() or not _valid_cents(amount) or amount == 0:
+				return false
+	return true
+
+
 func load_game(slot: String = DEFAULT_SLOT) -> Dictionary:
 	var data := read_payload(slot)
-	if data.is_empty():
+	if data.is_empty() or (slot in checkpoint_slots() and not _valid_world(data.world_state)):
 		return {}
 	GameState.deserialize(data.game_state)
 	MissionManager.deserialize(data.mission_state)
@@ -96,9 +126,9 @@ var pending_island_stop := "island_station"
 
 func valid_checkpoint(slot: String) -> bool:
 	var data := read_payload(slot)
-	if data.is_empty():
-		return false
-	var world: Dictionary = data.world_state
+	return not data.is_empty() and _valid_world(data.world_state)
+
+func _valid_world(world: Dictionary) -> bool:
 	if str(world.get("region", "")) == "isla_libre":
 		return _valid_vector(world.get("position")) and _valid_vector(world.get("car"))
 	if world.has("stage"):

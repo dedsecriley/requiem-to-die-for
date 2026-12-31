@@ -39,6 +39,7 @@ jobs:
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/run_physics_tests.gd
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/run_campaign_tests.gd
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://cinematics/opening/tests/test_opening_cinematic.gd
+          XDG_DATA_HOME="$(mktemp -d)" /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/run_boot_recovery.gd
 
       - name: Export WebGL2 release build
         run: |

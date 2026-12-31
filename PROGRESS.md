@@ -961,3 +961,13 @@ Added motorcycle taxis, driver and pillion poses, rotating wheels, visible taxi 
 ## Living City Phases 3-6 Integration (2026-12-31)
 - Integrated Phase 3 (city_incidents, 40/40), Phase 4 (city_citizens, 49/49; community_bonds 40/40), Phase 5 (impact_reaction, 42/42; combat_and_vehicles 9264/9264; physics 85/85), and Phase 6 (chapter_consequences, 77/77; aftercare 68/68; campaign 53/53) onto 8fdbd04 while preserving all 8fdbd04 connected-save, causeway, MultiMesh rail, and audio soak repairs.
 
+## Astra P0 Session and Checkpoint Safety — first repair checkpoint (2026-12-31)
+
+Baseline main: 7947b0ef82ef0bb257811ed882836909ac4ed950. Whole-repo audit found normal startup could reset the current campaign after the disclaimer even when a chapter record existed, failed warm loading could leave a dead screen, and future schema/malformed nested wallet records could be offered as valid Continue checkpoints.
+
+- Studio splash retained. Any existing chapter record (even unreadable) opens the title menu, without resetting a campaign or replacing its record. A truly new save-free profile retains canonical initial setup and the original disclaimer/nightmare/arrival path. Explicit New Game retains existing confirmation behavior. A minimal silent loading wordmark/status is present only during warm-up; a 90-second wall-clock deadline or load failure offers focused Return to menu and abandons/drains outstanding tickets.
+- SaveManager accepts supported 1.0.0/1.1.0/1.2.0 schemas, rejects incompatible schema and malformed nested wallet/receipt values, validates checkpoint world before deserializing, retains backwards-compatible absent earned map.
+- New disposable-profile run_boot_recovery.gd runner added to existing Pages workflow, covers returning boot save bytes and live flags, invalid record left intact, future schema and malformed wallet, legacy receipts and forced loading deadline/return/drain.
+- Headless Godot 4.8 verification: boot recovery 21/21, opening 23/23, menu 27/27, resume with -- --resume four cases, personal cash, phase 6 continuity 77/77, living city reload 67/67, campaign 53/53, project import and Node validator (250 dialogue lines) passed. Teardown ObjectDB warnings remain in boot/opening/menu runners; not claiming leak-free behavior. No real GPU, actual 90 s wait, full rendered playthrough, or platform export was verified.
+- This is an initial P0 patch, not closure of every audit item. Pre-nightmare quick accessibility, backup/transaction crash consistency and deeper nested state migration remain follow-up. Do not merge main until reviewed.
+

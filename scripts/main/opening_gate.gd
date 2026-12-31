@@ -6,6 +6,7 @@ extends Control
 const T := preload("res://scripts/ui/menu_theme.gd")
 const SCENE := "res://scenes/main/chapter_one.tscn"
 const MENU := "res://scenes/main/title_screen.tscn"
+const LOAD_TIMEOUT_MS := 90000
 const WARM := [
 	SCENE, "res://assets/kits/cast/wilhelm_field.glb", "res://assets/kits/cast/solis_memory_field.glb",
 	"res://assets/kits/cast/solis_squad_0_field.glb", "res://assets/kits/cast/solis_squad_1_field.glb",
@@ -30,7 +31,9 @@ var _stage_time := 0.0
 var _splash_layer: Control = null
 var _disclaimer_layer: Control = null
 var _disclaimer_prompt: Label = null
-var _error_label: Label = null
+var _loading_box: VBoxContainer
+var _status: Label
+var _deadline_ms: int
 
 
 func _ready() -> void:
@@ -48,11 +51,6 @@ func _ready() -> void:
 	bg.color = Color("#0c0f0e")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-
-	_error_label = _label("", 20, T.MUTED)
-	_error_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_error_label.hide()
-	add_child(_error_label)
 
 	_build_splash()
 
@@ -101,6 +99,11 @@ func _show_disclaimer() -> void:
 		_splash_layer = null
 	if _confirmed:
 		_begin_loading()
+		return
+	# An unreadable record also needs the menu so only a confirmed new game
+	# can start over. The title chooses the latest usable checkpoint.
+	if _has_chapter_record():
+		_go_menu()
 		return
 	stage = "disclaimer"
 	_stage_time = 0.0
@@ -151,11 +154,20 @@ func _show_disclaimer() -> void:
 	col.add_child(_disclaimer_prompt)
 
 
+func _has_chapter_record() -> bool:
+	return SaveManager.checkpoint_slots().any(SaveManager.has_save)
+
+
 func acknowledge_disclaimer() -> void:
 	if stage != "disclaimer" or _leaving:
 		return
 	AccessibilityManager.update_setting("content_warnings_acknowledged", true)
+	# On a genuinely fresh profile initialize the canonical campaign defaults.
+	# Recheck in case a record appeared while the notice was visible.
 	if not _confirmed:
+		if _has_chapter_record():
+			_go_menu()
+			return
 		SaveManager.reset_campaign()
 	if is_instance_valid(_disclaimer_layer):
 		_disclaimer_layer.queue_free()
@@ -168,11 +180,24 @@ func _begin_loading() -> void:
 	stage = "loading"
 	_stage_time = 0.0
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	_deadline_ms = Time.get_ticks_msec() + LOAD_TIMEOUT_MS
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	_loading_box = VBoxContainer.new()
+	_loading_box.custom_minimum_size.x = 480
+	_loading_box.add_theme_constant_override("separation", 16)
+	center.add_child(_loading_box)
+	var logo := T.wordmark()
+	logo.custom_minimum_size.y = 128
+	_loading_box.add_child(logo)
+	_status = _label("Loading Chapter I…", 20, T.MUTED)
+	_loading_box.add_child(_status)
 	for path in WARM:
 		if OpeningLoads.request(path):
 			_requests.append(path)
 		else:
-			_fail("Unable to prepare the opening. Returning to menu…")
+			_fail("Unable to prepare the opening.")
 			break
 
 
@@ -202,6 +227,9 @@ func _process(delta: float) -> void:
 			if is_instance_valid(_disclaimer_prompt):
 				_disclaimer_prompt.modulate.a = 0.65 + 0.35 * sin(_stage_time * 2.6) if not AccessibilityManager.reduced_motion else 1.0
 		"loading":
+			if Time.get_ticks_msec() >= _deadline_ms:
+				_fail("Chapter I took too long to load.")
+				return
 			if _scene == null:
 				var all_ready := true
 				for path in _requests:
@@ -259,9 +287,15 @@ func _enter() -> void:
 func _fail(message: String) -> void:
 	_failed = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if is_instance_valid(_error_label):
-		_error_label.text = message
-		_error_label.show()
+	OpeningLoads.abandon(_requests)
+	_requests.clear()
+	_warm_resources.clear()
+	_scene = null
+	_status.text = message
+	var back := T.button("Return to menu", _go_menu)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_loading_box.add_child(back)
+	back.grab_focus()
 
 
 func _go_menu() -> void:
