@@ -86,6 +86,7 @@ var visit: Dictionary = {}
 var booking := false
 var palmas: Node3D
 var city_incidents: Node3D
+var city_citizens: Node
 var choice_panel: VBoxContainer
 var chapter_finished := false
 var last_cut := ""
@@ -105,9 +106,12 @@ func _ready() -> void:
 	sets.door.position.z = 4.15
 	sets.door.open_angle_deg = 90
 	player._interactables.clear()
-	for node_name in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift","TerminalCoachStop","ViewpointCoachStop"]:
+	for node_name in ["LivingRoomSofaAnchor","CafeBenchAnchor","ViewpointBenchAnchor","npc_dona_rosa","npc_tomas","DonaRosaProduceCrate","DonaRosaFruitBasketPickup","WilhelmDoorstepGift","CafeRefreshmentPickup","TerminalCoachStop","ViewpointCoachStop"]:
 		if _mission_scene.has_node(node_name):
 			player.register_interactable(_mission_scene.get_node(node_name))
+	if is_instance_valid(_mission_scene.community_delivery):
+		for endpoint in [_mission_scene.community_delivery.pickup,_mission_scene.community_delivery.drop]:
+			player.register_interactable(endpoint)
 	for node: Node in get_tree().get_nodes_in_group("fleet_vehicle")+get_tree().get_nodes_in_group("combat_targets"):
 		if _mission_scene.is_ancestor_of(node): player.register_interactable(node)
 	# Register Puerto Solís parity & inter-island transit interactables
@@ -431,6 +435,8 @@ func _enter(id: String, restoring := false) -> void:
 			palmas.install(self)
 			city_incidents = preload("res://scripts/world/city_incidents.gd").new()
 			city_incidents.install(self, palmas)
+			city_citizens = preload("res://scripts/world/city_citizens.gd").new()
+			city_citizens.install(self)
 		GameState.set_flag("CH01_COMPLETE", true)
 		GameState.unlock_isla_libre()
 		MissionManager.current_phase = MissionManager.Phase.COMPLETE
@@ -469,6 +475,15 @@ func _enter(id: String, restoring := false) -> void:
 		_scene()
 	if not (restoring and stage == "complete"):
 		_save_stage()
+
+
+# Optional community actions use the chapter's actual resume schema.
+func _save_community_checkpoint() -> void:
+	if stage=="" or not is_instance_valid(player) or GameState.player_mode!=GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing or CinematicDirector.is_previewing() or player.swimming or player._active_anchor or is_instance_valid(player.climbing_route):
+		return
+	if is_instance_valid(solis_neighborhood_doors) and solis_neighborhood_doors.inside:
+		return
+	_save_stage()
 
 
 # Stable free-roam records always restore Wilhelm on foot, even if the

@@ -13,6 +13,7 @@ var rig: Node3D = null
 var community_delivery: Node
 var last_stance: String = "neutral"
 var last_service_refused: bool = false
+var civic_brain: Node
 
 
 var _wait_time := 0.0
@@ -43,6 +44,8 @@ func observe_wait(delta: float) -> void:
 
 
 func can_interact() -> bool:
+	if is_instance_valid(civic_brain) and not civic_brain.greeting_available(self):
+		return false
 	if npc_id == "npc_dona_rosa" and AudioManager.is_voice_playing():
 		return false
 	return is_visible_in_tree() and not busy and alarm <= 0 and GameState.player_mode == GameState.PlayerMode.ON_FOOT
@@ -63,6 +66,8 @@ func offers_practice() -> bool:
 
 func interact(player: Node3D) -> void:
 	if not can_interact(): return
+	if is_instance_valid(civic_brain) and civic_brain.social_pair.has(self):
+		civic_brain.end_social()
 	_greeting = 6.0
 	# Face Wilhelm courteously (or turn cautiously if avoidant)
 	var to_p := player.global_position - global_position
@@ -126,6 +131,8 @@ func interact(player: Node3D) -> void:
 				)
 			return
 
+	if is_instance_valid(civic_brain) and civic_brain.contextual_greeting(self,player):
+		return
 	var ex := DialogueManager.neighbor_aside(npc_id, Time.get_ticks_msec() / 1000.0)
 	if ex.is_empty():
 		ex = DialogueManager.pick_ambient_exchange(ambient_pool_id, npc_id)
@@ -259,6 +266,8 @@ func _physics_process(delta: float) -> void:
 	if alarm>0 and alarm<=delta and rig: rig.set_expression("concern")
 	alarm = maxf(0,alarm-delta)
 	var fleeing := alarm > 0
+	if is_instance_valid(civic_brain) and civic_brain.tick_actor(self,delta):
+		return
 	if pastime not in ["","cycle","local"]:
 		_plan_day()
 		if not fleeing and schedule!="" and _greeting<=0:

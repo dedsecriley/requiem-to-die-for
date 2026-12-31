@@ -84,7 +84,9 @@ func carrying() -> bool:
 	return state() in ["carrying_kind","carrying_coerced"]
 
 func playable() -> bool:
-	return is_instance_valid(player) and GameState.player_mode == GameState.PlayerMode.ON_FOOT and MissionManager.current_phase == MissionManager.Phase.GAMEPLAY and not CinematicDirector.is_playing and not CinematicDirector.is_previewing() and not get_tree().paused
+	var scene:=get_tree().current_scene
+	var free_roam:bool=is_instance_valid(scene) and scene.has_method("is_free_roam_active") and scene.is_free_roam_active()
+	return is_instance_valid(player) and GameState.player_mode == GameState.PlayerMode.ON_FOOT and (MissionManager.current_phase == MissionManager.Phase.GAMEPLAY or free_roam) and not CinematicDirector.is_playing and not CinematicDirector.is_previewing() and not get_tree().paused
 
 func near(actor: Node3D, point: Node3D) -> bool:
 	return actor == player and is_instance_valid(point) and actor.global_position.distance_to(point.global_position) <= 3.2
