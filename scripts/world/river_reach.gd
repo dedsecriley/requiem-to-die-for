@@ -41,12 +41,14 @@ func contains_horizontal(point: Vector3) -> bool:
 	return is_finite(surface_at(point))
 
 func surface_at(point: Vector3) -> float:
-	var p := Vector2(point.x,point.z)
+	var local := to_local(point)
+	var p := Vector2(local.x,local.z)
 	var h := River.level(p)
-	return h if is_finite(h) and bed_at(p) < h else -INF
+	return global_position.y+h if is_finite(h) and bed_at(p) < h else -INF
 
 func flow_at(point: Vector3) -> Vector3:
-	return River.current(Vector2(point.x,point.z)) if contains_horizontal(point) else Vector3.ZERO
+	var local := to_local(point)
+	return River.current(Vector2(local.x,local.z)) if contains_horizontal(point) else Vector3.ZERO
 
 func _make_water() -> void:
 	var st := SurfaceTool.new()
@@ -214,7 +216,7 @@ func _driftwood() -> void:
 func _physics_process(delta: float) -> void:
 	for stick in drift:
 		var p := stick.position
-		var velocity := flow_at(p)
+		var velocity := flow_at(to_global(p))
 		if velocity.is_zero_approx(): continue
 		p += velocity*delta
 		p.y = River.section(-p.x).y+.022

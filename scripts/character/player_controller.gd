@@ -76,6 +76,10 @@ var _climb_approach := false
 var _climb_blocked_time := 0.0
 var _climb_prompt := ""
 var swimming := false
+var _water_pad := false
+var _release_jump := false
+var _winded := false
+var _water_input_locked := false
 var breath_remaining := 12.0
 var _breath_damage_timer := 0.0
 var _water_prompt := ""
@@ -170,6 +174,7 @@ func activate_camera() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED:
+		_water_input_locked = swimming
 		_stop_practice()
 		_clear_jump()
 	if what != NOTIFICATION_APPLICATION_FOCUS_IN and what != NOTIFICATION_WM_WINDOW_FOCUS_IN:
@@ -302,7 +307,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if boarding: return
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_B, KEY_T]:
+	if swimming:
+		if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+			_water_pad = true
+		elif event is InputEventKey:
+			_water_pad = false
+		if event.is_action("swim_ascend") or event.is_action("swim_descend"):
+			get_viewport().set_input_as_handled()
+			return
+	if not swimming and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_B, KEY_T]:
 		_practice_step(event.keycode)
 		return
 	if is_instance_valid(climbing_route) and event.is_action_pressed("interact"):
@@ -530,10 +543,18 @@ func _physics_process(delta: float) -> void:
 
 	# Water owns movement and combat arbitration until the body reaches shallows.
 	if in_water:
+		var stick := Input.get_vector("swim_stick_left","swim_stick_right","swim_stick_forward","swim_stick_back")
+		if stick.length_squared() > input_vec.length_squared():
+			_water_pad = true
+			move_dir = cam_basis * Vector3(stick.x,0,stick.y)
 		_swim_step(delta, surface, water.flow_at(global_position), move_dir)
 		return
 	if swimming:
 		swimming = false
+		_winded = false
+		_water_input_locked = false
+		_release_jump = Input.is_action_pressed("jump")
+		_clear_jump()
 		breath_remaining = 12.0
 		_water_prompt = ""
 		_was_on_floor = is_on_floor()
@@ -541,6 +562,8 @@ func _physics_process(delta: float) -> void:
 		if rig and rig.field_pose:
 			rig.field_pose.swim_weight = 0.0
 			rig.field_pose.swimming = false
+			rig.field_pose.swim_effort = 0.0
+			rig.field_pose.dive_blend = 0.0
 		if rig and is_instance_valid(rig.weapon_mesh): rig.weapon_mesh.show()
 		refresh_interaction_prompt()
 
@@ -569,7 +592,9 @@ func _physics_process(delta: float) -> void:
 				_land_recover_timer = 0.22
 		velocity.y = 0.0
 
-	var blocked := in_water or is_crouching or community_carrying or _land_recover_timer > 0.0 or HealthSystem.stamina < 10.0
+	if not Input.is_action_pressed("jump"):
+		_release_jump = false
+	var blocked := _release_jump or in_water or is_crouching or community_carrying or _land_recover_timer > 0.0 or HealthSystem.stamina < 10.0
 	if _jump_ready(delta, Input.is_action_just_pressed("jump"), is_on_floor(), blocked):
 		velocity.y = jump_velocity
 		_jump_takeoff_timer = 0.14
@@ -783,6 +808,7 @@ func _swim_step(delta: float, surface: float, current: Vector3, direction: Vecto
 		if impact_speed > 9.0:
 			HealthSystem.apply_damage(minf(45.0, (impact_speed - 9.0) * 4.0), "water_impact", Vector3.DOWN)
 		swimming = true
+		_clear_jump()
 		_nearest_interactable = null
 		is_crouching = false
 		_apply_crouch_collider()
@@ -792,9 +818,18 @@ func _swim_step(delta: float, surface: float, current: Vector3, direction: Vecto
 	_combat_commands.clear()
 	if rig and is_instance_valid(rig.weapon_mesh): rig.weapon_mesh.hide()
 	if rig and rig.field_pose: rig.field_pose.armed = false
-	var diving := Input.is_action_pressed("crouch") and not Input.is_action_pressed("jump") and breath_remaining > 0.1 and HealthSystem.stamina > 1.0
+	# A held confirm or cancel when closing a menu must not become a dive.
+	if _water_input_locked and not Input.is_action_pressed("swim_descend") and not Input.is_action_pressed("swim_ascend"):
+		_water_input_locked = false
+	var ascending := not _water_input_locked and Input.is_action_pressed("swim_ascend")
+	var descend := not _water_input_locked and Input.is_action_pressed("swim_descend")
+	if breath_remaining <= 0.5 or HealthSystem.stamina <= 1.0:
+		_winded = true
+	elif not descend and breath_remaining >= 3.0 and HealthSystem.stamina >= 5.0:
+		_winded = false
+	var diving := descend and not ascending and not _winded
 	var target_vertical := -1.25 if diving else clampf((surface - 1.12 - global_position.y) * 3.0, -1.35, 3.0)
-	if Input.is_action_pressed("jump"): target_vertical = clampf((surface - 0.92 - global_position.y) * 4.0, -0.6, 3.0)
+	if ascending or _winded: target_vertical = clampf((surface - 0.92 - global_position.y) * 4.0, -0.6, 3.0)
 	# Damped velocity convergence. Move through collision solver rather than setting position.
 	# Quadratic resistance dissipates high entry speeds over distance.
 	# Integrate the drag term directly to avoid reversing direction on long ticks.
@@ -804,6 +839,9 @@ func _swim_step(delta: float, surface: float, current: Vector3, direction: Vecto
 	velocity.y = move_toward(velocity.y, target_vertical, 9.0 * delta)
 	var effort := direction.length() > 0.1 or diving
 	var speed := lerpf(.65,1.7,smoothstep(1,24,HealthSystem.stamina))*HealthSystem.get_mobility_multiplier()
+	var fast := Input.is_action_pressed("sprint") and effort and not _winded and HealthSystem.can_sprint()
+	if fast:
+		speed *= 1.25
 	var target := direction * speed + current.slide(Vector3.UP)
 	var slip := Vector3(velocity.x,0,velocity.z)-target
 	if slip.length() > 4.0:
@@ -811,9 +849,9 @@ func _swim_step(delta: float, surface: float, current: Vector3, direction: Vecto
 	var horizontal := target+slip.move_toward(Vector3.ZERO,3.3*delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
-	if effort:
+	if effort and not _winded:
 		var upstream := maxf(0.0,-direction.dot(current))
-		HealthSystem.consume_stamina(((4.0 if diving else 2.0)+upstream*1.6) * delta)
+		HealthSystem.consume_stamina(((4.0 if diving else 2.0)+upstream*1.6+(3.0 if fast else 0.0)) * delta)
 	else: HealthSystem.recover_stamina(3.0, delta)
 	update_breath(delta,global_position.y+1.58 < surface)
 	floor_snap_length = 0.0
@@ -831,10 +869,16 @@ func _swim_step(delta: float, surface: float, current: Vector3, direction: Vecto
 			rig.set_air_pose(0.0, 0.0)
 			rig.field_pose.swim_weight = 1.0
 			rig.field_pose.swimming = true
-			rig.field_pose.swim_effort = (horizontal-current.slide(Vector3.UP)).length()/1.7
+			var pace := clampf((horizontal-current.slide(Vector3.UP)).length()/1.7,0,1)
+			rig.field_pose.swim_effort = move_toward(rig.field_pose.swim_effort,pace,delta*2.4)
 			rig.field_pose.dive_blend = move_toward(rig.field_pose.dive_blend,1.0 if diving else 0.0,delta*3.5)
-	var prompt := "[Space] Surface  ·  [C] Dive"
-	if breath_remaining < 4.0: prompt = "Low breath · [Space] Surface"
+	var up := "[A]" if _water_pad else "[Space]"
+	var down := "[B]" if _water_pad else "[C]"
+	var prompt := up+" Surface  ·  "+down+" Dive"
+	if breath_remaining < 4.0:
+		prompt = "Low breath · "+up+" Surface"
+	if _winded:
+		prompt = "Recovering · Release "+down
 	if prompt != _water_prompt:
 		_water_prompt = prompt
 		interaction_prompt_changed.emit(prompt)

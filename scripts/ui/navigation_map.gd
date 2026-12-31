@@ -37,6 +37,11 @@ var selected_region := "all"
 var selected_category := "all"
 var waypoint_ids: Array[String] = []
 var planned_legs: Array = []
+var first_distance := 0.0
+var first_walk := 0.0
+var _queued_legs := {}
+var arrival_name := ""
+var arrival_time := 0.0
 var planned_distance := 0.0
 var planned_missing := false
 var _plan_origin := Vector2.INF
@@ -246,9 +251,15 @@ func _process(delta: float) -> void:
 					notes.dirty = true
 				if not GameState.get_flag(key) and not _is_island():
 					GameState.set_flag(key, true)
+	# Arrival is independent of fog sampling, including stationary or nearby pins.
+	if not expanded and not get_tree().paused and not CinematicDirector.is_previewing():
+		arrival_time = maxf(0,arrival_time-delta)
 		if not waypoint_ids.is_empty():
 			var dest := _stop(waypoint_ids[0], chapter)
-			if not dest.is_empty() and here.distance_to(catalog.point(dest, chapter)) <= (12.0 if _is_island() else 3.0):
+			var radius := 12.0 if _is_island() else 3.0
+			if not dest.is_empty() and here.distance_to(catalog.point(dest,chapter)) <= radius:
+				arrival_name = dest.name
+				arrival_time = 2.8
 				waypoint_ids.pop_front()
 				_persist_route()
 				_plan_dirty = true
@@ -412,8 +423,8 @@ func _build_atlas_controls() -> void:
 	_add_button(controls, "+", func(): change_zoom(1.0 / 1.3))
 	_add_button(controls, "Recenter", recenter)
 	var hint := Label.new()
-	hint.text = "Select a place · Right-click to pin"
-	hint.tooltip_text = "Drag or use WASD to pan. Scroll or +/− to zoom. Home to recenter. Backspace removes the last stop."
+	hint.text = "Click to route · Shift-click to append"
+	hint.tooltip_text = "Right-click to pin. Drag or use WASD to pan. Scroll or +/− to zoom. Home to recenter. Backspace removes the last stop."
 	hint.add_theme_font_size_override("font_size", 13)
 	box.add_child(hint)
 	var fog := CheckButton.new()
@@ -519,7 +530,7 @@ func change_zoom(factor: float) -> void:
 
 func filtered_pois(chapter: bool) -> Array:
 	return _active_catalog().available(chapter or _is_viewing_other_region()).filter(func(p: Dictionary) -> bool:
-		return (selected_region == "all" or p.region == selected_region) and (selected_category == "all" or p.category == selected_category))
+		return (p.region != "isla_libre" or GameState.is_isla_libre_unlocked()) and (selected_region == "all" or p.region == selected_region) and (selected_category == "all" or p.category == selected_category))
 
 
 func _refresh_poi_list() -> void:
@@ -533,12 +544,72 @@ func _refresh_poi_list() -> void:
 		var mark := "•" if _visited(id) else "○"
 		var index := waypoint_ids.find(id)
 		var prefix := "%d." % (index + 1) if index >= 0 else mark
-		_add_button(_poi_list, "%s %s" % [prefix, p.name], add_waypoint.bind(id))
+		_add_button(_poi_list, "%s %s" % [prefix, p.name], _select_stop.bind(id))
+
+
+func scenic_stops() -> Array:
+	if not is_instance_valid(world):
+		return []
+	return catalog.available(is_chapter_map()).filter(func(p: Dictionary) -> bool:
+		return p.category == "nature" and (p.region != "isla_libre" or GameState.is_isla_libre_unlocked()))
+
+
+func _select_stop(id: String) -> void:
+	if Input.is_key_pressed(KEY_SHIFT):
+		add_waypoint(id)
+	else:
+		navigate_to(id)
+
+
+func navigate_to(id: String) -> bool:
+	if _is_viewing_other_region() or _stop(id,is_chapter_map()).is_empty():
+		return false
+	if not waypoint_ids.has(id) and waypoint_ids.size() >= MAX_WAYPOINTS:
+		_route_label.text = "Five stops selected. Remove a stop first."
+		return false
+	arrival_time = 0
+	waypoint_ids.erase(id)
+	waypoint_ids.push_front(id)
+	_persist_route()
+	_plan_dirty = true
+	var here := live_position()
+	_update_plan(here,is_chapter_map())
+	_refresh_poi_list()
+	if here.is_finite():
+		var bounds := Rect2(here,Vector2.ZERO).expand(catalog.point(_stop(id,is_chapter_map()),is_chapter_map()))
+		if not planned_legs.is_empty():
+			for p in planned_legs[0]:
+				bounds = bounds.expand(p)
+		atlas_center = bounds.get_center()
+		var aspect := maxf(0.3,(size.x-344.0)/maxf(160,size.y-145.0))
+		atlas_height = maxf(48,1.25*maxf(bounds.size.y,bounds.size.x/aspect))
+	queue_redraw()
+	return true
+
+
+func guidance() -> String:
+	if arrival_time > 0:
+		return "Arrived · " + arrival_name
+	if waypoint_ids.is_empty():
+		return ""
+	var dest := _stop(waypoint_ids[0],is_chapter_map())
+	if planned_legs.is_empty():
+		return "No route · " + str(dest.get("name",""))
+	var direction := ""
+	var here := live_position()
+	if _plan_driving and first_walk > 3.0 and here.distance_to(planned_legs[0][-1]) <= 4.0:
+		return "Park · Walk %d m %s" % [ceili(first_walk),NavData.compass(catalog.point(dest,is_chapter_map())-here)]
+	for p: Vector2 in planned_legs[0]:
+		if p.distance_to(here) > 1.5:
+			direction = NavData.compass(p-here)
+			break
+	return "%d m %s · %s" % [ceili(first_distance),direction,dest.get("name","")]
 
 
 func add_waypoint(id: String) -> bool:
 	if waypoint_ids.has(id) or waypoint_ids.size() >= MAX_WAYPOINTS or _stop(id, is_chapter_map()).is_empty():
 		return false
+	arrival_time = 0
 	waypoint_ids.append(id)
 	_persist_route()
 	_plan_dirty = true
@@ -561,6 +632,7 @@ func remove_last_waypoint() -> void:
 
 
 func clear_waypoints() -> void:
+	arrival_time = 0
 	waypoint_ids.clear()
 	_persist_route()
 	_plan_dirty = true
@@ -574,13 +646,18 @@ func _update_plan(here: Vector2, chapter: bool) -> void:
 	if not here.is_finite():
 		return
 	var driving := GameState.player_mode == GameState.PlayerMode.IN_VEHICLE
-	if not _plan_dirty and _plan_driving == driving and _plan_chapter == chapter and here.distance_to(_plan_origin) < 3.0:
+	if not _plan_dirty and _plan_driving == driving and _plan_chapter == chapter and here.distance_to(_plan_origin) < (3.0 if driving else 1.0):
 		return
+	# Only the first leg changes while moving. Rebuild the tail on edits and mode switches.
+	if _plan_dirty or _plan_driving != driving or _plan_chapter != chapter:
+		_queued_legs.clear()
 	_plan_dirty = false
 	_plan_origin = here
 	_plan_chapter = chapter
 	_plan_driving = driving
 	planned_legs.clear()
+	first_distance = 0
+	first_walk = 0
 	planned_distance = 0.0
 	planned_access = 0.0
 	planned_missing = false
@@ -592,15 +669,23 @@ func _update_plan(here: Vector2, chapter: bool) -> void:
 			break
 		var destination := catalog.point(p, chapter)
 		var leg: Dictionary
-		if driving or (map_profile == "town_chapter" and maxf(from.y, destination.y) > Coast.START.y):
+		if not planned_legs.is_empty() and _queued_legs.has(id):
+			leg = _queued_legs[id]
+		elif driving or (map_profile == "town_chapter" and maxf(from.y, destination.y) > Coast.START.y):
 			leg = road_network.route(from,destination)
 		elif _is_island():
 			leg = geography.walking_route(from,destination)
 		else:
-			leg = NavData.compute_route(from,destination,chapter)
+			leg = _town_walk(from,destination,chapter)
 		if leg.points.is_empty():
 			planned_missing = true
 			break
+		if planned_legs.is_empty():
+			first_distance = float(leg.distance) + float(leg.get("access_distance",0.0))
+			if driving:
+				first_walk = destination.distance_to(leg.points[-1])
+		else:
+			_queued_legs[id] = leg
 		planned_legs.append(leg.points)
 		planned_distance += float(leg.distance)
 		planned_access += float(leg.get("access_distance",0.0))
@@ -618,7 +703,16 @@ func _refresh_route_summary() -> void:
 	for id in waypoint_ids:
 		var p := _stop(id, is_chapter_map())
 		names.append(str(p.get("name", id)))
-	_route_label.text = "%s\n%s" % [" → ".join(names), "Route incomplete" if planned_missing else "%d m %s" % [ceili(planned_distance), "road + %d m access" % ceili(planned_access) if _plan_driving else ("cross-country estimate" if _is_island() else "walking estimate")]]
+	var summary := "%d m walking estimate" % ceili(planned_distance)
+	if planned_missing:
+		summary = "Route incomplete"
+	elif _plan_driving or planned_access > 0:
+		summary = "%d m road + %d m access" % [ceili(planned_distance),ceili(planned_access)]
+		if _plan_driving and first_walk > 3:
+			summary += "\nFirst stop · Walk %d m from road" % ceili(first_walk)
+	elif _is_island():
+		summary = "%d m cross-country estimate" % ceili(planned_distance)
+	_route_label.text = "%s\n%s" % [" → ".join(names),summary]
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -639,7 +733,7 @@ func _gui_input(event: InputEvent) -> void:
 				if _dragging and _drag_start.distance_to(event.position) < 5.0:
 					for p in filtered_pois(is_chapter_map()):
 						if _map(catalog.point(p, is_chapter_map())).distance_to(event.position) <= 12.0:
-							add_waypoint(str(p.id))
+							_select_stop(str(p.id))
 							break
 				_dragging = false
 		accept_event()
@@ -1000,7 +1094,8 @@ func _draw() -> void:
 		zoom = (0.65 if driving else 1.4) if _is_island() or (is_chapter_one and here.y > 260) else _compute_minimap_zoom(here, target, driving, has_goal)
 
 	var header_h := 26.0 * ui_scale
-	var footer_h := (44.0 if (has_goal and not expanded) else 28.0) * ui_scale
+	var optional := guidance() if not expanded else ""
+	var footer_h := ((44.0 if (has_goal and not expanded) else 28.0) + (18.0 if not optional.is_empty() else 0.0)) * ui_scale
 	var frame := area.grow_individual(2.0 * ui_scale, header_h, 2.0 * ui_scale, footer_h)
 	draw_rect(frame, INK)
 	draw_rect(frame, Color(0.88, 0.62, 0.24, 0.45), false, 1.0)
@@ -1068,6 +1163,9 @@ func _draw() -> void:
 	elif has_goal:
 		var hint := _ellipsize(sub_caption, ftr_px, max_ftr_w)
 		_label(Vector2(area.position.x + 8.0 * ui_scale, area.end.y + 34.0 * ui_scale), hint, PAPER, ftr_px)
+
+	if not optional.is_empty():
+		_label(Vector2(area.position.x+8.0*ui_scale,area.end.y+footer_h-10.0*ui_scale),_ellipsize(optional,ftr_px,max_ftr_w),Color("#89e6da"),ftr_px)
 
 	# Optional routes are distinct from the gold mission objective.
 	var other_region := _is_viewing_other_region()
@@ -1220,3 +1318,52 @@ func _draw_fog() -> void:
 				if x > start:
 					_patch(Rect2(start*step,z*step,(x-start)*step,step),Color(0.09,0.15,0.19,0.56))
 				start = x + 1
+
+# Native A* on a half-metre town grid. Build once per atlas, never per draw.
+# The blocked cells include the same player clearance as the mission planner.
+var _walk_grid: AStarGrid2D
+var _walk_boxes: Array[Rect2]
+var _walk_chapter := false
+
+func _town_walk(start: Vector2, finish: Vector2, chapter: bool) -> Dictionary:
+	if not _walk_grid or chapter != _walk_chapter:
+		_walk_chapter = chapter
+		_walk_boxes = NavData._collider_rects(chapter)
+		_walk_grid = AStarGrid2D.new()
+		_walk_grid.region = Rect2i(-124,-205,350,689)
+		_walk_grid.cell_size = Vector2(0.5,0.5)
+		_walk_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		_walk_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+		_walk_grid.update()
+		for box in _walk_boxes:
+			var low := Vector2i((box.position*2).ceil())
+			var high := Vector2i((box.end*2).floor())
+			var blocked := Rect2i(low,high-low+Vector2i.ONE).intersection(_walk_grid.region)
+			if blocked.has_area():
+				_walk_grid.fill_solid_region(blocked)
+	if NavData._line_clear(start,finish,_walk_boxes):
+		return {"points":[start,finish],"distance":start.distance_to(finish)}
+	var a := Vector2i((start*2).round())
+	var b := Vector2i((finish*2).round())
+	if _walk_grid.is_in_boundsv(a) and _walk_grid.is_in_boundsv(b) and not _walk_grid.is_point_solid(a) and not _walk_grid.is_point_solid(b):
+		var raw := _walk_grid.get_point_path(a,b)
+		if not raw.is_empty():
+			raw.append(finish)
+			var path := [start]
+			var length := 0.0
+			var at := start
+			var i := 0
+			while i < raw.size():
+				# Skip visible spans, checking every retained segment for narrow walls.
+				var j := mini(i+32,raw.size()-1)
+				while j >= i and not NavData._line_clear(at,raw[j],_walk_boxes):
+					j -= 1
+				if j < i:
+					break
+				length += at.distance_to(raw[j])
+				at = raw[j]
+				path.append(at)
+				i = j+1
+			if i == raw.size():
+				return {"points":path,"distance":length}
+	return NavData.compute_route(start,finish,chapter)

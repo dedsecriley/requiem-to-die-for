@@ -135,6 +135,15 @@ func _run() -> void:
 			else:
 				game.sedan.global_position = game.target
 		elif game.TASKS.has(stage):
+			if stage == "clinic":
+				if game.morning_step == game.MORNING.size() and game.target == game.TASKS.clinic[0]:
+					game.interiors.doors.ClinicDoor.restore(true)
+					game.player.global_position = game.CHECK_IN
+					continue
+				if game.booking:
+					game._book(0)
+				elif game.visit.get("checked",false):
+					game._update_clinic_goal(60.0)
 			Input.action_release("move_backward")
 			if "--capture" in args and shot != stage:
 				shot = stage

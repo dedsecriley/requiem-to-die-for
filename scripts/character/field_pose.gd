@@ -81,6 +81,8 @@ func reset() -> void:
 	climb_weight = 0.0
 	climb_targets.clear()
 	swim_weight = 0.0
+	swimming = false
+	dive_blend = 0.0
 	swim_effort = 0.0
 	combat_pose = {}
 	recovery = -1.0
@@ -129,9 +131,6 @@ func _process_modification() -> void:
 			low = minf(low,hit.height)
 		pose.origin.y += maxf(-0.18,low)
 	pose.origin.y -= crouch * 0.34 + landing * 0.075
-	if swimming:
-		pose.basis = Basis(Vector3.RIGHT,0.48)*pose.basis
-		pose.origin.y += sin(breath_time*3)*0.035
 	if sleeping:
 		pose.origin.y = 0.83
 		pose.basis = Basis(Vector3.UP,0.09)
@@ -155,10 +154,6 @@ func _process_modification() -> void:
 		if sleeping:
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest + (Vector3(0.29,-0.44,0.01) if sign_x > 0 else Vector3(-0.29,-0.41,0.01)),Vector3(sign_x,-0.3,-1))
 			_close_hand(rig,side,0.28)
-		elif swimming:
-			var stroke := breath_time*4.2
-			var reach := chest+Vector3(sign_x*(0.29+0.18*sin(stroke)),0.04*cos(stroke),0.22+0.28*cos(stroke))
-			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,reach,Vector3(sign_x,-0.6,-0.2))
 		elif cycling:
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest+Vector3(sign_x*0.26,-0.33,0.47),Vector3(sign_x,-1,0))
 		elif community_carry:
@@ -171,6 +166,8 @@ func _process_modification() -> void:
 			match gesture:
 				"embrace": hand = chest + Vector3(sign_x*0.26,0.03,0.46)
 				"bite","sip","medicine","cough": hand = chest + Vector3(-0.2,-0.18,0.35).lerp(Vector3(-0.045,0.225 if gesture=="sip" else 0.19,0.185),swing) if side==".R" else wrist
+				"wave": hand = chest + Vector3(-0.32+0.09*sin(breath_time*12.0),0.42,0.23) if side==".R" else wrist
+				"brush": hand = chest + Vector3(-0.04+0.025*sin(breath_time*26.0),0.20,0.19) if side==".R" else wrist
 				"collar": hand = chest + Vector3(sign_x*0.11,0.09,0.15)
 				"watch": hand = chest + Vector3(sign_x*0.05,-0.04,0.36)
 				"wipe","yawn": hand = chest + Vector3(-0.02,0.32 if gesture=="wipe" else 0.2,0.19) if side==".R" else wrist
@@ -307,22 +304,31 @@ func _apply_climb(rig: Skeleton3D) -> void:
 
 
 func _apply_swim(rig: Skeleton3D) -> void:
+	# The capsule stays vertical. Raise the pelvis as the body rolls prone
+	# so the mouth remains near the surface until a deliberate dive.
+	var effort := smoothstep(0.04,0.95,swim_effort)
+	var reach := maxf(effort,dive_blend)
+	var pitch := lerpf(0.36,1.19,reach)+0.41*dive_blend
+	var body := rig.find_bone("Body")
+	var pelvis := rig.get_bone_global_pose(body)
+	pelvis.origin.y = lerpf(0.69,0.98,reach)+0.022*sin(stroke_phase*2.0)
+	pelvis.basis = Basis(Vector3.FORWARD,0.11*effort*sin(stroke_phase))*Basis(Vector3.RIGHT,pitch)*pelvis.basis
+	rig.set_bone_global_pose(body,pelvis)
+	_pitch(rig,"Head",-0.53*pitch*(1.0-dive_blend))
 	var chest := rig.get_bone_global_pose(rig.find_bone("Chest")).origin
-	var phase := stroke_phase
-	_pitch(rig,"Chest",.12*swim_effort+.45*dive_blend)
 	for side in [".L", ".R"]:
 		var sign_x := 1.0 if side == ".L" else -1.0
-		var t := phase + (0.0 if side == ".L" else PI)
-		var wrist := chest + Vector3(sign_x * (0.33 + 0.12*cos(t)), -0.20 + 0.11*sin(t), 0.28 + 0.10*cos(t))
-		wrist = wrist.lerp(chest+Vector3(sign_x*.24,-.37+.16*sin(t),.4+.15*cos(t)),dive_blend)
-		_bend(rig, "UpperArm"+side, "LowerArm"+side, "Wrist"+side, wrist, Vector3(sign_x, -1, -0.2))
-		_pitch(rig, "UpperLeg"+side, (.22+.18*dive_blend)*sin(t)-.18)
-		_pitch(rig, "LowerLeg"+side, 0.33+0.24*cos(t))
+		var t := stroke_phase + (0.0 if side == ".L" else PI)
+		var scull := Vector3(sign_x*(0.38+0.10*cos(t)),-0.16+0.05*sin(t),0.24)
+		var pull := Vector3(sign_x*(0.29+0.10*sin(t)),-0.10-0.23*sin(t),0.08+0.44*cos(t))
+		var wrist := chest+scull.lerp(pull,reach).rotated(Vector3.RIGHT,0.55*dive_blend)
+		_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,wrist,Vector3(sign_x,-0.7,-0.2))
+		_pitch(rig,"UpperLeg"+side,0.19*sin(t)-0.11)
+		_pitch(rig,"LowerLeg"+side,0.26+0.19*cos(t))
 		var shin := rig.find_bone("LowerLeg"+side)
 		var foot := rig.find_bone("Foot"+side)
-		var ankle := rig.get_bone_global_rest(foot)
-		ankle.origin = rig.get_bone_global_pose(shin) * (rig.get_bone_global_rest(shin).affine_inverse() * ankle.origin)
-		rig.set_bone_global_pose(foot, ankle)
+		var offset := rig.get_bone_global_rest(shin).affine_inverse()*rig.get_bone_global_rest(foot)
+		rig.set_bone_global_pose(foot,rig.get_bone_global_pose(shin)*offset)
 
 
 func _apply_combat(rig: Skeleton3D) -> void:

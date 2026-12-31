@@ -30,6 +30,7 @@ var _content_warning_panel: PanelContainer
 var _accessibility_panel: PanelContainer
 var _journal_panel: PanelContainer
 var _journal_summary_label: Label
+var _scenic_box: VBoxContainer
 var _journal_rewards_box: VBoxContainer
 var _morality_note_panel: PanelContainer
 var _morality_note_label: Label
@@ -52,6 +53,7 @@ var _health_bar: ProgressBar
 var _stamina_bar: ProgressBar
 var _clock_label: Label
 var _place_label: Label
+var _wallet_label: Label
 var _health_value: Label
 var _stamina_value: Label
 var pause_menu := preload("res://scripts/ui/pause_menu.gd").new()
@@ -308,6 +310,7 @@ func _process(delta: float) -> void:
 	if _map_refresh_time >= 0.3:
 		_map_refresh_time = 0.0
 		if _place_label and _is_gameplay_mode() and not navigation.expanded:
+			_wallet_label.text = "Cash  $%.2f" % (GameState.wallet_cents() / 100.0)
 			var here := navigation.live_position()
 			if here.is_finite():
 				var place := navigation.catalog.nearest(here, navigation.is_chapter_map())
@@ -483,6 +486,10 @@ func _build_ui() -> void:
 	_place_label.add_theme_font_size_override("font_size", 15)
 	_place_label.modulate = Color("#f4c95d")
 	_status_box.add_child(_place_label)
+	_wallet_label = Label.new()
+	_wallet_label.add_theme_font_size_override("font_size", 14)
+	_wallet_label.modulate = Color("#bedbc4")
+	_status_box.add_child(_wallet_label)
 
 	_clock_label = Label.new()
 	_clock_label.add_theme_font_size_override("font_size", 13)
@@ -1211,6 +1218,8 @@ func _build_journal_panel() -> void:
 	_journal_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_journal_summary_label.add_theme_font_size_override("font_size", 13)
 	entries.add_child(_journal_summary_label)
+	_scenic_box = VBoxContainer.new()
+	entries.add_child(_scenic_box)
 
 	var sep := Label.new()
 	sep.text = "Physical Gifts & Provisions"
@@ -1226,6 +1235,29 @@ func _build_journal_panel() -> void:
 	btn_close.text = "Close Journal [J]"
 	btn_close.pressed.connect(toggle_journal)
 	vbox.add_child(btn_close)
+
+
+func populate_scenic_links(box: VBoxContainer) -> void:
+	for p in navigation.scenic_stops():
+		var caption := "Route to " + str(p.name)
+		if p.id == "coastal_zipline":
+			caption += " · Climb the ladder to ride"
+		var button := Button.new()
+		button.text = caption
+		button.custom_minimum_size.y = 34
+		button.pressed.connect(_open_destination.bind(str(p.id)))
+		box.add_child(button)
+
+
+func _open_destination(id: String) -> void:
+	if _journal_panel.visible:
+		toggle_journal()
+	if _pause_active:
+		_pause_to_map()
+	else:
+		_open_map()
+	if navigation.expanded:
+		navigation.navigate_to(id)
 
 
 func toggle_journal() -> void:
@@ -1273,6 +1305,22 @@ func _refresh_journal() -> void:
 		+ "Lasting Consequences: %s" % cons_text
 	)
 
+	if GameState.get_flag("ruiz_note","") != "":
+		var entry := "Dr. Ruiz  ·  " + str(GameState.get_flag("ruiz_note"))
+		if GameState.get_flag("medicine_collected"):
+			entry += "\nMedicine collected at reception."
+		if GameState.get_flag("navarro_bag",[]).size() > 0:
+			entry += "\nColmado Navarro · Bananas and avocados · " + ("$0.75 owed" if GameState.get_flag("navarro_due_cents",0) else "$0.75 paid")
+		if GameState.get_flag("beach_reflection","") != "":
+			entry += "\n\nWaterfront  ·  " + str(GameState.get_flag("beach_reflection"))
+		if not MissionManager.current_objective.is_empty():
+			entry += "\n\n" + MissionManager.current_objective
+		_journal_summary_label.text = entry + "\n\n" + _journal_summary_label.text
+
+	for child in _scenic_box.get_children():
+		_scenic_box.remove_child(child)
+		child.queue_free()
+	populate_scenic_links(_scenic_box)
 	for ch in _journal_rewards_box.get_children():
 		_journal_rewards_box.remove_child(ch)
 		ch.queue_free()

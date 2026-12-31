@@ -26,17 +26,36 @@ func run():
 		quit(1)
 		return
 	var saved = Vector3(2,10.8,830)
-	if chapter.cinematic_camera.global_position.distance_to(saved)>10 or chapter.player.global_position.distance_to(saved)>1:
-		push_error("Restore moved away from saved location")
+	var active: Camera3D = chapter.get_viewport().get_camera_3d()
+	if not active or active == chapter.cinematic_camera or active.global_position.distance_to(saved)>10 or chapter.player.global_position.distance_to(saved)>1:
+		push_error("Free roam must restore player and active camera without an extra key")
 		quit(1)
 		return
-	var action = InputEventAction.new()
-	action.action = "interact"
-	action.pressed = true
-	chapter._input(action)
-	await physics_frame
-	if chapter.player.global_position.distance_to(saved)>1 or chapter.cinematic_camera.current:
-		push_error("Exploration handoff failed")
+	if root.get_node("MissionManager").current_objective.begins_with("Explore ") or chapter.hud._title_card_timer > 0:
+		push_error("Exploration prompt or completion card replayed on resume")
+		quit(1)
+		return
+	var sea: Node3D = coast.terrain.get_node("IslandOceanVolume")
+	var river: Node3D = coast.terrain.get_node("RioEsperanza")
+	var channel := preload("res://scripts/world/esperanza.gd")
+	var bank := river.to_global(Vector3(-320,0,channel.center(320)))
+	if absf(river.surface_at(bank)-(channel.section(320).y+river.global_position.y)) > 0.02:
+		push_error("River height mismatch in campaign coordinates")
+		quit(1)
+		return
+	var offshore := sea.to_global(Vector3(0,-1.12,970))
+	if absf(sea.surface_at(offshore)-sea.global_position.y)>0.30:
+		push_error("Campaign sea height mismatch")
+		quit(1)
+		return
+	coast.terrain.stream_at(Vector2(0,970),Vector2(2,-578))
+	chapter.player.global_position = offshore
+	chapter.player.velocity = Vector3.ZERO
+	Input.action_press("swim_descend")
+	for i in 60: await physics_frame
+	Input.action_release("swim_descend")
+	if not chapter.player.swimming or chapter.player.global_position.y > offshore.y-0.5 or absf(chapter.player.global_position.z-offshore.z)>2:
+		push_error("Campaign dive snapped back to shore")
 		quit(1)
 		return
 	for i in 45:

@@ -73,6 +73,9 @@ func _run() -> void:
 	nav.selected_category = "all"
 	nav.select_region("all")
 	nav.set_atlas_scope("island")
+	check(not nav._viewing_island(),"island inaccessible before unlock")
+	gs.unlock_isla_libre()
+	nav.set_atlas_scope("island")
 	check(nav._viewing_island() and nav._active_catalog().pois.size() == 16, "unified atlas switches to Isla Libre overview")
 	nav.set_atlas_scope("town")
 	check(not nav._viewing_island(), "unified atlas switches back to Puerto Solis")
@@ -113,6 +116,63 @@ func _run() -> void:
 	hud._on_stamina_changed(18, 60)
 	check(hud._health_bar.max_value == 80 and hud._health_value.text.contains("42 / 80"), "live health max and value")
 	check(hud._stamina_bar.max_value == 60 and hud._stamina_value.text.contains("18 / 60"), "live stamina max and value")
+	# Journal routes must survive the pause overlay and keep the story goal intact.
+	nav.clear_waypoints()
+	hud._open_pause()
+	hud.pause_menu.show_section("journal")
+	await frames(3)
+	var link: Button
+	for button in hud.pause_menu.find_children("*","Button",true,false):
+		if button.text.contains("Coastal zipline"):
+			link = button
+	check(is_instance_valid(link),"pause journal contains tower")
+	if link:
+		link.pressed.emit()
+	await frames(3)
+	check(paused and nav.expanded and nav.waypoint_ids==["coastal_zipline"],"pause link selects tower and stays paused")
+	var tower = game._mission_scene.climb_tower
+	var ladder = tower.get_node("LadderRoute")
+	var foot: Vector3 = ladder.to_global(Vector3(0,0,ladder.stand_off))
+	var tower_point: Vector2 = nav.catalog.point(nav.catalog.find_poi("coastal_zipline",true),true)
+	check(tower_point.is_equal_approx(Vector2(foot.x,foot.z)),"zipline goal matches physical ladder approach")
+	check(nav.first_distance>0 and nav.guidance().contains("zipline"),"distance and active destination")
+	gs.set_mode(gs.PlayerMode.IN_VEHICLE)
+	nav._update_plan(Vector2(0,118),true)
+	check(nav.first_walk>30 and nav._route_label.text.contains("Walk"),"driving separates final walk to ladder")
+	gs.set_mode(gs.PlayerMode.ON_FOOT)
+	nav._update_plan(nav.live_position(),true)
+	check(nav.add_waypoint("beach") and nav.navigate_to("beach") and nav.waypoint_ids==["beach","coastal_zipline"],"promote a queued stop without duplicates")
+	check(game._mission_scene.navigation_goal()==mission,"scenic routing preserves mission")
+	var straight: Dictionary = nav._town_walk(Vector2(0,55),Vector2(0,145),true)
+	check(is_equal_approx(straight.distance,90.0),"clear path takes direct segment")
+	var leg: Dictionary = nav._town_walk(Vector2(0,118),tower_point,true)
+	check(leg.points.size()>1,"guardrail approach available")
+	for i in range(1,leg.points.size()):
+		check(nav.NavData._line_clear(leg.points[i-1],leg.points[i],nav._walk_boxes),"route clears mapped walls")
+	nav.navigate_to("coastal_zipline")
+	hud._close_map()
+	check(paused and hud.pause_menu.visible,"close route returns to pause menu")
+	hud._resume_pause()
+	var tail_leg: Dictionary = nav._queued_legs["beach"]
+	game.player.global_position = Vector3(-15,0.1,115)
+	nav._process(0.1)
+	check(nav._plan_origin.is_equal_approx(nav.live_position()) and nav.first_distance < 30,"reroute after detour")
+	check(is_same(nav._queued_legs["beach"],tail_leg),"unchanged onward leg reused")
+	game.player.global_position = foot
+	nav._last_discovery = tower_point
+	nav._process(0.1)
+	check(nav.waypoint_ids==["beach"] and nav.guidance().contains("Arrived"),"stationary arrival advances only first stop")
+	nav._process(3.0)
+	check(nav.guidance().contains("Beach"),"next stop guidance resumes")
+	nav.clear_waypoints()
+	game.player.global_position = position
+	hud.toggle_journal()
+	await frames(2)
+	check(hud._scenic_box.get_child_count()>=3,"gameplay journal lists scenery")
+	hud._scenic_box.get_child(0).pressed.emit()
+	check(nav.expanded and paused and not hud._journal_panel.visible,"journal opens route preview")
+	nav.clear_waypoints()
+	hud._close_map()
 	var saved: Dictionary = gs.serialize()
 	gs.set_flag("atlas_discovered_terminal", false)
 	gs.deserialize(saved)

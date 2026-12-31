@@ -179,3 +179,22 @@ func deserialize(data: Dictionary) -> void:
 		for c in cons:
 			narrative_consequences.append(str(c))
 	state_restored.emit()
+
+
+# Personal money is separate from Warsaw Motor Works' operating cash.
+func wallet_cents() -> int:
+	return int(get_flag("personal_wallet", {}).get("balance", 1800))
+
+
+func pay_once(receipt: String, cost: int) -> bool:
+	var wallet: Dictionary = get_flag("personal_wallet", {"balance":1800, "paid":{}}).duplicate(true)
+	if receipt.is_empty() or cost <= 0:
+		return false
+	if wallet.paid.has(receipt):
+		return int(wallet.paid[receipt]) == cost
+	if wallet_cents() < cost:
+		return false
+	wallet.balance = wallet_cents() - cost
+	wallet.paid[receipt] = cost
+	set_flag("personal_wallet", wallet)
+	return true

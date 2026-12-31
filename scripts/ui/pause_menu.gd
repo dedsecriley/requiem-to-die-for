@@ -393,6 +393,8 @@ func show_section(page := "main", message := "") -> void:
 		"controls":
 			Pages.controls(body)
 		"journal":
+			if host and host.has_method("populate_scenic_links") and host._is_map_available() and not host.navigation.scenic_stops().is_empty():
+				host.populate_scenic_links(_add_card("Scenic routes","Select a destination to preview the route in the atlas."))
 			Pages.journal(body)
 		"inventory":
 			Pages.inventory(body)

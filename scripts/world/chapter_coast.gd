@@ -131,18 +131,13 @@ func _update_stream():
 	var actor: Node3D = player.active_vehicle if is_instance_valid(player.active_vehicle) else player
 	var p := _xz(actor.global_position)
 	var c := _xz(mateo_car.global_position)
-	if get_parent().stage == "complete" and GameState.is_isla_libre_unlocked() and GameState.player_mode in [GameState.PlayerMode.ON_FOOT,GameState.PlayerMode.IN_VEHICLE]:
-		var text := "Explore Isla Libre  ·  Bus, Train, or Highway north to Puerto Solís" if actor.position.z > END.y else "Explore Puerto Solís  ·  Bus, Train, or Highway south to Isla Libre"
-		if MissionManager.current_objective != text:
-			MissionManager.set_objective(text)
+	# A diver below sea level is still inside the playable world. Keep
+	# emergency recovery for missing water and falls below the seabed.
 	if actor.global_position.z > 255 and actor.global_position.y < -2.0:
-		actor.global_position = _safe
-		if actor is VehicleBody3D:
-			actor.linear_velocity = Vector3.ZERO
-			actor.angular_velocity = Vector3.ZERO
-		else:
-			player.velocity = Vector3.ZERO
-		return
+		var water := preload("res://scripts/world/water_volume.gd").at(get_tree(),actor.global_position)
+		if water == null or actor.global_position.y < terrain.global_position.y + Geo.base_height(p) - 4.0:
+			_recover_actor(actor)
+			return
 	if actor.global_position.z > END.y and Geo.is_land(p) and actor.global_position.y > 0:
 		_safe = _ground(p, 1)
 	if not _focus.is_finite() or terrain._key(p) != terrain._key(_focus) or terrain._key(c) != terrain._key(_parked):
@@ -165,3 +160,11 @@ func _update_stream():
 		for npc in residents:
 			npc.visible = npc.position.distance_squared_to(actor.position) < 10000
 			npc.process_mode = Node.PROCESS_MODE_INHERIT if npc.visible else Node.PROCESS_MODE_DISABLED
+
+func _recover_actor(actor: Node3D) -> void:
+	actor.global_position = _safe
+	if actor is VehicleBody3D:
+		actor.linear_velocity = Vector3.ZERO
+		actor.angular_velocity = Vector3.ZERO
+	else:
+		player.velocity = Vector3.ZERO

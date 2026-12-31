@@ -919,3 +919,24 @@ Final targeted reruns covered coast, island atlas, water traversal and Esperanza
 - Remove random tips and fake progress from legacy HUD. Preserve existing campaign and assets, register original new emblem, retain inherited licensing restrictions.
 - Global 30 FPS cap; 60 Hz physics; fresh render scale 0.85, MSAA off, medium opening shadows/particles and hidden battlefield suspension. Headless profile averages near the cap but showed frame spikes; no hardware render benchmark.
 - See docs/opening/ and Asset_Manifest.md; current remote adaptation is source-level only and requires final Antigravity integration/runtime checks.
+
+## 31 December 2026 • Home, completion and water traversal
+
+Reviewed GitHub main 1816887. Built a separate local source snapshot from 02589c5 and the three subsequent GitHub changes, using the matching supplied Mission 1 media. Original blobs checked for every patched file. Retained the revised studio launch, disclaimer, shorter opening, credit removals, pause hub, 30 FPS cap and regional unlock.
+
+Home opens directly on actionable choices with a checkpoint label. Completion releases control at the hospital exterior and resumes saved exploration without another keypress. Removed the recurring coast objective. Swimming now uses dedicated contextual inputs, controller movement, surface priority and a hip-led pose. Corrected local water coordinates, shifted wave grid and the invalid deep-water reset.
+
+Godot 4.8 headless. Menu 27/27, opening 23/23, interiors 181 checks, connected dive and active-camera checkpoint, island unlock, coast 22/22, Esperanza 2753/2753 and physics 85/85. Chapter skip and accelerated clearance/replay completed. The previous sleep test sampled before the transfer. It now verifies sitting first and tests the lying pose beyond 3.55 seconds. The resume test checks the active gameplay camera instead of the inactive cinematic camera. Some suites report ObjectDB warnings on shutdown. No display was available to verify shader output, scene composition or GPU frame rate.
+
+Personal wallet — added separate saved personal cash, receipt checks and status display. Headless run_personal_cash passed.
+
+Clinic and visibility pass
+- Wake at home after nightmare. Use reception for immediate, one-hour or next morning booking. Check in, wait one minute in reception, then walk into the office. Therapy and optional medicine use separate personal receipts.
+- Classic vehicles request lights at night, in fog and storms while occupied or moving. Existing damage cutoffs remain.
+- Godot 4.8 headless tests passed for interiors (187), chapter navigation, skip, replay with clearance, personal cash and visibility lights. No rendered performance benchmark.
+
+Morning routine • Six timed, location-dependent tasks before booking. Saved progress, owner lock and unlock, instance-only shirt dye. Legacy clinic saves bypass the routine. Headless Godot 4.8 final interiors run passed 201 checks. Chapter skip and navigation passed during development. Visual review pending for gesture alignment and water.
+
+Aftercare • Four response-specific stops, saved notes, interruptible produce selection and one-time checkout at Colmado Navarro. Recognition starts after checkout. Shared beach walk with distinct journal reflections. Godot 4.8 headless aftercare 68/68 and chapter clearance/replay passed. Legacy run_mission_revision.gd stops on the removed NPC body property at line 65. Rendered contact and route review pending.
+
+Scenic routes • Added the coastal ladder destination and links in both journals. Click prioritizes a named stop, Shift-click appends. Town walking A*, first-leg distance, driving access, queue caching and independent arrival checks. Headless HUD atlas 57/57, island atlas 48/48 and chapter navigation 0 failures. Rendered traversal and frame times pending.

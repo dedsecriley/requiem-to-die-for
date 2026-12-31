@@ -49,3 +49,24 @@ No new music, external sound, textures, 3D models or animations are necessary to
 - `cinematics/opening/environment/uh1_huey_wreckage.glb`
 - `cinematics/opening/environment/valley_pond.glb`
 - `cinematics/opening/environment/vietnam_jungle_hut.glb`
+
+## Solís return and swimming pass • 31 December 2026
+
+- scripts/main/title_backdrop.gd adds a procedural clock, lockers and workshop supplies to the existing diorama. Uses the existing sedan and palm assets. No new external media.
+- scripts/main/title_screen.gd reuses the existing wordmark, project artwork and menu theme. Live scenery defaults on for new settings. Reduced motion uses still artwork.
+- scripts/character/field_pose.gd changes the procedural stroke, head and foot transforms on the existing rig.
+- scripts/world/island_sea.gdshader aligns the ocean grid with translated campaign terrain. The ocean and river scripts sample the same local domain.
+
+These are original edits to supplied project code. Existing project licenses and attribution remain applicable. No new provider, voice, font, music or sample license.
+
+## Morning routine
+
+No new or modified media files. The wardrobe duplicates the existing Athletic knit material of assets/kits/cast/wilhelm.glb in memory for Will alone. The bathroom uses existing CPU water particles and character gestures plus procedural wrist motion. The front door reuses assets/audio/sfx/door_latch.wav and the existing hinged door sounds. All original license terms remain unchanged.
+
+## Therapy follow-ups and Colmado Navarro
+
+No new or modified media files. Reused the café and shop cast, existing produce displays, marketplace and coastal ambience, and original voice recordings. Procedural wave and camera placement changes live in code. Existing licensing terms remain unchanged.
+
+## Scenic navigation
+
+Updated data/map/puerto_solis_atlas.json with original game coordinates taken from scripts/world/climb_training.gd and scripts/missions/mission_01_world.gd. The existing tower, scenery, fonts and UI are reused. No imported media or new external licenses.

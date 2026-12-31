@@ -7,6 +7,7 @@ extends Node3D
 var width := 0.92
 var panel: StaticBody3D
 var changed := Callable()
+var locked := false
 var is_open: bool = false
 var _pivot: Node3D = null
 var _target_angle: float = 0.0
@@ -44,11 +45,20 @@ func can_interact() -> bool:
 	return GameState.player_mode == GameState.PlayerMode.ON_FOOT
 
 
+func is_shut() -> bool:
+	return not is_open and is_zero_approx(_pivot.rotation.y)
+
+
 func get_interaction_prompt() -> String:
+	if locked:
+		return "[E] Unlock and open door"
 	return "[E] Close Door" if is_open else "[E] Open Door"
 
 
 func interact(_player: Node3D) -> void:
+	if locked:
+		locked = false
+		AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-6)
 	is_open = not is_open
 	_target_angle = deg_to_rad(open_angle_deg) if is_open else 0.0
 	var cue := "wood_door_open" if is_open else "wood_door_close"

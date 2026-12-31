@@ -26,12 +26,14 @@ static func exposure(p: Vector2) -> float:
 
 func surface_at(point: Vector3) -> float:
 	if not contains_horizontal(point): return -INF
-	var p := Vector2(point.x,point.z)
+	var local := to_local(point)
+	var p := Vector2(local.x,local.z)
 	if River.level(p) > 0: return -INF
-	return exposure(p)*(tide+_sample(swell,p,seconds)+_sample(chop,p,seconds))
+	return global_position.y+exposure(p)*(tide+_sample(swell,p,seconds)+_sample(chop,p,seconds))
 
 func flow_at(point: Vector3) -> Vector3:
-	var p := Vector2(point.x,point.z)
+	var local := to_local(point)
+	var p := Vector2(local.x,local.z)
 	var normal := Vector2(p.x/1380.0,p.y/940.0).normalized()
 	var drift := normal.orthogonal()*.18-normal*(.035+.055*sin(seconds*.65))
 	return Vector3(drift.x,0,drift.y)*exposure(p)
@@ -89,10 +91,10 @@ func _physics_process(delta: float) -> void:
 	_sync()
 	for branch in flotsam:
 		var p := branch.position
-		var next := p+flow_at(p)*delta
-		var h := surface_at(next)
+		var next := p+flow_at(to_global(p))*delta
+		var h := surface_at(to_global(next))-global_position.y
 		if not is_finite(h) or Geo.base_height(Vector2(next.x,next.z)) > h-.09: continue
 		next.y = h+.025
 		branch.position = next
-		var slope := surface_at(next+Vector3.RIGHT*.5)-surface_at(next-Vector3.RIGHT*.5)
+		var slope := surface_at(to_global(next+Vector3.RIGHT*.5))-surface_at(to_global(next-Vector3.RIGHT*.5))
 		branch.rotation.z = PI*.5+atan(slope)

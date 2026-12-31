@@ -20,9 +20,9 @@ const TASKS := {
 	"radio": [Vector3(35.8,0.1,-2.45), "Inspect the radio"],
 	"bedroom": [Vector3(36.8,0.1,1.0), "Walk into the bedroom"],
 	"rest": [Vector3(39.4,0.1,0.8), "Rest on the bed"],
-	"clinic": [Vector3(70,0.1,5), "Enter Dr. Ruiz’s clinic",Vector3(66,0.1,11)],
+	"clinic": [Vector3(70,0.1,5), "Enter Dr. Ruiz’s clinic",Vector3(38,0.12,-1.2)],
 	"exit": [Vector3(70,0.1,5), "Leave the clinic",Vector3(69,0.1,1.7)],
-	"shop": [Vector3(-9,0.05,71), "Find Mateo at the shop beyond the waterfront"],
+	"shop": [Vector3(-10.05,0.1,72.7), "Buy groceries at Colmado Navarro"],
 	"beach": [Vector3(-11,0.05,103), "Walk along the beach with Mateo",Vector3(-8.0,0.05,73)],
 	"spare": [Vector3(13,0.1,119), "Rest in the spare room",Vector3(11.85,0.1,115)],
 	"clean": [Vector3(11.5,0.1,142), "Organize the workshop",Vector3(10,0.05,143)],
@@ -81,6 +81,9 @@ var speech_time := 0.0
 var trip: Tween
 var gestures: Array[Tween] = []
 var ride_car: Node3D
+const OFFICE := Vector3(70,0.1,0.45)
+var visit: Dictionary = {}
+var booking := false
 var choice_panel: VBoxContainer
 var chapter_finished := false
 var last_cut := ""
@@ -400,6 +403,7 @@ func _enter(id: String, restoring := false) -> void:
 			sets.bag.global_transform = actors[W].global_transform
 			create_tween().tween_property(sets.bag,"transform",resting,0.65).set_trans(Tween.TRANS_SINE)
 	if restoring:
+		sets.door.locked = interiors.state.get("home_locked",false)
 		sets.door.restore(interiors.state.get("home",index > STEPS.find("enter")))
 	if stage in ["therapy","choice","exit"] and not restoring:
 		interiors.doors.ClinicDoor.restore(true)
@@ -420,28 +424,21 @@ func _enter(id: String, restoring := false) -> void:
 		GameState.set_flag("CH01_COMPLETE", true)
 		GameState.unlock_isla_libre()
 		MissionManager.current_phase = MissionManager.Phase.COMPLETE
-		MissionManager.set_objective("Chapter I complete")
-		GameState.set_mode(GameState.PlayerMode.MENU)
-		hud.show_title_card("CHAPTER I COMPLETE", "THE WAR WITHIN    ·    [E] Explore Puerto Solís", 86400)
-		var explore := Button.new()
-		explore.text = "Board Coach to Isla Libre"
-		hud.add_child(explore)
-		explore.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-		explore.offset_left = -140
-		explore.offset_right = 140
-		explore.offset_top = -96
-		explore.offset_bottom = -48
-		explore.pressed.connect(func(): travel_to_region("isla_libre", "island_station"))
-		var home := Button.new()
-		home.text = "Return to title"
-		hud.add_child(home)
-		home.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-		home.offset_left = -130
-		home.offset_right = 130
-		home.offset_top = -45
-		home.offset_bottom = -8
-		home.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main/title_screen.tscn"))
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MissionManager.set_objective("")
+		GameState.set_mode(GameState.PlayerMode.ON_FOOT)
+		var resume_walk := restoring and bool(saved_chapter.get("exploring",false))
+		player.global_position = _vector(saved_chapter.position) if resume_walk else Vector3(46,0.15,155.5)
+		player.velocity = Vector3.ZERO
+		player.show()
+		actors[W].transform = Transform3D.IDENTITY
+		player.face_destination(player.global_position+Vector3.FORWARD)
+		player.activate_camera()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		_apply_lighting_preset("afternoon_coast")
+		AudioManager.stop_music()
+		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav",-15)
+		if not restoring:
+			hud.show_title_card("MISSION COMPLETE", "A Stranger at Home", 3.5)
 	elif stage == "choice":
 		_apply_lighting_preset("afternoon_coast")
 		cinematic_camera.fov = 46.0
@@ -463,7 +460,7 @@ func _save_stage() -> void:
 	GameState.active_region = "puerto_solis"
 	var pos: Vector3 = player._before_anchor if player._active_anchor else player.global_position
 	var car := sedan.global_position
-	var payload := {"region":"puerto_solis","exploring":stage=="complete" and GameState.player_mode==GameState.PlayerMode.ON_FOOT,"interiors":interiors.state,"stage":stage, "position":[pos.x,pos.y,pos.z], "car":[car.x,car.y,car.z],
+	var payload := {"visit":visit,"region":"puerto_solis","exploring":stage=="complete" and GameState.player_mode==GameState.PlayerMode.ON_FOOT,"interiors":interiors.state,"stage":stage, "position":[pos.x,pos.y,pos.z], "car":[car.x,car.y,car.z],
 		"yaw":sedan.rotation.y, "damage":sedan.damage_pct, "fuel":sedan.fuel_level, "walk_line":walk_line, "hour":TimeWeatherManager.time_of_day_hours}
 	if not SaveManager.save_game(save_slot, payload):
 		push_error("Chapter checkpoint could not be saved")
@@ -487,6 +484,7 @@ func travel_to_region(region: String, stop_id: String = "island_station") -> boo
 		SaveManager.save_game("puerto_solis_return", {
 			"region": "puerto_solis",
 			"exploring": stage == "complete",
+			"visit": visit,
 			"interiors": interiors.state,
 			"stage": stage,
 			"position": [pos.x, pos.y, pos.z],
@@ -519,11 +517,19 @@ func _task(restoring: bool) -> void:
 	MissionManager.set_objective(text + ("" if auto else "  ·  [E]"))
 	var spawn: Vector3 = info[2] if info.size() > 2 else player.global_position
 	if stage == "exit":
+		if not GameState.get_flag("medicine_collected"):
+			MissionManager.set_objective("Leave or buy medicine at reception · $1.25 [E]")
 		actors[W].set_seated(false)
 		actors[E].set_seated(false)
 		_place(E,Vector3(67.1,0.1,-1.95),0)
 	if stage == "rest":
 		lamp.show()
+	if stage == "clinic":
+		morning_remaining = 0
+		# Existing clinic saves have already left the house.
+		morning_step = clampi(int(interiors.state.get("morning_step",MORNING.size())),0,MORNING.size()) if restoring else 0
+		interiors.state.morning_step = float(morning_step)
+		visit = saved_chapter.get("visit",{}).duplicate(true) if restoring else {}
 	if stage == "clinic" and not restoring:
 		TimeWeatherManager.time_of_day_hours = 9.0
 	if stage == "clean" and not restoring:
@@ -548,6 +554,15 @@ func _task(restoring: bool) -> void:
 	actors[W].visible = not player.is_first_person
 	actors[W].position = Vector3.ZERO
 	actors[W].rotation = Vector3.ZERO
+	if stage == "clinic":
+		_update_clinic_goal()
+	if stage == "shop":
+		shop_time = 0
+		market_ambience = false
+		shop_step = str(GameState.get_flag("navarro_step","produce"))
+		if shop_step not in ["followup","produce","avocados","checkout"]:
+			shop_step = "produce"
+		_shop_goal()
 	player.face_destination(target)
 	if stage in ["enter","bag","rooms","hall","photo","radio","bedroom","rest"]:
 		AudioManager.play_ambience("res://assets/audio/ambience/interior_quiet.wav", -12)
@@ -561,9 +576,7 @@ func _task(restoring: bool) -> void:
 		_mission_scene.mateo_companion.side_offset = Vector3(-1.3,0,0.6)
 		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -6)
 	elif stage == "shop":
-		AudioManager.play_ambience("res://assets/audio/ambience/market_square.wav", -12)
-		_place(M, target + Vector3(-1,0,0), 90)
-		actors[M].play_animation("Interact")
+		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -15)
 	elif stage in ["clean","inspect","repair","oil","parts","payment"]:
 		_place(M, Vector3(12,0.1,142), 75)
 	elif stage == "test":
@@ -575,26 +588,24 @@ func _vector(values: Array) -> Vector3:
 
 
 func _input(event: InputEvent) -> void:
+	if booking:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_1,KEY_2,KEY_3]:
+			_book(event.keycode - KEY_1)
+			get_viewport().set_input_as_handled()
+		return
+	if stage == "exit" and GameState.player_mode == GameState.PlayerMode.ON_FOOT and event.is_action_pressed("interact") and player.global_position.distance_to(CHECK_IN) < 1.25 and not GameState.get_flag("medicine_collected"):
+		get_viewport().set_input_as_handled()
+		if GameState.pay_once("m1_medicine",125):
+			GameState.set_flag("medicine_collected",true)
+			MissionManager.set_objective("Medicine collected · Leave the clinic")
+			_save_stage()
+		else:
+			MissionManager.set_objective("Insufficient cash · Leave the clinic")
+		return
 	if CinematicDirector.is_playing:
 		if event.is_action_pressed("cinematic_skip"):
 			get_viewport().set_input_as_handled()
 			CinematicDirector.skip_sequence()
-		return
-	if stage == "complete" and GameState.player_mode == GameState.PlayerMode.MENU and event.is_action_pressed("interact"):
-		hud._title_card_overlay.hide()
-		hud._title_card_timer = 0
-		GameState.set_mode(GameState.PlayerMode.ON_FOOT)
-		player.global_position = _vector(saved_chapter.position) if saved_chapter.get("exploring",false) else Vector3(35,0.12,6.5)
-		player.velocity = Vector3.ZERO
-		player.show()
-		actors[W].transform = Transform3D.IDENTITY
-		player.face_destination(Vector3(35,0,4))
-		player.activate_camera()
-		_apply_lighting_preset("afternoon_coast")
-		MissionManager.set_objective("Explore Puerto Solís")
-		AudioManager.stop_music()
-		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav",-15)
-		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		# Chapter input runs before the player's reload handler. Even a full
@@ -614,6 +625,8 @@ func _input(event: InputEvent) -> void:
 			_choose(event.keycode - KEY_1)
 			get_viewport().set_input_as_handled()
 	if player._active_anchor or player.swimming or is_instance_valid(player.climbing_route) or not TASKS.has(stage) or GameState.player_mode != GameState.PlayerMode.ON_FOOT:
+		return
+	if stage == "clinic" and target == TASKS.clinic[0]:
 		return
 	if event.is_action_pressed("interact") and _near(2.1) and stage not in ["street","rooms","hall","bedroom","exit","beach"]:
 		get_viewport().set_input_as_handled()
@@ -653,19 +666,259 @@ func _end_replay() -> void:
 	player.activate_camera()
 
 
-func _update_clinic_goal() -> void:
+# Approach points are on walkable floor, separate from the fixture being used.
+const MORNING := [
+	[Vector3(39.35,0.1,0.05), "Make the bed", "work", 1.6, Vector3(39.4,0,-1.6)],
+	[Vector3(43.35,0.1,0.8), "Wash your face", "wipe", 1.6, Vector3(44.47,0,0.38)],
+	[Vector3(43.35,0.1,0.8), "Brush your teeth", "brush", 2.4, Vector3(44.47,0,0.38)],
+	[Vector3(42.75,0.1,2.45), "Take a shower", "wipe", 3.0, Vector3(42.65,0,3.4)],
+	[Vector3(38.1,0.1,-2.72), "Change into clean clothes", "collar", 1.8, Vector3(38.85,0,-3.12)],
+	[Vector3(35,0.1,5.05), "Step outside and lock the front door", "reach", 1.0, Vector3(35,0,4.15)]
+]
+var morning_step := MORNING.size()
+var morning_remaining := 0.0
+
+
+func _at_fixture() -> bool:
+	var p := player.global_position
+	if morning_step == MORNING.size()-1 and p.z < 4.65:
+		return false
+	var point: Vector3 = MORNING[morning_step][0]
+	return Vector2(p.x,p.z).distance_to(Vector2(point.x,point.z)) < 0.85 and absf(p.y-point.y)<0.65
+
+
+func _start_morning_action() -> void:
+	if morning_remaining > 0 or not _at_fixture():
+		return
+	var step: Array = MORNING[morning_step]
+	player.face_destination(step[4])
+	morning_remaining = step[3]
+	_gesture(actors[W],step[2],morning_remaining-0.75)
+	match morning_step:
+		1,2: interiors._spray(Vector3(44.47,1.16,0.38),1.3)
+		3: interiors._spray(Vector3(42.65,2.05,3.4),3.0)
+		5:
+			if sets.door.is_open:
+				sets.door.interact(player)
+
+
+func _morning_tick(delta: float) -> void:
+	if morning_remaining > 0 and GameState.player_mode == GameState.PlayerMode.ON_FOOT and not get_tree().paused:
+		if not _at_fixture() or player._active_anchor:
+			morning_remaining = 0
+		else:
+			morning_remaining = maxf(0,morning_remaining-delta)
+			if morning_remaining == 0:
+				if morning_step == 4:
+					interiors.state.clean_shirt = interiors.change_shirt() > 0
+				if morning_step == 5:
+					if sets.door.is_open or not sets.door.is_shut():
+						return
+					sets.door.locked = true
+					interiors.state.home = false
+					interiors.state.home_locked = true
+					AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-6)
+				morning_step += 1
+				interiors.state.morning_step = float(morning_step)
+				_save_stage()
+				if morning_step == MORNING.size():
+					_update_clinic_goal()
+					return
+	var step: Array = MORNING[morning_step]
+	var label: String = step[1] + (" …" if morning_remaining > 0 else " [E]")
+	if _mission_scene.chapter_goal.get("label","") != label:
+		target = step[0]
+		_mission_scene.chapter_goal = {"point":target,"label":label}
+		MissionManager.set_objective(label)
+
+
+func _book(slot: int) -> void:
+	if not booking or stage != "clinic":
+		return
+	booking = false
+	choice_panel.queue_free()
+	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var now := TimeWeatherManager.time_of_day_hours
+	var delay := 0.0
+	if slot == 1:
+		delay = 1.0
+	elif slot == 2:
+		delay = 33.0 - now
+	visit = {"hours":delay, "clock":now, "seconds":60.0, "checked":slot==0}
+	_update_clinic_goal()
+	_save_stage()
+
+
+func _update_clinic_goal(delta := 0.0) -> void:
+	if morning_step < MORNING.size():
+		_morning_tick(delta)
+		return
 	var at := Vector2(player.global_position.x,player.global_position.z)
 	var inside := Rect2(65.5,-4,9,8).has_point(at)
 	var point: Vector3 = CHECK_IN if inside else TASKS.clinic[0]
-	if target == point:
+	var label: String = "Carmen · Book consultation ($4.00) [E]" if inside else TASKS.clinic[1]
+	var checkpoint := false
+	if not visit.is_empty():
+		var now := TimeWeatherManager.time_of_day_hours
+		var elapsed := fposmod(now - float(visit.clock),24.0)
+		visit.clock = now
+		if visit.hours > 0:
+			visit.hours = maxf(0,visit.hours - elapsed)
+			checkpoint = visit.hours == 0
+		if visit.hours > 0:
+			label = "Return in %d game min · Hold N to advance time" % ceili(visit.hours * 60)
+		elif not visit.checked:
+			label = "Check in with Carmen [E]" if inside else "Return to reception"
+		else:
+			if visit.seconds > 0 and inside and at.y >= 1.5 and not get_tree().paused and GameState.player_mode == GameState.PlayerMode.ON_FOOT:
+				var before := ceili(visit.seconds / 15.0)
+				visit.seconds = maxf(0,visit.seconds - delta)
+				checkpoint = before != ceili(visit.seconds / 15.0)
+			if visit.seconds > 0:
+				label = "Wait in reception · %ds" % ceili(visit.seconds)
+			else:
+				if inside:
+					point = OFFICE
+				label = "Carmen: Will? Dr. Ruiz is ready. · Enter office [E]"
+	if target != point or _mission_scene.chapter_goal.get("label","") != label:
+		target = point
+		_mission_scene.chapter_goal = {"point":point,"label":label}
+		MissionManager.set_objective(label)
+	if checkpoint:
+		_save_stage()
+
+
+func _clinic_action() -> void:
+	if morning_step < MORNING.size():
+		_start_morning_action()
 		return
-	target = point
-	var label: String = "Check in with Carmen" if inside else TASKS.clinic[1]
-	_mission_scene.chapter_goal = {"point":point,"label":label}
-	MissionManager.set_objective(label+"  ·  [E]")
+	if target == OFFICE and player.global_position.z < 1.45 and visit.get("seconds",60) == 0:
+		_next()
+	elif target == CHECK_IN and player.global_position.z < 4:
+		if visit.is_empty():
+			booking = true
+			_show_choices()
+		elif visit.hours == 0 and not visit.checked:
+			visit.checked = true
+			_update_clinic_goal()
+			_save_stage()
+
+
+# Stable keys survive JSON checkpoints and do not change chapter stage IDs.
+const AFTERCARE := [
+	["dream",Vector3(32.65,0.1,2.55),"Go home · Write down the dream beside your bag","I wrote down the sound of the door. Tomorrow I’ll try to write whose voice it was.","work"],
+	["company",Vector3(31,0.16,29.85),"Stop at Café Solís · Wave to Tomás","I almost crossed the street to avoid Tomás. Then we waved at each other.","wave"],
+	["phone",Vector3(34.8,0.1,-2.15),"Go home · Leave Dr. Ruiz’s number by the phone","Her number is beside the phone. If the ringing starts at work, put the tools down and ask for help.","work"],
+	["quiet",Vector3(24.5,0.16,31.45),"Take a quiet moment by the café bench","She let the silence stand. At the café I counted the spoons striking the cups.","watch"]
+]
+const BEACH_NOTES := {
+	"dream":"I still don’t know who was behind that door. I know who I could tell about it now.",
+	"company":"All those years rehearsing how to say hello. He wanted to know if I got his letters.",
+	"phone":"I kept thinking about who I’d ask to make that call. Then I heard him say my name.",
+	"quiet":"At the water’s edge we ran out of things to say. He stayed."
+}
+const COUNTER := Vector3(-9.75,0.1,68.95)
+const PRODUCE := Vector3(-10.05,0.1,72.7)
+const GROCERY_COST := 75
+var shop_step := ""
+var shop_time := 0.0
+var market_ambience := false
+
+
+func _plan() -> Array:
+	return AFTERCARE[clampi(int(GameState.get_flag("clinic_response",3)),0,3)]
+
+
+func _shop_goal() -> void:
+	var label: String
+	match shop_step:
+		"followup":
+			target = _plan()[1]
+			label = _plan()[2]
+		"produce":
+			target = PRODUCE
+			label = "Colmado Navarro · Pick out bananas"
+		"avocados":
+			target = Vector3(-10.05,0.1,70.6)
+			label = "Choose avocados at the next crate"
+		"checkout":
+			target = COUNTER
+			label = "Pay the shopkeeper · $%.2f" % (GROCERY_COST/100.0) if GameState.wallet_cents() >= GROCERY_COST else "Ask the shopkeeper for credit"
+	if shop_time > 0:
+		label += " …"
+	_mission_scene.chapter_goal = {"point":target,"label":label}
+	MissionManager.set_objective(label + ("  [E]" if shop_time <= 0 else ""))
+
+
+func _shop_action() -> void:
+	if shop_time > 0 or not _near(1.0):
+		return
+	var gesture := "work"
+	if shop_step == "followup":
+		gesture = _plan()[4]
+		match _plan()[0]:
+			"company":
+				var tomas := _mission_scene.get_node("npc_tomas") as Node3D
+				player.face_destination(tomas.global_position)
+				if tomas.rig.field_pose:
+					_gesture(tomas.rig,"wave",0.6)
+			"phone": player.face_destination(Vector3(34.8,0.85,-3.15))
+			"dream": player.face_destination(Vector3(33.4,0.1,2.5))
+			"quiet": player.face_destination(Vector3(24.5,0.16,32.6))
+	else:
+		player.face_destination(target + Vector3.LEFT)
+	shop_time = 3.5 if shop_step == "followup" and _plan()[0] == "quiet" else 1.4
+	_gesture(actors[W],gesture,shop_time-0.75)
+	_shop_goal()
+
+
+func _shop_tick(delta: float) -> void:
+	var nearby := player.global_position.distance_squared_to(COUNTER) < 144.0
+	if nearby != market_ambience:
+		market_ambience = nearby
+		AudioManager.play_ambience("res://assets/audio/ambience/market_square.wav" if nearby else "res://assets/audio/ambience/coastal_waves.wav",-14)
+	if shop_time <= 0 or get_tree().paused or GameState.player_mode != GameState.PlayerMode.ON_FOOT:
+		return
+	if not _near(1.0):
+		shop_time = 0
+		_shop_goal()
+		return
+	shop_time = maxf(0,shop_time-delta)
+	if shop_time > 0:
+		return
+	match shop_step:
+		"followup":
+			GameState.set_flag("ruiz_followup",_plan()[0])
+			GameState.set_flag("ruiz_note",_plan()[3])
+			interiors.message.text = _plan()[3]
+			interiors.message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			interiors.message_time = 5.0
+			shop_step = "produce"
+		"produce":
+			shop_step = "avocados"
+		"avocados":
+			shop_step = "checkout"
+		"checkout":
+			if not GameState.pay_once("m1_groceries",GROCERY_COST):
+				GameState.set_flag("navarro_due_cents",GROCERY_COST)
+			GameState.set_flag("navarro_bag",["Bananas","Avocados"])
+			_next()
+			return
+	GameState.set_flag("navarro_step",shop_step)
+	_shop_goal()
+	_save_stage()
 
 
 func _near(radius: float) -> bool:
+	if stage == "shop":
+		radius = minf(radius,0.9)
+		if absf(player.global_position.y-target.y)>0.75:
+			return false
+	if stage == "clinic" and morning_step < MORNING.size():
+		return _at_fixture()
+	if stage == "clinic" and target == TASKS.clinic[0]:
+		return false
 	if stage == "clinic" and target == CHECK_IN and player.global_position.z < 1.6:
 		return false
 	if stage == "spare" and player.global_position.x < 12.0:
@@ -678,6 +931,12 @@ func _near(radius: float) -> bool:
 
 
 func _interact() -> void:
+	if stage == "shop":
+		_shop_action()
+		return
+	if stage == "clinic":
+		_clinic_action()
+		return
 	if stage in ["enter","bag","clean","inspect","repair","oil","parts","test"]:
 		remark(stage)
 	if stage in ["clean","inspect","repair","oil","parts","bag"]:
@@ -737,10 +996,12 @@ func _process(delta: float) -> void:
 		if stage == "hospital":
 			ward_time += delta
 			_monitor()
-	if not replay_state.is_empty() or not TASKS.has(stage) or player._active_anchor:
+	if not replay_state.is_empty() or not TASKS.has(stage) or (player._active_anchor and stage != "clinic"):
 		return
 	if stage == "clinic":
-		_update_clinic_goal()
+		_update_clinic_goal(delta)
+	elif stage == "shop":
+		_shop_tick(delta)
 	elif stage in ["street","rooms","hall","bedroom","exit"] and GameState.player_mode == GameState.PlayerMode.ON_FOOT and _near(1.25):
 		_next()
 	elif stage == "beach" and GameState.player_mode == GameState.PlayerMode.ON_FOOT:
@@ -767,6 +1028,9 @@ func _walk_talk(delta: float) -> void:
 		_save_stage()
 	elif _near(3.0):
 		DialogueManager.clear_subtitle()
+		var route: String = GameState.get_flag("ruiz_followup","")
+		if BEACH_NOTES.has(route):
+			GameState.set_flag("beach_reflection",BEACH_NOTES[route])
 		_next()
 
 
@@ -782,11 +1046,14 @@ func _show_choices() -> void:
 	choice_panel.offset_right = 160
 	choice_panel.offset_top = -240
 	choice_panel.offset_bottom = -60
-	for i in 4:
+	var options := ["1  Nightmares", "2  Isolation", "3  Ask about treatment", "4  Remain silent"]
+	if booking:
+		options = ["1  Now · $4.00", "2  In one hour · $4.00", "3  Tomorrow at 9 AM · $4.00"]
+	for i in options.size():
 		var button := Button.new()
-		button.text = ["1  Nightmares", "2  Isolation", "3  Ask about treatment", "4  Remain silent"][i]
+		button.text = options[i]
 		button.custom_minimum_size = Vector2(320,42)
-		button.pressed.connect(_choose.bind(i))
+		button.pressed.connect(_book.bind(i) if booking else _choose.bind(i))
 		choice_panel.add_child(button)
 	choice_panel.get_child(0).grab_focus()
 
@@ -795,7 +1062,11 @@ func _choose(index: int) -> void:
 	if stage != "choice":
 		return
 	choice_panel.queue_free()
+	if not GameState.pay_once("m1_therapy",400):
+		GameState.set_flag("clinic_balance_due_cents",400)
 	GameState.set_flag("clinic_response", index)
+	GameState.set_flag("navarro_step","followup")
+	GameState.set_flag("ruiz_note",["I told her about the door. I want to write it down while I remember.","She asked where I could meet a friend and still feel free to leave.","I need to keep her number somewhere I can find it.","I couldn’t answer. She didn’t ask twice."][index])
 	GameState.set_flag("treatment_plan", true)
 	_next()
 	remark("choice%d" % index)
@@ -955,15 +1226,16 @@ func _scene() -> void:
 			_exchange("clinic",beats)
 			_lines(2,3,9,beats)
 		"reunion":
-			_place(W,Vector3(-8,0.05,71),70)
-			_place(M,Vector3(-9.3,0.05,71),-70)
+			AudioManager.play_ambience("res://assets/audio/ambience/market_square.wav",-12)
+			_place(W,Vector3(-9.05,0.05,68.95),70)
+			_place(M,Vector3(-10.32,0.05,68.95),-70)
 			actors[M].set_gaze_target(actors[W])
 			actors[W].set_gaze_target(actors[M])
 			_lines(3,1,5,beats)
 			_exchange("reunion",beats)
 			beats[0].actors[0].animation = "Wave"
 			beats[2].actors[0].animation = "Interact"
-			beats.insert(2,_shot("reunion",Vector3(-8.6,1.6,74),Vector3(-8.6,1.3,71),2))
+			beats.insert(2,_shot("reunion",Vector3(-9.65,1.6,71.95),Vector3(-9.65,1.3,68.95),2))
 		"drive":
 			_travel(ride_car,[Vector3(1.5,0.05,103),Vector3(1.5,0.05,112),Vector3(4,0.05,114)],beats)
 		"commute":
@@ -1213,11 +1485,11 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 			trip = create_tween()
 			for person in [actors[W],actors[M]]:
 				_gesture(person,"embrace",0.85)
-			trip.tween_property(actors[M],"global_position",Vector3(-8.52,0.05,71.13),0.52)
+			trip.tween_property(actors[M],"global_position",Vector3(-9.57,0.05,69.08),0.52)
 			trip.parallel().tween_property(actors[M],"rotation:y",-PI/2,0.52)
 			trip.parallel().tween_property(actors[W],"rotation:y",PI/2,0.52)
 			trip.tween_interval(0.8)
-			trip.tween_property(actors[M],"global_position",Vector3(-9.3,0.05,71),0.52)
+			trip.tween_property(actors[M],"global_position",Vector3(-10.32,0.05,68.95),0.52)
 			trip.parallel().tween_property(actors[M],"rotation:y",deg_to_rad(-70),0.52)
 			trip.parallel().tween_property(actors[W],"rotation:y",deg_to_rad(70),0.52)
 		"dinner":

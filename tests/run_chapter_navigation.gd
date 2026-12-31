@@ -214,6 +214,11 @@ func _run() -> void:
 
 	# Clinic: approach & exit
 	game._enter("clinic")
+	await wait_frames(3)
+	check(game.player.global_position.x < 45, "wake inside bungalow")
+	check(game.target == game.MORNING[0][0],"bed first")
+	game.morning_step = game.MORNING.size()
+	game.player.global_position = Vector3(66,0.1,11)
 	await wait_frames(6)
 	var clinic_route := NavData.compute_route(Vector2(game.player.global_position.x, game.player.global_position.z), Vector2(game.target.x, game.target.z))
 	check(clinic_route.get("doorway_label", "") == "Clinic doorway", "clinic stage highlights Clinic doorway")

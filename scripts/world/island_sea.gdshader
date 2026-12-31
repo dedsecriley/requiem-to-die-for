@@ -14,7 +14,7 @@ void vertex(){
 	vec2 q = VERTEX.xz;
 	vec2 far_grid = max(abs(q)-vec2(160.),vec2(0.))/96.;
 	q += sign(q)*far_grid*far_grid*far_grid*6000.;
-	vec2 p = q + floor(CAMERA_POSITION_WORLD.xz/2.)*2.;
+	vec2 p = q + floor((CAMERA_POSITION_WORLD.xz-MODEL_MATRIX[3].xz)/2.)*2.;
 	float water = smoothstep(.88,1.03,length(p/vec2(1380.,940.))) * smoothstep(70.,190.,distance(p,vec2(-720.,-787.)));
 	vec2 phase = vec2(dot(p,swell.xy)-swell.w*seconds,dot(p,chop.xy)-chop.w*seconds);
 	crest = dot(sin(phase),vec2(swell.z,chop.z));

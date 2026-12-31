@@ -81,9 +81,9 @@ func _run() -> void:
 	check(actor.swimming and actor.breath_remaining <= air,"swimming without free breath")
 	check(actor.collision_layer != 0 and actor.collision_mask != 0,"restored collisions")
 	check(actor.position.distance_to(car.position)>1.35,"cleared chassis")
-	Input.action_press("jump")
+	Input.action_press("swim_ascend")
 	await ticks(260)
-	Input.action_release("jump")
+	Input.action_release("swim_ascend")
 	check(actor.position.y > -1.4 and actor.swimming,"returned to surface")
 	var health := root.get_node("HealthSystem")
 	var hp: float = health.health
@@ -92,9 +92,9 @@ func _run() -> void:
 	await ticks(32)
 	check(actor.swimming and health.health < hp,"fast entry damages")
 	check(actor.position.y > -5.5 and actor.velocity.y > -4,"water brakes plunge")
-	Input.action_press("crouch")
+	Input.action_press("swim_descend")
 	await ticks(40)
-	Input.action_release("crouch")
+	Input.action_release("swim_descend")
 	check(actor.rig.field_pose.dive_blend > .9,"dive animation")
 	unload_current_scene()
 	# Let the audio mixer finish pending playback callbacks even under fixed FPS.

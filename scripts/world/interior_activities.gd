@@ -78,6 +78,8 @@ func install(chapter: Node) -> void:
 	meal("eat_home",Vector3(30.2,0.82,1.2))
 	meal("eat_guest",Vector3(10,0.86,118))
 	game.player.story_priority = _reserved
+	if state.get("clean_shirt",false):
+		change_shirt()
 	apply_state()
 
 func _reserved() -> bool:
@@ -136,6 +138,8 @@ func door(key: String, hinge: Vector3, width: float, angle: float, yaw := 0.0) -
 
 func _door_changed(key: String) -> void:
 	state[key] = doors[key].is_open
+	if key == "home":
+		state.home_locked = doors.home.locked
 	if game.TASKS.has(game.stage) or game.stage == "complete":
 		game._save_stage()
 
@@ -233,3 +237,22 @@ func _process(delta: float) -> void:
 	if game.stage in ["spare","complete"]:
 		game._place(game.M,Vector3(8.25,0.1,114.35),0 if step==0 else 155)
 		game.actors[game.M].play_animation("Interact" if step==0 else "Idle")
+
+
+# Keep the model's knit texture and restrict the new dye to Will's own instance.
+func change_shirt() -> int:
+	var changed := 0
+	for part: MeshInstance3D in world.wilhelm_rig.find_children("*","MeshInstance3D",true,false):
+		if not part.mesh:
+			continue
+		for i in part.mesh.get_surface_count():
+			var original := part.mesh.surface_get_material(i)
+			if not original or original.resource_name != "Athletic knit":
+				continue
+			var material := part.get_active_material(i) as StandardMaterial3D
+			if material:
+				var clean := material.duplicate() as StandardMaterial3D
+				clean.albedo_color = Color("507771")
+				part.set_surface_override_material(i,clean)
+				changed += 1
+	return changed

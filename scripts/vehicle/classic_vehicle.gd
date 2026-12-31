@@ -40,6 +40,7 @@ var _driver_layer := 2
 var _driver_mask := 31
 var is_occupied: bool = false
 var radio_on: bool = false
+var _automatic_lights := false
 var headlights_on: bool = false
 var wipers_on: bool = false
 var camera_mode: int = CameraMode.CHASE
@@ -673,11 +674,21 @@ func _on_weather_changed(_w: int, _name: String) -> void:
 	wipers_on = TimeWeatherManager.is_wet_weather()
 
 
+func _sync_visibility_lights() -> void:
+	var hour := TimeWeatherManager.time_of_day_hours
+	var dim := hour < 6.0 or hour >= 18.0 or TimeWeatherManager.current_weather in [TimeWeatherManager.Weather.FOG,TimeWeatherManager.Weather.STORM]
+	var automatic := dim and (is_occupied or linear_velocity.length_squared() > 1.0)
+	if automatic != _automatic_lights:
+		_automatic_lights = automatic
+		_update_headlights()
+
+
 func _update_headlights() -> void:
+	var enabled := headlights_on or _automatic_lights
 	if _headlight_l:
-		_headlight_l.visible = headlights_on and damage_pct < 55.0
+		_headlight_l.visible = enabled and damage_pct < 55.0
 	if _headlight_r:
-		_headlight_r.visible = headlights_on and damage_pct < 75.0
+		_headlight_r.visible = enabled and damage_pct < 75.0
 
 
 func apply_vehicle_damage(amount: float) -> void:
@@ -715,6 +726,7 @@ func get_grounded_wheel_count() -> int:
 
 
 func _physics_process(delta: float) -> void:
+	_sync_visibility_lights()
 	_water_step(delta)
 	if _impact_cooldown > 0.0:
 		_impact_cooldown = maxf(0.0, _impact_cooldown - delta)

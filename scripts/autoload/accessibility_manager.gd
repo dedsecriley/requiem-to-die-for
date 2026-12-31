@@ -6,7 +6,7 @@ signal settings_changed
 const SETTINGS_PATH := "user://accessibility_settings.json"
 
 var master_volume := 1.0
-var title_live_background := false
+var title_live_background := true
 var fullscreen := false
 var vsync := true
 var opening_quality := 1
@@ -134,7 +134,7 @@ func load_settings() -> void:
 		return
 	var d: Dictionary = parsed
 	master_volume = clampf(float(d.get("master_volume", 1.0)),0.0,1.0)
-	title_live_background = bool(d.get("title_live_background", false))
+	title_live_background = bool(d.get("title_live_background", true))
 	fullscreen = bool(d.get("fullscreen", false))
 	vsync = bool(d.get("vsync", true))
 	frame_cap = FRAME_CAP

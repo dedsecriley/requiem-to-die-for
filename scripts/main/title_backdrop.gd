@@ -36,7 +36,29 @@ func _ready() -> void:
 	lamp.omni_range = 8
 	add_child(lamp)
 	model("res://assets/vehicles/mateo_sedan_1974.glb",Vector3(4,0,2.3),-18)
-	model("res://assets/kits/cast/wilhelm.glb",Vector3(1.3,0,1.4),-32)
+	# A workshop clock shows the saved hour, independent of campaign simulation.
+	var dial := MeshInstance3D.new()
+	var face := CylinderMesh.new()
+	face.top_radius = 0.38
+	face.bottom_radius = 0.38
+	face.height = 0.055
+	dial.mesh = face
+	dial.position = Vector3(6.7,2.36,-3.80)
+	dial.rotation.x = PI/2
+	add_child(dial)
+	for tick in 12:
+		var spoke := Vector3.UP.rotated(Vector3.FORWARD,TAU*tick/12.0)
+		box(dial.position+spoke*0.31+Vector3.BACK*0.04,Vector3(0.031,0.031,0.012),Color("252a24"))
+	var hour := float(record.get("world_state",{}).get("hour",17.0))
+	for angle in [hour*TAU/12.0,fmod(hour,1.0)*TAU]:
+		var length := 0.19 if angle == hour*TAU/12.0 else 0.28
+		box(dial.position+Vector3.UP.rotated(Vector3.FORWARD,angle)*length*0.5+Vector3.BACK*0.05,Vector3(0.024,length,0.014),Color("242920"))
+		get_child(-1).rotation.z = -angle
+	for i in 7:
+		box(Vector3(1.5+i*0.63,2.46,-3.72),Vector3(0.48,0.81,0.24),Color("677875"))
+		box(Vector3(1.5+i*0.63,2.34,-3.58),Vector3(0.18,0.025,0.04),Color("bbab80"),0.5)
+	for i in 4:
+		box(Vector3(6.2+i*0.23,1.25,-3.64),Vector3(0.14,0.3,0.14),Color("975631") if i%2 else Color("374f4b"))
 	for p in [Vector3(-4,0,-6),Vector3(11,0,-5),Vector3(10,0,6)]:
 		model("res://assets/props/palm_tree.glb",p,0)
 	camera = Camera3D.new()

@@ -351,6 +351,30 @@ toggle_diagnostics={
 "script": null
 )]
 }
+swim_ascend={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":32), Object(InputEventJoypadButton,"device":-1,"button_index":0)]
+}
+swim_descend={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":67), Object(InputEventJoypadButton,"device":-1,"button_index":1)]
+}
+swim_stick_left={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":0,"axis_value":-1.0)]
+}
+swim_stick_right={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":0,"axis_value":1.0)]
+}
+swim_stick_forward={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":1,"axis_value":-1.0)]
+}
+swim_stick_back={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":1,"axis_value":1.0)]
+}
 jump={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,

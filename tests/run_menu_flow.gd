@@ -38,9 +38,12 @@ func _run() -> void:
 	await scene_changed
 	await frames(3)
 	var title: Node = current_scene
-	check(title.section == "title", "first launch is title")
-	await key(KEY_ENTER)
-	check(title.section == "main", "any key opens main menu")
+	check(title.section == "main", "home is interactive immediately")
+	check(title.live.visible, "workshop enabled by default")
+	settings.update_setting("reduced_motion",true)
+	await frames(2)
+	check(not title.live.visible,"reduced motion keeps still artwork")
+	settings.update_setting("reduced_motion",false)
 	var has_standalone_island := false
 	for child in title.body.get_children():
 		if child is Button and str(child.text).to_lower().contains("isla libre"):
@@ -108,7 +111,7 @@ func _run() -> void:
 	await frames(3)
 	check(not paused and current_scene.scene_file_path.ends_with("title_screen.tscn"),"return to title unpauses")
 	title = current_scene
-	title.open_main_menu()
+	check(title.section=="main" and title.status.text.contains("LAST CHECKPOINT"),"direct return to saved game hub")
 	check(not title.continue_button.disabled,"continue enabled with real checkpoint")
 	title.load_record(save.MANUAL_SLOTS[0])
 	await scene_changed

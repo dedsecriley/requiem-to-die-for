@@ -217,6 +217,17 @@
         7,
         222
       ]
+    },
+    {
+      "id": "coastal_zipline",
+      "name": "Coastal zipline",
+      "category": "nature",
+      "region": "coast",
+      "position": [
+        -31.1,
+        118.58
+      ],
+      "chapter_only": true
     }
   ]
 }

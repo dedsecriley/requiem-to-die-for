@@ -7,15 +7,11 @@ var body: VBoxContainer
 var content: VBoxContainer
 var heading: Label
 var status: Label
-var brand: TextureRect
-var prompt: Button
-var title_panel: Control
 var menu_panel: Control
 var live: SubViewportContainer
-var section := "title"
+var section := "main"
 var continue_button: Button
 var previous := "main"
-var _elapsed := 0.0
 var _leaving := false
 
 func _ready() -> void:
@@ -55,27 +51,6 @@ func _ready() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
-	title_panel = Control.new()
-	title_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(title_panel)
-	brand = T.wordmark()
-	brand.anchor_left = 0.055
-	brand.anchor_right = 0.52
-	brand.anchor_top = 0.16
-	brand.anchor_bottom = 0.61
-	title_panel.add_child(brand)
-	var subtitle := T.label("PUERTO SOLÍS  ·  1976", 24,T.COPPER)
-	subtitle.anchor_left = 0.075
-	subtitle.anchor_top = 0.62
-	subtitle.anchor_right = 0.48
-	subtitle.anchor_bottom = 0.68
-	title_panel.add_child(subtitle)
-	prompt = T.button("PRESS ANY KEY TO START",open_main_menu,26)
-	prompt.anchor_left = 0.065
-	prompt.anchor_right = 0.48
-	prompt.anchor_top = 0.73
-	prompt.anchor_bottom = 0.81
-	title_panel.add_child(prompt)
 	menu_panel = Control.new()
 	menu_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(menu_panel)
@@ -102,7 +77,7 @@ func _ready() -> void:
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation",5)
 	scroll.add_child(body)
-	menu_panel.hide()
+	open_main_menu()
 	AccessibilityManager.settings_changed.connect(_apply_background)
 	if not SaveManager.cli_island_used and "--island" in OS.get_cmdline_user_args():
 		SaveManager.cli_island_used = true
@@ -113,12 +88,13 @@ func _ready() -> void:
 			load_record.call_deferred(SaveManager.CHAPTER_AUTOSAVE)
 
 func _apply_background() -> void:
-	var enabled := AccessibilityManager.title_live_background
+	var enabled := AccessibilityManager.title_live_background and not AccessibilityManager.reduced_motion
 	live.visible = enabled
 	if enabled and live.get_child_count() == 0:
 		var viewport := SubViewport.new()
 		viewport.own_world_3d = true
 		viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+		live.stretch_shrink = 2
 		live.add_child(viewport)
 		viewport.add_child(Backdrop.new())
 	elif not enabled:
@@ -126,30 +102,17 @@ func _apply_background() -> void:
 			live.remove_child(child)
 			child.queue_free()
 
-func _process(delta: float) -> void:
-	if section == "title":
-		_elapsed += delta
-		prompt.modulate.a = 1.0 if AccessibilityManager.reduced_motion else 0.86 + 0.14 * sin(_elapsed * 2.0)
-
 func _input(event: InputEvent) -> void:
 	if _leaving:
 		return
-	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventJoypadButton and event.pressed) or (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed)
-	if section == "title" and pressed:
-		open_main_menu()
-		get_viewport().set_input_as_handled()
-	elif section != "title" and (event.is_action_pressed("pause_menu") or event.is_action_pressed("ui_cancel")):
+	if event.is_action_pressed("pause_menu") or event.is_action_pressed("ui_cancel"):
 		if section == "main":
-			section = "title"
-			title_panel.show()
-			menu_panel.hide()
+			confirm("QUIT GAME?", "Return to desktop?", func(): get_tree().quit())
 		else:
 			show_page(previous if section == "confirm" else "main")
 		get_viewport().set_input_as_handled()
 
 func open_main_menu() -> void:
-	title_panel.hide()
-	menu_panel.show()
 	show_page("main")
 
 func add_action(caption: String, callback: Callable, enabled := true) -> Button:
@@ -171,6 +134,8 @@ func show_page(page: String, message := "") -> void:
 	match page:
 		"main":
 			var latest := SaveManager.latest_checkpoint()
+			if not latest.is_empty() and message.is_empty():
+				status.text = "LAST CHECKPOINT   /   " + SaveManager.slot_description(latest)
 			continue_button = add_action("Continue",load_record.bind(latest),not latest.is_empty())
 			add_action("New game",new_game_confirmation)
 			add_action("Load game",show_page.bind("load"))
