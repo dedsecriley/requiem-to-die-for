@@ -1,6 +1,12 @@
 extends Node3D
 ## Local geometry follows the rider's facing. +Y up, front wheel toward -Z.
-func bar(a: Vector3,b: Vector3,thickness: float,color: Color) -> void:
+var hubs: Array[Node3D] = []
+
+func roll(distance: float) -> void:
+	for hub in hubs:
+		hub.rotation.x = -fposmod(distance / 0.32,TAU)
+
+func bar(a: Vector3,b: Vector3,thickness: float,color: Color,holder: Node3D = self) -> void:
 	var part := MeshInstance3D.new()
 	var rod := CylinderMesh.new()
 	rod.top_radius = thickness
@@ -13,7 +19,7 @@ func bar(a: Vector3,b: Vector3,thickness: float,color: Color) -> void:
 	part.material_override = mat
 	part.position = (a+b)/2
 	part.quaternion = Quaternion(Vector3.UP,a.direction_to(b))
-	add_child(part)
+	holder.add_child(part)
 
 func _ready() -> void:
 	var paint := Color("#378581")
@@ -34,11 +40,16 @@ func _ready() -> void:
 		mat.albedo_color = Color("#282521")
 		rim.material = mat
 		tire.mesh = rim
-		tire.position = hub
+
 		tire.rotation.z = PI/2
-		add_child(tire)
+		var axle := Node3D.new()
+		add_child(axle)
+		axle.position = hub
+		hubs.append(axle)
+		axle.add_child(tire)
+		tire.position = Vector3.ZERO
 		for i in 8:
-			bar(hub,hub+Vector3(0,0.29,0).rotated(Vector3.RIGHT,TAU*i/8),0.005,metal)
+			bar(Vector3.ZERO,Vector3(0,0.29,0).rotated(Vector3.RIGHT,TAU*i/8),0.005,metal,axle)
 	for pair in [[rear,seat],[rear,crank],[crank,seat],[seat,neck],[crank,neck],[front,neck]]:
 		bar(pair[0],pair[1],0.023,paint)
 	bar(neck,Vector3(0,1.1,-0.47),0.02,metal)

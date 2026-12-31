@@ -513,8 +513,8 @@ func _spawn_cast_and_vehicles() -> void:
 
 	# 8. 1976 Regional Coach Stops (Puerto Solís <-> Isla Libre seamless campaign transit)
 	var coach_defs := [
-		{"name": "TerminalCoachStop", "pos": Vector3(-4.5, 0.0, 4.5), "stop": "island_station", "label": "Board 1976 Coach to Isla Libre"},
-		{"name": "ViewpointCoachStop", "pos": Vector3(10.5, 0.0, 219.0), "stop": "island_harbor", "label": "Board Coastal Coach to Isla Libre (West Harbor)"},
+		{"name": "TerminalCoachStop", "pos": Vector3(-4.5, 0.0, 4.5), "stop": "island_station", "label": "Puerto Solís · Bus tickets"},
+		{"name": "ViewpointCoachStop", "pos": Vector3(-4.5, 0.0, 219.0), "stop": "island_harbor", "label": "Mirador · Bus tickets"},
 	]
 	for cd in coach_defs:
 		var stop := Node3D.new()
@@ -660,7 +660,7 @@ func _spawn_bloodshot_studio_props() -> void:
 		crate.set_script(MovablePropScript)
 		crate.set("prop_name", "1976 Supply Crate")
 		crate.set("prop_mass_kg", 14.0)
-		crate.position = Vector3(12.6 + i * 0.82, 0.32, 25.4)
+		crate.position = Vector3(12.6 + i * 0.82, 0.32, 22.8)
 		add_child(crate)
 
 

@@ -14,7 +14,10 @@ func _init(path: String = PATH) -> void:
 		pois = parsed.get("pois", [])
 
 func available(chapter: bool) -> Array:
-	return pois.filter(func(p: Dictionary) -> bool: return chapter or not p.get("chapter_only", false))
+	return pois.filter(func(p: Dictionary) -> bool:
+		if p.get("taxi_rank",false) and not GameState.get_flag("CH01_COMPLETE"):
+			return false
+		return (chapter or not p.get("chapter_only", false)) and (not p.get("coastal_service",false) or GameState.is_isla_libre_unlocked()))
 
 func point(p: Dictionary, chapter: bool) -> Vector2:
 	var v: Array = p.position if chapter else p.get("legacy_position", p.position)

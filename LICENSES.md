@@ -223,3 +223,7 @@ All four music tracks below are dedicated under **CC0 1.0 Universal (Public Doma
 ## Bloodshot Procedural Asset Pipeline (MIT)
 
 Procedural 1976 assets in `assets/bloodshot_generated/` are authored in `game-studio/phase7b/bloodshot_assets/` using the [anomalyco/bloodshot](https://github.com/anomalyco/bloodshot) pipeline (MIT License) and deterministic Blender 5.3 OpenPBR baking.
+
+## Coastal transit
+
+Poly Haven • Brown Leather and Metal Plate 02 by Rob Tuytel, Rubber Tiles by Amal Kumar. All nine texture maps use CC0 1.0 Universal. See [sources](Licenses/Transit.md) and [full legal code](Licenses/Transit-CC0-1.0.txt). No changes to prior asset terms.

@@ -9,34 +9,18 @@ var bus_node: Node3D
 var train_node: Node3D
 var rail_root: Node3D
 var stops: Array[Node3D] = []
-var _phase := 8.0
 var _unlocked := false
-
-const SOLIS_BUS_POS := Vector3(-4.5, 0.0, 12.0)
-const ISLA_BUS_POS := Vector3(4.5, 0.0, 788.0)
-const SOLIS_TRAIN_POS := Vector3(-12.5, 0.0, 18.0)
-const ISLA_TRAIN_POS := Vector3(-12.5, 0.0, 788.0)
-
-
 class TransitBoardAction extends Node3D:
 	var host: Node3D
-	var mode_kind: String # "bus" or "train"
-	var target_island: String # "isla_libre" or "puerto_solis"
-	var dest_pos: Vector3
-	var label_text: String
+	var mode_kind: String
+	var index: int
 	func can_interact() -> bool:
-		if not GameState.is_isla_libre_unlocked():
-			return false
-		if not is_instance_valid(host) or not is_instance_valid(host.player):
-			return false
-		if GameState.player_mode != GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing:
-			return false
-		return global_position.distance_squared_to(host.player.global_position) <= 9.0
+		return GameState.is_isla_libre_unlocked() and GameState.player_mode==GameState.PlayerMode.ON_FOOT and not CinematicDirector.is_playing and not GameState.combat_authorized and global_position.distance_squared_to(host.player.global_position)<=9.0
 	func get_interaction_prompt() -> String:
-		return "[E] " + label_text
+		return "[E] %s · Tickets and departures" % mode_kind.capitalize()
 	func interact(_p) -> void:
 		if can_interact():
-			host.board_transit(mode_kind, target_island, dest_pos)
+			host.board_transit(mode_kind,index)
 
 
 func setup(world_node: Node3D, hud_node: CanvasLayer) -> void:
@@ -48,8 +32,12 @@ func setup(world_node: Node3D, hud_node: CanvasLayer) -> void:
 
 func _ready() -> void:
 	_build_rail_and_platforms()
-	_build_bus_shuttle()
-	_build_diesel_train()
+	bus_node = Cabin.new()
+	add_child(bus_node)
+	bus_node.build(false)
+	train_node = Cabin.new()
+	add_child(train_node)
+	train_node.build(true)
 	_build_stops()
 	GameState.flag_changed.connect(_on_flag_changed)
 	_sync_unlock_state()
@@ -64,6 +52,8 @@ func _sync_unlock_state() -> void:
 	_unlocked = GameState.is_isla_libre_unlocked()
 	visible = _unlocked
 	set_process(_unlocked)
+	for body in platforms:
+		body.collision_layer = 1 if _unlocked else 0
 
 
 func _box(parent: Node3D, pos: Vector3, sz: Vector3, col: Color, roughness := 0.75, metallic := 0.0) -> MeshInstance3D:
@@ -81,125 +71,367 @@ func _box(parent: Node3D, pos: Vector3, sz: Vector3, col: Color, roughness := 0.
 	return mi
 
 
+const Cabin := preload("res://scripts/world/transit_cabin.gd")
+const NAMES := ["Puerto Solís","Mirador","Isla Libre"]
+const DWELL := 6.0
+var platforms: Array[StaticBody3D] = []
+var vehicle: Node3D
+var denied := false
+var selected := ""
+var origin := 0
+var destination := -1
+var direction := 1
+var segment := 0
+var elapsed := 0.0
+var dwell := 0.0
+var riding := false
+var paused_trip := false
+var previous_mouse := 0
+var previous_layer := 0
+var previous_mask := 0
+var travel_cam: Camera3D
+var look := 0.0
+var tilt := 0.0
+var panel: Label
+var staff_time := 0.0
+var phase := {"train":8.0,"bus":14.0}
+var island_height := 0.0
+
+func _z(kind: String, index: int) -> float:
+	return (18.0 if kind=="train" else 4.5) if index==0 else (219.0 if index==1 else 788.0)
+
+func _height(z: float) -> float:
+	return lerpf(0.0,island_height,smoothstep(235,788,z))
+
+func _track(z: float) -> Vector3:
+	# Swing west of Navarro's market, then rejoin the causeway.
+	var offset := 11.0*(smoothstep(19,66,z)-smoothstep(159,216,z))
+	return Vector3(-12.5-offset,_height(z)+0.16,z)
+
 func _build_rail_and_platforms() -> void:
 	rail_root = Node3D.new()
 	rail_root.name = "CoastalRailLine"
 	add_child(rail_root)
-	# Steel rails along x = -12.5 from Puerto Solís (z=10) to Isla Libre Station (z=800)
-	var rail_len := 790.0
-	var rail_mid := 405.0
-	for dx in [-0.72, 0.72]:
-		_box(rail_root, Vector3(-12.5 + dx, 0.08, rail_mid), Vector3(0.11, 0.14, rail_len), Color("#585d63"), 0.4, 0.7)
-	# Platforms at both Puerto Solís & Isla Libre
-	for plat_z in [18.0, 788.0]:
-		_box(rail_root, Vector3(-15.6, 0.28, plat_z), Vector3(3.4, 0.56, 14.0), Color("#b9ae95"), 0.88)
-		_box(rail_root, Vector3(-16.2, 3.1, plat_z), Vector3(2.8, 0.16, 10.0), Color("#265855"), 0.75)
-		for dz in [-4.2, 4.2]:
-			_box(rail_root, Vector3(-16.2, 1.7, plat_z + dz), Vector3(0.18, 2.8, 0.18), Color("#514539"), 0.85)
-		var lbl := Label3D.new()
-		lbl.text = "1976 COASTAL RAIL · ISLA LIBRE LINE" if plat_z < 100.0 else "1976 COASTAL RAIL · PUERTO SOLÍS LINE"
-		lbl.position = Vector3(-14.7, 2.75, plat_z)
-		lbl.rotation_degrees.y = 90.0
-		lbl.font_size = 28
-		lbl.pixel_size = 0.006
-		lbl.modulate = Color("#f6eedb")
-		rail_root.add_child(lbl)
+	island_height = preload("res://scripts/world/island_geography.gd").base_height(Vector2(0,-620))-1.0
+	var ties := MultiMesh.new()
+	ties.transform_format = MultiMesh.TRANSFORM_3D
+	var timber := BoxMesh.new()
+	timber.size = Vector3(2.46,0.1,0.2)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("594635")
+	timber.material = mat
+	ties.mesh = timber
+	ties.instance_count = 1000
+	var sleepers := MultiMeshInstance3D.new()
+	sleepers.multimesh = ties
+	rail_root.add_child(sleepers)
+	for i in 1000:
+		var z := 5.0+0.8*i
+		ties.set_instance_transform(i,Transform3D(Basis.looking_at(_track(z+0.2)-_track(z)),_track(z)-Vector3.UP*0.15))
+	var z := 5.0
+	while z < 805:
+		var next := minf(805,z+(4.0 if z<220 else 20.0))
+		var a := _track(z)
+		var b := _track(next)
+		var basis := Basis.looking_at(b-a)
+		for side in [-1,0,1]:
+			var size := Vector3(3.2,0.32,a.distance_to(b)+0.03) if side==0 else Vector3(0.10,0.11,a.distance_to(b)+0.025)
+			var p: Vector3 = (a+b)*0.5+basis.x*side*0.72-Vector3.UP*(0.36 if side==0 else 0.055)
+			var piece := _box(rail_root,p,size,Color("756e61") if side==0 else Color("696969"),0.48,0.5)
+			piece.basis = basis
+		if z>220:
+			_box(rail_root,a-Vector3.UP*5.52,Vector3(1.1,10,1.2),Color("8a8272"))
+		z = next
+	for i in 3:
+		var p := _track(_z("train",i))
+		var platform := _box(rail_root,p+Vector3(-3.35,0.13,0),Vector3(3.5,0.4,17),Color("bcb09b"))
+		_support(platform)
+		for end in [-1,1]:
+			var ramp := _box(rail_root,p+Vector3(-3.35,-0.01,end*9.75),Vector3(3.5,0.18,2.56),Color("bcb09b"))
+			ramp.rotation.x = end*0.194
+			_support(ramp)
+		_box(rail_root,p+Vector3(-1.8,0.345,0),Vector3(0.17,0.03,17),Color("e8be57"))
+		_box(rail_root,p+Vector3(-3.4,3.34,0),Vector3(3.7,0.18,14),Color("255754"))
+		for dz in [-6,0,6]:
+			_box(rail_root,p+Vector3(-4.6,1.83,dz),Vector3(0.15,3,0.16),Color("595248"))
+			_box(rail_root,p+Vector3(-3.3,3.19,dz),Vector3(1.1,0.12,0.2),Color("fff2bf"))
+		_box(rail_root,p+Vector3(-4.0,0.76,3),Vector3(0.52,0.16,3.0),Color("67442a"))
+		for dz in [2,4]:
+			_box(rail_root,p+Vector3(-4,0.53,dz),Vector3(0.33,0.4,0.16),Color("494438"))
+		_sign(p+Vector3(-3.4,2.65,0),"FERROCARRIL COSTERO   /   "+NAMES[i].to_upper())
+		if i!=2:
+			continue
+		var bus := Vector3(-4.5,_height(_z("bus",i)),_z("bus",i))
+		_box(rail_root,bus+Vector3.LEFT*0.55+Vector3.UP*1.25,Vector3(0.08,2.5,0.08),Color("3f4948"))
+		_sign(bus+Vector3(-0.55,2.32,0),"BUS   /   "+NAMES[i].to_upper())
 
+func _support(item: MeshInstance3D) -> void:
+	var body := StaticBody3D.new()
+	item.add_child(body)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = item.mesh.size
+	collision.shape = shape
+	body.add_child(collision)
+	platforms.append(body)
 
-func _build_bus_shuttle() -> void:
-	bus_node = Node3D.new()
-	bus_node.name = "CoastalBusShuttle1976"
-	add_child(bus_node)
-	# Classic 1976 cream & teal inter-island bus
-	_box(bus_node, Vector3(0, 1.35, 0), Vector3(2.45, 1.55, 9.4), Color("#e9dec4"), 0.55)
-	_box(bus_node, Vector3(0, 0.85, 0), Vector3(2.48, 0.65, 9.45), Color("#1f6466"), 0.5)
-	_box(bus_node, Vector3(0, 2.25, 0), Vector3(2.38, 0.25, 9.1), Color("#d7c9a6"), 0.6)
-	# Side windows & windshield
-	_box(bus_node, Vector3(0, 1.62, 0), Vector3(2.50, 0.62, 7.6), Color("#233742"), 0.15, 0.25)
-	_box(bus_node, Vector3(0, 1.58, 4.71), Vector3(2.15, 0.72, 0.06), Color("#253b47"), 0.12, 0.3)
-	for x in [-1.1, 1.1]:
-		for z in [-3.1, 3.1]:
-			_box(bus_node, Vector3(x, 0.44, z), Vector3(0.32, 0.88, 0.88), Color("#1d1f22"), 0.9)
-	bus_node.position = Vector3(-3.2, 0.0, 42.0)
-
-
-func _build_diesel_train() -> void:
-	train_node = Node3D.new()
-	train_node.name = "CoastalDieselTrain1976"
-	add_child(train_node)
-	# 1976 2-car diesel railcar (lead motor + passenger trailer)
-	for idx in 2:
-		var z_off := -idx * 13.8
-		_box(train_node, Vector3(0, 1.75, z_off), Vector3(2.85, 2.35, 12.6), Color("#8c382c") if idx == 0 else Color("#d9cbb0"), 0.5)
-		_box(train_node, Vector3(0, 1.15, z_off), Vector3(2.90, 0.35, 12.65), Color("#d4a44c"), 0.45, 0.2)
-		_box(train_node, Vector3(0, 2.15, z_off), Vector3(2.90, 0.78, 10.6), Color("#1e2d36"), 0.12, 0.3)
-		_box(train_node, Vector3(0, 3.02, z_off), Vector3(2.65, 0.22, 12.2), Color("#464b4e"), 0.7)
-		for x in [-0.75, 0.75]:
-			for z in [-4.5, 4.5]:
-				_box(train_node, Vector3(x, 0.42, z_off + z), Vector3(0.18, 0.78, 0.78), Color("#26282b"), 0.5, 0.6)
-	var headlamp := SpotLight3D.new()
-	headlamp.position = Vector3(0, 1.7, 6.4)
-	headlamp.light_color = Color("#ffdfa8")
-	headlamp.light_energy = 2.4
-	headlamp.spot_range = 28.0
-	train_node.add_child(headlamp)
-	train_node.position = Vector3(-12.5, 0.0, 22.0)
-
+func _sign(pos: Vector3, title: String) -> void:
+	_box(rail_root,pos,Vector3(0.09,0.55,4.4),Color("173e41"))
+	var sign := Label3D.new()
+	sign.text = title
+	sign.font_size = 36
+	sign.pixel_size = 0.005
+	sign.position = pos+Vector3.RIGHT*0.06
+	sign.rotation.y = PI/2
+	sign.modulate = Color("ffedbf")
+	rail_root.add_child(sign)
 
 func _build_stops() -> void:
-	var defs := [
-		{"name": "SolisTrainStop", "pos": Vector3(-14.2, 0.3, 18.0), "kind": "train", "target": "isla_libre", "dest": Vector3(-14.2, 0.6, 788.0), "label": "Board 1976 Coastal Train to Isla Libre"},
-		{"name": "IslaTrainStop", "pos": Vector3(-14.2, 0.3, 788.0), "kind": "train", "target": "puerto_solis", "dest": Vector3(-14.2, 0.6, 18.0), "label": "Board 1976 Coastal Train to Puerto Solís"},
-		{"name": "IslaBusStop", "pos": Vector3(4.5, 0.0, 788.0), "kind": "bus", "target": "puerto_solis", "dest": Vector3(-4.5, 0.08, 6.0), "label": "Board 1976 Bus to Puerto Solís"},
-	]
-	for d in defs:
-		var st := TransitBoardAction.new()
-		st.name = d["name"]
-		st.host = self
-		st.mode_kind = d["kind"]
-		st.target_island = d["target"]
-		st.dest_pos = d["dest"]
-		st.label_text = d["label"]
-		st.position = d["pos"]
-		add_child(st)
-		stops.append(st)
-		if is_instance_valid(player):
+	for i in 3:
+		for kind in ["train","bus"]:
+			if kind=="bus" and i<2:
+				continue
+			var st := TransitBoardAction.new()
+			st.name = ["SolisTrainStop","MiradorTrainStop","IslaTrainStop"][i] if kind=="train" else "IslaBusStop"
+			st.host = self
+			st.mode_kind = kind
+			st.index = i
+			st.position = _platform(kind,i)
+			add_child(st)
+			stops.append(st)
 			player.register_interactable(st)
+	panel = Label.new()
+	hud.add_child(panel)
+	panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	panel.offset_left = -335
+	panel.offset_right = 335
+	panel.offset_top = -147
+	panel.offset_bottom = -34
+	panel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("102829ed")
+	style.border_width_top = 2
+	style.border_color = Color("d9ab65")
+	panel.add_theme_stylebox_override("normal",style)
+	panel.add_theme_color_override("font_color",Color("ffebc3"))
+	panel.add_theme_font_size_override("font_size",18)
+	panel.hide()
 
+func _platform(kind: String,i: int) -> Vector3:
+	var z := _z(kind,i)
+	return Vector3(-15.1 if kind=="train" else -4.5,_height(z)+(0.5 if kind=="train" else 0.12),z)
+
+func _duration(kind: String, a: int,b: int) -> float:
+	return absf(_z(kind,b)-_z(kind,a))/(17.0 if kind=="train" else 12.0)+5.0
+
+func _fare(kind: String,a: int,b: int) -> int:
+	return 5*ceili(absf(_z(kind,b)-_z(kind,a))/(65.0 if kind=="train" else 90.0))
+
+func _motion(kind: String,a: int,b: int,t: float) -> float:
+	# Five seconds of constant acceleration, cruise, then matching braking.
+	var total := _duration(kind,a,b)
+	var u := clampf(t,0,total)
+	var travel := minf(u,total-u)
+	var d := (travel*travel/10.0 if travel<5 else travel-2.5)/(total-5.0)
+	return lerpf(_z(kind,a),_z(kind,b),d if u<=total/2 else 1.0-d)
+
+func _place_service(kind: String,z: float,dir: int) -> void:
+	var node := train_node if kind=="train" else bus_node
+	var p := _track(z) if kind=="train" else Vector3(-1.85*dir,_height(z)+0.06,z)
+	var ahead := _track(z+dir) if kind=="train" else Vector3(p.x,_height(z+dir)+0.06,z+dir)
+	node.transform = Transform3D(Basis.looking_at(ahead-p),p)
+
+func _departures(kind: String) -> Array:
+	var times := []
+	var t := 0.0
+	for i in [0,1,2,1]:
+		var dir := 1 if times.size()<2 else -1
+		times.append([i,dir,t])
+		t += DWELL+_duration(kind,i,i+dir)
+	times.append([0,1,t])
+	return times
+
+func _scheduled(kind: String,delta: float) -> void:
+	var times := _departures(kind)
+	phase[kind] = fposmod(phase[kind]+delta,times[-1][2])
+	for i in 4:
+		if phase[kind]<times[i+1][2]:
+			var a: int = times[i][0]
+			var dir: int = times[i][1]
+			var local_time: float = phase[kind]-times[i][2]
+			_place_service(kind,_motion(kind,a,a+dir,local_time-DWELL),dir)
+			var coach := train_node if kind=="train" else bus_node
+			coach.slide(smoothstep(0,0.65,minf(local_time,DWELL-local_time)))
+			break
+
+func _wait_for(to: int) -> float:
+	var times := _departures(selected)
+	for row in times:
+		if row[0]==origin and row[1]==signi(to-origin):
+			var diff: float = row[2]-phase[selected]
+			return 0.0 if diff>=-DWELL and diff<=0 else fposmod(diff,times[-1][2])
+	return 0
+
+func board_transit(kind: String, index: int) -> void:
+	if not _unlocked or selected!="" or GameState.player_mode!=GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing or GameState.combat_authorized or CinematicDirector.is_previewing() or player.swimming or player._active_anchor or is_instance_valid(player.climbing_route):
+		return
+	if index<0 or index>2 or kind not in ["train","bus"] or player.global_position.distance_to(_platform(kind,index))>3.5:
+		return
+	denied = false
+	selected = kind
+	origin = index
+	previous_mouse = Input.mouse_mode
+	GameState.set_mode(GameState.PlayerMode.CINEMATIC)
+	panel.show()
+	_menu()
+
+func _menu() -> void:
+	panel.text = "%s    /    %s     ·     $%.2f     ·     Esc  Cancel" % [selected.to_upper(),NAMES[origin],GameState.wallet_cents()/100.0]
+	var key := 1
+	for i in 3:
+		if i!=origin:
+			panel.text += "\n[%d]  %s    $%.2f    ·    departs in %ds" % [key,NAMES[i],_fare(selected,origin,i)/100.0,ceili(_wait_for(i)+DWELL)]
+			key += 1
+
+func _buy(to: int) -> bool:
+	if selected=="" or riding or to==origin or to<0 or to>2:
+		return false
+	var serial := int(GameState.get_flag("coastal_ticket",0))+1
+	if not GameState.pay_once("coastal_%d"%serial,_fare(selected,origin,to)):
+		denied = true
+		panel.text = "Not enough cash for this fare.   [Esc]  Cancel"
+		return false
+	GameState.set_flag("coastal_ticket",serial)
+	destination = to
+	direction = signi(to-origin)
+	segment = origin
+	var wait := _wait_for(to)
+	_scheduled(selected,wait)
+	TimeWeatherManager.advance_time(wait*TimeWeatherManager.time_scale_hours_per_sec)
+	vehicle = train_node if selected=="train" else bus_node
+	_place_service(selected,_z(selected,origin),direction)
+	vehicle.occupy()
+	vehicle.reset_physics_interpolation()
+	riding = true
+	elapsed = 0
+	dwell = DWELL
+	staff_time = 0
+	previous_layer = player.collision_layer
+	previous_mask = player.collision_mask
+	player.collision_layer = 0
+	player.collision_mask = 0
+	player.hide()
+	player.velocity = Vector3.ZERO
+	travel_cam = Camera3D.new()
+	vehicle.add_child(travel_cam)
+	travel_cam.fov = 76
+	travel_cam.near = 0.045
+	travel_cam.position = Vector3(-0.85 if selected=="train" else -0.71,vehicle.floor_y+1.27,-vehicle.half+2.25+2.32)
+	travel_cam.current = true
+	look = 0.45
+	tilt = -0.06
+	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-6)
+	_ride(0)
+	return true
+
+func _input(event: InputEvent) -> void:
+	if selected=="":
+		return
+	if event is InputEventMouseMotion and riding and not paused_trip:
+		look = clampf(look-event.relative.x*0.004,-1.75,1.75)
+		tilt = clampf(tilt-event.relative.y*0.003,-0.7,0.55)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if not riding:
+			if event.keycode==KEY_ESCAPE:
+				_finish(origin)
+			elif event.keycode in [KEY_1,KEY_2]:
+				var options := [0,1,2]
+				options.erase(origin)
+				_buy(options[event.keycode-KEY_1])
+		elif event.keycode==KEY_ESCAPE:
+			paused_trip = not paused_trip
+			panel.text = "Journey paused   ·   [Esc] Resume"
+		elif not paused_trip and event.keycode==KEY_E and dwell>0 and segment!=origin:
+			_finish(segment)
+	get_viewport().set_input_as_handled()
+
+func _ride(dt: float) -> void:
+	if dwell>0:
+		var spent := minf(dt,dwell)
+		dwell -= spent
+		dt -= spent
+	elapsed += dt
+	staff_time += dt
+	vehicle.perform(staff_time)
+	vehicle.slide(smoothstep(0,0.65,dwell))
+	var stop := segment+direction
+	var duration := _duration(selected,segment,stop)
+	if elapsed>=duration:
+		segment = stop
+		if segment==destination:
+			_finish(segment)
+			return
+		dwell = DWELL
+		elapsed = 0
+		stop = segment+direction
+		duration = _duration(selected,segment,stop)
+	var z := _motion(selected,segment,stop,elapsed)
+	_place_service(selected,z,direction)
+	player.global_position = vehicle.global_position+Vector3.UP*vehicle.floor_y
+	travel_cam.rotation = Vector3(tilt,look,0)
+	var status := "Next · %s    %d m    ·    %ds" % [NAMES[stop],ceili(absf(z-_z(selected,stop))),ceili(duration-elapsed)]
+	if dwell>0:
+		status = "%s    ·    Leaving in %ds" % [NAMES[segment],ceili(dwell)]
+		if segment!=origin:
+			status += "    [E] Get off"
+	var message := "Look with mouse   ·   Esc pauses"
+	if staff_time<4:
+		message = "Conductor   /   Tickets, please." if selected=="train" else "Driver   /   Keep the aisle clear, please."
+	elif staff_time<9 and selected=="train":
+		message = "Vendor   /   Oranges, sweet as the afternoon!"
+	panel.text = "%s   →   %s\n%s\n%s" % [selected.to_upper(),NAMES[destination],status,message]
+
+func _finish(index: int) -> void:
+	if riding:
+		_place_service(selected,_z(selected,index),direction)
+		for row in _departures(selected):
+			if row[0]==index and (index!=1 or row[1]==direction):
+				phase[selected] = row[2]
+				break
+		vehicle.vacate()
+		travel_cam.queue_free()
+		player.global_position = _platform(selected,index)
+		if selected=="bus" and index!=2:
+			player.global_position.z += 1.15
+		player.collision_layer = previous_layer
+		player.collision_mask = previous_mask
+		player.show()
+		player.reset_physics_interpolation()
+		GameState.active_region = "isla_libre" if index==2 else "puerto_solis"
+		AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-6)
+		origin = index
+	var paid := riding
+	selected = ""
+	riding = false
+	paused_trip = false
+	panel.hide()
+	GameState.set_mode(GameState.PlayerMode.ON_FOOT)
+	player.activate_camera()
+	Input.mouse_mode = previous_mouse
+	var scene := get_parent()
+	if paid and scene.get("stage")=="complete" and scene.has_method("_save_stage"):
+		scene._save_stage()
+		GameState.active_region = "isla_libre" if index==2 else "puerto_solis"
 
 func _process(delta: float) -> void:
-	if not _unlocked:
+	if not _unlocked or paused_trip:
 		return
-	_phase += delta
-	# Smooth shuttle loop with station dwells at both ends (Puerto Solís <-> Isla Libre)
-	var bus_t := 0.5 - 0.5 * cos(_phase * 0.085)
-	var bus_z := lerpf(16.0, 784.0, smoothstep(0.08, 0.92, bus_t))
-	var bus_dir := 1.0 if sin(_phase * 0.085) >= 0.0 else -1.0
-	if is_instance_valid(bus_node):
-		bus_node.position = Vector3(-3.2 if bus_dir > 0.0 else 3.2, 0.0, bus_z)
-		bus_node.rotation.y = 0.0 if bus_dir > 0.0 else PI
-
-	var train_t := 0.5 - 0.5 * cos(_phase * 0.11 + 1.4)
-	var train_z := lerpf(24.0, 782.0, smoothstep(0.10, 0.90, train_t))
-	var train_dir := 1.0 if sin(_phase * 0.11 + 1.4) >= 0.0 else -1.0
-	if is_instance_valid(train_node):
-		train_node.position = Vector3(-12.5, 0.0, train_z)
-		train_node.rotation.y = 0.0 if train_dir > 0.0 else PI
-
-
-func board_transit(mode_kind: String, target_island: String, dest_pos: Vector3) -> void:
-	if not _unlocked or not is_instance_valid(player):
-		return
-	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav", false, -6.0)
-	var scene := get_tree().current_scene
-	if is_instance_valid(scene) and scene.has_method("travel_to_region") and not scene.scene_file_path.ends_with("chapter_play.tscn"):
-		scene.call("travel_to_region", target_island, "island_station")
-		return
-	# Seamless in-world inter-island arrival along the connected Puerto Solís <-> Isla Libre coast
-	player.global_position = dest_pos
-	player.velocity = Vector3.ZERO
-	GameState.active_region = target_island
-	var mode_name := "1976 Coastal Train" if mode_kind == "train" else "1976 Regional Bus"
-	var dest_name := "Isla Libre" if target_island == "isla_libre" else "Puerto Solís"
-	if is_instance_valid(hud) and hud.has_method("show_morality_notification"):
-		hud.show_morality_notification("Arrived in %s via %s." % [dest_name, mode_name])
+	for kind in ["bus","train"]:
+		if kind!=selected or not riding:
+			_scheduled(kind,delta)
+	if selected!="" and not riding and not denied:
+		_menu()
+	if riding:
+		TimeWeatherManager.advance_time(delta*TimeWeatherManager.time_scale_hours_per_sec)
+		_ride(delta)

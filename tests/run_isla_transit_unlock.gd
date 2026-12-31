@@ -21,6 +21,7 @@ func _run() -> void:
 	var packed: PackedScene = load("res://scenes/main/chapter_play.tscn")
 	var root_scene: Node = packed.instantiate()
 	root.add_child(root_scene)
+	current_scene = root_scene
 	await process_frame
 	await process_frame
 
@@ -46,6 +47,8 @@ func _run() -> void:
 	_check(coast._isla_sign != null and not coast._isla_sign.visible, "ISLA LIBRE highway sign must be hidden before Mission 1")
 	_check(coast._causeway_gate != null and coast._causeway_gate.visible, "Causeway gate must be closed before Mission 1")
 
+	_check(nav.catalog.find_poi("coastal_train_0",true).is_empty(),"no station pins before unlock")
+
 	# 3. Complete Mission 1 -> Isla Libre unlocks with active Bus & Train transit
 	gs.unlock_isla_libre()
 	await process_frame
@@ -56,6 +59,11 @@ func _run() -> void:
 	_check(transit.visible and transit.bus_node != null and transit.train_node != null, "Active Bus & Train shuttles must be visible after Mission 1")
 	_check(coast._isla_sign.visible and not coast._causeway_gate.visible, "ISLA LIBRE sign visible and causeway gate open after Mission 1")
 
+	for mode in ["bus","train"]:
+		for station in 3:
+			var poi: Dictionary = nav.catalog.find_poi("coastal_%s_%d"%[mode,station],true)
+			var platform: Vector3 = transit._platform(mode,station)
+			_check(not poi.is_empty() and nav.catalog.point(poi,true).is_equal_approx(Vector2(platform.x,platform.z)),"station map position")
 	# 4. Verify Bus & Train shuttles actively animate along the route
 	var bus_z0: float = transit.bus_node.position.z
 	var train_z0: float = transit.train_node.position.z
@@ -68,13 +76,82 @@ func _run() -> void:
 	world.player.global_position = solis_train_stop.global_position + Vector3(0.5, 0.0, 0.0)
 	_check(solis_train_stop.can_interact(), "Player must be able to board 1976 Coastal Train at Puerto Solís")
 	solis_train_stop.interact(world.player)
-	_check(gs.active_region == "isla_libre" and world.player.global_position.z > 700.0, "Coastal Train must transport player to Isla Libre")
-
+	_check(transit.selected=="train" and not transit.riding,"ticket menu before payment")
+	var cash: int = gs.wallet_cents()
+	_check(not transit._buy(0),"reject same stop")
+	_check(transit._buy(2),"purchase train ticket")
+	_check(not transit._buy(1),"duplicate input blocked")
+	_check(gs.wallet_cents()==cash-transit._fare("train",0,2),"distance charge once")
+	_check(transit.vehicle.doors[0][0].position.z!=transit.vehicle.doors[0][1],"doors open at boarding")
+	_check(transit.travel_cam.current and transit.vehicle.passengers.size()==6,"window camera and occupied train")
+	transit._process(10.0)
+	_check(is_equal_approx(transit.vehicle.doors[0][0].position.z,transit.vehicle.doors[0][1]),"doors closed during ride")
+	_check(world.player.global_position.z>18 and world.player.global_position.z<219,"intermediate train position")
+	var pos: Vector3 = world.player.global_position
+	var pause_key := InputEventKey.new()
+	pause_key.keycode = KEY_ESCAPE
+	pause_key.pressed = true
+	root.push_input(pause_key,true)
+	_check(transit.paused_trip,"pause key")
+	transit._process(1.0)
+	_check(world.player.global_position==pos,"paused journey holds position")
+	root.push_input(pause_key,true)
+	_check(not transit.paused_trip,"resume key")
+	for i in 200:
+		transit._process(0.1)
+		if transit.segment==1:
+			break
+	_check(transit.segment==1 and transit.dwell>0,"train stops at Mirador")
+	for i in 600:
+		transit._process(0.1)
+		if not transit.riding:
+			break
+	_check(gs.active_region=="isla_libre" and world.player.global_position.z>700,"island arrival")
+	_check(world.player.visible and gs.player_mode==gs.PlayerMode.ON_FOOT,"control restored")
 	var isla_bus_stop: Node3D = transit.get_node("IslaBusStop")
-	world.player.global_position = isla_bus_stop.global_position + Vector3(0.5, 0.0, 0.0)
-	_check(isla_bus_stop.can_interact(), "Player must be able to board 1976 Bus at Isla Libre")
+	world.player.global_position = isla_bus_stop.global_position
 	isla_bus_stop.interact(world.player)
-	_check(gs.active_region == "puerto_solis" and world.player.global_position.z < 50.0, "Regional Bus must transport player back to Puerto Solís")
+	_check(transit._buy(0),"return bus ticket")
+	transit._process(12.0)
+	_check(world.player.global_position.z<788 and world.player.global_position.z>219,"bus moves continuously")
+	for i in 1000:
+		transit._process(0.1)
+		if not transit.riding:
+			break
+	_check(gs.active_region=="puerto_solis" and world.player.global_position.z<10,"return to terminal")
+	transit.board_transit("bus",0)
+	transit._finish(0)
+	_check(gs.wallet_cents()==cash-transit._fare("train",0,2)-transit._fare("bus",2,0),"cancel free")
+	bus_stop.interact(world.player)
+	_check(transit.selected=="bus" and transit.panel.visible,"terminal opens ticket menu without scene change")
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.keycode = KEY_2
+	root.push_input(event,true)
+	_check(transit.riding and transit.destination==2,"keyboard destination selection")
+	var motion := InputEventMouseMotion.new()
+	motion.relative = Vector2(200,-30)
+	var before: float = transit.look
+	root.push_input(motion,true)
+	_check(before!=transit.look,"passenger window view")
+	for i in 350:
+		transit._process(0.1)
+		if transit.segment==1:
+			break
+	event.keycode = KEY_E
+	root.push_input(event,true)
+	_check(not transit.riding and absf(world.player.global_position.z-219)<2,"early exit at Mirador")
+	world.get_node("ViewpointCoachStop").interact(world.player)
+	_check(transit._buy(0),"board at intermediate stop")
+	for i in 350:
+		transit._process(0.1)
+		if not transit.riding:
+			break
+	_check(world.player.global_position.z<10,"return from intermediate stop")
+	gs.pay_once("empty_test",gs.wallet_cents())
+	transit.board_transit("bus",0)
+	_check(not transit._buy(2) and not transit.riding,"insufficient cash")
+	transit._finish(0)
 
 	if _errors.is_empty():
 		print("ISLA LIBRE UNLOCK & BUS/TRAIN TRANSIT TEST PASSED (all checks green)")

@@ -29,6 +29,17 @@ func register_dynamic_body(body: RigidBody3D, enable_ccd: bool = true) -> void:
 	body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	if not _dynamic_bodies.has(body):
 		_dynamic_bodies.append(body)
+		if not body.tree_exiting.is_connected(_on_body_exiting):
+			body.tree_exiting.connect(_on_body_exiting.bind(body), CONNECT_ONE_SHOT)
+
+
+func _on_body_exiting(body: RigidBody3D) -> void:
+	_dynamic_bodies.erase(body)
+
+
+func _exit_tree() -> void:
+	_dynamic_bodies.clear()
+	_impact_cooldowns.clear()
 
 
 func compute_impact_impulse(rel_vel: Vector3, mass_a: float, mass_b: float, restitution: float = 0.22) -> float:

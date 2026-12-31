@@ -70,3 +70,27 @@ No new or modified media files. Reused the café and shop cast, existing produce
 ## Scenic navigation
 
 Updated data/map/puerto_solis_atlas.json with original game coordinates taken from scripts/world/climb_training.gd and scripts/missions/mission_01_world.gd. The existing tower, scenery, fonts and UI are reused. No imported media or new external licenses.
+
+## Coastal services • Puerto Solís to Isla Libre
+
+Original code generates open passenger cabins, glazing, sliding doors, seating, cab fittings, lights, rolling stock, platforms, ramps, rail and sleepers. No third-party models or sounds added. Reused the existing Quaternius-derived hector, traveler, resident, neighbor, fisherman and assistant rigs under assets/kits/cast/solis_*.glb and assets/audio/sfx/door_latch.wav. See LICENSES.md. See Licenses/Transit.md for all texture URLs, hashes and creators. Each image includes its Godot .import settings. The scene test exports geometry descriptions for an offline preview, without any new runtime dependency.
+
+| File under assets/textures/transit | Surface | Creator | License |
+|---|---|---|---|
+| brown_leather_Diffuse.jpg | Seat upholstery | Rob Tuytel | CC0 1.0 |
+| brown_leather_nor_gl.jpg | Seat upholstery | Rob Tuytel | CC0 1.0 |
+| brown_leather_Rough.jpg | Seat upholstery | Rob Tuytel | CC0 1.0 |
+| rubber_tiles_Diffuse.jpg | Floor | Amal Kumar | CC0 1.0 |
+| rubber_tiles_nor_gl.jpg | Floor | Amal Kumar | CC0 1.0 |
+| rubber_tiles_Rough.jpg | Floor | Amal Kumar | CC0 1.0 |
+| metal_plate_02_Diffuse.jpg | Chassis trim and seat supports | Rob Tuytel | CC0 1.0 |
+| metal_plate_02_nor_gl.jpg | Chassis trim and seat supports | Rob Tuytel | CC0 1.0 |
+| metal_plate_02_Rough.jpg | Chassis trim and seat supports | Rob Tuytel | CC0 1.0 |
+
+The town atlas at data/map/puerto_solis_atlas.json includes six project-authored post-unlock stop markers. Offline previews are handover evidence rendered in Blender from the runtime geometry with the three CC0 surface sets. They are not loaded by the game.
+
+## Calle de las Palmas
+scripts/world/palmas_traffic.gd generates crossing stripes, signals, planted dividers, taxi signs, vehicle lighting, motorbike additions, ride UI and a positional dual-tone horn at runtime. Two taxi locations in data/map/puerto_solis_atlas.json. Existing Taxi.glb, NormalCar1.glb, Cop.glb, Bush_Common, character rigs and station bicycle reused unchanged. See Licenses/Palmas.md.
+
+## Palmas passenger service
+scripts/world/station_bicycle.gd adds spinning wheel assemblies. scripts/world/palmas_traffic.gd adds runtime saddle, grips, lamps, footrests and MOTO signs. scripts/character/field_pose.gd adds driver and pillion poses. Reuses solis_customer.glb, the existing fisherman and the loaded player model. No new imported assets. See Licenses/Palmas.md.

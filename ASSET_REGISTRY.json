@@ -2798,9 +2798,9 @@
       "author": "UberDuo",
       "sources": [
         {
-          "file": "UberDuo - Inhale \u2013 Owen \u2013 Character Playset/HMNBrth_Human, Adult, Male, Breathe, Mouth, Slow,_UberDuo_INHL.wav",
+          "file": "UberDuo - Inhale – Owen – Character Playset/HMNBrth_Human, Adult, Male, Breathe, Mouth, Slow,_UberDuo_INHL.wav",
           "bytes": 14360738,
-          "library": "Inhale \u2013 Owen \u2013 Character Playset",
+          "library": "Inhale – Owen – Character Playset",
           "supplier": "UberDuo",
           "url": "https://sonniss.com/product/inhale-owen-character-playset",
           "start_seconds": 0,
@@ -2820,9 +2820,9 @@
       "author": "UberDuo",
       "sources": [
         {
-          "file": "UberDuo - Inhale \u2013 Owen \u2013 Character Playset/HMNBrth_Human, Adult, Male, Breath, Surprise, Gasp_UberDuo_INHL_17.wav",
+          "file": "UberDuo - Inhale – Owen – Character Playset/HMNBrth_Human, Adult, Male, Breath, Surprise, Gasp_UberDuo_INHL_17.wav",
           "bytes": 1365688,
-          "library": "Inhale \u2013 Owen \u2013 Character Playset",
+          "library": "Inhale – Owen – Character Playset",
           "supplier": "UberDuo",
           "url": "https://sonniss.com/product/inhale-owen-character-playset",
           "start_seconds": 0,
@@ -3244,7 +3244,7 @@
       "id": "cast_solis",
       "path": "assets/kits/cast/solis.png",
       "type": "texture",
-      "source": "OpenAI image generation, stylized Puerto Sol\u00eds cast sheet using the project Wilhelm portrait as art reference",
+      "source": "OpenAI image generation, stylized Puerto Solís cast sheet using the project Wilhelm portrait as art reference",
       "author": "Requiem to Die For studio",
       "license": "Project asset",
       "status": "integrated",
@@ -3332,7 +3332,7 @@
       "id": "cast_solis_field",
       "path": "assets/kits/cast/solis_field.png",
       "type": "texture",
-      "source": "OpenAI image generation, stylized Puerto Sol\u00eds cast sheet using the project Wilhelm portrait as art reference",
+      "source": "OpenAI image generation, stylized Puerto Solís cast sheet using the project Wilhelm portrait as art reference",
       "author": "Requiem to Die For studio",
       "license": "Project asset",
       "status": "integrated",
@@ -4760,34 +4760,34 @@
       "name": "Pause Sanctuary (Acoustic Ambient)",
       "category": "audio_music",
       "path": "assets/audio/music/pause_sanctuary_cc0.mp3",
-      "source": "Internet Archive \u2014 The Dust That Rises (Daniel William Lawrence, trimmed 2:15 excerpt)",
+      "source": "Internet Archive — The Dust That Rises (Daniel William Lawrence, trimmed 2:15 excerpt)",
       "license": "CC0-1.0",
       "url": "https://archive.org/details/the-dust-that-rises-full-album"
     },
     {
       "id": "music_radio_folk_1976_cc0",
-      "name": "Radio Esperanza \u2014 Acoustic Folk 1976",
+      "name": "Radio Esperanza — Acoustic Folk 1976",
       "category": "audio_music",
       "path": "assets/audio/music/radio_folk_1976_cc0.mp3",
-      "source": "Internet Archive \u2014 Ghostman Blues (Daniel William Lawrence, trimmed 2:15 excerpt)",
+      "source": "Internet Archive — Ghostman Blues (Daniel William Lawrence, trimmed 2:15 excerpt)",
       "license": "CC0-1.0",
       "url": "https://archive.org/details/ghostman-blues-full-album"
     },
     {
       "id": "music_radio_bossa_1976_cc0",
-      "name": "Radio Sol\u00eds FM \u2014 Coastal Bossa 1976",
+      "name": "Radio Solís FM — Coastal Bossa 1976",
       "category": "audio_music",
       "path": "assets/audio/music/radio_bossa_1976_cc0.mp3",
-      "source": "Internet Archive \u2014 water-bossa-music-169547.mp3 (cl0udn0te)",
+      "source": "Internet Archive — water-bossa-music-169547.mp3 (cl0udn0te)",
       "license": "CC0-1.0",
       "url": "https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi"
     },
     {
       "id": "music_radio_lounge_1976_cc0",
-      "name": "Puerto AM \u2014 Evening Lounge 1976",
+      "name": "Puerto AM — Evening Lounge 1976",
       "category": "audio_music",
       "path": "assets/audio/music/radio_lounge_1976_cc0.mp3",
-      "source": "Internet Archive \u2014 lovely-morning-90-199840.mp3 (cl0udn0te)",
+      "source": "Internet Archive — lovely-morning-90-199840.mp3 (cl0udn0te)",
       "license": "CC0-1.0",
       "url": "https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi"
     },
@@ -6223,7 +6223,7 @@
     },
     {
       "id": "bloodshot_solis_ceramic_vessel",
-      "name": "1976 Puerto Sol\u00eds Terracotta Caf\u00e9 Pitcher",
+      "name": "1976 Puerto Solís Terracotta Café Pitcher",
       "path": "assets/bloodshot_generated/solis_ceramic_vessel.glb",
       "type": "prop_glb",
       "source": "game-studio/phase7b/bloodshot_assets/solis_ceramic_vessel.blood (anomalyco/bloodshot MIT pipeline)",
@@ -6235,7 +6235,7 @@
     },
     {
       "id": "bloodshot_solis_harbor_bollard",
-      "name": "1976 Puerto Sol\u00eds Cast-Iron Harbor Bollard",
+      "name": "1976 Puerto Solís Cast-Iron Harbor Bollard",
       "path": "assets/bloodshot_generated/solis_harbor_bollard.glb",
       "type": "prop_glb",
       "source": "game-studio/phase7b/bloodshot_assets/solis_harbor_bollard.blood (anomalyco/bloodshot MIT pipeline)",
@@ -6244,7 +6244,115 @@
       "status": "integrated",
       "bytes": 28172,
       "sha256": "75fb7425f183a8ec4b1f0f2295408652db7f632971dd53b0ad34029791cb08eb"
+    },
+    {
+      "id": "transit_brown_leather_Diffuse",
+      "path": "assets/textures/transit/brown_leather_Diffuse.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/brown_leather",
+      "author": "Rob Tuytel",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 503348,
+      "sha256": "7e9e1d6566d1fd91d4ceb4966c4820361e85d53a7a828b6bab3b2a093a876cd1"
+    },
+    {
+      "id": "transit_brown_leather_nor_gl",
+      "path": "assets/textures/transit/brown_leather_nor_gl.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/brown_leather",
+      "author": "Rob Tuytel",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 863280,
+      "sha256": "506a0b7650c2dea285e247f26ed2d0d6ec38fc10dd584359f0d203e9c082236d"
+    },
+    {
+      "id": "transit_brown_leather_Rough",
+      "path": "assets/textures/transit/brown_leather_Rough.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/brown_leather",
+      "author": "Rob Tuytel",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 686142,
+      "sha256": "f9739ef2da2e3d17b9ec253f5042f61b10dc10f3ae28f6cf6491650d3d1b0ca3"
+    },
+    {
+      "id": "transit_rubber_tiles_Diffuse",
+      "path": "assets/textures/transit/rubber_tiles_Diffuse.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/rubber_tiles",
+      "author": "Amal Kumar",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 351085,
+      "sha256": "07c66caf17f14b1eae8a60bfd11a3b00a88af0101d51aab370609a2f13bb8c04"
+    },
+    {
+      "id": "transit_rubber_tiles_nor_gl",
+      "path": "assets/textures/transit/rubber_tiles_nor_gl.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/rubber_tiles",
+      "author": "Amal Kumar",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 477716,
+      "sha256": "9d030b6b52c039af437e5bd58590bf0b8abfbead85c02567211a341d292e5aa5"
+    },
+    {
+      "id": "transit_rubber_tiles_Rough",
+      "path": "assets/textures/transit/rubber_tiles_Rough.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/rubber_tiles",
+      "author": "Amal Kumar",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 590975,
+      "sha256": "a5b1f7f48bcb1d7d4d6ac87e19a0566a58b097e29292704649c46da60dc207a4"
+    },
+    {
+      "id": "transit_metal_plate_02_Diffuse",
+      "path": "assets/textures/transit/metal_plate_02_Diffuse.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/metal_plate_02",
+      "author": "Rob Tuytel",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 625917,
+      "sha256": "6e80877d0e9d5973d96298c6091df7ace906b0a6760afc4f3592e4855f3f1d4c"
+    },
+    {
+      "id": "transit_metal_plate_02_nor_gl",
+      "path": "assets/textures/transit/metal_plate_02_nor_gl.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/metal_plate_02",
+      "author": "Rob Tuytel",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 183264,
+      "sha256": "58736fbb8aa4fc6690cf8152b174db65caf22a766375b625fb0087e1bc955bc7"
+    },
+    {
+      "id": "transit_metal_plate_02_Rough",
+      "path": "assets/textures/transit/metal_plate_02_Rough.jpg",
+      "type": "texture_pbr",
+      "source": "Poly Haven Open API",
+      "source_url": "https://polyhaven.com/a/metal_plate_02",
+      "author": "Rob Tuytel",
+      "license": "CC0 1.0 Universal",
+      "status": "integrated",
+      "bytes": 911772,
+      "sha256": "73a6bd6393f6de7be42058584c2d382f2a3e9148ceabc2d02e748e2c860e74d1"
     }
   ],
-  "total_assets": 576
+  "total_assets": 585
 }

@@ -228,6 +228,102 @@
         118.58
       ],
       "chapter_only": true
+    },
+    {
+      "id": "coastal_train_0",
+      "name": "Puerto Solís · train",
+      "category": "transport",
+      "region": "town",
+      "position": [
+        -15.1,
+        18
+      ],
+      "chapter_only": true,
+      "coastal_service": true
+    },
+    {
+      "id": "coastal_bus_0",
+      "name": "Puerto Solís · bus",
+      "category": "transport",
+      "region": "town",
+      "position": [
+        -4.5,
+        4.5
+      ],
+      "chapter_only": true,
+      "coastal_service": true
+    },
+    {
+      "id": "coastal_train_1",
+      "name": "Mirador · train",
+      "category": "transport",
+      "region": "viewpoint",
+      "position": [
+        -15.1,
+        219
+      ],
+      "chapter_only": true,
+      "coastal_service": true
+    },
+    {
+      "id": "coastal_bus_1",
+      "name": "Mirador · bus",
+      "category": "transport",
+      "region": "viewpoint",
+      "position": [
+        -4.5,
+        219
+      ],
+      "chapter_only": true,
+      "coastal_service": true
+    },
+    {
+      "id": "coastal_train_2",
+      "name": "Isla Libre · train",
+      "category": "transport",
+      "region": "isla_libre",
+      "position": [
+        -15.1,
+        788
+      ],
+      "chapter_only": true,
+      "coastal_service": true
+    },
+    {
+      "id": "coastal_bus_2",
+      "name": "Isla Libre · bus",
+      "category": "transport",
+      "region": "isla_libre",
+      "position": [
+        -4.5,
+        788
+      ],
+      "chapter_only": true,
+      "coastal_service": true
+    },
+    {
+      "id": "palmas_market",
+      "name": "Market taxi rank",
+      "category": "transport",
+      "region": "town",
+      "position": [
+        20,
+        31.9
+      ],
+      "chapter_only": true,
+      "taxi_rank": true
+    },
+    {
+      "id": "palmas_clinic",
+      "name": "Clinic taxi rank",
+      "category": "transport",
+      "region": "town",
+      "position": [
+        72,
+        20
+      ],
+      "chapter_only": true,
+      "taxi_rank": true
     }
   ]
 }

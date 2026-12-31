@@ -125,7 +125,10 @@ func _run_suite() -> void:
 			var meshes := inst.find_children("*", "MeshInstance3D", true, false)
 			_assert_true(meshes.size() > 0, "Promoted Bloodshot GLB contains valid MeshInstance3D geometry: " + asset_path)
 
-	arena.queue_free()
+	arena.free()
+	env = null
+	asphalt = null
+	mats.clear()
 	await process_frame
 
 	if _failures.is_empty():

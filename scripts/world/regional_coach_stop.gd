@@ -37,10 +37,7 @@ func interact(player_node: Node3D) -> void:
 	if not can_interact():
 		return
 	var scene := get_tree().current_scene
-	if is_instance_valid(scene) and scene.has_method("travel_to_region"):
+	if is_instance_valid(scene) and scene.scene_file_path.ends_with("chapter_play.tscn"):
+		scene.inter_island_transit.board_transit("bus",1 if name=="ViewpointCoachStop" else 0)
+	elif is_instance_valid(scene) and scene.has_method("travel_to_region"):
 		scene.call("travel_to_region", destination_region, destination_stop)
-		return
-	var transit: Node = scene.get_node_or_null("InterIslandTransit") if is_instance_valid(scene) else null
-	if is_instance_valid(transit) and transit.has_method("board_transit"):
-		var dest := Vector3(4.5, 0.08, 788.0) if destination_region == "isla_libre" else Vector3(-4.5, 0.08, 6.0)
-		transit.call("board_transit", "bus", destination_region, dest)

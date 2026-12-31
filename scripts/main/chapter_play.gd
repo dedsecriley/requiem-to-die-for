@@ -84,6 +84,7 @@ var ride_car: Node3D
 const OFFICE := Vector3(70,0.1,0.45)
 var visit: Dictionary = {}
 var booking := false
+var palmas: Node3D
 var choice_panel: VBoxContainer
 var chapter_finished := false
 var last_cut := ""
@@ -421,6 +422,9 @@ func _enter(id: String, restoring := false) -> void:
 			MissionManager.completed_missions.append(prior)
 	if stage == "complete":
 		chapter_finished = true
+		if not is_instance_valid(palmas):
+			palmas = preload("res://scripts/world/palmas_traffic.gd").new()
+			palmas.install(self)
 		GameState.set_flag("CH01_COMPLETE", true)
 		GameState.unlock_isla_libre()
 		MissionManager.current_phase = MissionManager.Phase.COMPLETE

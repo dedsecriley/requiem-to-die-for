@@ -19,6 +19,8 @@ var stride_phase := -1.0
 var aiming := false
 var recoil := 0.0
 var cycling := false
+var pillion := false
+var motorist := false
 var pedal := 0.0
 var swimming := false
 var throwing := false
@@ -154,6 +156,11 @@ func _process_modification() -> void:
 		if sleeping:
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest + (Vector3(0.29,-0.44,0.01) if sign_x > 0 else Vector3(-0.29,-0.41,0.01)),Vector3(sign_x,-0.3,-1))
 			_close_hand(rig,side,0.28)
+		elif cycling and motorist:
+			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest+Vector3(sign_x*0.27,-0.39,0.47),Vector3(sign_x,-1,0))
+			_close_hand(rig,side,0.82)
+		elif cycling and pillion:
+			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest+Vector3(sign_x*0.22,-0.28,0.49),Vector3(sign_x,-1,0))
 		elif cycling:
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,chest+Vector3(sign_x*0.26,-0.33,0.47),Vector3(sign_x,-1,0))
 		elif community_carry:
@@ -221,6 +228,10 @@ func _process_modification() -> void:
 			_close_hand(rig,side,1.0)
 		if cycling:
 			var shoe := Vector3(sign_x*0.15,0.38+sign_x*cos(pedal)*0.14,0.12+sign_x*sin(pedal)*0.14)
+			if motorist:
+				shoe = Vector3(sign_x*0.21,0.275,0.05)
+			elif pillion:
+				shoe = Vector3(sign_x*0.21,0.34,0.1)
 			_bend(rig,"UpperLeg"+side,"LowerLeg"+side,"",shoe,Vector3(0,0,1))
 			var foot_id := rig.find_bone("Foot"+side)
 			if foot_id >= 0:
