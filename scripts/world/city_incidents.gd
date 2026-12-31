@@ -421,7 +421,7 @@ func persist(result:String)->void:
 	flush_checkpoint()
 
 func flush_checkpoint()->void:
-	if checkpoint_pending and eligible() and GameState.player_mode==GameState.PlayerMode.ON_FOOT and chapter.player.visible:
+	if checkpoint_pending and eligible() and GameState.player_mode==GameState.PlayerMode.ON_FOOT and chapter.player.visible and not chapter.player.impact_reaction.active():
 		chapter._save_stage()
 		checkpoint_pending=false
 

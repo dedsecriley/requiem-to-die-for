@@ -310,7 +310,7 @@ func react_to_incident()->void:
 			npc.rig.set_expression("concern")
 
 func safe_checkpoint()->bool:
-	return eligible() and GameState.player_mode==GameState.PlayerMode.ON_FOOT and chapter.player.visible and not chapter.player.swimming and not chapter.player._active_anchor and not is_instance_valid(chapter.player.climbing_route) and not GameState.combat_authorized and not (is_instance_valid(chapter.solis_neighborhood_doors) and chapter.solis_neighborhood_doors.inside)
+	return eligible() and GameState.player_mode==GameState.PlayerMode.ON_FOOT and chapter.player.visible and not chapter.player.impact_reaction.active() and not chapter.player.swimming and not chapter.player._active_anchor and not is_instance_valid(chapter.player.climbing_route) and not GameState.combat_authorized and not (is_instance_valid(chapter.solis_neighborhood_doors) and chapter.solis_neighborhood_doors.inside)
 
 func _physics_process(dt:float)->void:
 	var was_active:=active

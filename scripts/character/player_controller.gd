@@ -8,6 +8,7 @@ extends CharacterBody3D
 enum LocomotionState { IDLE, CROUCH, WALK, JOG, SPRINT, JUMP_TAKEOFF, AIRBORNE, LAND_RECOVER, SWIM, SEATED, SLEEPING, CLIMB, ZIPLINE }
 
 const PhysicsCharacterBridge := preload("res://scripts/engine/physics_character_bridge.gd")
+const PhysicalReaction := preload("res://scripts/combat/impact_reaction.gd")
 
 signal interaction_prompt_changed(text: String)
 signal camera_mode_changed(is_first_person: bool)
@@ -40,6 +41,7 @@ var collision_history: Array[String] = []
 
 var active_vehicle: VehicleBody3D
 var melee: RefCounted
+var impact_reaction:RefCounted=PhysicalReaction.new()
 var weapons: RefCounted
 var _combat_commands: Array[String] = []
 var _queue_limit := 4
@@ -89,6 +91,10 @@ var _water_prompt := ""
 
 func _ready() -> void:
 	GameState.state_restored.connect(_reset_impact)
+	GameState.state_restored.connect(_clear_physical_reaction)
+	GameState.mode_changed.connect(_on_reaction_mode)
+	HealthSystem.damage_taken.connect(_on_physical_damage)
+	HealthSystem.recovered_full.connect(_clear_physical_reaction)
 	GameState.mode_changed.connect(_reset_impact)
 	GameState.state_restored.connect(_end_wait)
 	GameState.mode_changed.connect(_end_wait)
@@ -309,6 +315,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if boarding: return
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
+	if impact_reaction.blocks_action() and not event is InputEventMouseMotion:
+		return
 	if swimming:
 		if event is InputEventJoypadButton or event is InputEventJoypadMotion:
 			_water_pad = true
@@ -364,8 +372,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera_mode_changed.emit(is_first_person)
 
 
+func can_use_combat()->bool:
+	return GameState.player_mode==GameState.PlayerMode.ON_FOOT and not CinematicDirector.is_playing and not CinematicDirector.is_previewing() and not get_tree().paused and not boarding and not swimming and not community_carrying and _active_anchor==null and not is_instance_valid(climbing_route) and not impact_reaction.blocks_action()
+
 func _handle_combat_input(event: InputEvent) -> bool:
-	if not rig or not melee or not weapons: return false
+	if not rig or not melee or not weapons or not can_use_combat(): return false
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R and weapons.is_ranged():
 		weapons.reload()
 		return true
@@ -381,7 +392,7 @@ func _handle_combat_input(event: InputEvent) -> bool:
 					var nearest := 6.0
 					for node: Node3D in get_tree().get_nodes_in_group("combat_targets"):
 						var distance := global_position.distance_to(node.global_position)
-						if distance<nearest and (node.is_sparring_target or GameState.combat_authorized):
+						if distance<nearest and melee.can_lock(node):
 							nearest = distance
 							melee.lock_target = node
 				return true
@@ -406,12 +417,67 @@ func _queue_combat(command: String) -> void:
 
 
 func _process_combat_commands() -> void:
+	if not can_use_combat():
+		_combat_commands.clear()
+		return
 	if _combat_commands.is_empty(): return
 	var command: String = _combat_commands.pop_front()
 	if command == "fire": weapons.fire()
 	elif command in ["backstep","slip_left","slip_right"]: melee.start(command)
 	elif not weapons.is_ranged(): melee.request(command,weapons.equipped())
 
+
+func _on_reaction_mode(mode:int)->void:
+	# Menus pause, not heal. A story cutscene or boarding owns its own pose.
+	if mode in [GameState.PlayerMode.CINEMATIC,GameState.PlayerMode.IN_VEHICLE]:
+		_clear_physical_reaction()
+
+func _clear_physical_reaction(_reason:Variant=null)->void:
+	impact_reaction.clear()
+	_update_impact_pose()
+
+func _on_physical_damage(amount:float,cause:String,direction:Vector3)->void:
+	if not is_inside_tree() or not visible or GameState.player_mode!=GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing or CinematicDirector.is_previewing():
+		return
+	if cause in ["nightmare","psychological","water_exhaustion","water_impact","kitchen_heat"] or swimming or _active_anchor or is_instance_valid(climbing_route):
+		return
+	if rig:
+		HealthSystem.impact_side=PhysicalReaction.side_label(rig.global_basis.inverse()*direction.slide(Vector3.UP))
+	var scene:=get_tree().current_scene
+	var free_roam:bool=is_instance_valid(scene) and scene.has_method("is_free_roam_active") and scene.is_free_roam_active()
+	var island:bool=is_instance_valid(scene) and scene.has_method("atlas_profile") and scene.atlas_profile()=="island"
+	var allow_down:bool=GameState.combat_authorized or free_roam or island
+	# Scripted story staging remains playable even after an accidental fall.
+	_begin_impact_response(amount,direction,HealthSystem.health<22,allow_down)
+
+func apply_training_reaction(amount:float,direction:Vector3)->void:
+	if not can_use_combat(): return
+	_begin_impact_response(minf(amount,16.0),direction,false,false)
+
+func _begin_impact_response(amount:float,direction:Vector3,force_down:bool,allow_down:bool)->void:
+	if not impact_reaction.trigger(amount,direction,force_down,allow_down): return
+	_combat_commands.clear()
+	_clear_jump()
+	if melee: melee.cancel(true)
+	if weapons: weapons.cancel_actions()
+	if is_on_floor():
+		velocity.x=clampf(velocity.x+impact_reaction.drift.x*.45,-5.8,5.8)
+		velocity.z=clampf(velocity.z+impact_reaction.drift.z*.45,-5.8,5.8)
+	_impact_left=0.18
+	_update_impact_pose()
+
+func _update_impact_pose()->void:
+	if not is_instance_valid(rig) or not is_instance_valid(rig.field_pose): return
+	var pose=rig.field_pose
+	pose.impact_collapse=impact_reaction.collapse_weight()
+	pose.impact_lean=impact_reaction.lean_weight()
+	var sk:Skeleton3D=pose.get_skeleton()
+	pose.impact_direction=sk.global_basis.inverse()*impact_reaction.direction if is_instance_valid(sk) and sk.is_inside_tree() else Vector3.ZERO
+
+func combat_status()->String:
+	if impact_reaction.active(): return impact_reaction.status()
+	if melee: return melee.status()
+	return ""
 
 func _apply_crouch_collider() -> void:
 	if _col_shape and _col_shape.shape is CapsuleShape3D:
@@ -484,6 +550,7 @@ func _physics_process(delta: float) -> void:
 		if not _combat_suspended:
 			_combat_suspended = true
 			if melee: melee.cancel()
+			if weapons: weapons.cancel_actions()
 			_combat_commands.clear()
 			if rig and is_instance_valid(rig.weapon_mesh):
 				rig.weapon_mesh.hide()
@@ -508,6 +575,7 @@ func _physics_process(delta: float) -> void:
 	# Smooth seated / sleeping state (press movement or E to stand cleanly)
 	if _active_anchor != null:
 		melee.cancel()
+		weapons.cancel_actions()
 		_combat_commands.clear()
 		if rig and rig.field_pose: rig.field_pose.armed = false
 		_clear_jump()
@@ -523,14 +591,16 @@ func _physics_process(delta: float) -> void:
 		_land_recover_timer = maxf(0.0, _land_recover_timer - delta)
 
 	if spring_arm:
-		var side := 0.42 * shoulder_side
+		var focus:bool=melee.state!=0 or is_instance_valid(melee.lock_target) or (weapons.is_ranged() and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
+		var side := (0.52 if focus else 0.42) * shoulder_side
+		spring_arm.spring_length=lerpf(spring_arm.spring_length,3.05 if focus else 3.35,minf(1,delta*5))
 		var pivot := camera_pivot.global_position
 		var ray := PhysicsRayQueryParameters3D.create(pivot,pivot+camera_pivot.global_basis.x*side*1.45,17)
 		if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 			side = 0.0
 		spring_arm.position.x = side
 	if player_camera:
-		var target_fov := 61.0 if locomotion_state == LocomotionState.SPRINT else 55.0
+		var target_fov := 61.0 if locomotion_state == LocomotionState.SPRINT else (57.0 if is_instance_valid(melee.lock_target) else 55.0)
 		player_camera.fov = lerpf(player_camera.fov, target_fov, 5.0 * delta)
 
 	var water: Node3D = WaterVolume.at(get_tree(), global_position)
@@ -545,6 +615,7 @@ func _physics_process(delta: float) -> void:
 
 	# Water owns movement and combat arbitration until the body reaches shallows.
 	if in_water:
+		if impact_reaction.active(): _clear_physical_reaction()
 		var stick := Input.get_vector("swim_stick_left","swim_stick_right","swim_stick_forward","swim_stick_back")
 		if stick.length_squared() > input_vec.length_squared():
 			_water_pad = true
@@ -571,7 +642,8 @@ func _physics_process(delta: float) -> void:
 
 	var surf := SurfaceRegistry.get_surface(current_surface)
 	var friction_mult := float(surf.get("friction", 1.0))
-	var mobility_mult := HealthSystem.get_mobility_multiplier()
+	impact_reaction.step(delta)
+	var mobility_mult := HealthSystem.get_mobility_multiplier()*float(impact_reaction.movement_scale())
 
 	# Physically plausible gravity (9.81 m/s^2), takeoff, falling & height-based landing
 	if not is_on_floor():
@@ -596,7 +668,7 @@ func _physics_process(delta: float) -> void:
 
 	if not Input.is_action_pressed("jump"):
 		_release_jump = false
-	var blocked := _release_jump or in_water or is_crouching or community_carrying or _land_recover_timer > 0.0 or HealthSystem.stamina < 10.0
+	var blocked:bool = _release_jump or in_water or is_crouching or community_carrying or _land_recover_timer > 0.0 or HealthSystem.stamina < 10.0 or impact_reaction.blocks_action() or melee.state!=0
 	if _jump_ready(delta, Input.is_action_just_pressed("jump"), is_on_floor(), blocked):
 		velocity.y = jump_velocity
 		_jump_takeoff_timer = 0.14
@@ -606,12 +678,17 @@ func _physics_process(delta: float) -> void:
 		_step_impact(delta)
 	_was_on_floor = is_on_floor()
 
-	var aim := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	var aim := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and can_use_combat()
 	_process_combat_commands()
+	if not can_use_combat():
+		weapons.cancel_actions()
+		melee.cancel(impact_reaction.active())
+	else:
+		melee.validate_lock(delta)
+		if weapons.is_ranged(): melee.cancel(true)
+		else: melee.update(delta,aim,weapons.equipped())
 	weapons.update(delta,aim)
-	if weapons.is_ranged(): melee.cancel()
-	else: melee.update(delta,aim,weapons.equipped())
-	var wants_sprint: bool = Input.is_action_pressed("sprint") and move_dir.length() > 0.1 and not is_crouching and not community_carrying and HealthSystem.can_sprint() and melee.state == 0 and not aim
+	var wants_sprint: bool = Input.is_action_pressed("sprint") and move_dir.length() > 0.1 and not is_crouching and not community_carrying and HealthSystem.can_sprint() and melee.state == 0 and not aim and not impact_reaction.blocks_action()
 	var target_speed := 0.0
 	if move_dir.length() > 0.1 and _land_recover_timer <= 0.18:
 		if is_crouching:
@@ -654,6 +731,7 @@ func _physics_process(delta: float) -> void:
 	if aim and weapons.is_ranged(): desired_vel *= .55
 	var dodge: Vector3 = melee.dodge_velocity()
 	if not dodge.is_zero_approx(): desired_vel = dodge
+	if impact_reaction.active(): desired_vel+=impact_reaction.drift
 	street_lock = maxf(0,street_lock-delta)
 	var horiz_vel := Vector3(velocity.x, 0.0, velocity.z)
 	var braking := desired_vel.length() < horiz_vel.length() or horiz_vel.dot(desired_vel) < 0
@@ -680,6 +758,7 @@ func _physics_process(delta: float) -> void:
 		_landing_blend = move_toward(_landing_blend, impact, delta * 15.0)
 		rig.set_air_pose(smoothstep(0.0, 1.0, tuck), _landing_blend)
 	_update_locomotion_state_and_rig(delta, get_real_velocity().slide(Vector3.UP), false)
+	_update_impact_pose()
 	if rig and rig.get("field_pose") and is_on_floor():
 		rig.field_pose.sample_ground(self,delta)
 	_update_nearest_interactable()
@@ -687,7 +766,7 @@ func _physics_process(delta: float) -> void:
 
 
 func begin_climb(route: Node3D) -> bool:
-	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing or swimming or _active_anchor != null or is_instance_valid(climbing_route):
+	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing or swimming or _active_anchor != null or is_instance_valid(climbing_route) or impact_reaction.blocks_action():
 		return false
 	if not is_on_floor() or not route.claim(self):
 		return false
@@ -702,6 +781,7 @@ func begin_climb(route: Node3D) -> bool:
 	_apply_crouch_collider()
 	velocity = Vector3.ZERO
 	melee.cancel()
+	weapons.cancel_actions()
 	_combat_commands.clear()
 	if rig and is_instance_valid(rig.weapon_mesh): rig.weapon_mesh.hide()
 	interaction_prompt_changed.emit(_climb_prompt)
@@ -729,6 +809,7 @@ func finish_climb(release_in_air: bool = false) -> void:
 func _climb_step(delta: float) -> void:
 	var route := climbing_route
 	melee.cancel()
+	weapons.cancel_actions()
 	_combat_commands.clear()
 	locomotion_state = LocomotionState.CLIMB
 	if route.route_kind == "zipline":
@@ -819,6 +900,7 @@ func _swim_step(delta: float, surface: float, current: Vector3, direction: Vecto
 		_jump_takeoff_timer = 0.0
 		_land_recover_timer = 0.0
 	melee.cancel()
+	weapons.cancel_actions()
 	_combat_commands.clear()
 	if rig and is_instance_valid(rig.weapon_mesh): rig.weapon_mesh.hide()
 	if rig and rig.field_pose: rig.field_pose.armed = false
@@ -925,12 +1007,12 @@ func _update_locomotion_state_and_rig(delta: float, horiz_vel: Vector3, in_water
 
 	if rig:
 		# Rotate normalized -Z character smoothly toward actual ground velocity (never sideways-gliding!)
-		if melee.state == 0 and weapons.is_ranged() and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		if melee.state == 0 and weapons.is_ranged() and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and can_use_combat():
 			rig.rotation.y = lerp_angle(rig.rotation.y,_yaw,1.0-exp(-delta*10))
-		elif is_instance_valid(melee.lock_target) and global_position.distance_to(melee.lock_target.global_position)<7 and melee.state != 1:
+		elif is_instance_valid(melee.lock_target) and global_position.distance_to(melee.lock_target.global_position)<7 and melee.state != 1 and not impact_reaction.active():
 			var direction: Vector3 = melee.lock_target.global_position-global_position
 			rig.rotation.y = lerp_angle(rig.rotation.y,atan2(-direction.x,-direction.z),1.0-exp(-delta*7))
-		elif spd > 0.16 and melee.state == 0:
+		elif spd > 0.16 and melee.state == 0 and not impact_reaction.active():
 			var target_angle := atan2(horiz_vel.x, horiz_vel.z) + PI
 			var angle_diff := wrapf(target_angle - rig.rotation.y, -PI, PI)
 			rig.rotation.y = lerp_angle(rig.rotation.y, target_angle, 1.0-exp(-rotation_speed * delta))

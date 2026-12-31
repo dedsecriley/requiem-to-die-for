@@ -41,7 +41,15 @@ func select_slot(slot: int) -> void:
 func is_ranged() -> bool:
 	return equipped().kind in ["firearm","launcher","throwable"]
 
+func cancel_actions()->void:
+	reload_remaining=0.0
+	aim_weight=0.0
+	recoil=0.0
+	flash_time=0.0
+	if actor.rig and is_instance_valid(actor.rig.muzzle_flash): actor.rig.muzzle_flash.hide()
+
 func reload() -> bool:
+	if not actor.can_use_combat(): return false
 	var spec := equipped()
 	var inv: Dictionary = inventories[spec.id]
 	if not is_ranged() or reload_remaining > 0 or inv.ammo >= spec.capacity or inv.reserve <= 0:
@@ -78,7 +86,7 @@ func update(delta: float, aim: bool) -> void:
 			field.aim_direction = (field.get_skeleton().global_basis.inverse()*-camera.global_basis.z).normalized()
 
 func fire() -> bool:
-	if not is_ranged() or draw_remaining > 0 or reload_remaining > 0 or cooldown > 0: return false
+	if not actor.can_use_combat() or not is_ranged() or draw_remaining > 0 or reload_remaining > 0 or cooldown > 0: return false
 	var spec := equipped()
 	var inv: Dictionary = inventories[spec.id]
 	if inv.ammo <= 0: return false

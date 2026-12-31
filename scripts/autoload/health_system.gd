@@ -25,10 +25,13 @@ var time_since_damage: float = 999.0
 var _has_major_injury: bool = false
 var _last_impact_time: float = -10.0
 var recent_impacts: Array[Dictionary] = []
+var impact_side := "undirected"
+var last_impact: Dictionary = {}
 
 
 func _physics_process(delta: float) -> void:
-	step_simulation(delta)
+	if GameState.player_mode in [GameState.PlayerMode.ON_FOOT,GameState.PlayerMode.IN_VEHICLE] and not CinematicDirector.is_playing and not CinematicDirector.is_previewing():
+		step_simulation(delta)
 
 
 func step_simulation(delta: float) -> void:
@@ -44,27 +47,33 @@ func step_simulation(delta: float) -> void:
 
 
 func apply_damage(amount: float, cause: String = "impact", direction: Vector3 = Vector3.ZERO, now_sec: float = -1.0) -> bool:
-	if amount <= 0.0:
+	if not is_finite(amount) or amount <= 0.0:
 		return false
 	# Canonical rule: psychological trauma or nightmares are never physical damage
 	if cause == "nightmare" or cause == "psychological":
 		return false
-	var t := now_sec if now_sec >= 0.0 else Time.get_ticks_msec() / 1000.0
-	if t - _last_impact_time < impact_cooldown_sec:
+	# Gameplay cooldown uses elapsed simulation time, never CPU/frame wall time.
+	# Explicit times remain supported for deterministic legacy test callers.
+	if now_sec >= 0:
+		if now_sec - _last_impact_time < impact_cooldown_sec: return false
+		_last_impact_time=now_sec
+	elif time_since_damage<impact_cooldown_sec:
 		return false
-
-	_last_impact_time = t
+	var t := now_sec if now_sec>=0 else Time.get_ticks_msec()/1000.0
 	time_since_damage = 0.0
 	health = clampf(health - amount, 1.0, max_health) # Never soft-lock Mission 01/02
 	if health < major_injury_passive_cap:
 		_has_major_injury = true
 
-	recent_impacts.append({"time": t, "amount": amount, "cause": cause})
+	var safe_dir:=direction.normalized() if direction.is_finite() else Vector3.ZERO
+	last_impact={"amount":amount,"cause":cause,"direction":[safe_dir.x,safe_dir.y,safe_dir.z]}
+	impact_side="undirected"
+	recent_impacts.append({"time": t, "amount": amount, "cause": cause,"direction":last_impact.direction.duplicate()})
 	if recent_impacts.size() > 8:
 		recent_impacts.pop_front()
 
 	_update_injury_state()
-	damage_taken.emit(amount, cause, direction)
+	damage_taken.emit(amount, cause, safe_dir)
 	health_changed.emit(health, max_health, injury_state)
 	return true
 
@@ -76,6 +85,9 @@ func rest_and_recover(method: String = "home_rest") -> void:
 	fatigue = 0.0
 	_has_major_injury = false
 	_last_impact_time = -10.0
+	last_impact.clear()
+	impact_side="undirected"
+	recent_impacts.clear()
 	time_since_damage = 999.0
 	_update_injury_state()
 	health_changed.emit(health, max_health, injury_state)
@@ -159,6 +171,8 @@ func serialize() -> Dictionary:
 		"fatigue": fatigue,
 		"has_major_injury": _has_major_injury,
 		"time_since_damage": time_since_damage,
+		"last_impact":last_impact.duplicate(true),
+		"impact_side":impact_side,
 	}
 
 
@@ -167,7 +181,13 @@ func deserialize(data: Dictionary) -> void:
 	stamina = clampf(float(data.get("stamina", max_stamina)), 0.0, max_stamina)
 	fatigue = float(data.get("fatigue", 0.0))
 	_has_major_injury = bool(data.get("has_major_injury", false))
-	time_since_damage = float(data.get("time_since_damage", 999.0))
+	time_since_damage = maxf(0.0,float(data.get("time_since_damage", 999.0)))
+	_last_impact_time=-10.0
+	recent_impacts.clear()
+	var saved_impact:Variant=data.get("last_impact",{})
+	last_impact=saved_impact.duplicate(true) if saved_impact is Dictionary else {}
+	impact_side=str(data.get("impact_side","undirected"))
+	if impact_side not in ["front","rear","left","right","undirected"]: impact_side="undirected"
 	_update_injury_state()
 	health_changed.emit(health, max_health, injury_state)
 	stamina_changed.emit(stamina, max_stamina)

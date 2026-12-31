@@ -21,6 +21,8 @@ var weight := 0.0
 var pose: Dictionary = {}
 var lock_target: Node3D
 var counter_ready := false
+var counter_time := 0.0
+var lock_blocked := 0.0
 
 func _init(owner: CharacterBody3D) -> void:
 	actor = owner
@@ -28,7 +30,7 @@ func _init(owner: CharacterBody3D) -> void:
 	for move: Dictionary in data.get("moves", []):
 		moves[move.id] = move
 
-func cancel() -> void:
+func cancel(keep_lock:=false) -> void:
 	state = State.NEUTRAL
 	current = {}
 	buffered = ""
@@ -38,9 +40,12 @@ func cancel() -> void:
 	hitstop = 0
 	weight = 0
 	pose = {}
-	lock_target = null
+	if not keep_lock:
+		lock_target = null
+		lock_blocked = 0.0
 	chain.clear()
 	counter_ready = false
+	counter_time = 0.0
 	if is_instance_valid(actor.rig) and actor.rig.field_pose:
 		actor.rig.field_pose.combat_pose = {}
 
@@ -62,22 +67,24 @@ func request(group: String, weapon: Dictionary = {}) -> bool:
 		return false
 	var index := int(chain.get(group, 0)) % options.size()
 	var id: String = options[index]
-	if group == "light" and counter_ready:
+	if group == "light" and counter_ready and weapon.get("kind") in ["unarmed",null]:
 		id = "counter_cross"
-		counter_ready = false
 	if start(id):
+		if id=="counter_cross":
+			counter_ready=false
+			counter_time=0
 		chain[group] = index + 1
 		return true
 	return false
 
 func start(id: String) -> bool:
-	if not moves.has(id) or state in [State.ATTACK, State.DODGE, State.STAGGER] or not actor.is_on_floor():
+	if not moves.has(id) or state in [State.ATTACK, State.DODGE, State.STAGGER] or not actor.is_on_floor() or not actor.can_use_combat() or actor.is_crouching:
 		return false
 	var move: Dictionary = moves[id]
 	var cost := float(move.stamina)
 	# Grapples commit only if a valid partner is in reach, not through a wall.
 	if id in ["collar_clinch","judo_hip_throw","non_lethal_subdue"]:
-		if not is_instance_valid(lock_target) or lock_target.get("target_kind") != "partner" or lock_target.global_position.distance_to(actor.global_position)>1.3:
+		if not can_lock(lock_target,1.3) or lock_target.get("target_kind") != "partner" or lock_target.global_position.distance_to(actor.global_position)>1.3:
 			return false
 		var ray := PhysicsRayQueryParameters3D.create(actor.global_position+Vector3.UP,lock_target.global_position+Vector3.UP,1|4,[actor.get_rid(),lock_target.get_rid()])
 		if not actor.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(): return false
@@ -117,6 +124,8 @@ static func sample(move: Dictionary, fraction: float) -> Dictionary:
 	return {"joints":out,"yaw":lerpf(float(a.yaw),float(b.yaw),t),"drop":lerpf(float(a.drop),float(b.drop),t),"lean":lerpf(float(a.lean),float(b.lean),t)}
 
 func update(delta: float, guard_pressed: bool, weapon: Dictionary) -> void:
+	counter_time=maxf(0,counter_time-delta)
+	if counter_time<=0: counter_ready=false
 	if guard_pressed and not guarding:
 		guard_time = 0
 		if weapon.get("id") in ["kabar","machete"] and state == State.NEUTRAL:
@@ -165,9 +174,14 @@ func mobility() -> float:
 	return 1.0
 
 func dodge_velocity() -> Vector3:
-	if state != State.DODGE or current.get("id") != "backstep": return Vector3.ZERO
+	if state != State.DODGE: return Vector3.ZERO
 	var phase := elapsed/float(current.duration)
-	return actor.rig.global_basis.z * (2.0*sin(PI*clampf(phase,0,1)))
+	var pulse := sin(PI*clampf(phase,0,1))
+	match current.get("id"):
+		"backstep": return actor.rig.global_basis.z * (2.0*pulse)
+		"slip_left": return -actor.rig.global_basis.x * (1.65*pulse)
+		"slip_right": return actor.rig.global_basis.x * (1.65*pulse)
+		_: return Vector3.ZERO
 
 func _contact(before: float, now: float, weapon: Dictionary) -> void:
 	var joint: String = current.joint
@@ -179,9 +193,12 @@ func _contact(before: float, now: float, weapon: Dictionary) -> void:
 		var space := actor.get_world_3d().direct_space_state
 		var sphere := SphereShape3D.new()
 		sphere.radius = .115
-		var steps := clampi(ceili(previous_point.distance_to(point)/.08),1,16)
+		var span := maxf(now-before,.00001)
+		var a := previous_point.lerp(point,clampf((float(current.active[0])-before)/span,0,1))
+		var b := previous_point.lerp(point,clampf((float(current.active[1])-before)/span,0,1))
+		var steps := clampi(ceili(a.distance_to(b)/.08),1,16)
 		for i in range(steps+1):
-			var at := previous_point.lerp(point,float(i)/steps)
+			var at := a.lerp(b,float(i)/steps)
 			var query := PhysicsShapeQueryParameters3D.new()
 			query.shape = sphere
 			query.transform = Transform3D(Basis.IDENTITY,at)
@@ -203,18 +220,50 @@ func _contact(before: float, now: float, weapon: Dictionary) -> void:
 				AudioManager.play_sfx("res://assets/audio/sfx/valley_impact.wav",false,-17)
 	previous_point = point
 
-func receive_attack(damage: float, direction: Vector3) -> bool:
+func can_lock(target:Node3D,max_range:=6.0)->bool:
+	if not is_instance_valid(target) or not target.is_visible_in_tree() or target==actor or not target.has_method("receive_combat_hit"): return false
+	if not target.get("is_sparring_target") and not GameState.combat_authorized: return false
+	if target.get("subdued") or actor.global_position.distance_to(target.global_position)>max_range: return false
+	if not target is CollisionObject3D: return false
+	var q:=PhysicsRayQueryParameters3D.create(actor.global_position+Vector3.UP*1.15,target.global_position+Vector3.UP*1.1,1|4|16,[actor.get_rid(),target.get_rid()])
+	return actor.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+func validate_lock(delta:float)->void:
+	if not is_instance_valid(lock_target): return
+	if lock_target.get("subdued") or (not lock_target.get("is_sparring_target") and not GameState.combat_authorized) or actor.global_position.distance_to(lock_target.global_position)>7.5:
+		lock_target=null
+		lock_blocked=0
+	elif can_lock(lock_target,7.5): lock_blocked=0
+	else:
+		lock_blocked+=delta
+		if lock_blocked>.35: lock_target=null
+
+func status()->String:
+	if counter_ready: return "Counter ready"
+	match state:
+		State.GUARD: return "Guard"
+		State.DODGE: return "Dodging"
+		State.STAGGER: return "Regaining balance"
+		_: return ""
+
+func receive_attack(damage: float, direction: Vector3, sparring:=true) -> bool:
+	if not is_finite(damage) or damage<=0 or not actor.can_use_combat() or (not sparring and not GameState.combat_authorized): return false
 	var facing: Vector3 = -actor.rig.global_basis.z if actor.rig else -actor.global_basis.z
-	var front: bool = facing.dot(-direction) > .25
-	if guarding and front and guard_time <= .180:
-		counter_ready = true
-		if state == State.GUARD: start("parry")
-		return true
-	if guarding and front:
+	var front: bool = direction.is_finite() and facing.dot(-direction.normalized()) > .25
+	if state==State.GUARD and guarding and front and guard_time <= .180 and HealthSystem.stamina>=5:
+		if start("parry"):
+			counter_ready=true
+			counter_time=.8
+			return true
+	if state==State.GUARD and guarding and front and HealthSystem.stamina>=damage*.8:
 		HealthSystem.consume_stamina(damage*.8)
 		damage *= .25
-	if GameState.combat_authorized:
+	elif state==State.GUARD and guarding and front:
+		HealthSystem.consume_stamina(HealthSystem.stamina)
+	if not sparring:
 		HealthSystem.apply_damage(damage,"combat",direction)
+	else:
+		actor.apply_training_reaction(damage,direction)
 	state = State.STAGGER
 	elapsed = 0
 	current = {}

@@ -44,6 +44,9 @@ var stoop := 0.0
 var nod := 0.0
 var hand_scale := 1.0
 var collapse := 0.0
+var impact_collapse := 0.0
+var impact_lean := 0.0
+var impact_direction := Vector3.ZERO
 var faint := false
 var swing := 0.0
 var cover: MeshInstance3D
@@ -97,6 +100,9 @@ func reset() -> void:
 	sleeping = false
 	swing = 0.0
 	collapse = 0.0
+	impact_collapse=0.0
+	impact_lean=0.0
+	impact_direction=Vector3.ZERO
 	faint = false
 	landing = 0.0
 	jump = 0.0
@@ -117,6 +123,9 @@ func _process_modification() -> void:
 			rig.set_bone_pose_scale(wrist_id,Vector3.ONE*hand_scale)
 	if collapse > 0:
 		_collapse_pose(rig)
+		return
+	if impact_collapse>0 and not sleeping and not CinematicDirector.is_playing and climb_weight<=0 and swim_weight<=0:
+		_collapse_pose(rig,impact_collapse,impact_direction)
 		return
 	if climb_weight > 0.0 and not sleeping and not CinematicDirector.is_playing:
 		_apply_climb(rig)
@@ -139,6 +148,9 @@ func _process_modification() -> void:
 		pose.origin.z = 0.02 + sin(breath_time * 2.2) * 0.006
 	pose.origin.y -= pickup * 0.48
 	pose.basis = Basis(Vector3.RIGHT, stoop + pickup * 1.21 - fall * 0.45 + landing * 0.14 + jump * 0.35) * pose.basis
+	if impact_lean>0 and not sleeping and not CinematicDirector.is_playing:
+		pose.origin.y-=0.10*impact_lean
+		pose.basis=Basis(Vector3.RIGHT,impact_direction.z*impact_lean*.32)*Basis(Vector3.BACK,-impact_direction.x*impact_lean*.28)*pose.basis
 	rig.set_bone_global_pose(body,pose)
 	if sleeping:
 		var head_id := rig.find_bone("Head")
@@ -616,14 +628,15 @@ func _bedspread() -> MeshInstance3D:
 
 
 # Solve in skeleton space (+Z forward). The root stays on the workshop floor.
-func _collapse_pose(rig: Skeleton3D) -> void:
-	var t := collapse
+func _collapse_pose(rig: Skeleton3D,phase:float=-1.0,away:Vector3=Vector3.ZERO) -> void:
+	var t := collapse if phase<0 else phase
 	var recoil_weight := smoothstep(0,0.16,t)*(1.0-smoothstep(0.16,0.44,t))
 	var buckle := smoothstep(0.12,0.62,t)
 	var hips := smoothstep(0.34,0.71,t)
 	var roll := smoothstep(0.49,0.86,t)
 	var settle := smoothstep(0.86,1.0,t)
 	var side := -1.0 if faint else 1.0
+	if phase>=0 and absf(away.x)>0.15: side=signf(away.x)
 	var body := rig.find_bone("Body")
 	var pelvis := rig.get_bone_global_pose(body)
 	var drop := 0.29*buckle+0.42*hips
@@ -633,6 +646,8 @@ func _collapse_pose(rig: Skeleton3D) -> void:
 	var twist := side*(0.13*buckle+0.31*roll-0.19*settle)
 	# Wilhelm folds into the collapse and lists sideways. The customer recoils.
 	var axis := 0.72*hips if faint else 0.0
+	if phase>=0 and away.length_squared()>0.01:
+		axis=atan2(-away.x,-away.z)*hips
 	var turn := Basis(Vector3.UP,axis)
 	if faint:
 		pitch += 0.34*buckle*(1.0-roll)
