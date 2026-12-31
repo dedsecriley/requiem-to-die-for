@@ -4,6 +4,7 @@ extends Node3D
 ## Always yields to CinematicDirector and MENU lighting presets.
 const Decor := preload("res://scripts/world/station_outdoors.gd")
 const Water := preload("res://scripts/world/water_volume.gd")
+const PBRRig := preload("res://scripts/engine/pbr_render_rig.gd")
 
 var root_ctrl: Node
 var mission_world: Node3D
@@ -154,6 +155,9 @@ func _process(delta: float) -> void:
 
 	for mat in asphalt_mats:
 		mat.roughness = clampf(0.88 - clock.wetness * 0.65, 0.18, 0.88)
+	if env:
+		PBRRig.apply_to_environment(env, AccessibilityManager.opening_quality, clock.wetness)
+		PBRRig.apply_wetness_to_materials(asphalt_mats, clock.wetness)
 
 	for pool in pools:
 		pool.visible = clock.wetness > 0.14

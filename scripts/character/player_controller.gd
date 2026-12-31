@@ -7,6 +7,8 @@ extends CharacterBody3D
 
 enum LocomotionState { IDLE, CROUCH, WALK, JOG, SPRINT, JUMP_TAKEOFF, AIRBORNE, LAND_RECOVER, SWIM, SEATED, SLEEPING, CLIMB, ZIPLINE }
 
+const PhysicsCharacterBridge := preload("res://scripts/engine/physics_character_bridge.gd")
+
 signal interaction_prompt_changed(text: String)
 signal camera_mode_changed(is_first_person: bool)
 
@@ -666,7 +668,9 @@ func _physics_process(delta: float) -> void:
 		velocity.z = street_step.z if street_lock<=0 else 0.0
 
 	preload("res://scripts/character/ground_motion.gd").step(self,delta)
+	var _pre_move_vel := velocity
 	move_and_slide()
+	PhysicsCharacterBridge.apply_rigid_body_pushes(self, _pre_move_vel)
 	_inspect_floor_and_collisions()
 	if rig and rig.has_method("set_air_pose"):
 		if is_on_floor() and not _was_on_floor and _fall_peak_y - global_position.y > 0.35:

@@ -218,3 +218,8 @@ All four music tracks below are dedicated under **CC0 1.0 Universal (Public Doma
 - `assets/audio/music/radio_folk_1976_cc0.mp3`: Trimmed 2:15 acoustic folk excerpt from *Ghostman Blues* by Daniel William Lawrence (`https://archive.org/details/ghostman-blues-full-album`, CC0 1.0).
 - `assets/audio/music/radio_bossa_1976_cc0.mp3`: `water-bossa-music-169547.mp3` by `cl0udn0te` (`https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi`, CC0 1.0).
 - `assets/audio/music/radio_lounge_1976_cc0.mp3`: `lovely-morning-90-199840.mp3` by `cl0udn0te` (`https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi`, CC0 1.0).
+
+
+## Bloodshot Procedural Asset Pipeline (MIT)
+
+Procedural 1976 assets in `assets/bloodshot_generated/` are authored in `game-studio/phase7b/bloodshot_assets/` using the [anomalyco/bloodshot](https://github.com/anomalyco/bloodshot) pipeline (MIT License) and deterministic Blender 5.3 OpenPBR baking.

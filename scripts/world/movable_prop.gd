@@ -13,6 +13,7 @@ var _sound_cooldown: float = 0.0
 func _ready() -> void:
 	mass = prop_mass_kg
 	can_sleep = true
+	continuous_cd = true
 	contact_monitor = true
 	max_contacts_reported = 2
 	collision_layer = 8 # Layer 4: DynamicProps
@@ -40,6 +41,9 @@ func _ready() -> void:
 	shape.size = prop_size
 	cs.shape = shape
 	add_child(cs)
+	var core := get_node_or_null("/root/EnginePhysicsCore")
+	if core:
+		core.register_dynamic_body(self, true)
 
 
 func _physics_process(delta: float) -> void:

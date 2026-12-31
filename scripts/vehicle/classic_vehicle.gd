@@ -82,6 +82,9 @@ func _ready() -> void:
 	_build_wheels()
 	_build_cameras()
 	_build_lights_and_smoke()
+	var core := get_node_or_null("/root/EnginePhysicsCore")
+	if core:
+		core.register_dynamic_body(self, true)
 	TimeWeatherManager.weather_changed.connect(_on_weather_changed)
 
 

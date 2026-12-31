@@ -6220,7 +6220,31 @@
       "status": "temporary",
       "bytes": 16284,
       "sha256": "04ae41b6c881783108c26be8ea4c1bd8ec083d6992732dfb20382583d8f5124e"
+    },
+    {
+      "id": "bloodshot_solis_ceramic_vessel",
+      "name": "1976 Puerto Sol\u00eds Terracotta Caf\u00e9 Pitcher",
+      "path": "assets/bloodshot_generated/solis_ceramic_vessel.glb",
+      "type": "prop_glb",
+      "source": "game-studio/phase7b/bloodshot_assets/solis_ceramic_vessel.blood (anomalyco/bloodshot MIT pipeline)",
+      "author": "Requiem Studio / game-studio phase7b",
+      "license": "MIT",
+      "status": "integrated",
+      "bytes": 15832,
+      "sha256": "84010e63006b0eede3bfcdf1dd862f2f2267d08f2e0ef2f57f89cf0f9069bff5"
+    },
+    {
+      "id": "bloodshot_solis_harbor_bollard",
+      "name": "1976 Puerto Sol\u00eds Cast-Iron Harbor Bollard",
+      "path": "assets/bloodshot_generated/solis_harbor_bollard.glb",
+      "type": "prop_glb",
+      "source": "game-studio/phase7b/bloodshot_assets/solis_harbor_bollard.blood (anomalyco/bloodshot MIT pipeline)",
+      "author": "Requiem Studio / game-studio phase7b",
+      "license": "MIT",
+      "status": "integrated",
+      "bytes": 28172,
+      "sha256": "75fb7425f183a8ec4b1f0f2295408652db7f632971dd53b0ad34029791cb08eb"
     }
   ],
-  "total_assets": 574
+  "total_assets": 576
 }

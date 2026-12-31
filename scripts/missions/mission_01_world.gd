@@ -55,6 +55,7 @@ func _ready() -> void:
 	_spawn_cast_and_vehicles()
 	_spawn_training_fleet()
 	_build_coastal_zipline_and_wildlife()
+	_spawn_bloodshot_studio_props()
 	if not OS.get_cmdline_user_args().has("--legacy-forecourt"):
 		var pump := preload("res://scripts/world/solis_pump.gd").new()
 		pump.name = "RegularPump"
@@ -607,6 +608,60 @@ func _spawn_training_fleet() -> void:
 	fleet.target(self,player,"bag","Heavy Bag",Vector3(27,.04,145))
 	fleet.target(self,player,"partner","Sparring Partner Carlos",Vector3(31,.04,145))
 	fleet.gazebo(self,Vector3(20,0,188))
+
+
+func _spawn_bloodshot_studio_props() -> void:
+	var vessel_path := "res://assets/bloodshot_generated/solis_ceramic_vessel.glb"
+	if ResourceLoader.exists(vessel_path):
+		var vessel_res := load(vessel_path) as PackedScene
+		if vessel_res:
+			for v_pos in [Vector3(10.5, 0.06, 51.0), Vector3(10.5, 0.06, 58.0)]:
+				var holder := StaticBody3D.new()
+				holder.name = "BloodshotCeramicVessel"
+				holder.position = v_pos
+				holder.collision_layer = 1
+				holder.collision_mask = 1 | 2 | 4 | 8
+				var cs := CollisionShape3D.new()
+				var cyl := CylinderShape3D.new()
+				cyl.radius = 0.24
+				cyl.height = 0.62
+				cs.shape = cyl
+				cs.position = Vector3(0.0, 0.31, 0.0)
+				holder.add_child(cs)
+				var vis := vessel_res.instantiate()
+				holder.add_child(vis)
+				add_child(holder)
+
+	var bollard_path := "res://assets/bloodshot_generated/solis_harbor_bollard.glb"
+	if ResourceLoader.exists(bollard_path):
+		var bollard_res := load(bollard_path) as PackedScene
+		if bollard_res:
+			for b_z in [40.0, 75.0, 110.0, 145.0]:
+				var bollard := StaticBody3D.new()
+				bollard.name = "BloodshotHarborBollard_%d" % int(b_z)
+				bollard.position = Vector3(-19.5, 0.02, b_z)
+				bollard.collision_layer = 1
+				bollard.collision_mask = 1 | 2 | 4 | 8
+				var cs := CollisionShape3D.new()
+				var cyl := CylinderShape3D.new()
+				cyl.radius = 0.22
+				cyl.height = 0.82
+				cs.shape = cyl
+				cs.position = Vector3(0.0, 0.41, 0.0)
+				bollard.add_child(cs)
+				var vis := bollard_res.instantiate()
+				bollard.add_child(vis)
+				add_child(bollard)
+
+	# Physically pushable 1976 wooden crates near Wilhelm's driveway for Newtonian contact
+	for i in 2:
+		var crate := RigidBody3D.new()
+		crate.name = "DrivewayCrate_%d" % (i + 1)
+		crate.set_script(MovablePropScript)
+		crate.set("prop_name", "1976 Supply Crate")
+		crate.set("prop_mass_kg", 14.0)
+		crate.position = Vector3(12.6 + i * 0.82, 0.32, 25.4)
+		add_child(crate)
 
 
 ## Only visible, nearby civilians with a clear line to the incident witness it.
