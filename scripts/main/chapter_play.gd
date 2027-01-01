@@ -32,8 +32,8 @@ const TASKS := {
 	"parts": [Vector3(13.5,0.1,142.3), "Replace the damaged plugs"],
 	"test": [Vector3(1.6,0.1,141), "Enter the repaired vehicle"],
 	"road": [Vector3(0,0.1,169), "Test drive south to the marker"],
-	"return": [Vector3(0,0.1,142), "Return to the garage"],
-	"payment": [Vector3(12,0.05,146), "Collect $45 for the repair",Vector3(10,0.05,143)],
+	"return": [Vector3(0,0.1,142), "Park at the garage marker and exit [E]"],
+	"payment": [Vector3(12,0.05,146), "Collect $45 for the repair"],
 	"work": [Vector3(15,0.1,142), "Check the tools for today’s work",Vector3(10,0.05,143)]}
 const N := "char_ward_nurse"
 const Motion := preload("res://scripts/character/mission_motion.gd")
@@ -609,6 +609,11 @@ func _task(restoring: bool, previous_stage: String) -> void:
 	var auto := driving or stage in ["street","rooms","hall","bedroom","beach","exit"]
 	_mission_scene.chapter_goal = {"point":target,"label":text}
 	MissionManager.set_objective(text + ("" if auto else "  ·  [E]"))
+	# Keep the safe exit transform, rig and camera established by disembark().
+	if previous_stage == "return" and stage == "payment" and not restoring:
+		AudioManager.play_ambience("res://assets/audio/ambience/workshop_room.wav", -3)
+		_place(M, Vector3(12,0.1,142), 75)
+		return
 	# Opening the door changes only the objective. Keep walking with the same view.
 	if previous_stage == "enter" and stage == "bag" and not restoring:
 		return
@@ -731,7 +736,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if stage == "clinic" and target == TASKS.clinic[0]:
 		return
-	if event.is_action_pressed("interact") and _near(2.1) and stage not in ["street","rooms","hall","bedroom","exit","beach"]:
+	if event.is_action_pressed("interact") and _near(2.1) and stage not in ["street","rooms","hall","bedroom","exit","beach","road","return"]:
 		get_viewport().set_input_as_handled()
 		_interact()
 
@@ -1147,11 +1152,14 @@ func _process(delta: float) -> void:
 		_next()
 	elif stage == "beach" and GameState.player_mode == GameState.PlayerMode.ON_FOOT:
 		_walk_talk(delta)
-	elif stage == "road" and sedan.is_occupied and sedan.global_position.z >= 166:
+	elif stage == "road" and sedan.is_occupied and _near(4.0):
 		_next()
-	elif stage == "return" and sedan.is_occupied and _near(6):
-		sedan.exit_vehicle()
-		_next()
+	elif stage == "return" and not sedan.is_occupied and not sedan.transitioning:
+		if GameState.player_mode != GameState.PlayerMode.ON_FOOT or player.boarding or is_instance_valid(player.active_vehicle):
+			return
+		# Measure the parked car, not the driver walking past the marker.
+		if sedan.global_position.distance_to(target) <= 6.0 and sedan.linear_velocity.length() < 0.5:
+			_next()
 
 
 func _walk_talk(delta: float) -> void:
