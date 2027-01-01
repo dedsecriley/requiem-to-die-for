@@ -38,9 +38,12 @@ if (fs.existsSync(pbrManifestPath)) {
 
 // Keep hand-reviewed provenance for studio assets when regenerating the inventory.
 const existing = JSON.parse(fs.readFileSync(path.join(ROOT, 'ASSET_REGISTRY.json'), 'utf8'));
-const reviewed = new Map(existing.assets.filter(a => a.sha256 || a.status === 'temporary').map(a => [a.path, a]));
-const files = walk(ASSETS_DIR).sort();
-let piperVoiceCount = 0;
+const reviewed = new Map(existing.assets.map(a => [a.path, a]));
+// Retain review order so repeated syncs are stable on Windows and Linux.
+const rank = new Map(existing.assets.map((a,i) => [a.path,i]));
+const order = file => rank.get(path.relative(ROOT,file).split(path.sep).join('/')) ?? Infinity;
+const files = walk(ASSETS_DIR).sort().sort((a,b) => order(a)-order(b));
+let voiceCount = 0;
 
 const assets = files.map((abs) => {
   const rel = path.relative(ROOT, abs).replace(/\\/g, '/');
@@ -51,10 +54,10 @@ const assets = files.map((abs) => {
     const prior = reviewed.get(rel);
     if (prior.sha256 && createHash('sha256').update(fs.readFileSync(abs)).digest('hex') !== prior.sha256)
       throw new Error('Update studio revision and provenance for ' + rel);
-    if (prior.type === 'voice_ogg') piperVoiceCount++;
+    if (prior.type === 'voice_ogg') voiceCount++;
     return {...prior, bytes};
   }
-  if (rel.startsWith('assets/kits/')) {
+  if (rel.startsWith('assets/kits/downtown/') || rel.startsWith('assets/kits/garage/')) {
     const city = rel.startsWith('assets/kits/downtown/');
     return {
       id: path.basename(rel, ext) + (ext === '.bin' ? '_buffer' : ''), path: rel,
@@ -92,8 +95,16 @@ const assets = files.map((abs) => {
       bytes,
     };
   }
+  if (rel.startsWith('assets/audio/voice/m1_temp/') && ext === '.ogg') {
+    return {
+      id: path.basename(rel, ext), path: rel, type: 'temporary_speech',
+      source: 'Original Mission 1 script rendered via FFmpeg Flite',
+      author: 'Requiem to Die For studio', license: 'Project dialogue, synthesized guide audio, see LICENSES.md',
+      status: 'temporary', bytes, sha256: createHash('sha256').update(fs.readFileSync(abs)).digest('hex'),
+    };
+  }
   if (rel.startsWith('assets/audio/voice/') && ext === '.ogg') {
-    piperVoiceCount++;
+    voiceCount++;
     return {
       id: path.basename(rel, ext),
       path: rel,
@@ -105,6 +116,8 @@ const assets = files.map((abs) => {
     };
   }
 
+  if (!['.glb','.wav'].includes(ext) || rel.startsWith('assets/kits/'))
+    throw new Error('Register source and license before syncing ' + rel);
   const isGlb = ext === '.glb';
   return {
     id: path.basename(rel, ext),
@@ -118,11 +131,14 @@ const assets = files.map((abs) => {
 });
 
 const registry = {
+  ...existing,
+  total_assets: assets.length,
   schema_version: '1.1.0',
   project: 'Requiem to Die For',
-  last_updated: new Date().toISOString().slice(0, 10),
+  last_updated: JSON.stringify(assets) === JSON.stringify(existing.assets)
+    ? existing.last_updated : new Date().toISOString().slice(0, 10),
   voice_status: {
-    offline_neural_ogg_count: piperVoiceCount,
+    offline_neural_ogg_count: voiceCount,
     engine: existing.voice_status.engine,
     web_fallback: 'Browser Web Speech API (window.speechSynthesis via JavaScriptBridge)',
   },
@@ -154,12 +170,12 @@ Every external, procedural, and generated asset in this repository is tracked in
 - All procedurally generated 3D characters, vehicles, workshop equipment, and acoustic music cues produced by \`tools/blender/\` and \`tools/audio/\` are original studio assets.
 
 ## Offline Neural Voice Acting
-- **${piperVoiceCount} OGG Voice Lines** synthesized locally using open-source **Rhasspy Piper** (\`en_US-ryan-medium\`, \`en_US-amy-medium\`, \`en_US-joe-medium\`), peak-limited to \`-1.5 dBFS\` via \`ffmpeg\`, with browser **Web Speech API** fallback.
+- **${voiceCount} OGG Voice Lines** use ${existing.voice_status.engine}, with browser **Web Speech API** fallback.
 
 ## Puerto Solís environment kits
 
 - **Downtown City MegaKit Standard** by Quaternius. The supplied License_Standard.txt dedicates the models to [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Six models use replacement materials. Two road markings share the original decal atlas in assets/kits/downtown.
-- **Auto Garage & Gas Station Kit Sampler**. The supplied LICENSE.txt specifies [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Four recolored models in assets/kits/garage retain the original animations. The game adds a period meter.
+- **Auto Garage & Gas Station Kit Sampler**. The supplied LICENSE.txt specifies [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Four recolored models in assets/kits/garage retain the original animations. The dispenser remains in the source kit, unplaced at Warsaw Motor Works.
 
 ## Third-Party Open-Source / CC0 Assets
 | Asset ID | Source | Author | License | Notes |
@@ -168,6 +184,6 @@ ${externalRows.join('\n')}
 `;
 
 const licenseFile = path.join(ROOT, 'LICENSES.md');
-const notes = fs.readFileSync(licenseFile, 'utf8').match(/^## Chapter I airport preview[\s\S]*/m);
+const notes = fs.readFileSync(licenseFile, 'utf8').match(/^## Chapter I (?:airport preview|dialogue and props)[\s\S]*/m);
 fs.writeFileSync(licenseFile, licensesMd.trimEnd() + '\n' + (notes ? '\n' + notes[0] : ''));
-console.log(`Synced ASSET_REGISTRY.json (${assets.length} total assets, ${piperVoiceCount} Piper voice OGGs) and LICENSES.md.`);
+console.log(`Synced ASSET_REGISTRY.json (${assets.length} total assets, ${voiceCount} voice OGGs) and LICENSES.md.`);

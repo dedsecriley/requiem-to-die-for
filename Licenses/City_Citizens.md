@@ -1,0 +1,6 @@
+# Living City Phase 4 — focused dependency review
+
+- Existing `assets/kits/cast/solis_neighbor.glb`, `solis_resident.glb`, `solis_fisherman.glb`, `solis_customer.glb`: project-specific modular character exports. Base Quaternius Ultimate Modular Men/Women materials and animations are identified as CC0 1.0 in repository LICENSES.md; project modifications retain their existing terms. Refer to ASSET_REGISTRY.json and the original notices. CC0 legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode.
+- Existing `scripts/character/daily_gestures.gd` and `field_pose.gd`: original project procedural gestures, primitive cup/food and breath particles. No new recorded audio or music; new citizen lines are original source text with visual speech control and subtitles only.
+- Additional clerk instantiates an existing GLB; no model, recording, texture, font, mesh, animation or other media file was imported, copied into the patch or altered. Existing art and third-party license terms are not changed, and this focused audit does not certify all inherited baseline assets.
+- New `scripts/world/city_citizens.gd`, test code and script integration are project source contributions. Patch redistributes source and QA documentation only, not baseline media.

@@ -9,31 +9,17 @@ signal replay_prologue_requested
 signal replay_epilogue_requested
 signal replay_opening_cinematic_requested
 
-const LOADING_TIPS := [
-	"1976 Puerto Solís — Press [V] while driving Mateo's 1974 sedan to switch into the analog first-person cockpit.",
-	"Wilhelm's Discipline — Rest at Wilhelm's bungalow bed [E] to fully restore health and stamina after major injuries.",
-	"Coastal Weather — Rain reduces asphalt tire grip and automatically engages your 1974 sedan's windshield wipers [K].",
-	"Uninterrupted Exploration — Press [H] to toggle the Minimal HUD, or [Q] to switch camera shoulders on foot.",
-	"Accessibility First — Press [ESC] at any time to adjust Subtitles, Nightmare Intensity, Reduced Motion, and Audio Buses.",
-]
-
 var _launch_overlay: Control
-var _launch_timer: float = 0.0
 var _title_card_overlay: Control
 var _title_card_main: Label
 var _title_card_sub: Label
 var _title_card_timer: float = 0.0
 
 var _loading_overlay: Control
-var _loading_bg: TextureRect
-var _loading_epigraph: Label
 var _loading_title: Label
 var _loading_status: Label
-var _loading_bar: ProgressBar
-var _loading_tip: Label
-var _loading_curtain: ColorRect
-var _loading_base_status: String = ""
 
+const MenuTheme := preload("res://scripts/ui/menu_theme.gd")
 var _home_screen: Control
 var _home_bg: TextureRect
 var _continue_btn: Button
@@ -44,6 +30,7 @@ var _content_warning_panel: PanelContainer
 var _accessibility_panel: PanelContainer
 var _journal_panel: PanelContainer
 var _journal_summary_label: Label
+var _scenic_box: VBoxContainer
 var _journal_rewards_box: VBoxContainer
 var _morality_note_panel: PanelContainer
 var _morality_note_label: Label
@@ -65,7 +52,21 @@ var _status_box: VBoxContainer
 var _health_bar: ProgressBar
 var _stamina_bar: ProgressBar
 var _clock_label: Label
+var _place_label: Label
+var _wallet_label: Label
+var _health_value: Label
+var _stamina_value: Label
+var pause_menu := preload("res://scripts/ui/pause_menu.gd").new()
+var _pause_active := false
+var _pause_previous_process: int
+var _pause_previous_mouse: int
+var _map_owns_pause := false
+var _map_previous_mouse: int
+var _map_previous_process: int
+var _map_refresh_time := 0.0
 var _vehicle_hud_label: Label
+var _combat_hud_panel: PanelContainer
+var _combat_hud_label: Label
 
 var _subtitle_timer: float = 0.0
 var _toast_timer: float = 0.0
@@ -74,14 +75,16 @@ var _hud_hidden: bool = false
 var _is_cockpit_mode: bool = false
 var _home_zoom_time: float = 0.0
 var _loading_active: bool = false
-var _loading_elapsed: float = 0.0
-var _loading_duration: float = 1.4
-var _loading_callback: Callable = Callable()
 
 
 func _ready() -> void:
 	layer = 10
 	_build_ui()
+	pause_menu.host = self
+	add_child(pause_menu)
+	pause_menu.resume_requested.connect(_resume_pause)
+	pause_menu.map_requested.connect(_pause_to_map)
+	pause_menu.leave_requested.connect(_leave_pause)
 	_accessibility_panel.visibility_changed.connect(_refresh_navigation)
 	DialogueManager.subtitle_shown.connect(_on_subtitle_shown)
 	DialogueManager.subtitle_cleared.connect(_on_subtitle_cleared)
@@ -94,6 +97,7 @@ func _ready() -> void:
 	HealthSystem.health_changed.connect(_on_health_changed)
 	HealthSystem.stamina_changed.connect(_on_stamina_changed)
 	TimeWeatherManager.time_changed.connect(_on_time_changed)
+	TimeWeatherManager.weather_cycled_manually.connect(_on_weather_cycled_manually)
 	GameState.mode_changed.connect(_on_player_mode_changed)
 	MoralityManager.notification_requested.connect(show_morality_notification)
 	MoralityManager.morality_changed.connect(_on_morality_state_changed)
@@ -101,18 +105,16 @@ func _ready() -> void:
 	MoralityManager.reward_consumed.connect(_on_reward_consumed_ui)
 	_apply_accessibility_ui()
 	_on_player_mode_changed(GameState.player_mode)
+	_on_health_changed(HealthSystem.health, HealthSystem.max_health, HealthSystem.injury_state)
+	_on_stamina_changed(HealthSystem.stamina, HealthSystem.max_stamina)
+	_on_time_changed(TimeWeatherManager.time_of_day_hours, TimeWeatherManager.get_formatted_clock())
 
-	# Show Branded Launch Logo -> Unhurried Atmospheric Loading Screen -> Home Screen
-	_launch_overlay.visible = true
-	_launch_timer = 1.9
-	show_loading_screen("REQUIEM TO DIE FOR", "Preparing 1976 Puerto Solís...", 3.6, func() -> void:
-		if not AccessibilityManager.content_warnings_acknowledged:
-			_home_screen.visible = true
-			_content_warning_panel.visible = true
-		else:
-			_home_screen.visible = true
-			_content_warning_panel.visible = false
-	)
+	# The legacy world is constructed by its parent before the first presented frame.
+	# No randomized artificial loading screen or compulsory wait.
+	_launch_overlay.hide()
+	_loading_overlay.hide()
+	_home_screen.show()
+	_content_warning_panel.visible = not AccessibilityManager.content_warnings_acknowledged
 
 
 func show_title_card(title_text: String, subtitle_text: String, duration_sec: float = 4.5) -> void:
@@ -124,51 +126,120 @@ func show_title_card(title_text: String, subtitle_text: String, duration_sec: fl
 	_title_card_overlay.visible = true
 
 
-func show_loading_screen(title_text: String, status_text: String, duration_sec: float, on_complete: Callable) -> void:
+func show_loading_screen(title_text: String, status_text: String, _duration_sec: float, on_complete: Callable) -> void:
+	if _loading_active: return
 	_loading_title.text = title_text
-	_loading_base_status = status_text
 	_loading_status.text = status_text
-	_loading_tip.text = LOADING_TIPS[randi() % LOADING_TIPS.size()]
-	_loading_bar.value = 0.0
-	_loading_elapsed = 0.0
-	_loading_duration = maxf(duration_sec, 0.25)
-	_loading_callback = on_complete
 	_loading_active = true
-	if _loading_bg:
-		_loading_bg.scale = Vector2(1.02, 1.02)
-	if _loading_curtain:
-		_loading_curtain.color = Color(0.03, 0.04, 0.06, 0.85 if duration_sec >= 1.5 else 0.0)
-	_loading_overlay.visible = true
+	_loading_overlay.show()
+	# Present one real transition frame before invoking synchronous legacy initialization.
+	await get_tree().process_frame
+	if not _loading_active: return
+	if on_complete.is_valid(): on_complete.call()
+	_loading_active = false
+	_loading_overlay.hide()
 
 
 func bind_navigation(world: Node) -> void:
 	navigation.world = world
-	navigation.groves = world.details.get_node("Coast").grove_origins
+	if not world.has_method("atlas_profile"):
+		navigation.groves = world.details.get_node("Coast").grove_origins
+	navigation.configure_profile()
 	add_child(navigation)
+	navigation.close_requested.connect(_close_map)
 	_refresh_navigation()
 
 
+func _is_map_available() -> bool:
+	return _is_gameplay_mode() and not CinematicDirector.is_playing and not _hud_hidden and not _accessibility_panel.visible and not _journal_panel.visible and is_instance_valid(navigation.world)
+
+
 func _refresh_navigation() -> void:
-	var show_nav := _is_gameplay_mode() and not CinematicDirector.is_playing and not _hud_hidden and not _accessibility_panel.visible
-	navigation.visible = show_nav
-	if not navigation.visible:
-		navigation.expanded = false
+	_refresh_combat_hud()
+	var show_nav := _is_map_available()
+	if not show_nav and navigation.expanded:
+		_close_map(false)
+	navigation.visible = show_nav and (not _pause_active or navigation.expanded)
 	if _obj_panel:
-		_obj_panel.visible = _is_gameplay_mode() and not CinematicDirector.is_playing and not _hud_hidden
+		_obj_panel.visible = show_nav and not navigation.expanded and not _pause_active
 	if _status_panel:
-		_status_panel.visible = _is_gameplay_mode() and not CinematicDirector.is_playing and not _hud_hidden
-	if not show_nav and _prompt_label:
+		_status_panel.visible = show_nav and not navigation.expanded and not _pause_active
+	if _ambient_toast_panel:
+		_ambient_toast_panel.visible = show_nav and not navigation.expanded and not _pause_active and _toast_timer>0 and AccessibilityManager.subtitles_enabled
+	if (not show_nav or navigation.expanded or _pause_active) and _prompt_label:
 		_prompt_label.visible = false
 		_prompt_label.text = ""
-	elif show_nav and navigation.world and is_instance_valid(navigation.world):
+	elif show_nav and not _pause_active and navigation.world and is_instance_valid(navigation.world):
 		var p: Variant = navigation.world.get("player")
 		if p and is_instance_valid(p) and p.has_method("refresh_interaction_prompt"):
 			p.refresh_interaction_prompt()
 
 
+func _open_map() -> void:
+	if not _is_map_available() or navigation.expanded:
+		return
+	_map_previous_mouse = Input.mouse_mode
+	_map_previous_process = process_mode
+	_map_owns_pause = not get_tree().paused
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	navigation.set_expanded(true)
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_refresh_navigation()
+
+
+func _close_map(restore_mouse := true) -> void:
+	if not navigation.expanded:
+		return
+	navigation.set_expanded(false)
+	if _map_owns_pause:
+		get_tree().paused = false
+	_map_owns_pause = false
+	process_mode = _map_previous_process
+	if restore_mouse and not OS.has_feature("web") and DisplayServer.window_is_focused() and _is_gameplay_mode():
+		Input.mouse_mode = _map_previous_mouse
+	elif not restore_mouse or OS.has_feature("web"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if _pause_active:
+		pause_menu.show_section()
+	_refresh_navigation()
+
+
+func _input(event: InputEvent) -> void:
+	if navigation.expanded:
+		if event.is_action_pressed("map_toggle") or event.is_action_pressed("pause_menu") or event.is_action_pressed("ui_cancel"):
+			_close_map()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("hud_toggle"):
+			if not _pause_active:
+				_hud_hidden = true
+			_close_map()
+			get_viewport().set_input_as_handled()
+		elif event is InputEventKey and navigation.handle_atlas_key(event):
+			get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("pause_menu") or (_pause_active and event.is_action_pressed("ui_cancel")):
+		var scene:=get_tree().current_scene
+		if not _pause_active and is_instance_valid(scene) and scene.has_method("_cancel_booking") and scene.booking:
+			scene._cancel_booking()
+			get_viewport().set_input_as_handled()
+			return
+		if _pause_active:
+			pause_menu.back()
+		elif _journal_panel.visible:
+			toggle_journal()
+		elif not _home_screen.visible and not _loading_active and GameState.player_mode != GameState.PlayerMode.MENU:
+			_open_pause()
+		else:
+			return
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if _pause_active:
+		return
 	if event.is_action_pressed("map_toggle") and navigation.visible:
-		navigation.expanded = not navigation.expanded
+		_open_map()
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("hud_toggle") and GameState.player_mode != GameState.PlayerMode.MENU:
@@ -177,16 +248,47 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_J and _is_gameplay_mode() and not CinematicDirector.is_playing:
 		toggle_journal()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("pause_menu") and GameState.player_mode != GameState.PlayerMode.MENU:
-		if _journal_panel and _journal_panel.visible:
-			toggle_journal()
-			return
-		_accessibility_panel.visible = not _accessibility_panel.visible
-		if _accessibility_panel.visible:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		elif not OS.has_feature("web") and _is_gameplay_mode() and DisplayServer.window_is_focused():
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		_refresh_navigation()
+
+
+func _open_pause() -> void:
+	if _pause_active or navigation.expanded:
+		return
+	_pause_active = true
+	move_child(pause_menu,-1)
+	_pause_previous_process = process_mode
+	_pause_previous_mouse = Input.mouse_mode
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	AudioManager.enter_pause_music()
+	pause_menu.show_section()
+	_refresh_navigation()
+
+
+func _pause_to_map() -> void:
+	if not _is_map_available():
+		return
+	pause_menu.hide()
+	_open_map()
+
+
+func _resume_pause() -> void:
+	if navigation.expanded:
+		_close_map()
+	_pause_active = false
+	pause_menu.hide()
+	AudioManager.exit_pause_music()
+	get_tree().paused = false
+	process_mode = _pause_previous_process
+	if not OS.has_feature("web") and DisplayServer.window_is_focused():
+		Input.mouse_mode = _pause_previous_mouse
+	_refresh_navigation()
+
+
+func _leave_pause(destination: String) -> void:
+	_pause_active = false
+	pause_menu.hide()
+	pause_menu.leave(get_tree(),destination)
 
 
 func _is_gameplay_mode() -> bool:
@@ -194,6 +296,7 @@ func _is_gameplay_mode() -> bool:
 
 
 func _on_player_mode_changed(_new_mode: int) -> void:
+	if _ambient_toast_panel and _new_mode!=GameState.PlayerMode.ON_FOOT: _end_exchange()
 	_refresh_navigation()
 	if not _is_gameplay_mode():
 		if _prompt_label:
@@ -205,40 +308,24 @@ func _on_player_mode_changed(_new_mode: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if _launch_timer > 0.0:
-		_launch_timer -= delta
-		if _launch_timer <= 0.0 and _launch_overlay:
-			_launch_overlay.visible = false
+	_refresh_combat_hud()
+	if _pause_active or navigation.expanded:
+		return
+	_map_refresh_time += delta
+	if _map_refresh_time >= 0.3:
+		_map_refresh_time = 0.0
+		if _place_label and _is_gameplay_mode() and not navigation.expanded:
+			_wallet_label.text = "Cash  $%.2f" % (GameState.wallet_cents() / 100.0)
+			var here := navigation.live_position()
+			if here.is_finite():
+				var place := navigation.catalog.nearest(here, navigation.is_chapter_map())
+				_place_label.text = str(place.get("name", navigation.region_name()))
 
 	if _title_card_timer > 0.0:
 		_title_card_timer -= delta
 		if _title_card_timer <= 0.0 and _title_card_overlay:
 			_title_card_overlay.visible = false
 
-	if _loading_active and _launch_timer <= 0.0:
-		_loading_elapsed += delta
-		var raw_p := clampf(_loading_elapsed / _loading_duration, 0.0, 1.0)
-		var eased_p := raw_p * raw_p * (3.0 - 2.0 * raw_p)
-		_loading_bar.value = eased_p * 100.0
-		if _loading_bg and not AccessibilityManager.reduced_motion:
-			var l_sc := 1.02 + eased_p * 0.055
-			_loading_bg.scale = Vector2(l_sc, l_sc)
-		if _loading_duration >= 2.0:
-			if raw_p < 0.35:
-				_loading_status.text = _loading_base_status
-			elif raw_p < 0.75:
-				_loading_status.text = _loading_base_status + "  ·  Synchronizing 3D character rigs & audio buses..."
-			else:
-				_loading_status.text = _loading_base_status + "  ·  Ready."
-			if _loading_curtain:
-				var fade_in_a := clampf(1.0 - (_loading_elapsed / 0.55), 0.0, 1.0) * 0.88
-				var fade_out_a := clampf((_loading_elapsed - (_loading_duration - 0.55)) / 0.55, 0.0, 1.0) * 0.92
-				_loading_curtain.color.a = maxf(fade_in_a, fade_out_a)
-		if _loading_elapsed >= _loading_duration:
-			_loading_active = false
-			_loading_overlay.visible = false
-			if _loading_callback.is_valid():
-				_loading_callback.call()
 
 	if _home_screen and _home_screen.visible and _home_bg and not AccessibilityManager.reduced_motion:
 		_home_zoom_time += delta * 0.22
@@ -251,9 +338,13 @@ func _process(delta: float) -> void:
 			_subtitle_panel.visible = false
 
 	if _toast_timer > 0.0:
-		_toast_timer -= delta
-		if _toast_timer <= 0.0:
-			_ambient_toast_panel.visible = false
+		if is_instance_valid(_speaker_npc) and (_speaker_npc.alarm>0 or _speaker_npc.busy or not is_instance_valid(_listener) or _listener.global_position.distance_to(_speaker_npc.global_position)>6):
+			_end_exchange()
+		else:
+			_toast_timer -= delta
+			if _toast_timer<=0:
+				if not _answer.is_empty(): _reply()
+				else: _end_exchange()
 
 	if _morality_note_timer > 0.0 and _morality_note_panel:
 		_morality_note_timer -= delta
@@ -273,6 +364,20 @@ func _make_card_style(bg_col: Color, border_col: Color = Color(0.88, 0.62, 0.24,
 
 
 func _build_ui() -> void:
+	_combat_hud_panel = PanelContainer.new()
+	_combat_hud_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_combat_hud_panel.offset_left = -300
+	_combat_hud_panel.offset_right = -18
+	_combat_hud_panel.offset_top = -52
+	_combat_hud_panel.offset_bottom = -18
+	_combat_hud_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_combat_hud_panel.add_theme_stylebox_override("panel",_make_card_style(Color(.08,.11,.16,.82)))
+	_combat_hud_label = Label.new()
+	_combat_hud_label.add_theme_font_size_override("font_size",14)
+	_combat_hud_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_combat_hud_panel.add_child(_combat_hud_label)
+	add_child(_combat_hud_panel)
+	_combat_hud_panel.hide()
 	# Nightmare atmosphere vignette (non-strobing, accessibility-scaled)
 	_nightmare_vignette = ColorRect.new()
 	_nightmare_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -317,15 +422,19 @@ func _build_ui() -> void:
 	_ambient_toast_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_ambient_toast_panel.offset_left = -380
 	_ambient_toast_panel.offset_right = 380
-	_ambient_toast_panel.offset_top = -235
-	_ambient_toast_panel.offset_bottom = -180
+	_ambient_toast_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_ambient_toast_panel.offset_top = -254
+	_ambient_toast_panel.offset_bottom = -194
 	_ambient_toast_panel.visible = false
 	_ambient_toast_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.08, 0.11, 0.16, 0.88)))
 	add_child(_ambient_toast_panel)
 	_ambient_toast_label = Label.new()
 	_ambient_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ambient_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ambient_toast_label.add_theme_font_size_override("font_size",19)
+	_ambient_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_ambient_toast_panel.add_child(_ambient_toast_label)
+	_ambient_toast_panel.get_theme_stylebox("panel").set_content_margin_all(12)
 
 	# Subtitle panel
 	_subtitle_panel = PanelContainer.new()
@@ -351,7 +460,7 @@ func _build_ui() -> void:
 	_skip_hint_label.offset_top = -36
 	_skip_hint_label.offset_bottom = -12
 	_skip_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_skip_hint_label.text = "[SPACE] Skip Cinematic | [ESC] Settings"
+	_skip_hint_label.text = "[E] Skip Cinematic | [ESC] Settings"
 	_skip_hint_label.visible = false
 	add_child(_skip_hint_label)
 
@@ -359,8 +468,8 @@ func _build_ui() -> void:
 	_status_panel = PanelContainer.new()
 	_status_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_status_panel.offset_left = 16
-	_status_panel.offset_right = 248
-	_status_panel.offset_top = -104
+	_status_panel.offset_right = 254
+	_status_panel.offset_top = -207
 	_status_panel.offset_bottom = -16
 	_status_panel.visible = false
 	_status_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.08, 0.11, 0.16, 0.82)))
@@ -377,27 +486,43 @@ func _build_ui() -> void:
 	_status_box.add_theme_constant_override("separation", 5)
 	st_margin.add_child(_status_box)
 
+	_place_label = Label.new()
+	_place_label.text = "Puerto Solís"
+	_place_label.add_theme_font_size_override("font_size", 15)
+	_place_label.modulate = Color("#f4c95d")
+	_status_box.add_child(_place_label)
+	_wallet_label = Label.new()
+	_wallet_label.add_theme_font_size_override("font_size", 14)
+	_wallet_label.modulate = Color("#bedbc4")
+	_status_box.add_child(_wallet_label)
+
 	_clock_label = Label.new()
 	_clock_label.add_theme_font_size_override("font_size", 13)
 	_clock_label.text = "02:30 PM · Clear"
 	_status_box.add_child(_clock_label)
 
+	_health_value = Label.new()
+	_health_value.add_theme_font_size_override("font_size", 13)
+	_status_box.add_child(_health_value)
 	_health_bar = ProgressBar.new()
 	_health_bar.min_value = 0.0
 	_health_bar.max_value = 100.0
 	_health_bar.value = 100.0
 	_health_bar.show_percentage = false
 	_health_bar.custom_minimum_size = Vector2(180, 10)
-	_health_bar.modulate = Color(0.88, 0.34, 0.28, 0.55)
+	_health_bar.modulate = Color("#d96b5f")
 	_status_box.add_child(_health_bar)
 
+	_stamina_value = Label.new()
+	_stamina_value.add_theme_font_size_override("font_size", 13)
+	_status_box.add_child(_stamina_value)
 	_stamina_bar = ProgressBar.new()
 	_stamina_bar.min_value = 0.0
 	_stamina_bar.max_value = 100.0
 	_stamina_bar.value = 100.0
 	_stamina_bar.show_percentage = false
 	_stamina_bar.custom_minimum_size = Vector2(180, 8)
-	_stamina_bar.visible = false
+	_stamina_bar.modulate = Color("#78b89a")
 	_status_box.add_child(_stamina_bar)
 
 	_vehicle_hud_label = Label.new()
@@ -420,47 +545,10 @@ func _build_ui() -> void:
 
 
 func _build_launch_overlay() -> void:
+	# Kept as a hidden compatibility node for older HUD scripts.
 	_launch_overlay = Control.new()
-	_launch_overlay.name = "BrandedLaunchOverlay"
-	_launch_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_launch_overlay.visible = false
+	_launch_overlay.hide()
 	add_child(_launch_overlay)
-
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.063, 0.078, 0.102, 1.0)
-	_launch_overlay.add_child(bg)
-
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_launch_overlay.add_child(center)
-
-	var vbox := VBoxContainer.new()
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 18)
-	center.add_child(vbox)
-
-	var logo := TextureRect.new()
-	logo.custom_minimum_size = Vector2(210, 210)
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	if ResourceLoader.exists("res://assets/ui/requiem_logo_mark.png"):
-		logo.texture = load("res://assets/ui/requiem_logo_mark.png")
-	vbox.add_child(logo)
-
-	var lbl := Label.new()
-	lbl.text = "REQUIEM TO DIE FOR"
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 32)
-	lbl.modulate = Color(0.92, 0.78, 0.44, 1.0)
-	vbox.add_child(lbl)
-
-	var sub := Label.new()
-	sub.text = "1976 · PUERTO SOLÍS"
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.add_theme_font_size_override("font_size", 14)
-	sub.modulate = Color(0.74, 0.78, 0.84, 0.85)
-	vbox.add_child(sub)
 
 
 func _build_title_card_overlay() -> void:
@@ -504,6 +592,7 @@ func _build_title_card_overlay() -> void:
 
 func _build_home_screen() -> void:
 	_home_screen = Control.new()
+	_home_screen.theme = MenuTheme.make_theme()
 	_home_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_home_screen.visible = false
 	add_child(_home_screen)
@@ -561,7 +650,7 @@ func _build_home_screen() -> void:
 	vbox.add_child(divider)
 
 	var tagline := Label.new()
-	tagline.text = "A Cinematic Open-World Narrative · v0.8 (60 FPS Locked)"
+	tagline.text = "A Cinematic Open-World Narrative · 30 FPS target"
 	tagline.add_theme_font_size_override("font_size", 13)
 	tagline.modulate = Color(0.78, 0.82, 0.86, 0.92)
 	vbox.add_child(tagline)
@@ -626,101 +715,28 @@ func _launch_mission_with_loading(title_text: String, status_text: String, cb: C
 
 
 func _build_loading_overlay() -> void:
+	var theme_helper := preload("res://scripts/ui/menu_theme.gd")
 	_loading_overlay = Control.new()
-	_loading_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_loading_overlay.visible = false
+	_loading_overlay.theme = theme_helper.make_theme()
+	_loading_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_loading_overlay.hide()
 	add_child(_loading_overlay)
-
-	var dark_bg := ColorRect.new()
-	dark_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dark_bg.color = Color(0.05, 0.07, 0.10, 1.0)
-	_loading_overlay.add_child(dark_bg)
-
-	_loading_bg = TextureRect.new()
-	_loading_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_loading_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_loading_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_loading_bg.pivot_offset = Vector2(640, 360)
-	if ResourceLoader.exists("res://assets/ui/backgrounds/bg_loading_split_memory.png"):
-		_loading_bg.texture = load("res://assets/ui/backgrounds/bg_loading_split_memory.png")
-	elif ResourceLoader.exists("res://assets/ui/backgrounds/bg_loading_screen.png"):
-		_loading_bg.texture = load("res://assets/ui/backgrounds/bg_loading_screen.png")
-	_loading_overlay.add_child(_loading_bg)
-
-	# Top subtle cinematic letterbox bar + bottom deep editorial gradient scrim
-	var top_bar := ColorRect.new()
-	top_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_bar.offset_bottom = 44
-	top_bar.color = Color(0.03, 0.04, 0.06, 0.72)
-	_loading_overlay.add_child(top_bar)
-
-	var scrim := ColorRect.new()
-	scrim.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	scrim.offset_top = -236
-	scrim.color = Color(0.04, 0.06, 0.09, 0.90)
-	_loading_overlay.add_child(scrim)
-
-	var m := MarginContainer.new()
-	m.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	m.offset_top = -222
-	m.add_theme_constant_override("margin_left", 68)
-	m.add_theme_constant_override("margin_right", 68)
-	m.add_theme_constant_override("margin_bottom", 26)
-	_loading_overlay.add_child(m)
-
+	var bg := ColorRect.new()
+	bg.color = Color("#101413")
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_loading_overlay.add_child(bg)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_loading_overlay.add_child(center)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
-	m.add_child(box)
-
-	_loading_epigraph = Label.new()
-	_loading_epigraph.text = "\"Some wars end on paper. Others follow you home.\"  —  Puerto Solís, Spring 1976"
-	_loading_epigraph.add_theme_font_size_override("font_size", 13)
-	_loading_epigraph.modulate = Color(0.85, 0.82, 0.75, 0.85) # Aged Ivory #D9D2C0
-	box.add_child(_loading_epigraph)
-
-	_loading_title = Label.new()
-	_loading_title.text = "REQUIEM TO DIE FOR"
-	_loading_title.add_theme_font_size_override("font_size", 26)
-	_loading_title.modulate = Color(0.93, 0.73, 0.40, 1.0) # Filtered Amber #C68B46
+	box.add_theme_constant_override("separation",10)
+	center.add_child(box)
+	_loading_title = theme_helper.label("",32,theme_helper.IVORY)
+	_loading_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_loading_title)
-
-	var rule := ColorRect.new()
-	rule.custom_minimum_size = Vector2(0, 1)
-	rule.color = Color(0.78, 0.55, 0.27, 0.45)
-	box.add_child(rule)
-
-	_loading_status = Label.new()
-	_loading_status.text = "Preparing 1976 Puerto Solís..."
-	_loading_status.add_theme_font_size_override("font_size", 14)
-	_loading_status.modulate = Color(0.88, 0.86, 0.81, 0.96)
+	_loading_status = theme_helper.label("",22,theme_helper.MUTED)
+	_loading_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_loading_status)
-
-	_loading_bar = ProgressBar.new()
-	_loading_bar.min_value = 0.0
-	_loading_bar.max_value = 100.0
-	_loading_bar.show_percentage = false
-	_loading_bar.custom_minimum_size = Vector2(0, 10)
-	var bar_bg := StyleBoxFlat.new()
-	bar_bg.bg_color = Color(0.12, 0.14, 0.17, 0.92)
-	bar_bg.set_corner_radius_all(3)
-	var bar_fg := StyleBoxFlat.new()
-	bar_fg.bg_color = Color(0.78, 0.55, 0.27, 0.96)
-	bar_fg.set_corner_radius_all(3)
-	_loading_bar.add_theme_stylebox_override("background", bar_bg)
-	_loading_bar.add_theme_stylebox_override("fill", bar_fg)
-	box.add_child(_loading_bar)
-
-	_loading_tip = Label.new()
-	_loading_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_loading_tip.add_theme_font_size_override("font_size", 13)
-	_loading_tip.modulate = Color(0.76, 0.80, 0.84, 0.90)
-	box.add_child(_loading_tip)
-
-	_loading_curtain = ColorRect.new()
-	_loading_curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_loading_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_loading_curtain.color = Color(0.03, 0.04, 0.06, 0.0)
-	_loading_overlay.add_child(_loading_curtain)
 
 
 func _select_chapter(chapter: Dictionary) -> void:
@@ -758,11 +774,11 @@ func _build_controls_modal() -> void:
 	var txt := Label.new()
 	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	txt.text = (
-		"ON FOOT:  [WASD] Move · [Alt] Walk · [C] Crouch · [Shift] Sprint · [Space] Jump\n"
+		"ON FOOT:  [WASD] Move · [Alt] Walk · [C] Crouch · [Shift] Sprint · [Space] Jump\nCLIMB: [E] Mount/release · [W/S] Up/down · [E] Ride/release zipline\nSWIM: [C] Dive · [Space] Surface\n"
 		+ "CAMERA:   [Mouse] Orbit · [Q] Switch Shoulder · [V] First-Person / Cockpit View\n"
 		+ "WORLD:    [E] Interact / Talk / Open Door / Enter Car · [F] Exit Car\n"
 		+ "VEHICLE:  [Space] Handbrake · [R] 1976 AM Radio · [L] Headlights · [K] Wipers\n"
-		+ "SYSTEM:   [Space] Skip Cinematic · [M] Map · [H] Minimal HUD · [Esc] Accessibility · [F3] Diagnostics"
+		+ "SYSTEM:   [Space] Skip Cinematic · [M] Atlas · [J] Journal · [H] Minimal HUD · [Esc] Accessibility · [F3] Diagnostics"
 	)
 	vbox.add_child(txt)
 
@@ -787,7 +803,7 @@ func _build_credits_modal() -> void:
 	var txt := Label.new()
 	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	txt.text = (
-		"Requiem to Die For — Original 1976 Puerto Solís Narrative Game\n"
+		"Requiem to Die For — Original 1976 Puerto Solís Narrative Game\nRetrograde Studio\n"
 		+ "Engine: Godot 4.8.stable (Forward+ Desktop / GL Compatibility WebGL2)\n\n"
 		+ "3D Base Human Topology: MakeHuman Community (CC0 1.0 Public Domain)\n"
 		+ "PBR Surface Textures: Poly Haven Open API (CC0 1.0 Public Domain)\n"
@@ -948,7 +964,7 @@ func set_nightmare_overlay(active: bool) -> void:
 
 
 func show_interaction_prompt(text: String) -> void:
-	if text.is_empty() or not _is_gameplay_mode() or CinematicDirector.is_playing or _hud_hidden:
+	if text.is_empty() or not _is_gameplay_mode() or CinematicDirector.is_playing or _hud_hidden or _pause_active or navigation.expanded or _journal_panel.visible or _accessibility_panel.visible:
 		_prompt_label.text = ""
 		_prompt_label.visible = false
 		return
@@ -956,12 +972,102 @@ func show_interaction_prompt(text: String) -> void:
 	_prompt_label.visible = true
 
 
-func show_ambient_exchange(npc_line: String, wilhelm_reply: String) -> void:
-	if not AccessibilityManager.subtitles_enabled or CinematicDirector.is_playing:
-		return
-	_ambient_toast_label.text = "%s\nWilhelm: %s" % [npc_line, wilhelm_reply]
+var overheard := false
+
+func context_label(label: Label) -> void:
+	add_child(label)
+	label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	label.offset_left = -342
+	label.offset_right = 342
+	label.offset_top = 78
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size",15)
+	label.modulate = Color("#fff2ce")
+
+var _speaker_npc
+var _listener
+var _answer := ""
+var _reply_mood := "thoughtful"
+
+var _exchange_id := ""
+var _exchange_serial := -1
+
+func _play_exchange_voice(id: String, rig: Node) -> bool:
+	if not DialogueManager.mouth_cues.has(id) or AudioManager.is_voice_playing():
+		return false
+	var line := DialogueManager.get_line(id)
+	if not AudioManager.play_voice(line.audio_resource):
+		return false
+	_exchange_serial = AudioManager.voice_serial
+	_toast_timer = AudioManager.voice_length() + 0.15
+	rig.begin_recording(DialogueManager.mouth_cues[id], _exchange_serial)
+	return true
+
+func _end_exchange() -> void:
+	if _exchange_serial == AudioManager.voice_serial:
+		AudioManager.stop_voice()
+	_exchange_serial = -1
+	_exchange_id = ""
+	for actor in [_speaker_npc,_listener]:
+		if is_instance_valid(actor) and actor.get("rig"):
+			actor.rig.set_gaze_target(null)
+			actor.rig.set_speaking(false)
+			if actor!=_speaker_npc or actor.alarm<=0: actor.rig.set_expression("neutral")
+	_speaker_npc = null
+	_listener = null
+	_answer = ""
+	_toast_timer = 0
+	_ambient_toast_panel.hide()
+
+func _reply() -> void:
+	_toast_timer = clampf(_answer.length()/15.0,2.25,7.5)
+	_ambient_toast_label.text = "Wilhelm   ·   "+_answer
+	_ambient_toast_label.modulate = Color("#ffda98")
+	if is_instance_valid(_listener) and _listener.get("rig"):
+		_listener.rig.set_expression(_reply_mood)
+		if _exchange_id.is_empty() or not _play_exchange_voice(_exchange_id + "_reply", _listener.rig):
+			_listener.rig.begin_speech(_answer,_toast_timer)
+	_answer = ""
+
+func show_overheard(line: String) -> void:
+	if not _exchange_id.is_empty() or not AccessibilityManager.subtitles_enabled or CinematicDirector.is_playing: return
+	overheard = true
+	_ambient_toast_label.modulate = Color.WHITE
+	_ambient_toast_label.text = line
 	_ambient_toast_panel.visible = true
-	_toast_timer = 6.0
+	_toast_timer = 3.2
+
+func end_overheard() -> void:
+	if overheard:
+		overheard = false
+		_toast_timer = 0
+		_ambient_toast_panel.hide()
+
+func show_ambient_exchange(npc_line: String, wilhelm_reply: String, npc=null, player=null, data: Dictionary={}) -> void:
+	if CinematicDirector.is_playing: return
+	_end_exchange()
+	overheard = false
+	_speaker_npc = npc
+	_listener = player
+	_answer = wilhelm_reply
+	_reply_mood = data.get("reply_emotion","thoughtful")
+	_toast_timer = clampf(npc_line.length()/15.0,2.25,8)
+	_ambient_toast_label.text = npc_line
+	_ambient_toast_label.modulate = Color.WHITE
+	_ambient_toast_panel.visible = AccessibilityManager.subtitles_enabled
+	if npc and npc.rig:
+		npc.rig.set_expression(data.get("emotion","calm_polite"))
+		npc.rig.set_gaze_target(player)
+		var id := str(data.get("dialogue_id", ""))
+		if _play_exchange_voice(id, npc.rig):
+			_exchange_id = id
+		else:
+			npc.rig.begin_speech(npc_line.get_slice(": ",1),_toast_timer)
+	if player and player.get("rig"):
+		player.rig.set_expression("thoughtful")
+		player.rig.set_gaze_target(npc)
 
 
 func _on_subtitle_shown(_speaker: String, text: String, duration: float) -> void:
@@ -985,6 +1091,7 @@ func _on_objective_changed(text: String) -> void:
 
 
 func _on_cinematic_started(_seq_id: String) -> void:
+	_end_exchange()
 	_skip_hint_label.visible = true
 	_prompt_label.visible = false
 	_prompt_label.text = ""
@@ -1011,19 +1118,27 @@ func _on_cinematic_finished(_seq_id: String, skipped: bool) -> void:
 
 func _on_health_changed(current: float, _max_v: float, _injury: int) -> void:
 	if _health_bar:
+		_health_bar.max_value = maxf(_max_v, 1.0)
 		_health_bar.value = current
-		_health_bar.modulate.a = 0.95 if current < 99.0 else 0.45
+		_health_value.text = "Health  %d / %d" % [roundi(current), roundi(_max_v)]
 
 
 func _on_stamina_changed(current: float, _max_v: float) -> void:
 	if _stamina_bar:
+		_stamina_bar.max_value = maxf(_max_v, 1.0)
 		_stamina_bar.value = current
-		_stamina_bar.visible = current < 98.0
+		_stamina_value.text = "Stamina  %d / %d" % [roundi(current), roundi(_max_v)]
 
 
 func _on_time_changed(_h: float, formatted: String) -> void:
 	if _clock_label:
-		_clock_label.text = "%s · %s" % [formatted, TimeWeatherManager.get_weather_name()]
+		var reg := navigation.region_name() if is_instance_valid(navigation) else "Puerto Solís"
+		_clock_label.text = "%s · %s · %s" % [reg, formatted, TimeWeatherManager.get_weather_name()]
+
+
+func _on_weather_cycled_manually(_w: int, weather_name: String) -> void:
+	_on_time_changed(TimeWeatherManager.time_of_day_hours, TimeWeatherManager.get_formatted_clock())
+	show_morality_notification("Weather: " + weather_name)
 
 
 func set_vehicle_camera_hud(is_cockpit: bool, speed_kmh: float, gear: String, dmg: float) -> void:
@@ -1046,7 +1161,6 @@ func show_completion(mission_id: String, next_id: String) -> void:
 
 
 func dismiss_intro() -> void:
-	_launch_timer = 0.0
 	_loading_active = false
 	if _prompt_label:
 		_prompt_label.visible = false
@@ -1059,6 +1173,12 @@ func dismiss_intro() -> void:
 
 
 func _exit_tree() -> void:
+	if _pause_active:
+		get_tree().paused = false
+		_pause_active = false
+	if _map_owns_pause:
+		get_tree().paused = false
+		_map_owns_pause = false
 	if MoralityManager.notification_requested.is_connected(show_morality_notification):
 		MoralityManager.notification_requested.disconnect(show_morality_notification)
 	if MoralityManager.morality_changed.is_connected(_on_morality_state_changed):
@@ -1075,9 +1195,9 @@ func _build_morality_notification() -> void:
 	_morality_note_panel.name = "MoralityNotificationPanel"
 	_morality_note_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_morality_note_panel.offset_left = -210
-	_morality_note_panel.offset_top = 16
+	_morality_note_panel.offset_top = 112
 	_morality_note_panel.offset_right = 210
-	_morality_note_panel.offset_bottom = 52
+	_morality_note_panel.offset_bottom = 148
 	_morality_note_panel.visible = false
 	_morality_note_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_morality_note_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.07, 0.09, 0.13, 0.84), Color(0.76, 0.68, 0.52, 0.35)))
@@ -1112,20 +1232,32 @@ func _build_journal_panel() -> void:
 	_journal_panel = _make_modal("Wilhelm's Journal — The War Within (1976)", Vector2(620, 470))
 	var vbox: VBoxContainer = _journal_panel.get_node("Margin/Box")
 
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size.y = 300
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	vbox.add_child(scroll)
+	var entries := VBoxContainer.new()
+	entries.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(entries)
+
 	_journal_summary_label = Label.new()
 	_journal_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_journal_summary_label.add_theme_font_size_override("font_size", 13)
-	vbox.add_child(_journal_summary_label)
+	entries.add_child(_journal_summary_label)
+	_scenic_box = VBoxContainer.new()
+	entries.add_child(_scenic_box)
 
 	var sep := Label.new()
 	sep.text = "Physical Gifts & Provisions"
 	sep.modulate = Color(0.92, 0.76, 0.42, 1.0)
 	sep.add_theme_font_size_override("font_size", 14)
-	vbox.add_child(sep)
+	entries.add_child(sep)
 
 	_journal_rewards_box = VBoxContainer.new()
 	_journal_rewards_box.add_theme_constant_override("separation", 6)
-	vbox.add_child(_journal_rewards_box)
+	entries.add_child(_journal_rewards_box)
 
 	var btn_close := Button.new()
 	btn_close.text = "Close Journal [J]"
@@ -1133,7 +1265,40 @@ func _build_journal_panel() -> void:
 	vbox.add_child(btn_close)
 
 
+func populate_scenic_links(box: VBoxContainer) -> void:
+	for p in navigation.scenic_stops():
+		var caption := "Route to " + str(p.name)
+		if p.id == "coastal_zipline":
+			caption += " · Climb the ladder to ride"
+		var button := Button.new()
+		button.text = caption
+		button.custom_minimum_size.y = 34
+		button.pressed.connect(_open_destination.bind(str(p.id)))
+		box.add_child(button)
+
+
+func _add_journal_route(label:String,id:String)->void:
+	var button:=Button.new()
+	button.text=label
+	button.custom_minimum_size.y=34
+	button.pressed.connect(_open_destination.bind(id))
+	_scenic_box.add_child(button)
+
+
+func _open_destination(id: String) -> void:
+	if _journal_panel.visible:
+		toggle_journal()
+	if _pause_active:
+		_pause_to_map()
+	else:
+		_open_map()
+	if navigation.expanded:
+		navigation.navigate_to(id)
+
+
 func toggle_journal() -> void:
+	if navigation.expanded:
+		_close_map()
 	if not _journal_panel:
 		return
 	_journal_panel.visible = not _journal_panel.visible
@@ -1171,11 +1336,44 @@ func _refresh_journal() -> void:
 			float(mods.get("reload_speed_bonus", 0.0)) * 100.0,
 			"Yes" if bool(mods.get("combat_authorized", false)) else "No",
 		]
+		+ ("%s\n\n" % str(s.get("community_favor","")) if not str(s.get("community_favor","")).is_empty() else "")
 		+ "Recent Choices:\n%s\n\n" % choice_text
 		+ "Lasting Consequences: %s" % cons_text
 	)
 
+	if GameState.get_flag("ruiz_note","") != "":
+		var entry := "Dr. Ruiz  ·  " + str(GameState.get_flag("ruiz_note"))
+		if GameState.get_flag("medicine_collected"):
+			entry += "\nMedicine collected at reception."
+		if int(GameState.get_flag("clinic_balance_due_cents",0))>0:
+			entry+="\nConsultation account: $%.2f owed to Carmen."%(float(GameState.get_flag("clinic_balance_due_cents"))/100.0)
+		if GameState.get_flag("navarro_bag",[]).size() > 0:
+			entry += "\nColmado Navarro · Bananas and avocados · " + ("$0.75 owed" if GameState.get_flag("navarro_due_cents",0) else "$0.75 paid")
+		if GameState.get_flag("beach_reflection","") != "":
+			entry += "\n\nWaterfront  ·  " + str(GameState.get_flag("beach_reflection"))
+		if GameState.get_flag("CH01_COMPLETE"):
+			var route:String=GameState.get_flag("ruiz_followup","")
+			var lines:Dictionary=preload("res://scripts/world/chapter_consequences.gd").ROUTES
+			var note:String=GameState.get_flag("ruiz_post_discharge_note","")
+			if not note.is_empty(): entry += "\n\nAfter discharge · "+note
+			elif lines.has(route): entry += "\n\nOptional · "+lines[route][1]
+			if GameState.get_flag("personal_wallet",{}).get("earned",{}).has("ch01_personal_pay"): entry+="\nChapter I personal earnings: $5.00."
+		if not MissionManager.current_objective.is_empty():
+			entry += "\n\n" + MissionManager.current_objective
+		_journal_summary_label.text = entry + "\n\n" + _journal_summary_label.text
+
+	for child in _scenic_box.get_children():
+		_scenic_box.remove_child(child)
+		child.queue_free()
+	if navigation.is_chapter_map() and GameState.get_flag("CH01_COMPLETE"):
+		var route:String=GameState.get_flag("ruiz_followup","")
+		if str(GameState.get_flag("ruiz_post_discharge","")).is_empty() and route in ["dream","company","phone","quiet"]:
+			_add_journal_route("Optional · Route to reflection", "home" if route in ["dream","phone"] else "cafe")
+		if int(GameState.get_flag("clinic_balance_due_cents",0))>0: _add_journal_route("Route to clinic account","clinic")
+		if int(GameState.get_flag("navarro_due_cents",0))>0: _add_journal_route("Route to grocery account","shop")
+	populate_scenic_links(_scenic_box)
 	for ch in _journal_rewards_box.get_children():
+		_journal_rewards_box.remove_child(ch)
 		ch.queue_free()
 
 	var ledger: Dictionary = s.get("reward_ledger", {})
@@ -1221,3 +1419,15 @@ func _on_reward_ledger_changed(_rid: String, _mode: String) -> void:
 func _on_reward_consumed_ui(_rid: String, _hg: float, _sg: float) -> void:
 	if _journal_panel and _journal_panel.visible:
 		_refresh_journal()
+
+
+func _refresh_combat_hud() -> void:
+	if not is_instance_valid(_combat_hud_panel): return
+	_combat_hud_panel.hide()
+	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing or _hud_hidden or _pause_active or navigation.expanded or _journal_panel.visible or _accessibility_panel.visible or not is_instance_valid(navigation.world): return
+	var p: Variant = navigation.world.get("player")
+	if not is_instance_valid(p) or not p.get("weapons") or not p.get("melee") or p.get("swimming") or is_instance_valid(p.get("climbing_route")): return
+	var status:String=p.combat_status()
+	if status.is_empty() and p.weapons.index == 0 and p.melee.state == 0 and not is_instance_valid(p.melee.lock_target): return
+	_combat_hud_label.text = p.weapons.hud_text() + ("  •  "+status if not status.is_empty() else "")
+	_combat_hud_panel.show()

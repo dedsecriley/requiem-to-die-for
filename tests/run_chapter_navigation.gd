@@ -161,6 +161,25 @@ func _run() -> void:
 	check(airport_route.has("turn_hint"), "airport route computed")
 	await capture("airport-720")
 
+	# Both the campaign and player listen for R. Confirm the campaign does
+	# not steal reloads, including a full magazine and a repeated key press.
+	var previous_cut: String = game.last_cut
+	game.last_cut = "airport_preview"
+	var arsenal: RefCounted = game.player.weapons
+	arsenal.select_slot(5)
+	var held: Dictionary = arsenal.equipped()
+	var inventory: Dictionary = arsenal.inventories[held.id]
+	await key(KEY_R)
+	check(not director.is_playing and arsenal.reload_remaining == 0,"full magazine cannot launch replay")
+	inventory.ammo -= 1
+	await key(KEY_R)
+	check(not director.is_playing and arsenal.reload_remaining > 0,"R reaches reload during chapter")
+	await key(KEY_R)
+	check(not director.is_playing and arsenal.reload_remaining > 0,"R during reload cannot replay")
+	await key(KEY_X)
+	check(arsenal.index == 0,"holster restores on-foot replay context")
+	game.last_cut = previous_cut
+
 	# Off-screen marker check at airport (requires graphical _draw)
 	game.player.face_destination(Vector3(-12.0, 0.0, 0.0))
 	await wait_frames(5)
@@ -195,6 +214,11 @@ func _run() -> void:
 
 	# Clinic: approach & exit
 	game._enter("clinic")
+	await wait_frames(3)
+	check(game.player.global_position.x < 45, "wake inside bungalow")
+	check(game.target == game.MORNING[0][0],"bed first")
+	game.morning_step = game.MORNING.size()
+	game.player.global_position = Vector3(66,0.1,11)
 	await wait_frames(6)
 	var clinic_route := NavData.compute_route(Vector2(game.player.global_position.x, game.player.global_position.z), Vector2(game.target.x, game.target.z))
 	check(clinic_route.get("doorway_label", "") == "Clinic doorway", "clinic stage highlights Clinic doorway")

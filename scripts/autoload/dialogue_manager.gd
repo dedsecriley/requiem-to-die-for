@@ -5,14 +5,28 @@ signal subtitle_shown(speaker_id: String, text: String, duration: float)
 signal subtitle_cleared
 signal dialogue_event_triggered(event_name: String)
 
+var mouth_cues: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/chapter_lipsync.json"))
 var _lines: Dictionary = {}
+var station_lines: Array = []
+var quirks: Dictionary = {}
+var _recent_speaker := ""
+var _recent_count := 0
+var _last_greeting := -100.0
 var _ambient_pools: Dictionary = {}
 var _pool_cooldowns: Dictionary = {}
 var _last_ambient_id: Dictionary = {}
 var _default_ambient_cooldown: float = 18.0
 
 
+var mission_groups: Dictionary = {}
+
 func _ready() -> void:
+	load_dialogue_file("res://data/dialogue/mission_one_expansion.json")
+	for line: Dictionary in _lines.values():
+		var group: String = line.camera_ref
+		if not mission_groups.has(group):
+			mission_groups[group] = []
+		mission_groups[group].append(line)
 	load_dialogue_file("res://data/dialogue/chapter_one.json")
 	load_dialogue_file("res://data/dialogue/mission_01/airport_preview.json")
 	load_dialogue_file("res://data/dialogue/mission_01/opening_memory.json")
@@ -20,7 +34,10 @@ func _ready() -> void:
 	load_dialogue_file("res://data/dialogue/mission_01/epilogue.json")
 	load_dialogue_file("res://data/dialogue/mission_02/prologue.json")
 	load_dialogue_file("res://data/dialogue/mission_02/epilogue.json")
+	GameState.state_restored.connect(_reset_greetings)
+	GameState.mode_changed.connect(_reset_greetings)
 	load_ambient_file("res://data/ambient_dialogue/puerto_solis_ambient.json")
+	load_ambient_file("res://data/ambient_dialogue/city_voices.json")
 
 
 func load_dialogue_file(path: String) -> int:
@@ -45,11 +62,24 @@ func load_ambient_file(path: String) -> int:
 	var parsed: Variant = JSON.parse_string(text)
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return 0
+	station_lines = parsed.get("station_lines",station_lines)
+	quirks = parsed.get("quirks", quirks)
 	_default_ambient_cooldown = float(parsed.get("default_cooldown_sec", 18.0))
 	var count := 0
 	for pool in parsed.get("pools", []):
 		if typeof(pool) == TYPE_DICTIONARY and pool.has("pool_id"):
 			_ambient_pools[str(pool["pool_id"])] = pool
+			if pool.pool_id == "market_dona_rosa" or pool.pool_id.begins_with("city_"):
+				for entry in pool.lines:
+					for reply in [false, true]:
+						var id := str(entry.dialogue_id) + ("_reply" if reply else "")
+						var phrase := str(entry.wilhelm_reply if reply else entry.npc_line)
+						_lines[id] = {
+							"character_id": "char_wilhelm" if reply else pool.character_id,
+							"spoken_text": phrase, "pause_duration": 0.25,
+							"subtitle_text": ("Wilhelm: " if reply else str(pool.get("display_name", "Doña Rosa")) + ": ") + phrase,
+							"audio_resource": "res://assets/audio/voice/chapter_01/%s.ogg" % id,
+						}
 			count += 1
 	return count
 
@@ -75,20 +105,27 @@ func estimate_line_duration(line: Dictionary) -> float:
 	return clampf(speech_sec + pause_sec, 1.8, 12.0)
 
 
-func play_line(dialogue_id: String) -> float:
+func play_line(dialogue_id: String, speaker: Node = null) -> float:
 	var line := get_line(dialogue_id)
 	if line.is_empty():
 		return 0.0
 	var duration := estimate_line_duration(line)
 	var audio_path := str(line.get("audio_resource", ""))
-	if AudioManager.play_voice(audio_path):
+	var recorded := AudioManager.play_voice(audio_path)
+	if recorded:
 		duration = AudioManager.voice_length() + float(line.get("pause_duration", 0.4))
 	else:
+		AudioManager.stop_voice()
 		AudioManager.speak_web_tts(
 			str(line.get("character_id", "")),
 			str(line.get("spoken_text", "")),
 			float(line.get("delivery_speed", 1.0))
 		)
+	if speaker and speaker.has_method("begin_speech"):
+		if recorded and mouth_cues.has(dialogue_id) and speaker.has_method("begin_recording"):
+			speaker.call("begin_recording", mouth_cues[dialogue_id], AudioManager.voice_serial)
+		else:
+			speaker.call("begin_speech", line.spoken_text, duration - float(line.get("pause_duration", 0.4)))
 	var subtitle := str(line.get("subtitle_text", line.get("spoken_text", "")))
 	subtitle_shown.emit(str(line.get("character_id", "")), subtitle, duration)
 	var evt := str(line.get("cinematic_event_trigger", "none"))
@@ -100,6 +137,30 @@ func play_line(dialogue_id: String) -> float:
 func clear_subtitle() -> void:
 	AudioManager.stop_voice()
 	subtitle_cleared.emit()
+
+
+func _reset_greetings(_mode: int = -1) -> void:
+	_recent_speaker = ""
+	_recent_count = 0
+
+
+func neighbor_aside(npc_id: String, now: float) -> Dictionary:
+	var key := "long_wait_" + npc_id
+	if quirks.get("long_wait", false) and int(GameState.get_flag(key, 0)) >= 2 and not GameState.get_flag(key + "_said"):
+		GameState.set_flag(key + "_said", true)
+		_reset_greetings()
+		return _ambient_pools["long_wait"]["lines"][0]
+	if npc_id != _recent_speaker or now - _last_greeting > 12.0:
+		_recent_count = 0
+	_recent_speaker = npc_id
+	_last_greeting = now
+	_recent_count += 1
+	if not npc_id.begins_with("npc_neighbor_") or _recent_count != 3:
+		return {}
+	if not quirks.get("familiar_hour", false) or GameState.get_flag("familiar_hour_" + npc_id):
+		return {}
+	GameState.set_flag("familiar_hour_" + npc_id, true)
+	return _ambient_pools["familiar_hour"]["lines"][0]
 
 
 func pick_ambient_exchange(pool_id: String, npc_id: String, now_sec: float = -1.0) -> Dictionary:

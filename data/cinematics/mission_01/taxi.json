@@ -23,11 +23,10 @@
       "actors": [
         {
           "actor_id": "char_wilhelm",
-          "rotation_y_deg": -73,
           "visible": true,
           "animation": "Idle",
           "expression": "reflective",
-          "glasses": true,
+          "glasses": false,
           "gaze_at": "char_taxi_driver"
         },
         {
@@ -64,7 +63,7 @@
           "visible": true,
           "animation": "Idle",
           "expression": "reflective",
-          "glasses": true,
+          "glasses": false,
           "gaze_at": "char_taxi_driver"
         },
         {
@@ -101,7 +100,7 @@
           "visible": true,
           "animation": "Idle",
           "expression": "reflective",
-          "glasses": true,
+          "glasses": false,
           "gaze_at": "char_taxi_driver"
         },
         {
@@ -138,8 +137,304 @@
           "visible": true,
           "animation": "Idle",
           "expression": "reflective",
-          "glasses": true,
+          "glasses": false,
           "gaze_at": ""
+        },
+        {
+          "actor_id": "char_taxi_driver",
+          "rotation_y_deg": 127,
+          "animation": "Idle",
+          "visible": true,
+          "gaze_at": "char_wilhelm"
+        }
+      ]
+    },
+    {
+      "id": "m1_curb_01",
+      "lighting_preset": "afternoon_coast",
+      "duration": 2.3,
+      "dialogue_id": "m1_curb_01",
+      "camera": {
+        "position": [
+          0.4,
+          1.63,
+          2.3
+        ],
+        "look_at": [
+          1.8,
+          1.42,
+          0.2
+        ],
+        "fov": 36
+      },
+      "actors": [
+        {
+          "actor_id": "char_wilhelm",
+          "rotation_y_deg": -73,
+          "visible": true,
+          "animation": "Idle",
+          "expression": "reflective",
+          "glasses": false,
+          "gaze_at": "char_taxi_driver"
+        },
+        {
+          "actor_id": "char_taxi_driver",
+          "rotation_y_deg": 127,
+          "animation": "Converse",
+          "visible": true,
+          "gaze_at": "char_wilhelm"
+        }
+      ]
+    },
+    {
+      "id": "m1_curb_02",
+      "lighting_preset": "",
+      "duration": 2.3,
+      "dialogue_id": "m1_curb_02",
+      "camera": {
+        "position": [
+          2.3,
+          1.62,
+          2.3
+        ],
+        "look_at": [
+          0.65,
+          1.49,
+          1.1
+        ],
+        "fov": 36
+      },
+      "actors": [
+        {
+          "actor_id": "char_wilhelm",
+          "rotation_y_deg": -73,
+          "visible": true,
+          "animation": "Idle",
+          "expression": "reflective",
+          "glasses": false,
+          "gaze_at": "char_taxi_driver"
+        },
+        {
+          "actor_id": "char_taxi_driver",
+          "rotation_y_deg": 127,
+          "animation": "Idle",
+          "visible": true,
+          "gaze_at": "char_wilhelm"
+        }
+      ]
+    },
+    {
+      "id": "m1_curb_03",
+      "lighting_preset": "afternoon_coast",
+      "duration": 2.3,
+      "dialogue_id": "m1_curb_03",
+      "camera": {
+        "position": [
+          0.4,
+          1.63,
+          2.3
+        ],
+        "look_at": [
+          1.8,
+          1.42,
+          0.2
+        ],
+        "fov": 36
+      },
+      "actors": [
+        {
+          "actor_id": "char_wilhelm",
+          "rotation_y_deg": -73,
+          "visible": true,
+          "animation": "Idle",
+          "expression": "reflective",
+          "glasses": false,
+          "gaze_at": "char_taxi_driver"
+        },
+        {
+          "actor_id": "char_taxi_driver",
+          "rotation_y_deg": 127,
+          "animation": "Converse",
+          "visible": true,
+          "gaze_at": "char_wilhelm"
+        }
+      ]
+    },
+    {
+      "id": "m1_curb_04",
+      "lighting_preset": "",
+      "duration": 2.3,
+      "dialogue_id": "m1_curb_04",
+      "camera": {
+        "position": [
+          2.3,
+          1.62,
+          2.3
+        ],
+        "look_at": [
+          0.65,
+          1.49,
+          1.1
+        ],
+        "fov": 36
+      },
+      "actors": [
+        {
+          "actor_id": "char_wilhelm",
+          "rotation_y_deg": -73,
+          "visible": true,
+          "animation": "Idle",
+          "expression": "reflective",
+          "glasses": false,
+          "gaze_at": "char_taxi_driver"
+        },
+        {
+          "actor_id": "char_taxi_driver",
+          "rotation_y_deg": 127,
+          "animation": "Idle",
+          "visible": true,
+          "gaze_at": "char_wilhelm"
+        }
+      ]
+    },
+    {
+      "id": "m1_curb_05",
+      "lighting_preset": "afternoon_coast",
+      "duration": 2.3,
+      "dialogue_id": "m1_curb_05",
+      "camera": {
+        "position": [
+          0.4,
+          1.63,
+          2.3
+        ],
+        "look_at": [
+          1.8,
+          1.42,
+          0.2
+        ],
+        "fov": 36
+      },
+      "actors": [
+        {
+          "actor_id": "char_wilhelm",
+          "rotation_y_deg": -73,
+          "visible": true,
+          "animation": "Idle",
+          "expression": "reflective",
+          "glasses": false,
+          "gaze_at": "char_taxi_driver"
+        },
+        {
+          "actor_id": "char_taxi_driver",
+          "rotation_y_deg": 127,
+          "animation": "Converse",
+          "visible": true,
+          "gaze_at": "char_wilhelm"
+        }
+      ]
+    },
+    {
+      "id": "m1_curb_06",
+      "lighting_preset": "",
+      "duration": 2.3,
+      "dialogue_id": "m1_curb_06",
+      "camera": {
+        "position": [
+          2.3,
+          1.62,
+          2.3
+        ],
+        "look_at": [
+          0.65,
+          1.49,
+          1.1
+        ],
+        "fov": 36
+      },
+      "actors": [
+        {
+          "actor_id": "char_wilhelm",
+          "rotation_y_deg": -73,
+          "visible": true,
+          "animation": "Idle",
+          "expression": "reflective",
+          "glasses": false,
+          "gaze_at": "char_taxi_driver"
+        },
+        {
+          "actor_id": "char_taxi_driver",
+          "rotation_y_deg": 127,
+          "animation": "Idle",
+          "visible": true,
+          "gaze_at": "char_wilhelm"
+        }
+      ]
+    },
+    {
+      "id": "m1_curb_07",
+      "lighting_preset": "afternoon_coast",
+      "duration": 2.3,
+      "dialogue_id": "m1_curb_07",
+      "camera": {
+        "position": [
+          0.4,
+          1.63,
+          2.3
+        ],
+        "look_at": [
+          1.8,
+          1.42,
+          0.2
+        ],
+        "fov": 36
+      },
+      "actors": [
+        {
+          "actor_id": "char_wilhelm",
+          "rotation_y_deg": -73,
+          "visible": true,
+          "animation": "Idle",
+          "expression": "reflective",
+          "glasses": false,
+          "gaze_at": "char_taxi_driver"
+        },
+        {
+          "actor_id": "char_taxi_driver",
+          "rotation_y_deg": 127,
+          "animation": "Converse",
+          "visible": true,
+          "gaze_at": "char_wilhelm"
+        }
+      ]
+    },
+    {
+      "id": "m1_curb_08",
+      "lighting_preset": "",
+      "duration": 2.3,
+      "dialogue_id": "m1_curb_08",
+      "camera": {
+        "position": [
+          2.3,
+          1.62,
+          2.3
+        ],
+        "look_at": [
+          0.65,
+          1.49,
+          1.1
+        ],
+        "fov": 36
+      },
+      "actors": [
+        {
+          "actor_id": "char_wilhelm",
+          "rotation_y_deg": -73,
+          "visible": true,
+          "animation": "Idle",
+          "expression": "reflective",
+          "glasses": false,
+          "gaze_at": "char_taxi_driver"
         },
         {
           "actor_id": "char_taxi_driver",

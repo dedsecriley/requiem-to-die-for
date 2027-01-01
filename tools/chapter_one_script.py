@@ -39,6 +39,9 @@ def compile_chapter():
         entries.append(dict(id=key, title=title, prerequisite=entries[-1]["id"] if entries else None,
                             checkpoint=key + "/start", objectives=objectives, dialogue=dialogue,
                             completion=completion[1] if completion else "Title confirmed"))
+        groups = re.search(r"\*\*Dialogue groups:\*\* (.+)", section)
+        if groups:
+            entries[-1]["dialogue_groups"] = groups[1].split()
     for index, entry in enumerate(entries):
         entry["next"] = entries[index + 1]["id"] if index + 1 < len(entries) else "CH01_COMPLETE"
     return entries
@@ -48,7 +51,7 @@ if __name__ == "__main__":
     chapter = compile_chapter()
     assert [m["id"] for m in chapter] == ["CH01_PROLOGUE"] + [f"CH01_M0{i}" for i in range(1, 6)]
     assert all(m["objectives"] for m in chapter)
-    assert sum(len(m["dialogue"]) for m in chapter) == 70
+    assert sum(len(m["dialogue"]) for m in chapter) == 52
     recorded = json.loads((ROOT / "data/dialogue/mission_01/airport_preview.json").read_text())["lines"]
     for actual, scripted in zip(recorded, chapter[1]["dialogue"][:4], strict=True):
         assert all(actual[k] == scripted[k] for k in ("dialogue_id", "character_id", "spoken_text"))

@@ -265,97 +265,15 @@ Wilhelm begins normal shop activities. Mateo is leaving to attend a meeting.
 
 **Wilhelm:** "Go. I've got it."
 
-The player continues working. Rain begins outside. A sudden metallic noise triggers a distressing wartime memory. Wilhelm pauses to regain his composure.
+Will develops a headache beneath the raised sedan. He reaches for his prescription. The visitor's courier asks for a plate swap, doubles his offer and threatens Mateo. Will resists with a spanner. The courier cuts Will and flees. Mateo returns to find Will unconscious and calls for help. Nurse Vega brings Mateo to the bedside. Three hours pass before Will answers him. The next day they leave together to collect the unsent letters.
 
-### B. The customer
-A Graviera gang member arrives with a damaged vehicle.
+**Objectives:** Start the workday; Check the tools in the back bay; Refuse the plate swap; Survive the scripted ambush; Leave the hospital with Mateo.
 
-**Gang member:** "I need this fixed. Now."
+**Dialogue groups:** work pain demand knife found ward morning discharge
 
-**Wilhelm:** "Leave the keys. I'll take a look."
+**Completion:** Nurse Vega discharges Wilhelm the following day. Persist Chapter I complete.
 
-**Gang member:** "I'm not leaving it here. You're fixing it while I wait."
-
-Wilhelm tries to step away and collect himself. He reaches for his prescribed medication as indicated in the original outline. The man becomes increasingly aggressive and confrontational.
-
-**Wilhelm:** "I need a minute."
-
-**Gang member:** "I didn't ask what you needed."
-
-Environmental sound becomes distorted as the confrontation escalates.
-
-### C. The garage incident (mandatory story beat)
-Transition into a controlled cinematic. During the escalating confrontation, Wilhelm loses his composure and fatally strikes the gang member with a wrench. The focus is on the shock and consequences, not graphic violence.
-
-The wrench falls to the workshop floor. Wilhelm stares at what has happened. His breathing becomes irregular. Fade to black.
-
-This is a canonical narrative event, not an optional combat challenge, repeatable activity, finisher tutorial, or reward mechanism. Wilhelm remains responsible for his actions; do not suggest that PTSD or missed medication inevitably causes violence. No player-controlled combat input is required.
-
-### D. Mateo returns
-Approximately an hour later, Mateo enters the garage.
-
-**Mateo:** "Will?"
-
-The shop is unusually quiet.
-
-**Mateo:** "Wilhelm?"
-
-Mateo discovers the dead gang member and an unresponsive Wilhelm.
-
-**Mateo:** "Oh, God. Will!"
-
-He rushes toward his friend. Mateo becomes involved in concealing the incident, as established in the handwritten plot. Keep that action offscreen rather than turning it into a procedural gameplay objective. The camera stays outside in the intensifying rain. Cut to black.
-
-### E. Two days later
-Wilhelm wakes in a hospital bed. Mateo sits beside him, visibly exhausted.
-
-**Wilhelm:** "What happened?"
-
-Mateo does not answer immediately.
-
-**Wilhelm:** "Mateo?"
-
-**Mateo:** "You've been here for two days."
-
-Fragmented memories of the garage return.
-
-**Wilhelm:** "The man at the shop..."
-
-Mateo looks toward the hospital door.
-
-**Mateo:** "He's dead."
-
-Silence.
-
-**Wilhelm:** "What did I do?"
-
-**Mateo:** "We've got a problem, Will. A serious one."
-
-Wilhelm understands that Mateo has already become involved in concealing the incident.
-
-**Wilhelm:** "You shouldn't have done that for me."
-
-**Mateo:** "Maybe not."
-
-Mateo leans forward.
-
-**Mateo:** "But we are together in this."
-
-### F. Chapter ending
-- Cut to the closed garage and the abandoned customer's vehicle.
-- Show Graviera members discussing their missing associate.
-- Show the antagonist looking toward the street.
-- Return to Wilhelm staring through the hospital window.
-- Rain blends into an original low, ominous musical texture.
-- Fade to black.
-- Display CHAPTER I COMPLETE — THE WAR WITHIN.
-- Optional chapter tagline: "He survived the war. Coming home was another battle."
-
-**Objectives:** Start the workday; complete ordinary garage activities; speak with the customer; witness the scripted incident; complete the hospital sequence.
-**Completion:** Hospital dialogue and closing montage finish. Persist Chapter I complete.
-**Exit state:** Gang member is missing/dead; Mateo and Wilhelm are entangled in the consequences; Graviera is beginning to investigate; the next chapter remains unwritten.
-
----
+The expanded shooting script and current staging notes for all five acts are in [MISSION_1.md](MISSION_1.md). Those notes supersede earlier blocking and visitor dialogue. The legacy recordings remain available for older scenes.
 
 ## Implementation contract for agents
 

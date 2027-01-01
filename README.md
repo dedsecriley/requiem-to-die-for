@@ -8,6 +8,15 @@
 [![Tests](https://img.shields.io/badge/Headless%20Tests-235%2F235%20Passing-success?style=for-the-badge)](cinematics/opening/tests/test_opening_cinematic.gd)
 [![Voice Acting](https://img.shields.io/badge/Piper%20Neural%20TTS-114%20OGG%20Lines-blue?style=for-the-badge)](ASSET_REGISTRY.json)
 
+### Gameplay mechanics
+All gameplay mechanics are developed cumulatively on the `gameplay-mechanics` branch. See the [mechanics index](docs/mechanics/README.md) for plans, implementation status and tests.
+
+### Mechanic 01 — Community Bonds
+Speak to Tomás in the town café during an on-foot Chapter I section. Collect the supply crate in the nearby market lane, choose how to address the resident, then deliver the crate. Peaceful completion earns a physical refreshment; coercion earns Regression instead and is remembered. E interacts, G returns the carried crate, and J shows the journal/provisions. See [the implementation and QA plan](docs/mechanics/01-community-bonds.md).
+
+### Title and pause experience
+The game starts at a custom 1976-inspired title hub. Press any key to enter the main menu. Continue selects the latest valid Chapter I record; New Game begins the original opening; Explore Isla Libre opens the independent survey. Settings include audio, display and sensory accessibility, and the optional live 3D workshop backdrop. Esc pauses simulation or cinematics; opening the atlas from pause returns to pause. Manual records and Exit backup copy the last stable Chapter I checkpoint (not an exact mid-action snapshot). Existing legacy save files are not replaced by the new record system.
+
 ### Chapter I local build
 
 Open `project.godot` in Godot 4.8, let assets import, and press **F5** to play all five missions of *The War Within*. For a local pack, run `tools/chapter_one.sh build` followed by `tools/chapter_one.sh play`. Set `GODOT` to your Godot executable. See the [Chapter I guide](OPENING_PLAN.md) for controls and limitations. The campaign descriptions below cover the earlier game.
@@ -17,7 +26,7 @@ Open `project.godot` in Godot 4.8, let assets import, and press **F5** to play a
 
 ---
 
-## 📸 In-Engine Screenshots (Godot 4.8 Vulkan Forward+ · 60 FPS Locked)
+## 📸 In-Engine Screenshots (Godot 4.8 Vulkan Forward+ · 30 FPS render target / 60 Hz physics)
 
 | Vietnam 1969 Opening Cutscene — Battlefield Chaos & UH-1 Hueys | 60-FPS 2-Bone Analytical IK Locomotion & Two-Handed M16A1 Carry |
 | :---: | :---: |
@@ -77,7 +86,7 @@ Every major chapter follows a strict three-part cinematic structure:
 | 1976 AM Radio / Headlights / Rain Wipers | `R` / `L` / `K` |
 | Toggle live map (north up, gold objective, P for parked sedan) | `M` |
 | Toggle Minimal HUD / Skip Cinematic | `H` / `Space` |
-| Accessibility & Audio Settings | `Esc` |
+| Pause menu / Back (settings, atlas, checkpoint records) | `Esc` / controller Start |
 | Physics & Performance Diagnostics Overlay | `F3` |
 
 ---

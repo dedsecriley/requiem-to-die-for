@@ -1,16 +1,14 @@
 extends Node
 ## Scalable Low / Medium / High Quality Profiles for the Opening Cinematic.
-## Balances 60 FPS desktop targets and 30 FPS / WebGL2 low-end compatibility.
+## Budget for the global 30 FPS render cap; keep 60 Hz physics.
 
 enum QualityLevel { LOW, MEDIUM, HIGH }
 
-var current_level: int = QualityLevel.HIGH
+var current_level: int = QualityLevel.MEDIUM
 
 
 func detect_default_quality() -> int:
-	if OS.has_feature("web") or OS.has_feature("mobile"):
-		return QualityLevel.MEDIUM
-	return QualityLevel.HIGH
+	return AccessibilityManager.opening_quality
 
 
 func apply_profile(level: int, target_scene: Node) -> Dictionary:
@@ -21,13 +19,14 @@ func apply_profile(level: int, target_scene: Node) -> Dictionary:
 
 	var env_node: WorldEnvironment = target_scene.find_child("OpeningWorldEnv", true, false)
 	if env_node and env_node.environment:
-		env_node.environment.volumetric_fog_enabled = bool(cfg["volumetric_fog"]) and not OS.has_feature("web")
+		env_node.environment.volumetric_fog_enabled = bool(cfg["volumetric_fog"]) and RenderingServer.get_current_rendering_method() == "forward_plus"
 		env_node.environment.fog_enabled = true
 
 	var sun: DirectionalLight3D = target_scene.find_child("ValleySun", true, false)
 	if sun:
 		sun.shadow_enabled = bool(cfg["shadows"])
 		sun.directional_shadow_max_distance = float(cfg["shadow_dist"])
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if current_level < QualityLevel.HIGH else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 
 	for child in target_scene.find_children("*", "CPUParticles3D", true, false):
 		var cp: CPUParticles3D = child

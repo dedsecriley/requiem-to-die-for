@@ -52,12 +52,14 @@ func _run() -> void:
 	var world: Node = main._mission_scene
 	var details: Node = world.details
 	check_landscape(details.get_node("Coast"))
-	for model in ["Building_Small_1", "Building_Medium_2_001", "Prop_Planter_Single", "Prop_ManholeCover", "Prop_Drain", "Prop_Bollard", "Floor_Jack_Stands_Creeper", "Rolling_Tool_Chest", "Fuel_Pump_Dispenser", "Exterior_Lot_Props_Set"]:
+	for model in ["Building_Small_1", "Building_Medium_2_001", "Prop_Planter_Single", "Prop_ManholeCover", "Prop_Drain", "Floor_Jack_Stands_Creeper", "Rolling_Tool_Chest", "Exterior_Lot_Props_Set"]:
 		check(details.has_node(model), "installed model " + model)
+	check(not details.has_node("Fuel_Pump_Dispenser"), "no dispenser at Warsaw")
+	check(not details.has_node("Prop_Bollard"), "no orphan dispenser bollards")
 	var clips := 0
 	for animator in details.find_children("*", "AnimationPlayer", true, false):
 		clips += animator.get_animation_list().size()
-	check(clips == 7, "seven garage animations retained")
+	check(clips == 5, "three chest, one jack and one dumpster clip without nozzle clips")
 	var path: String = saves.get_slot_path(main.save_slot)
 	main._on_start_mission_01()
 	check(director.current_sequence_id == "m01_opening_memory", "opening memory")

@@ -197,4 +197,11 @@ func _run() -> void:
 	await process_frame
 
 	print("Requiem to Die For Morality Tests: %d passed, %d failed." % [_passed, _failed.size()])
+	# Release the scene before giving the real-time audio mixer a chance to drain.
+	root.get_node("AudioManager").stop_all()
+	if current_scene:
+		current_scene.queue_free()
+	for _step in 25:
+		OS.delay_msec(10)
+		await process_frame
 	quit(0 if _failed.is_empty() else 1)

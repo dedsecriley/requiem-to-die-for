@@ -1,0 +1,186 @@
+{
+  "pools": [
+    {
+      "pool_id": "city_receptionist",
+      "character_id": "char_receptionist",
+      "display_name": "Carmen",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_receptionist",
+          "npc_line": "Please put your name on the pad. The pencil’s on a string now.",
+          "wilhelm_reply": "I wondered how you kept it from walking away.",
+          "direction": "warmly"
+        }
+      ]
+    },
+    {
+      "pool_id": "city_hawker",
+      "character_id": "char_hawker",
+      "display_name": "Fruit seller",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_hawker",
+          "npc_line": "Sweet oranges! I’ll cut one open if you don’t believe me.",
+          "wilhelm_reply": "I believe you. I could smell them from across the street.",
+          "direction": "cheerfully"
+        }
+      ]
+    },
+    {
+      "pool_id": "city_female_npc1",
+      "character_id": "char_female_npc1",
+      "display_name": "Inés",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_female_npc1",
+          "npc_line": "My little boy thinks every plane that lands is his uncle coming home.",
+          "wilhelm_reply": "I hope he’s right about the next one.",
+          "direction": "warmly"
+        }
+      ]
+    },
+    {
+      "pool_id": "city_female_npc2",
+      "character_id": "char_female_npc2",
+      "display_name": "Luz",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_female_npc2",
+          "npc_line": "My washing’s been out ten minutes. Now look at those clouds.",
+          "wilhelm_reply": "I’ll give you a hand if the rain gets here first.",
+          "direction": "wryly"
+        }
+      ]
+    },
+    {
+      "pool_id": "city_male_npc1",
+      "character_id": "char_male_npc1",
+      "display_name": "Raúl",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_male_npc1",
+          "npc_line": "I used to set my watch by the noon whistle down at the docks.",
+          "wilhelm_reply": "What do you go by now?",
+          "direction": "warmly"
+        }
+      ]
+    },
+    {
+      "pool_id": "city_male_npc2",
+      "character_id": "char_male_npc2",
+      "display_name": "Mario",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_male_npc2",
+          "npc_line": "My brother sends a postcard every week. Same lighthouse, different stamp.",
+          "wilhelm_reply": "At least you know where to find him.",
+          "direction": "warmly"
+        }
+      ]
+    },
+    {
+      "pool_id": "city_garage_mechanic",
+      "character_id": "char_garage_mechanic",
+      "display_name": "Mechanic",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_garage_mechanic",
+          "npc_line": "Hear that little rattle? Took me half the morning to find it.",
+          "wilhelm_reply": "Let me guess. A coin in the ashtray?",
+          "direction": "warmly"
+        }
+      ]
+    },
+    {
+      "pool_id": "city_train_driver",
+      "character_id": "char_train_driver",
+      "display_name": "Train driver",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_train_driver",
+          "npc_line": "Best view on this run is just past the bend. Sit by the window.",
+          "wilhelm_reply": "I’ll keep an eye out. Thank you.",
+          "direction": "warmly"
+        }
+      ]
+    },
+    {
+      "pool_id": "city_bus_driver",
+      "character_id": "char_bus_driver",
+      "display_name": "Bus driver",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_bus_driver",
+          "npc_line": "Mind the first step. It’s higher than it looks.",
+          "wilhelm_reply": "Much obliged. I’ll take it slow.",
+          "direction": "warmly"
+        }
+      ]
+    },
+    {
+      "pool_id": "city_bus_conductor_female",
+      "character_id": "char_bus_conductor_female",
+      "display_name": "Conductor",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_bus_conductor_female",
+          "npc_line": "Keep that ticket handy. I punch it again on the way back.",
+          "wilhelm_reply": "I’ll tuck it in my pocket. Thank you.",
+          "direction": "warmly"
+        }
+      ]
+    },
+    {
+      "pool_id": "city_hospital_doctor_male",
+      "character_id": "char_hospital_doctor_male",
+      "display_name": "Dr. Vega",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_hospital_doctor_male",
+          "npc_line": "Are you looking for someone? I’ve got a minute before rounds.",
+          "wilhelm_reply": "Thank you, Doctor. I know my way from here.",
+          "direction": "warmly"
+        }
+      ]
+    },
+    {
+      "pool_id": "city_hospital_doctor_female",
+      "character_id": "char_hospital_doctor_female",
+      "display_name": "Dr. Soto",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_hospital_doctor_female",
+          "npc_line": "There’s a quiet bench outside if you need some fresh air.",
+          "wilhelm_reply": "That sounds good. Thank you, Doctor.",
+          "direction": "gently"
+        }
+      ]
+    },
+    {
+      "pool_id": "city_police_officer_female",
+      "character_id": "char_police_officer_female",
+      "display_name": "Officer Díaz",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_police_officer_female",
+          "npc_line": "A few children play ball around that corner. Keep an eye out, will you?",
+          "wilhelm_reply": "I will, Officer. Thanks for telling me.",
+          "direction": "warmly"
+        }
+      ]
+    },
+    {
+      "pool_id": "city_police_officer_male",
+      "character_id": "char_police_officer_male",
+      "display_name": "Officer Rivera",
+      "lines": [
+        {
+          "dialogue_id": "amb_city_police_officer_male",
+          "npc_line": "Someone turned in a set of keys this morning. Any chance they’re yours?",
+          "wilhelm_reply": "Mine are right here. I hope you find the owner.",
+          "direction": "warmly"
+        }
+      ]
+    }
+  ]
+}

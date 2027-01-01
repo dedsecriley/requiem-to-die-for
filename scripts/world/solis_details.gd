@@ -6,6 +6,9 @@ const GARAGE := "res://assets/kits/garage/"
 var chest: AnimationPlayer
 
 
+var prop_scene: Callable
+
+
 func _ready() -> void:
 	var landscape := preload("res://scripts/world/coastal_landscape.gd").new()
 	landscape.name = "Coast"
@@ -15,7 +18,7 @@ func _ready() -> void:
 
 
 func _place(folder: String, model: String, pos: Vector3, yaw: float, extent := Vector3.ZERO) -> Node3D:
-	var scene: PackedScene = load(folder + model + ".glb")
+	var scene: PackedScene = prop_scene.call(folder + model + ".glb")
 	var prop := scene.instantiate() as Node3D
 	prop.name = model
 	prop.position = pos
@@ -76,32 +79,6 @@ func _build_workshop() -> void:
 	board.modulate = Color("543222")
 	board.visibility_range_end = 22
 	lot.add_child(board)
-	var pump := _place(GARAGE, "Fuel_Pump_Dispenser", Vector3(8.4, 0.044, 137.8), -90, Vector3(1.8, 2.16, 0.92))
-	for side in [-1, 1]:
-		_place(CITY, "Prop_Bollard", Vector3(8.4, 0.044, 137.8 + side * 1.35), 0, Vector3(0.22, 0.9, 0.22))
-		_meter(pump, side)
-
-
-func _meter(pump: Node3D, side: int) -> void:
-	# Cover the electronic panel and buttons with a painted mechanical register.
-	var plate := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.51, 0.68, 0.04)
-	var enamel := StandardMaterial3D.new()
-	enamel.albedo_color = Color("eee1ba")
-	box.material = enamel
-	plate.mesh = box
-	plate.position = Vector3(0, 1.11, side * 0.35)
-	plate.rotation_degrees.y = 180 if side < 0 else 0
-	pump.add_child(plate)
-	var label := Label3D.new()
-	label.text = "SOLÍS\n──────\n0 0 0 . 0\nGALONES\n──────\nREGULAR"
-	label.font_size = 40
-	label.pixel_size = 0.0019
-	label.modulate = Color("243c39")
-	label.position.z = 0.023
-	label.visibility_range_end = 18
-	plate.add_child(label)
 
 
 func set_tools_open(open: bool, animate := false) -> void:

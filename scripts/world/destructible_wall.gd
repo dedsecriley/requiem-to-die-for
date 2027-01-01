@@ -28,8 +28,8 @@ func _build_prefractured_wall() -> void:
 			rb.mass = randf_range(18.0, 38.0)
 			rb.freeze = true
 			rb.sleeping = true
-			rb.collision_layer = 4 # DynamicProps
-			rb.collision_mask = 1 | 4 # StaticEnv + DynamicProps
+			rb.collision_layer = 8 # Layer 4: DynamicProps
+			rb.collision_mask = 1 | 2 | 4 | 8 | 16 # StaticEnv, Characters, Vehicles, DynamicProps, DoorsAndHinges
 			rb.position = Vector3((float(col) - 1.5) * 0.72, 0.45 + float(row) * 0.72, 0.0)
 
 			var mi := MeshInstance3D.new()

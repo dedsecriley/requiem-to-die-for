@@ -2,14 +2,31 @@ extends RefCounted
 ## Cartographic geometry, doorway thresholds, and grid-based A* obstacle-avoidance
 ## routing for 1976 Puerto Solís. World XZ metre grid: North is -Z, East is +X.
 
+const Flores := preload("res://scripts/world/las_flores.gd")
+static var district := Flores.layout()
+
+const Rooms := preload("res://scripts/world/story_rooms.gd")
+
+static func _furniture(rects: Array) -> Array:
+	var result := []
+	for rect in rects:
+		result.append({"rect":rect,"kind":"furniture"})
+	return result
+
 const STREETS := [
+	Flores.STREET,
 	Rect2(-5.5, -5.0, 11.0, 240.0), # Main Avenue & Coastal Highway
-	Rect2(-5.0, 21.0, 54.0, 10.0),  # Calle de las Palmas
+	Rect2(-5.0, 21.0, 91.0, 10.0),  # Calle de las Palmas
 ]
 
+const CLINIC_WALK := Rect2(68.5,5.5,3,12.9)
+const CLINIC_COURT := Rect2(64,5.5,12,7)
+const CLINIC_BLOCK := [Rect2(49,4,10,7),Rect2(81,4,10,7)]
 const SIDEWALKS := [
-	Rect2(5.5, 18.4, 39.5, 3.2),    # North sidewalk along Calle de las Palmas
-	Rect2(5.5, 30.4, 39.5, 3.2),    # South sidewalk along Calle de las Palmas
+	CLINIC_WALK, CLINIC_COURT, Rect2(52.5,11,3,7.4), Rect2(84.5,11,3,7.4),
+	Flores.WALK,
+	Rect2(5.5, 18.4, 80.5, 3.2),    # North sidewalk along Calle de las Palmas
+	Rect2(5.5, 30.4, 80.5, 3.2),    # South sidewalk along Calle de las Palmas
 	Rect2(37.45, 7.75, 2.1, 11.5),  # Walkway from sidewalk to bungalow porch
 	Rect2(32.7, 4.15, 4.6, 2.1),    # Bungalow front porch
 	Rect2(5.5, 134.0, 19.0, 22.0),  # Warsaw Motor Works apron
@@ -27,11 +44,11 @@ const LEGACY_BLOCKS := [
 	Rect2(14.5, 33.0, 7.0, 5.0),    # Open-air market
 	Rect2(26.5, 34.5, 10.0, 7.0),   # Café Solís
 	Rect2(11.5, 138.0, 11.0, 14.0), # Warsaw Motor Works garage
-	Rect2(53.0, 18.0, 12.0, 12.0),  # Legacy block
 ]
 
 ## Detailed floor rects (drawn under walls so interiors read cleanly when zoomed)
-const FLOORS := [
+static var FLOORS: Array = district.floors + [
+	{"rect":Rect2(41.5,-0.6,3.5,4.75),"kind":"bath"},
 	{"rect": Rect2(-7.0, -5.5, 14.0, 6.0), "kind": "airport"},
 	{"rect": Rect2(28.5, -4.25, 13.0, 8.5), "kind": "bungalow"},
 	{"rect": Rect2(65.5, -4.0, 9.0, 8.0), "kind": "clinic"},
@@ -45,13 +62,12 @@ const CHAPTER_EXTRA_FLOORS := [
 ]
 
 ## Wall segments [start_xz, end_xz, is_interior, thickness] from the world sets.
-const WALLS := [
+static var WALLS: Array = district.walls + Rooms.WALLS + [
 	# Airport terminal back glass wall & wings
 	[Vector2(-17.5, -5.0), Vector2(17.5, -5.0), false, 0.30],
 	# Wilhelm's Bungalow exterior walls (front wall has doorway gap X in [34.5, 35.5])
 	[Vector2(28.5, -4.2), Vector2(41.5, -4.2), false, 0.25],
 	[Vector2(28.5, -4.2), Vector2(28.5, 4.15), false, 0.25],
-	[Vector2(41.5, -4.2), Vector2(41.5, 4.15), false, 0.25],
 	[Vector2(28.5, 4.15), Vector2(34.5, 4.15), false, 0.22],
 	[Vector2(35.5, 4.15), Vector2(41.5, 4.15), false, 0.22],
 	# Bungalow interior room dividers (doorway gaps south of Z = -0.2)
@@ -68,7 +84,7 @@ const WALLS := [
 	[Vector2(13.65, 144.75), Vector2(13.65, 145.25), false, 0.44],
 ]
 
-const CHAPTER_EXTRA_WALLS := [
+const CHAPTER_EXTRA_WALLS := Rooms.MATEO + [
 	# Colmado Navarro (open east frontage)
 	[Vector2(-17.5, 66.6), Vector2(-10.5, 66.6), false, 0.20],
 	[Vector2(-17.5, 75.4), Vector2(-10.5, 75.4), false, 0.20],
@@ -85,7 +101,7 @@ const CHAPTER_EXTRA_WALLS := [
 ]
 
 ## Key interior furniture / parked vehicle footprints for spatial orientation & collision
-const FIXTURES := [
+static var FIXTURES: Array = district.fixtures + _furniture(Rooms.FIXTURES) + [
 	{"rect": Rect2(2.55, -1.25, 1.8, 4.5), "kind": "vehicle"},   # Arrival taxi curb zone (Airport)
 	{"rect": Rect2(38.6, -2.5, 1.6, 1.9), "kind": "furniture"},  # Bungalow bed
 	{"rect": Rect2(34.45, -3.575, 1.5, 0.75), "kind": "furniture"}, # Bungalow desk (photo/radio)
@@ -96,16 +112,26 @@ const FIXTURES := [
 ]
 
 ## Named doorway thresholds used for both drawing and crossing detection
-const DOORWAYS := [
+static var DOORWAYS: Array = district.doors + [
+	{"id":"bath","point":Vector2(41.5,1.3),"normal":Vector2.RIGHT,"width":1.5,"label":"Bathroom"},
+	{"id":"mateo","point":Vector2(12,112.5),"normal":Vector2.UP,"width":1.6,"label":"Mateo’s door"},
+	{"id":"guest","point":Vector2(13.15,117.5),"normal":Vector2.DOWN,"width":1.6,"label":"Spare room"},
+	{"id":"wash","point":Vector2(15.15,115.8),"normal":Vector2.DOWN,"width":1.5,"label":"Bathroom"},
 	{"id": "bungalow_front", "point": Vector2(35.0, 4.15), "normal": Vector2(0, 1), "width": 1.3, "label": "Front door"},
 	{"id": "bungalow_kitchen", "point": Vector2(32.0, 0.9), "normal": Vector2(1, 0), "width": 2.0, "label": "Kitchen opening"},
 	{"id": "bungalow_bedroom", "point": Vector2(37.6, 0.9), "normal": Vector2(-1, 0), "width": 2.0, "label": "Bedroom opening"},
-	{"id": "clinic_entry", "point": Vector2(70.0, 4.0), "normal": Vector2(0, 1), "width": 3.4, "label": "Clinic doorway"},
+	{"id": "clinic_entry", "point": Vector2(70.0, 4.0), "normal": Vector2(0, 1), "width": 1.6, "label": "Clinic doorway"},
 	{"id": "garage_north_bay", "point": Vector2(13.5, 141.6), "normal": Vector2(-1, 0), "width": 4.2, "label": "North bay"},
 	{"id": "garage_south_bay", "point": Vector2(13.5, 148.4), "normal": Vector2(-1, 0), "width": 4.2, "label": "South bay"},
 ]
 
-const ROOM_LABELS := [
+static var ROOM_LABELS: Array = district.labels + [
+	{"at":Vector2(43.3,1.7),"text":"Bath","min_zoom":7},
+	{"at":Vector2(67.4,2.8),"text":"Desk","min_zoom":7},
+	{"at":Vector2(9,114.3),"text":"Kitchen","min_zoom":7},
+	{"at":Vector2(15.2,114.3),"text":"Bath","min_zoom":7},
+	{"at":Vector2(14.5,119),"text":"Bed","min_zoom":7},
+	{"at":Vector2(9.6,118),"text":"Living","min_zoom":7},
 	{"at": Vector2(30.2, -1.8), "text": "Kitchen", "min_zoom": 6.5},
 	{"at": Vector2(34.8, -1.1), "text": "Living", "min_zoom": 6.5},
 	{"at": Vector2(39.4, -0.3), "text": "Bedroom", "min_zoom": 6.5},
@@ -183,8 +209,22 @@ static func floorplan_floors(include_chapter_one: bool) -> Array:
 	return FLOORS + CHAPTER_EXTRA_FLOORS if include_chapter_one else FLOORS
 
 
+static var chapter_furniture := _furniture(Rooms.MATEO_FIXTURES)
+
+static func fixtures(chapter: bool) -> Array:
+	return FIXTURES + chapter_furniture if chapter else FIXTURES
+
 static func _collider_rects(include_chapter_one: bool) -> Array[Rect2]:
 	var rects: Array[Rect2] = []
+	for fixture in [Rect2(73.675,6.15,0.65,1.9),Rect2(64.75,4.63,1.5,0.84),Rect2(73.75,4.63,1.5,0.84)]:
+		rects.append(fixture.grow(PLAYER_CLEARANCE))
+	for x in [65.25,74.75]:
+		rects.append(Rect2(x-0.1,6.1,0.2,0.2).grow(PLAYER_CLEARANCE))
+	for x in [61.5,78.5]:
+		for z in [-5,1,8,16]:
+			rects.append(Rect2(x-0.43,z-0.43,0.86,0.86).grow(PLAYER_CLEARANCE))
+	for block in CLINIC_BLOCK:
+		rects.append(block.grow(PLAYER_CLEARANCE))
 	for seg in floorplan_walls(include_chapter_one):
 		var a: Vector2 = seg[0]
 		var b: Vector2 = seg[1]
@@ -192,7 +232,7 @@ static func _collider_rects(include_chapter_one: bool) -> Array[Rect2]:
 		rects.append(Rect2(a, Vector2.ZERO).expand(b).grow_individual(
 			thickness.x * 0.5, thickness.y * 0.5, thickness.x * 0.5, thickness.y * 0.5
 		).grow(PLAYER_CLEARANCE))
-	for fixture in FIXTURES:
+	for fixture in fixtures(include_chapter_one):
 		rects.append(fixture.rect.grow(PLAYER_CLEARANCE))
 	# Low guardrails leave a gap every 14 m for access to the beach.
 	for z in range(42, 220, 14):

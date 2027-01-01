@@ -7,10 +7,12 @@ const RADIUS := 0.36
 const TRACK := 0.83
 const AXLE := 1.36
 var wheels: Array[Node3D] = []
+var _body_scene: PackedScene
 
 
 func build(body_path: String) -> void:
-	var body := (load(body_path) as PackedScene).instantiate()
+	_body_scene = load(body_path)
+	var body := _body_scene.instantiate()
 	add_child(body)
 	for side in [-1,1]:
 		for axle in [-1,1]:

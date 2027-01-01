@@ -19,9 +19,12 @@ signal reward_picked_up(reward_id: String)
 
 var active: bool = true
 var _prop_node: Node3D = null
+var _original_position: Vector3
 
 
 func _ready() -> void:
+	_original_position = global_position
+	GameState.state_restored.connect(sync_visual_state)
 	MoralityManager.reward_available.connect(_on_reward_available)
 	MoralityManager.reward_claimed.connect(_on_reward_claimed)
 	sync_visual_state()
@@ -41,8 +44,7 @@ func sync_visual_state() -> void:
 	if kind == "produce_favor":
 		var done := MoralityManager.has_processed_event(event_id)
 		active = not done
-		if done:
-			global_position = unloaded_position
+		global_position = unloaded_position if done else _original_position
 	elif kind == "reward_pickup":
 		var is_pending := GameState.pending_rewards.has(reward_id)
 		active = is_pending
@@ -50,10 +52,10 @@ func sync_visual_state() -> void:
 
 
 func can_interact() -> bool:
-	if not active or GameState.player_mode != GameState.PlayerMode.ON_FOOT:
+	if not active or GameState.player_mode != GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing or CinematicDirector.is_previewing() or get_tree().paused:
 		return false
 	if kind == "produce_favor":
-		return not MoralityManager.has_processed_event(event_id)
+		return not MoralityManager.has_processed_event(event_id) and not MoralityManager.can_npc_refuse_optional_service(npc_id)
 	if kind == "reward_pickup":
 		return GameState.pending_rewards.has(reward_id)
 	return false
@@ -81,12 +83,15 @@ func _complete_produce_favor(player: Node3D) -> void:
 	for w in witnesses:
 		w_list.append(str(w))
 
+	var witness_info := {"witnesses":w_list,"allow_rumour":allow_rumour}
+	if get_parent().has_method("community_witnesses"):
+		witness_info = get_parent().community_witnesses(global_position,npc_id)
 	var res := MoralityManager.record_event(
 		event_id,
 		action_type,
 		npc_id,
 		{"mission_id": MissionManager.active_mission_id},
-		{"witnesses": w_list, "allow_rumour": allow_rumour},
+		witness_info,
 		false,
 		false
 	)

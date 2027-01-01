@@ -10,6 +10,8 @@ var elapsed := 0
 var worst := 0
 var stage_frames := 0
 var lines := {}
+var stages := []
+var replays := []
 
 
 func _init() -> void:
@@ -18,7 +20,7 @@ func _init() -> void:
 
 func _run() -> void:
 	director = root.get_node("CinematicDirector")
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://scenes/main/chapter_one.tscn")
 	await scene_changed
 	if "--resume" not in args:
 		if "--opening" in args:
@@ -48,16 +50,22 @@ func _run() -> void:
 			stage = current
 			stage_frames = 0
 			Input.action_release("move_forward")
+			stages.append(stage)
 			print("Stage ", stage)
 			if "--replay" in args and stage in ["enter","clinic","beach","spare","work"]:
 				var position: Vector3 = game.player.global_position
 				var checkpoint: String = root.get_node("MissionManager").current_checkpoint
 				game._replay_cut()
+				if not director.is_previewing() or not director.is_playing:
+					push_error("Replay failed to start at " + stage)
+					quit(1)
+					return
 				director.skip_sequence()
 				if game.stage != stage or game.player.global_position != position or root.get_node("MissionManager").current_checkpoint != checkpoint:
 					push_error("Replay altered checkpoint at " + stage)
 					quit(1)
 					return
+				replays.append(game.last_cut)
 				print("Replayed ", game.last_cut)
 			if "--stop=" + stage in args:
 				quit()
@@ -100,7 +108,29 @@ func _run() -> void:
 			for i in 4:
 				if "--choice=%d" % i in args:
 					choice = i
-			game._choose(choice)
+			# Exercise the visible response menu instead of bypassing GUI input.
+			await process_frame
+			var menu: VBoxContainer = game.choice_panel
+			if not menu.is_visible_in_tree() or menu.get_child_count() != 4:
+				push_error("Missing clinic responses")
+				quit(1)
+				return
+			for button in menu.get_children():
+				if not root.get_visible_rect().encloses(button.get_global_rect()):
+					push_error("Clinic response outside viewport " + button.text)
+					quit(1)
+					return
+			var center: Vector2 = menu.get_child(choice).get_global_rect().get_center()
+			for down in [true, false]:
+				var click := InputEventMouseButton.new()
+				click.button_index = MOUSE_BUTTON_LEFT
+				click.position = center
+				click.pressed = down
+				root.push_input(click, true)
+			if game.stage != "exit" or root.get_node("GameState").get_flag("clinic_response") != choice:
+				push_error("Clinic response did not return control to the player")
+				quit(1)
+				return
 		elif stage in ["road","return"]:
 			if not game.sedan.global_position.is_finite():
 				quit(1)
@@ -113,6 +143,15 @@ func _run() -> void:
 			else:
 				game.sedan.global_position = game.target
 		elif game.TASKS.has(stage):
+			if stage == "clinic":
+				if game.morning_step == game.MORNING.size() and game.target == game.TASKS.clinic[0]:
+					game.interiors.doors.ClinicDoor.restore(true)
+					game.player.global_position = game.CHECK_IN
+					continue
+				if game.booking:
+					game._book(0)
+				elif game.visit.get("checked",false):
+					game._update_clinic_goal(60.0)
 			Input.action_release("move_backward")
 			if "--capture" in args and shot != stage:
 				shot = stage
@@ -139,10 +178,14 @@ func _run() -> void:
 	print("Dialogue beats ",lines.size(), " + ",game.walk_line," beach lines")
 	print("Frames ",frames," mean ms ",elapsed/1000.0/frames," max ms ",worst/1000.0)
 	print("Balance ",state.business_state," flags ",state.story_flags)
-	var all_lines: bool = "--skip" in args or "--resume" in args or lines.size() + game.walk_line == 70
+	var all_lines: bool = "--skip" in args or "--resume" in args or (lines.size() == 144 and game.walk_line == 6 and lines.has("m1_discharge_07"))
 	var completed: bool = game.chapter_finished and root.get_node("MissionManager").completed_missions.size() == 5
 	var paid: bool = state.business_state.cash == 45 and state.business_state.contracts_completed == 1
-	var ending: bool = state.get_flag("garage_incident") and state.get_flag("graviera_investigating")
+	var ending: bool = state.get_flag("garage_incident") and state.get_flag("discharged") and state.get_flag("courier_escaped") and not state.get_flag("wilhelm_wounded") and not state.get_flag("graviera_customer_dead")
+	preload("res://tests/studio_result.gd").emit("chapter", {
+		"choice":state.get_flag("clinic_response"),"stages":stages,"replays":replays,
+		"cash":state.business_state.cash,"contracts":state.business_state.contracts_completed,
+		"dialogue_ok":all_lines,"completed":completed,"ending":ending})
 	root.get_node("AudioManager").stop_all()
 	root.get_node("AudioManager").stop_tree_audio()
 	for _step in 20:
@@ -178,11 +221,11 @@ func _taxi_clearance() -> bool:
 	query.collision_mask = 1
 	var space: PhysicsDirectSpaceState3D = game.player.get_world_3d().direct_space_state
 	for beat in director.current_sequence.beats:
-		var start: Vector3 = beat.route[0]
-		var finish: Vector3 = beat.route[1]
-		var heading := atan2(finish.x-start.x,finish.z-start.z)
+		var path: Curve3D = beat.route[0]
 		for i in 101:
-			query.transform = Transform3D(Basis(Vector3.UP,heading),start.lerp(finish,i/100.0)+Vector3.UP*0.76)
+			var d := lerpf(beat.route[1],beat.route[2],i/100.0)
+			var tangent := path.sample_baked(minf(d+0.25,path.get_baked_length()))-path.sample_baked(maxf(0,d-0.25))
+			query.transform = Transform3D(Basis(Vector3.UP,atan2(tangent.x,tangent.z)),path.sample_baked(d)+Vector3.UP*0.76)
 			if not space.intersect_shape(query).is_empty():
 				push_error("Blocked taxi route at %s" % query.transform.origin)
 				return false

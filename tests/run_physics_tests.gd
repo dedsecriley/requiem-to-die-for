@@ -19,6 +19,22 @@ func _assert(cond: bool, msg: String) -> void:
 
 
 func _run_all() -> void:
+	var actor = load("res://scripts/character/player_controller.gd").new()
+	_assert(not actor._jump_ready(0.01, true, false, false), "No midair jump")
+	_assert(actor._jump_ready(0.08, false, true, false), "Buffered landing")
+	_assert(not actor._jump_ready(0.01, false, true, false), "Jump consumed once")
+	actor._jump_ready(0.01, true, false, false)
+	_assert(not actor._jump_ready(0.15, false, true, false), "Jump expired")
+	actor._jump_ready(0.01, true, false, false)
+	actor._jump_ready(0.01, false, false, true)
+	_assert(not actor._jump_ready(0.01, false, true, false), "Blocked action flushes input")
+	actor._jump_ready(0.01, false, true, false)
+	_assert(actor._jump_ready(0.06, true, false, false), "Ledge grace")
+	_assert(not actor._jump_ready(0.01, true, false, false), "Grace consumed once")
+	actor._clear_jump()
+	actor._jump_ready(0.01, false, true, false)
+	_assert(not actor._jump_ready(0.08, true, false, false), "Ledge grace expires")
+	actor.free()
 	_test_physics_project_settings()
 	_test_surface_registry_and_weather()
 	_test_health_regen_stamina_and_canon()

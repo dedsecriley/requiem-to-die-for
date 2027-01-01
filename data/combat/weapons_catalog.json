@@ -1,0 +1,464 @@
+{
+  "weapons": [
+    {
+      "id": "unarmed",
+      "name": "Unarmed",
+      "slot": 1,
+      "kind": "unarmed",
+      "mesh": "",
+      "moves": []
+    },
+    {
+      "id": "baseball_bat",
+      "name": "Baseball bat",
+      "slot": 2,
+      "kind": "melee",
+      "mesh": "res://assets/weapons/baseball_bat.glb",
+      "length": 0.7,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 0,
+      "reserve": 0,
+      "reload_time": 0,
+      "aim_time": 0.45,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": true,
+      "moves": [
+        "bat_swing",
+        "bat_backhand"
+      ],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "crowbar",
+      "name": "Crowbar",
+      "slot": 2,
+      "kind": "melee",
+      "mesh": "res://assets/weapons/crowbar.glb",
+      "length": 0.57,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 0,
+      "reserve": 0,
+      "reload_time": 0,
+      "aim_time": 0.45,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": false,
+      "moves": [
+        "crowbar_swing",
+        "crowbar_overhead"
+      ],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "kabar",
+      "name": "KA-BAR knife",
+      "slot": 3,
+      "kind": "melee",
+      "mesh": "res://assets/weapons/kabar.glb",
+      "length": 0.28,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 0,
+      "reserve": 0,
+      "reload_time": 0,
+      "aim_time": 0.45,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": false,
+      "moves": [
+        "knife_slash",
+        "knife_thrust"
+      ],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "machete",
+      "name": "Tropical machete",
+      "slot": 3,
+      "kind": "melee",
+      "mesh": "res://assets/weapons/machete.glb",
+      "length": 0.57,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 0,
+      "reserve": 0,
+      "reload_time": 0,
+      "aim_time": 0.45,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": false,
+      "moves": [
+        "machete_cut",
+        "machete_backhand"
+      ],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "fire_axe",
+      "name": "Fire axe",
+      "slot": 4,
+      "kind": "melee",
+      "mesh": "res://assets/weapons/fire_axe.glb",
+      "length": 0.72,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 0,
+      "reserve": 0,
+      "reload_time": 0,
+      "aim_time": 0.45,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": true,
+      "moves": [
+        "axe_chop"
+      ],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "sledgehammer",
+      "name": "Workshop sledgehammer",
+      "slot": 4,
+      "kind": "melee",
+      "mesh": "res://assets/weapons/sledgehammer.glb",
+      "length": 0.77,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 0,
+      "reserve": 0,
+      "reload_time": 0,
+      "aim_time": 0.45,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": true,
+      "moves": [
+        "sledge_swing",
+        "sledge_overhead"
+      ],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "m1911",
+      "name": "Service pistol",
+      "slot": 5,
+      "kind": "firearm",
+      "mesh": "res://assets/weapons/m1911.glb",
+      "length": 0.22,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 7,
+      "reserve": 28,
+      "reload_time": 1.8,
+      "aim_time": 0.32,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": false,
+      "moves": [],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "revolver",
+      "name": "Service revolver",
+      "slot": 5,
+      "kind": "firearm",
+      "mesh": "res://assets/weapons/revolver.glb",
+      "length": 0.27,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 6,
+      "reserve": 24,
+      "reload_time": 2.4,
+      "aim_time": 0.32,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": false,
+      "moves": [],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "m3",
+      "name": "M3 submachine gun",
+      "slot": 5,
+      "kind": "firearm",
+      "mesh": "res://assets/weapons/m3.glb",
+      "length": 0.56,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 20,
+      "reserve": 80,
+      "reload_time": 2.1,
+      "aim_time": 0.32,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": true,
+      "moves": [],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "m16",
+      "name": "M16 rifle",
+      "slot": 6,
+      "kind": "firearm",
+      "mesh": "res://assets/weapons/m16.glb",
+      "length": 0.8,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 20,
+      "reserve": 80,
+      "reload_time": 2.4,
+      "aim_time": 0.32,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": true,
+      "moves": [],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "akm",
+      "name": "AKM rifle",
+      "slot": 6,
+      "kind": "firearm",
+      "mesh": "res://assets/weapons/akm.glb",
+      "length": 0.72,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 30,
+      "reserve": 120,
+      "reload_time": 2.5,
+      "aim_time": 0.32,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": true,
+      "moves": [],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "shotgun",
+      "name": "Pump shotgun",
+      "slot": 6,
+      "kind": "firearm",
+      "mesh": "res://assets/weapons/shotgun.glb",
+      "length": 0.83,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 5,
+      "reserve": 20,
+      "reload_time": 3.0,
+      "aim_time": 0.32,
+      "draw_time": 0.35,
+      "projectile_damage": 14,
+      "spread": 0.045,
+      "pellets": 6,
+      "two_handed": true,
+      "moves": [],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "hunting_rifle",
+      "name": "Wood-stock hunting rifle",
+      "slot": 6,
+      "kind": "firearm",
+      "mesh": "res://assets/weapons/hunting_rifle.glb",
+      "length": 0.9,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 5,
+      "reserve": 20,
+      "reload_time": 2.8,
+      "aim_time": 0.32,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": true,
+      "moves": [],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "m79",
+      "name": "M79 launcher",
+      "slot": 6,
+      "kind": "launcher",
+      "mesh": "res://assets/weapons/m79.glb",
+      "length": 0.52,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 1,
+      "reserve": 4,
+      "reload_time": 3.0,
+      "aim_time": 0.45,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": false,
+      "moves": [],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    },
+    {
+      "id": "m67",
+      "name": "M67 frag",
+      "slot": 6,
+      "kind": "throwable",
+      "mesh": "res://assets/weapons/m67.glb",
+      "length": 0.1,
+      "grip_offset": [
+        0,
+        0,
+        0
+      ],
+      "grip_rot_deg": [
+        90,
+        0,
+        0
+      ],
+      "capacity": 1,
+      "reserve": 4,
+      "reload_time": 2.0,
+      "aim_time": 0.45,
+      "draw_time": 0.35,
+      "projectile_damage": 22,
+      "spread": 0.012,
+      "pellets": 1,
+      "two_handed": false,
+      "moves": [],
+      "audio": "res://assets/audio/sfx/valley_burst.wav"
+    }
+  ]
+}

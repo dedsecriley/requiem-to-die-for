@@ -167,6 +167,8 @@ func _apply_humanity_action(
 	if not rel_key.is_empty() and rel_delta != 0:
 		GameState.adjust_relationship(rel_key, rel_delta)
 
+	if rel_key != "community" and int(spec.get("community_delta",0)) != 0:
+		GameState.adjust_relationship("community",int(spec.get("community_delta",0)))
 	if not npc_id.is_empty():
 		GameState.increment_familiarity(npc_id)
 
@@ -495,7 +497,42 @@ func get_journal_summary() -> Dictionary:
 		"regression_tier": get_regression_tier_info(),
 		"combat_modifiers": get_combat_modifiers(),
 		"choices": entries,
+		"community_favor": get_active_community_favor(),
 		"consequences": GameState.narrative_consequences.duplicate(),
 		"pending_rewards": GameState.pending_rewards.duplicate(),
 		"reward_ledger": GameState.reward_ledger.duplicate(true),
+	}
+
+## A report may only originate from someone who actually experienced or witnessed the event.
+func report_event_to_npc(event_id: String, reporter: String, listener: String) -> bool:
+	if CinematicDirector.is_previewing() or reporter.is_empty() or listener.is_empty() or reporter == listener:
+		return false
+	for memory in get_npc_memories(reporter):
+		if memory is Dictionary and str(memory.get("event_id","")) == event_id and str(memory.get("source","")) in ["direct","witnessed"]:
+			_add_npc_memory(listener,event_id,str(memory.get("action_type","")),str(memory.get("polarity","")),"reported",int(memory.get("severity",1)))
+			return true
+	return false
+
+func get_active_community_favor() -> String:
+	match str(GameState.get_flag("community_cafe_delivery","")):
+		"requested": return "Café Solís: Ask the resident about Tomás's supplies near the market lane."
+		"ready_kind","ready_coerced": return "Café Solís: Collect the crate from the lane."
+		"carrying_kind","carrying_coerced": return "Café Solís: Deliver the crate to Tomás. [G] Return crate to pickup."
+		"completed_kind": return "Café Solís: Collect your refreshments by the café counter." if GameState.pending_rewards.has("reward_hibiscus_tea_juice") else "Café Solís: Delivery completed peacefully."
+		"completed_coerced": return "Café Solís: Delivery completed, but the resident was pressured."
+	return ""
+
+## Runtime-facing adapter for the future combat layer. Projected stats above remain useful
+## for the journal; an unauthorized player never receives active combat proficiency.
+func get_authorized_combat_stats(base_stats: Dictionary) -> Dictionary:
+	if GameState.combat_authorized:
+		return apply_combat_modifiers(base_stats)
+	return {
+		"aim_time":float(base_stats.get("aim_time",0.35)),
+		"draw_time":float(base_stats.get("draw_time",0.45)),
+		"reload_time":float(base_stats.get("reload_time",2.4)),
+		"projectile_damage":float(base_stats.get("projectile_damage",25.0)),
+		"permitted_abilities":[],
+		"combat_authorized":false,
+		"tier":get_regression_tier(),
 	}

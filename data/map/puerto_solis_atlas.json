@@ -1,0 +1,329 @@
+{
+  "title": "Puerto Solís · 1976",
+  "coordinate_system": "X east, Z south; one unit = one game metre",
+  "regions": [
+    {
+      "id": "all",
+      "name": "All Puerto Solís",
+      "center": [
+        22,
+        100
+      ],
+      "height": 330
+    },
+    {
+      "id": "town",
+      "name": "Town & terminal",
+      "center": [
+        22,
+        16
+      ],
+      "height": 100
+    },
+    {
+      "id": "coast",
+      "name": "Coastal road",
+      "center": [
+        0,
+        93
+      ],
+      "height": 120
+    },
+    {
+      "id": "flores",
+      "name": "Calle Flores",
+      "center": [
+        56,
+        82
+      ],
+      "height": 85
+    },
+    {
+      "id": "workshop",
+      "name": "Workshop district",
+      "center": [
+        23,
+        148
+      ],
+      "height": 95
+    },
+    {
+      "id": "viewpoint",
+      "name": "Southern overlook",
+      "center": [
+        7,
+        216
+      ],
+      "height": 70
+    }
+  ],
+  "categories": {
+    "transport": {
+      "label": "Transport",
+      "color": "#79b9d4"
+    },
+    "home": {
+      "label": "Residence",
+      "color": "#88b7a3"
+    },
+    "service": {
+      "label": "Shop / service",
+      "color": "#e7a86c"
+    },
+    "nature": {
+      "label": "Nature",
+      "color": "#78b89a"
+    }
+  },
+  "pois": [
+    {
+      "id": "terminal",
+      "name": "Coastal terminal",
+      "category": "transport",
+      "region": "town",
+      "transit": true,
+      "position": [
+        0,
+        1.1
+      ]
+    },
+    {
+      "id": "home",
+      "name": "Wilhelm’s home",
+      "category": "home",
+      "region": "town",
+      "position": [
+        35,
+        5.4
+      ]
+    },
+    {
+      "id": "clinic",
+      "name": "Dr. Ruiz’s clinic",
+      "category": "service",
+      "region": "town",
+      "position": [
+        70,
+        5
+      ],
+      "legacy_position": [
+        42,
+        13
+      ]
+    },
+    {
+      "id": "market",
+      "name": "Market",
+      "category": "service",
+      "region": "town",
+      "position": [
+        18,
+        32
+      ]
+    },
+    {
+      "id": "cafe",
+      "name": "Café Solís",
+      "category": "service",
+      "region": "town",
+      "position": [
+        31,
+        31
+      ]
+    },
+    {
+      "id": "shop",
+      "name": "Colmado Navarro",
+      "category": "service",
+      "region": "coast",
+      "position": [
+        -9,
+        71
+      ],
+      "chapter_only": true
+    },
+    {
+      "id": "beach",
+      "name": "Beach walk",
+      "category": "nature",
+      "region": "coast",
+      "position": [
+        -11,
+        103
+      ],
+      "chapter_only": true
+    },
+    {
+      "id": "mateo",
+      "name": "Mateo’s spare room",
+      "category": "home",
+      "region": "coast",
+      "position": [
+        9,
+        115
+      ],
+      "chapter_only": true
+    },
+    {
+      "id": "flores_101",
+      "name": "Calle Flores 101–103",
+      "category": "home",
+      "region": "flores",
+      "position": [
+        36,
+        78
+      ],
+      "chapter_only": true
+    },
+    {
+      "id": "flores_105",
+      "name": "Calle Flores 105–107",
+      "category": "home",
+      "region": "flores",
+      "position": [
+        76,
+        78
+      ],
+      "chapter_only": true
+    },
+    {
+      "id": "garage",
+      "name": "Warsaw Motor Works",
+      "category": "service",
+      "region": "workshop",
+      "position": [
+        10,
+        143
+      ]
+    },
+    {
+      "id": "hospital",
+      "name": "Hospital exterior",
+      "category": "service",
+      "region": "workshop",
+      "position": [
+        46,
+        155.5
+      ],
+      "chapter_only": true
+    },
+    {
+      "id": "viewpoint",
+      "name": "Scenic viewpoint",
+      "category": "nature",
+      "region": "viewpoint",
+      "transit": true,
+      "position": [
+        7,
+        222
+      ]
+    },
+    {
+      "id": "coastal_zipline",
+      "name": "Coastal zipline",
+      "category": "nature",
+      "region": "coast",
+      "position": [
+        -31.1,
+        118.58
+      ],
+      "chapter_only": true
+    },
+    {
+      "id": "coastal_train_0",
+      "name": "Puerto Solís · train",
+      "category": "transport",
+      "region": "town",
+      "position": [
+        -15.1,
+        18
+      ],
+      "chapter_only": true,
+      "coastal_service": true
+    },
+    {
+      "id": "coastal_bus_0",
+      "name": "Puerto Solís · bus",
+      "category": "transport",
+      "region": "town",
+      "position": [
+        -4.5,
+        4.5
+      ],
+      "chapter_only": true,
+      "coastal_service": true
+    },
+    {
+      "id": "coastal_train_1",
+      "name": "Mirador · train",
+      "category": "transport",
+      "region": "viewpoint",
+      "position": [
+        -15.1,
+        219
+      ],
+      "chapter_only": true,
+      "coastal_service": true
+    },
+    {
+      "id": "coastal_bus_1",
+      "name": "Mirador · bus",
+      "category": "transport",
+      "region": "viewpoint",
+      "position": [
+        -4.5,
+        219
+      ],
+      "chapter_only": true,
+      "coastal_service": true
+    },
+    {
+      "id": "coastal_train_2",
+      "name": "Isla Libre · train",
+      "category": "transport",
+      "region": "isla_libre",
+      "position": [
+        -15.1,
+        788
+      ],
+      "chapter_only": true,
+      "coastal_service": true
+    },
+    {
+      "id": "coastal_bus_2",
+      "name": "Isla Libre · bus",
+      "category": "transport",
+      "region": "isla_libre",
+      "position": [
+        -4.5,
+        788
+      ],
+      "chapter_only": true,
+      "coastal_service": true
+    },
+    {
+      "id": "palmas_market",
+      "name": "Market taxi rank",
+      "category": "transport",
+      "region": "town",
+      "position": [
+        20,
+        31.9
+      ],
+      "chapter_only": true,
+      "taxi_rank": true
+    },
+    {
+      "id": "palmas_clinic",
+      "name": "Clinic taxi rank",
+      "category": "transport",
+      "region": "town",
+      "position": [
+        72,
+        20
+      ],
+      "chapter_only": true,
+      "taxi_rank": true
+    }
+  ]
+}

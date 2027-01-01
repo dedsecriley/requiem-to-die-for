@@ -35,3 +35,6 @@ All contributors and autonomous agents working in this repository MUST follow th
 
 ## 5. Mandatory Workflow
 For every feature: inspect → define acceptance criteria → acquire/generate assets → integrate → run automated tests → launch & inspect → validate cinematics/animations → fix regressions → record performance → update `PROGRESS.md` → commit a playable Git checkpoint.
+
+## 6. Character reviews
+For Requiem character creation or refinement, use .agents/skills/character-generator/SKILL.md. Read and append its references/feedback.md so each review carries forward. Obtain approval of the proposed concept before changing the 3D character.
