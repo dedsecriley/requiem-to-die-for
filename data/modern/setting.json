@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "status": "proposed_not_active",
+  "profile_id": "modern_puerto_solis",
+  "working_year": 2026,
+  "legacy_year": 1976,
+  "setting": "Puerto Solís and Isla Libre, fictional contemporary coastal region",
+  "protagonist": {
+    "name": "Wilhelm",
+    "identity": "Asian American contemporary military veteran returning to adopted hometown",
+    "service_history": "fictional, contemporary; exact background to be approved",
+    "preserve_rig_identity": true,
+    "preserve_voice_identity": true,
+    "preserve_personality_and_lifestyle_rules": true
+  },
+  "mission_rules": {
+    "cinematic_prologue_gameplay_epilogue": true,
+    "mission_one_compulsory_combat": false,
+    "therapy_respects_player_agency": true,
+    "skip_subtitles_replay_restore": true
+  },
+  "save_policy": "Modern campaign uses a distinct profile and save namespace before first playable modern build; never load or overwrite legacy campaign saves.",
+  "world_policy": "Shared stable location IDs, walk/road/transit graph, physical traffic, independent NPC routines, validated cinematic transitions",
+  "activation_gate": "Approve narrative bible and graybox topology; implement isolated profile and tests before enabling modern story."
+}
