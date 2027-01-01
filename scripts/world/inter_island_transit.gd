@@ -51,7 +51,7 @@ func _on_flag_changed(flag_name: String, _val: Variant) -> void:
 func _sync_unlock_state() -> void:
 	_unlocked = GameState.is_isla_libre_unlocked()
 	visible = _unlocked
-	set_process(_unlocked)
+	set_physics_process(_unlocked)
 	for body in platforms:
 		body.collision_layer = 1 if _unlocked else 0
 
@@ -383,6 +383,7 @@ func _buy(to: int) -> bool:
 	travel_cam.fov = 76
 	travel_cam.near = 0.045
 	travel_cam.position = Vector3(0.08, vehicle.floor_y + 1.53, -vehicle.half + 5.15)
+	travel_cam.reset_physics_interpolation()
 	travel_cam.current = true
 	look = 0.16
 	tilt = -0.12
@@ -482,7 +483,7 @@ func _finish(index: int) -> void:
 	if paid and scene.get("stage")=="complete" and scene.has_method("_save_stage"):
 		scene._save_stage()
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not _unlocked or paused_trip:
 		return
 	for kind in ["bus","train"]:

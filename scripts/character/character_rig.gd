@@ -154,7 +154,7 @@ func play_animation(anim_name: String, blend_sec: float = 0.18, speed_scale: flo
 	var target := anim_name
 	if model_path.begins_with("res://assets/kits/cast/") or model_path.begins_with("res://assets/village/"):
 		match target:
-			"Idle", "JumpTakeoff", "JumpAir", "Land":
+			"Idle":
 				if model_path.get_file() in ["wilhelm.glb", "wilhelm_field.glb"]:
 					target = "Idle_Neutral"
 			"FastWalk": target = "Walk"
@@ -174,6 +174,8 @@ func play_animation(anim_name: String, blend_sec: float = 0.18, speed_scale: flo
 			target = "Idle"
 		else:
 			return
+	if field_pose:
+		field_pose.clip_assist = 0.55 if target in ["JumpTakeoff", "JumpAir", "Land"] else 1.0
 	_anim_player.speed_scale = clampf(speed_scale, 0.35, 2.2)
 	if _current_anim == target and _anim_player.is_playing():
 		return

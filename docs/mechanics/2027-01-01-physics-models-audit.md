@@ -102,3 +102,28 @@ Run tests/run_motion_contacts.gd with --fixed-fps 60. Set REQUIEM_CONTACT_TRACE 
 ### Remaining work
 
 The active models still use procedural jump offsets over existing clips. Compare dedicated retargeted clips before replacing those poses. Facial sculpting, garment deformation, material consolidation, further crowd LODs, full vehicle entry and exit contact traces, wet-slope and curb sweeps and extended performance profiling remain open. A complete mission replay and controller comfort review are still needed. No hardware frame guarantee or license approval is implied.
+
+### Second implementation checkpoint
+
+The two active Wilhelm exports now use retargeted takeoff, airborne and landing tracks with reduced procedural limb offsets. Studio preserves the source exports and adjusts facial relief and garment skinning offline. Full-body, portrait and side-view inspection covered the revised character. Shoulder folds still look angular in the bind pose. The skeleton retains 62 bones and the face retains 14 shape targets.
+
+Both vehicle approaches now follow the swinging handle. Record tests/run_vehicle_contacts.gd twice at fixed 60 Hz with REQUIEM_REVISION and separate existing REQUIEM_MOTION_OUT directories. Add -- --passenger for a blocked driver door. Studio checks contact windows across all seven cars. Finger-centre distances represent grip alignment, not individual finger collision or shoe penetration.
+
+The terrain suite passes 52 checks. Dry and wet runs climb 20 and 22 cm curbs and reject 24 cm. The measured stopping distances were 0.404 and 0.539 m. Jump apex was 1.047 m over 55 airborne ticks. Injected controller events exercise analog movement and button bindings. Physical comfort and aiming precision remain unverified.
+
+The full chapter run covered 144 dialogue beats and six beach lines. All four accelerated choice runs reached the ending with one paid contract, 45 cash and five replay starts each. Godot reported 25 RefCounted objects during chapter test shutdown. Explicit scene unloading did not clear this warning.
+
+#### Render timing
+
+Forward+ on RTX 3060 at 1280×720, warmed 60-second phases with image writing off. The first process ended during reload. The separate reload probe passed. Other development jobs overlapped these measurements.
+
+| Phase | FPS | p95 ms | Worst ms | Active ride frames / total |
+|---|---:|---:|---:|---:|
+| Road | 29.96 | 37.71 | 111.23 | 0 / 1798 |
+| Taxi | 29.97 | 37.05 | 76.12 | 424 / 1799 |
+| Motorcycle | 30.00 | 37.77 | 71.96 | 399 / 1800 |
+| Train | 29.28 | 41.93 | 404.63 | 1757 / 1757 |
+| Bus | 29.62 | 41.80 | 209.41 | 1778 / 1778 |
+| Reload | 29.77 | 41.27 | 127.53 | 0 / 1786 |
+
+No interpolation warnings appeared in these logs. Profile transit stalls in isolation before setting performance targets. Review crowd disappearance at 65 m and return at 57 m from moving cameras.

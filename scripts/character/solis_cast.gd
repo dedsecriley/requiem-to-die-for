@@ -32,6 +32,9 @@ static func skin(material: StandardMaterial3D) -> ShaderMaterial:
 	return result
 
 
+# Only immutable clothing is pooled. Faces retain actor-specific gaze and speech.
+static var fabrics := {}
+
 static func dress(skeleton: Skeleton3D) -> void:
 	for body: MeshInstance3D in skeleton.find_children("*Body*", "MeshInstance3D", true, false):
 		for surface in body.mesh.get_surface_count():
@@ -41,9 +44,14 @@ static func dress(skeleton: Skeleton3D) -> void:
 			var label := fabric.resource_name
 			if not label.begins_with("Shirt") and not label.begins_with("Sleeve"):
 				continue
+			var key := [label, fabric.albedo_color]
+			if fabrics.has(key):
+				body.set_surface_override_material(surface, fabrics[key])
+				continue
 			var cloth := ShaderMaterial.new()
 			cloth.shader = preload("res://scripts/character/solis_cloth.gdshader")
 			cloth.set_shader_parameter("style", label.get_slice("_", 0).to_int())
 			cloth.set_shader_parameter("sleeve", label.begins_with("Sleeve"))
 			cloth.set_shader_parameter("dye", fabric.albedo_color)
+			fabrics[key] = cloth
 			body.set_surface_override_material(surface, cloth)

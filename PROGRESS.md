@@ -969,3 +969,9 @@ Added motorcycle taxis, driver and pillion poses, rotating wheels, visible taxi 
 ## Living City Phases 3-6 Integration (2026-12-31)
 - Integrated Phase 3 (city_incidents, 40/40), Phase 4 (city_citizens, 49/49; community_bonds 40/40), Phase 5 (impact_reaction, 42/42; combat_and_vehicles 9264/9264; physics 85/85), and Phase 6 (chapter_consequences, 77/77; aftercare 68/68; campaign 53/53) onto 8fdbd04 while preserving all 8fdbd04 connected-save, causeway, MultiMesh rail, and audio soak repairs.
 
+
+### 2027-01-01 — Character, control and contact pass
+
+Integrated both revised Wilhelm models and dedicated jump clips, analog controls, door reach and blocked-side exits, cloth sharing, distant crowd visibility and physics-tick transit. Restored resident impact handling and aid dispatch. Essential residents remain protected. In mission worlds with aid support, occupied vehicle impacts at 15 m/s or higher mark nonessential residents lost.
+
+Rig, terrain, vehicle, campaign, mission revision, cover, water, citizen, incident, transit and reload checks passed. The chapter runner now reports state and replay results to Studio. See [the audit](docs/mechanics/2027-01-01-physics-models-audit.md) for measurements, controller limitations, shutdown warnings and transit stalls.

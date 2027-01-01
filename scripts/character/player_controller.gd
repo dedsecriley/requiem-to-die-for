@@ -380,9 +380,16 @@ func _unhandled_input(event: InputEvent) -> void:
 func can_use_combat()->bool:
 	return GameState.player_mode==GameState.PlayerMode.ON_FOOT and not CinematicDirector.is_playing and not CinematicDirector.is_previewing() and not get_tree().paused and not boarding and not swimming and not community_carrying and _active_anchor==null and not is_instance_valid(climbing_route) and not impact_reaction.blocks_action()
 
+func _aim_held() -> bool:
+	return Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_action_pressed("pad_aim")
+
+
 func _handle_combat_input(event: InputEvent) -> bool:
 	if not rig or not melee or not weapons or not can_use_combat(): return false
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R and weapons.is_ranged():
+	if event.is_action_pressed("pad_next") and melee.state == 0:
+		weapons.select(weapons.index + 1)
+		return true
+	if (event.is_action_pressed("pad_reload") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R)) and weapons.is_ranged():
 		weapons.reload()
 		return true
 	if is_crouching: return false
@@ -595,13 +602,20 @@ func _physics_process(delta: float) -> void:
 			exit_interaction_anchor()
 		return
 
+	var look := Input.get_vector("look_left","look_right","look_up","look_down")
+	if not look.is_zero_approx():
+		# Radial dead zone, fine correction near center and a bounded turn rate.
+		look *= lerpf(0.35, 1.0, look.length()) * (0.5 if _aim_held() else 1.0)
+		_yaw -= look.x * 2.9 * delta
+		_pitch = clampf(_pitch - look.y * 2.0 * delta, -0.82, 0.55)
+		camera_pivot.rotation = Vector3(_pitch, _yaw, 0.0)
 	if _jump_takeoff_timer > 0.0:
 		_jump_takeoff_timer = maxf(0.0, _jump_takeoff_timer - delta)
 	if _land_recover_timer > 0.0:
 		_land_recover_timer = maxf(0.0, _land_recover_timer - delta)
 
 	if spring_arm:
-		var focus:bool=melee.state!=0 or is_instance_valid(melee.lock_target) or (weapons.is_ranged() and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
+		var focus:bool=melee.state!=0 or is_instance_valid(melee.lock_target) or (weapons.is_ranged() and _aim_held())
 		var side := (0.52 if focus else 0.42) * shoulder_side
 		spring_arm.spring_length=lerpf(spring_arm.spring_length,3.05 if focus else 3.35,minf(1,delta*5))
 		var pivot := camera_pivot.global_position
@@ -688,7 +702,9 @@ func _physics_process(delta: float) -> void:
 		_step_impact(delta)
 	_was_on_floor = is_on_floor()
 
-	var aim := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and can_use_combat()
+	var aim := _aim_held() and can_use_combat()
+	if Input.is_action_just_pressed("pad_fire") and can_use_combat() and not is_crouching:
+		_queue_combat("fire" if weapons.is_ranged() else "light")
 	_process_combat_commands()
 	if not can_use_combat():
 		weapons.cancel_actions()
@@ -1020,7 +1036,7 @@ func _update_locomotion_state_and_rig(delta: float, horiz_vel: Vector3, in_water
 
 	if rig:
 		# Rotate normalized -Z character smoothly toward actual ground velocity (never sideways-gliding!)
-		if melee.state == 0 and weapons.is_ranged() and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and can_use_combat():
+		if melee.state == 0 and weapons.is_ranged() and _aim_held() and can_use_combat():
 			rig.rotation.y = lerp_angle(rig.rotation.y,_yaw,1.0-exp(-delta*10))
 		elif is_instance_valid(melee.lock_target) and global_position.distance_to(melee.lock_target.global_position)<7 and melee.state != 1 and not impact_reaction.active():
 			var direction: Vector3 = melee.lock_target.global_position-global_position

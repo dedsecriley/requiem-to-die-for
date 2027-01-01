@@ -54,6 +54,7 @@ func run():
 	player.attach_rig(rig)
 	var game := root.get_node("GameState")
 	game.set_mode(game.PlayerMode.ON_FOOT)
+	player.set_process_unhandled_input(false)
 	player.face_destination(Vector3.FORWARD)
 	for i in 15: await physics_frame
 	if not captures.is_empty():

@@ -10,6 +10,8 @@ var elapsed := 0
 var worst := 0
 var stage_frames := 0
 var lines := {}
+var stages := []
+var replays := []
 
 
 func _init() -> void:
@@ -48,16 +50,22 @@ func _run() -> void:
 			stage = current
 			stage_frames = 0
 			Input.action_release("move_forward")
+			stages.append(stage)
 			print("Stage ", stage)
 			if "--replay" in args and stage in ["enter","clinic","beach","spare","work"]:
 				var position: Vector3 = game.player.global_position
 				var checkpoint: String = root.get_node("MissionManager").current_checkpoint
 				game._replay_cut()
+				if not director.is_previewing() or not director.is_playing:
+					push_error("Replay failed to start at " + stage)
+					quit(1)
+					return
 				director.skip_sequence()
 				if game.stage != stage or game.player.global_position != position or root.get_node("MissionManager").current_checkpoint != checkpoint:
 					push_error("Replay altered checkpoint at " + stage)
 					quit(1)
 					return
+				replays.append(game.last_cut)
 				print("Replayed ", game.last_cut)
 			if "--stop=" + stage in args:
 				quit()
@@ -174,6 +182,10 @@ func _run() -> void:
 	var completed: bool = game.chapter_finished and root.get_node("MissionManager").completed_missions.size() == 5
 	var paid: bool = state.business_state.cash == 45 and state.business_state.contracts_completed == 1
 	var ending: bool = state.get_flag("garage_incident") and state.get_flag("discharged") and state.get_flag("courier_escaped") and not state.get_flag("wilhelm_wounded") and not state.get_flag("graviera_customer_dead")
+	preload("res://tests/studio_result.gd").emit("chapter", {
+		"choice":state.get_flag("clinic_response"),"stages":stages,"replays":replays,
+		"cash":state.business_state.cash,"contracts":state.business_state.contracts_completed,
+		"dialogue_ok":all_lines,"completed":completed,"ending":ending})
 	root.get_node("AudioManager").stop_all()
 	root.get_node("AudioManager").stop_tree_audio()
 	for _step in 20:

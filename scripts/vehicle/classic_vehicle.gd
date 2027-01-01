@@ -283,7 +283,7 @@ func _door_clear(side: float, actor: CharacterBody3D) -> bool:
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape
 	query.exclude = [get_rid(),actor.get_rid()]
-	query.collision_mask = 1|2|4|16
+	query.collision_mask = 1|2|4|8|16
 	for i in range(1,7):
 		var axes := global_basis * Basis(Vector3.UP,side*OPEN_ANGLE*i/6.0)
 		query.transform = Transform3D(axes,hinge.global_position + axes*Vector3(0,.47,length*.5))
@@ -310,7 +310,9 @@ func board(actor: CharacterBody3D) -> void:
 	if not _door_clear(side,actor):
 		actor.interaction_prompt_changed.emit("Door blocked · Try the other side")
 		return
-	var door := to_global(Vector3(side*1.34,0.12,.52))
+	var grip := hinge.find_child("Grip*",true,false) as Node3D if hinge else null
+	var handle_z := to_local(grip.global_position).z if grip else 0.25
+	var door := to_global(Vector3(side*1.30,0.12,handle_z + .10))
 	door.y = actor.global_position.y
 	var start := actor.global_position
 	if absf(local.z)>2.5:
@@ -344,8 +346,8 @@ func board(actor: CharacterBody3D) -> void:
 	dip.tween_callback(AudioManager.play_sfx.bind("res://assets/audio/sfx/door_latch.wav",false,-13))
 	if hinge:
 		_swing(dip,hinge,side*OPEN_ANGLE,.46)
-		dip.parallel().tween_property(rig,"global_position",door+global_basis.z*.25+inward*.20,.38)
-		dip.parallel().tween_property(pose,"amount",0.0,.19).set_delay(.27)
+		dip.parallel().tween_property(rig,"global_position",door-global_basis.z*.34+inward*.53,.38)
+		dip.parallel().tween_property(pose,"amount",0.0,.25).set_delay(.21)
 	dip.tween_property(pose,"crouch",0.82,0.27)
 	dip.parallel().tween_property(pose,"stoop",.38,.27)
 	dip.parallel().tween_property(rig,"global_position",door-global_basis.z*.42,.27)
@@ -435,17 +437,24 @@ func disembark() -> void:
 	rise.parallel().tween_property(pose,"crouch",0.0,0.48)
 	rise.parallel().tween_property(pose,"amount",0.0,0.53)
 	if hinge:
-		var clear := to_global(Vector3(side*1.53,0,.74))
+		var handle := hinge.find_child("Grip*",true,false) as Node3D
+		var clear := to_global(Vector3(side*1.88,0,.06))
+		if handle:
+			clear = handle.global_position + global_basis.x*side*.27 + global_basis.z*.11
 		clear.y = threshold.y
 		rise.tween_property(rig,"global_position",clear,.34)
+		var toward_door := global_basis.x * side
+		rise.parallel().tween_property(rig,"rotation:y",lerp_angle(outward,atan2(toward_door.x,toward_door.z),1.0),.34)
 		rise.tween_callback(func():
+			rig.play_animation("Idle",.12)
 			pose.door_handle = hinge.find_child("Grip*",true,false)
-			pose.door_hand = ".L" if side < 0 else ".R"
+			pose.door_hand = ".R" if side < 0 else ".L"
 			pose.gesture = "door"
 		)
-		rise.tween_property(pose,"amount",.86,.18)
+		rise.tween_property(pose,"amount",1.0,.20)
 		_swing(rise,hinge,0.0,.39)
-		rise.parallel().tween_property(pose,"amount",0.0,.24).set_delay(.15)
+		rise.parallel().tween_property(pose,"amount",0.0,.28).set_delay(.11)
+		rise.parallel().tween_property(rig,"global_position",clear-global_basis.x*side*.28+global_basis.z*.25,.35)
 		rise.tween_callback(AudioManager.play_sfx.bind("res://assets/audio/sfx/sedan_close.wav",false,-5.0))
 	rise.tween_property(rig,"position",Vector3.ZERO,0.45)
 	await rise.finished
@@ -558,7 +567,7 @@ func _water_exit(chosen := Vector3.ZERO) -> Vector3:
 	cap.height = 1.75
 	cap.radius = .36
 	q.shape = cap
-	q.collision_mask = 1|2|4|16
+	q.collision_mask = 1|2|4|8|16
 	var side := global_basis.x.slide(Vector3.UP).normalized()
 	if side.is_zero_approx(): side = Vector3.RIGHT
 	var options := [-side,side,Vector3.UP] if chosen.is_zero_approx() else [chosen]
@@ -631,9 +640,9 @@ func _find_safe_exit_position(required_side := 0.0) -> Vector3:
 		q.shape = capsule
 		q.transform = Transform3D(Basis.IDENTITY,foot+Vector3.UP*.9)
 		q.exclude = exclude
-		q.collision_mask = 1|2|4|16
+		q.collision_mask = 1|2|4|8|16
 		if not space.intersect_shape(q,1).is_empty(): continue
-		var passage := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*.8,foot+Vector3.UP*.8,1|2|4|16,exclude)
+		var passage := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*.8,foot+Vector3.UP*.8,1|2|4|8|16,exclude)
 		if space.intersect_ray(passage).is_empty(): return foot
 	return Vector3.INF
 

@@ -34,6 +34,7 @@ var grip_target := Vector3.ZERO
 var support_target := Vector3.ZERO
 var lift := 0.0
 var jump := 0.0
+var clip_assist := 1.0
 var fall := 0.0
 var landing := 0.0
 var gesture := ""
@@ -146,6 +147,9 @@ func _process_modification() -> void:
 		pose.origin.y = 0.83
 		pose.basis = Basis(Vector3.UP,0.09)
 		pose.origin.z = 0.02 + sin(breath_time * 2.2) * 0.006
+	var door_reach := smoothstep(0.0, 0.8, amount) if gesture == "door" and is_instance_valid(door_handle) else 0.0
+	pose.origin.y -= 0.26 * door_reach
+	pose.basis = Basis(Vector3.RIGHT, 0.51 * door_reach) * pose.basis
 	pose.origin.y -= pickup * 0.48
 	pose.basis = Basis(Vector3.RIGHT, stoop + pickup * 1.21 - fall * 0.45 + landing * 0.14 + jump * 0.35) * pose.basis
 	if impact_lean>0 and not sleeping and not CinematicDirector.is_playing:
@@ -199,7 +203,10 @@ func _process_modification() -> void:
 				"door":
 					hand = rig.to_local(door_handle.global_position) if side == door_hand and is_instance_valid(door_handle) else wrist
 				"work": hand = chest + Vector3(sign_x*0.14,-0.24,0.41)
-			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,wrist.lerp(hand,amount),Vector3(sign_x,-1,-0.4))
+			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,wrist.lerp(hand,door_reach if gesture == "door" else amount),Vector3(sign_x,-1,-0.4))
+			if door_reach > 0 and side == door_hand:
+				_close_hand(rig,side,door_reach * .92)
+				align_grip(rig,side,door_handle.global_position,door_reach)
 			if gesture == "strike" and side == ".R":
 				_close_hand(rig,side,amount)
 		elif brace > 0.0 and side == ".L":
@@ -231,8 +238,8 @@ func _process_modification() -> void:
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-1,-0.45))
 		elif jump > 0.0 or landing > 0.0:
 			# Counter-swing opposite the raised knee, fading with the tuck.
-			_pitch(rig, "UpperArm"+side, sign_x * jump * 0.48 - landing * 0.22)
-			_pitch(rig, "LowerArm"+side, -jump * 0.62 - landing * 0.25)
+			_pitch(rig, "UpperArm"+side, (sign_x * jump * 0.48 - landing * 0.22) * clip_assist)
+			_pitch(rig, "LowerArm"+side, (-jump * 0.62 - landing * 0.25) * clip_assist)
 		elif fall > 0.0:
 			var hand := chest + Vector3(sign_x * 0.35,0.28,0.34)
 			_bend(rig,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,hand,Vector3(sign_x,-0.5,-1))
@@ -256,8 +263,8 @@ func _process_modification() -> void:
 			_run_leg(rig,side)
 		elif jump > 0.0 or landing > 0.0:
 			var lead: bool = side == ".L"
-			_pitch(rig, "UpperLeg"+side, -(0.92 if lead else 0.32) * jump - landing * 0.56)
-			_pitch(rig, "LowerLeg"+side, (1.15 if lead else 1.02) * jump + landing * 0.84)
+			_pitch(rig, "UpperLeg"+side, (-(0.92 if lead else 0.32) * jump - landing * 0.56) * clip_assist)
+			_pitch(rig, "LowerLeg"+side, ((1.15 if lead else 1.02) * jump + landing * 0.84) * clip_assist)
 			# Foot bones are root children. Follow the shin without twisting the shoe.
 			var shin := rig.find_bone("LowerLeg"+side)
 			var foot_id := rig.find_bone("Foot"+side)
@@ -266,7 +273,7 @@ func _process_modification() -> void:
 			ankle.origin = rig.get_bone_global_pose(shin) * offset
 			ankle.basis = Basis(Vector3.RIGHT, jump * (0.18 if lead else 0.48)) * ankle.basis
 			rig.set_bone_global_pose(foot_id, ankle)
-		elif crouch > 0.0 or pickup > 0.0 or sleeping:
+		elif crouch > 0.0 or pickup > 0.0 or sleeping or door_reach > 0.0:
 			var hip := rig.get_bone_global_pose(rig.find_bone("UpperLeg"+side)).origin
 			var foot := Vector3(hip.x,0.07,0.09)
 			if sleeping:

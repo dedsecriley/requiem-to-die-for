@@ -89,7 +89,7 @@ move_forward={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadMotion,"device":-1,"axis":1,"axis_value":-1.0)]
 }
 move_backward={
 "deadzone": 0.2,
@@ -127,7 +127,7 @@ move_backward={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadMotion,"device":-1,"axis":1,"axis_value":1.0)]
 }
 move_left={
 "deadzone": 0.2,
@@ -165,7 +165,7 @@ move_left={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadMotion,"device":-1,"axis":0,"axis_value":-1.0)]
 }
 move_right={
 "deadzone": 0.2,
@@ -203,7 +203,7 @@ move_right={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadMotion,"device":-1,"axis":0,"axis_value":1.0)]
 }
 sprint={
 "deadzone": 0.2,
@@ -224,7 +224,7 @@ sprint={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadButton,"device":-1,"button_index":7)]
 }
 interact={
 "deadzone": 0.2,
@@ -245,7 +245,7 @@ interact={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadButton,"device":-1,"button_index":2)]
 }
 vehicle_exit={
 "deadzone": 0.2,
@@ -352,6 +352,38 @@ toggle_diagnostics={
 "script": null
 )]
 }
+look_left={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":2,"axis_value":-1.0)]
+}
+look_right={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":2,"axis_value":1.0)]
+}
+look_up={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":3,"axis_value":-1.0)]
+}
+look_down={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":3,"axis_value":1.0)]
+}
+pad_aim={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":4,"axis_value":1.0)]
+}
+pad_fire={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":5,"axis_value":1.0)]
+}
+pad_reload={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadButton,"device":-1,"button_index":3)]
+}
+pad_next={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadButton,"device":-1,"button_index":10)]
+}
 swim_ascend={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":32), Object(InputEventJoypadButton,"device":-1,"button_index":0)]
@@ -395,7 +427,7 @@ jump={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadButton,"device":-1,"button_index":0)]
 }
 crouch={
 "deadzone": 0.2,
@@ -416,7 +448,7 @@ crouch={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadButton,"device":-1,"button_index":1)]
 }
 walk_toggle={
 "deadzone": 0.2,
@@ -458,7 +490,7 @@ camera_mode={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadButton,"device":-1,"button_index":8)]
 }
 shoulder_switch={
 "deadzone": 0.2,
@@ -479,7 +511,7 @@ shoulder_switch={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadButton,"device":-1,"button_index":9)]
 }
 handbrake={
 "deadzone": 0.2,
@@ -500,7 +532,7 @@ handbrake={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadButton,"device":-1,"button_index":0)]
 }
 headlights={
 "deadzone": 0.2,

@@ -17,11 +17,37 @@ var civic_brain: Node
 
 
 var _wait_time := 0.0
+var body: ResidentBody
+var _distance_hidden := false
+
+class ResidentBody extends StaticBody3D:
+	var is_sparring_target := false
+	var health: float:
+		get: return 100.0 - get_parent().injury
+
+	func receive_combat_hit(amount: float, _force: float, direction: Vector3, _subdue: bool) -> bool:
+		var before := health
+		get_parent().take_impact(global_position - direction, amount)
+		return health < before
+
+	func vehicle_impact(speed: float) -> void:
+		var resident = get_parent()
+		var world = resident.get_parent()
+		if speed < 15.0 or resident.is_essential_mission_npc or not resident.is_visible_in_tree():
+			return
+		if not world.has_method("dispatch_aid") or CinematicDirector.is_playing or CinematicDirector.is_previewing():
+			return
+		resident.injury = 100.0
+		GameState.set_flag("lost_" + resident.npc_id, true)
+		world.dispatch_aid(global_position)
+		resident.hide()
+		set_deferred("collision_layer", 0)
+
 
 
 func _ready() -> void:
 	# Keep greetings reachable while people occupy their own space.
-	var body := StaticBody3D.new()
+	body = ResidentBody.new()
 	body.collision_layer = 2
 	body.collision_mask = 0
 	var collider := CollisionShape3D.new()
@@ -244,6 +270,19 @@ func _physics_process(delta: float) -> void:
 		return
 	if pastime != "cycle": phase += delta
 	var near := walker.global_position - global_position
+	if rig and not is_essential_mission_npc:
+		# Hide the complete outfit together. Preserve explicit story visibility.
+		var distance_sq := near.length_squared()
+		if _distance_hidden and distance_sq <= 57.0 * 57.0:
+			_distance_hidden = false
+			rig.show()
+			rig.process_mode = Node.PROCESS_MODE_INHERIT
+		elif rig.visible and distance_sq > 65.0 * 65.0 and rig.process_mode == Node.PROCESS_MODE_INHERIT:
+			_distance_hidden = true
+			rig.hide()
+			rig.process_mode = Node.PROCESS_MODE_DISABLED
+	if _distance_hidden:
+		return
 	if near.length_squared() > 6400 and alarm <= 0:
 		return
 	_look -= delta

@@ -18,7 +18,13 @@ func _run() -> void:
 			push_error("Expected the portrait mesh to drive facial animation")
 			quit(1)
 			return
-		var expected := 9 if variant == "wilhelm" else 21
+		for action in ["JumpTakeoff", "JumpAir", "Land"]:
+			actor.play_animation(action, 0)
+			if player.current_animation != action or player.current_animation_length <= 0:
+				push_error("Missing dedicated clip " + action)
+				quit(1)
+				return
+		var expected := 12 if variant == "wilhelm" else 24
 		if skeleton.get_bone_count() != 62 or player.get_animation_list().size() < expected:
 			quit(1)
 			return
