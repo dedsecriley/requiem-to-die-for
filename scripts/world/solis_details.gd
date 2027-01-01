@@ -45,7 +45,8 @@ func _solid(parent: Node3D, base: Vector3, size: Vector3) -> void:
 
 func _build_street() -> void:
 	# The kit pivots sit near the front wall. Keep shallow steps outside the wall collider.
-	var corner := _place(CITY, "Building_Small_1", Vector3(53, 0, 25), -90)
+	var lot := preload("res://scripts/ui/navigation_data.gd").PALMAS_CORNER
+	var corner := _place(CITY, "Building_Small_1", Vector3(lot.position.x, 0, lot.get_center().y+1), -90)
 	_solid(corner, Vector3(-1, 0, -6), Vector3(12, 16.9, 12))
 	var apartments := _place(CITY, "Building_Medium_2_001", Vector3(31, 0, 51), 180)
 	_solid(apartments, Vector3(0, 0, -6), Vector3(15, 25, 12))
