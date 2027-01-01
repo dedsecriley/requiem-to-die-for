@@ -1,0 +1,125 @@
+{
+  "prompt": {
+    "1": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {
+        "ckpt_name": "sd_xl_base_1.0.safetensors"
+      }
+    },
+    "2": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "char_mateo_turnaround.png"
+      }
+    },
+    "3": {
+      "class_type": "ImageCrop",
+      "inputs": {
+        "image": [
+          "2",
+          0
+        ],
+        "x": 0,
+        "y": 0,
+        "width": 361,
+        "height": 756
+      }
+    },
+    "4": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "image": [
+          "3",
+          0
+        ],
+        "upscale_method": "lanczos",
+        "width": 680,
+        "height": 1424,
+        "crop": "disabled"
+      }
+    },
+    "5": {
+      "class_type": "VAEEncode",
+      "inputs": {
+        "pixels": [
+          "4",
+          0
+        ],
+        "vae": [
+          "1",
+          2
+        ]
+      }
+    },
+    "6": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "clip": [
+          "1",
+          1
+        ],
+        "text": "Natural color film photograph of one 26 year old Puerto Solis Latino mechanic in 1976, warm tan skin, dark brown almond eyes, relaxed natural eyelids, soft dark brows, subtle stubble, thick dark brown medium length loose wavy hair naturally side parted, feathered wisps over ears, realistic skin detail, soft daylight, light grey seamless studio background, full length from head to toe, standing relaxed, faded blue short sleeve cotton chambray button shirt, open folded pointed collar, soft wrinkles at waist, tucked into high waisted straight brown work trousers, worn leather belt, scuffed brown leather lace up work boots, both feet visible"
+      }
+    },
+    "7": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "clip": [
+          "1",
+          1
+        ],
+        "text": "wig, doll, mannequin, CGI, plastic skin, glassy stare, crossed eyes, illustration, modern fashion, extra limbs, distorted hands, text, watermark, collage"
+      }
+    },
+    "8": {
+      "class_type": "KSampler",
+      "inputs": {
+        "model": [
+          "1",
+          0
+        ],
+        "positive": [
+          "6",
+          0
+        ],
+        "negative": [
+          "7",
+          0
+        ],
+        "latent_image": [
+          "5",
+          0
+        ],
+        "seed": 7611,
+        "steps": 28,
+        "cfg": 5.0,
+        "sampler_name": "dpmpp_2m",
+        "scheduler": "karras",
+        "denoise": 0.38
+      }
+    },
+    "9": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "8",
+          0
+        ],
+        "vae": [
+          "1",
+          2
+        ]
+      }
+    },
+    "10": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "9",
+          0
+        ],
+        "filename_prefix": "concept_7611"
+      }
+    }
+  }
+}

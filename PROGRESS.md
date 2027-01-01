@@ -993,3 +993,7 @@ Godot 4.8 passed run_airport_audio and run_voice_sync. The latter validated 5,63
 Added 14 optional conversations after Chapter I, with a recorded Wilhelm reply for every speaker. The clinic desk reuses Carmen. The other roles use existing local cast models as temporary visual stand-ins. Look for them along Calle de las Palmas, by the market, airport, dock, garage, hospital exterior and Puerto Solís train and bus stops. The 21 supplied voices now all have dialogue.
 
 Game Studio rated all 28 new recordings 5/5 technically. Local transcription checked each take. The Vulkan voice test selected all 14 NPCs, verified each voice and reply and checked 6,286 timed cues across 271 clips. The taxi probe rendered 27 frames in 1.1 seconds at 640×360 on RTX 3060. The city schedule suite passed 49 checks. These tests use direct positioning and do not cover walking every route.
+
+## 2027-01-01 — Mateo concept review
+
+Added the project character-generator skill and feedback history. Local SDXL produced [portrait](docs/character-reviews/mateo/01/portrait.png) and [standing](docs/character-reviews/mateo/01/full-body.png) concepts from the original turnaround. Pending user review before 3D work. Skill validation passed. Bloodshot 0.1.1 is available. No runtime changes.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Character Generator"
+  short_description: "Review and build the Puerto Solís cast"
+  default_prompt: "Use $character-generator to read the latest cast feedback and resume the current character at its recorded approval stage."
