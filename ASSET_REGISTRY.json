@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "project": "Requiem to Die For",
-  "last_updated": "2026-12-30",
+  "last_updated": "2027-01-01",
   "voice_status": {
     "offline_neural_ogg_count": 120,
     "engine": "ElevenLabs eleven_v3 (73 Chapter I takes), Piper (visitor and legacy dialogue)",
@@ -180,7 +180,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 486436
+      "bytes": 486436,
+      "sha256": "53d4eebb8f6671b56b3742066aa20a3261ede8ccae0135668b7a70b9348fe887"
     },
     {
       "id": "bldg_clinic_ruiz",
@@ -189,7 +190,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 405832
+      "bytes": 405832,
+      "sha256": "8a01a19ce7bdbc9ebeb97a8c1ac8f8df1a43c835c25a80fe1984b9dd8561113d"
     },
     {
       "id": "bldg_market_rosa",
@@ -198,7 +200,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 351272
+      "bytes": 351272,
+      "sha256": "2f56734a27762fd07f41c7e68b4e7d4fb0eab0bd724dae5e0e718703cfcfe5fd"
     },
     {
       "id": "bldg_warsaw_garage",
@@ -207,7 +210,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 434104
+      "bytes": 434104,
+      "sha256": "4fc19baf09c73bfe82cefbd948d6e523622706729f8b5ed865cbd3253df43a67"
     },
     {
       "id": "prop_bench_1976",
@@ -216,7 +220,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 86400
+      "bytes": 86400,
+      "sha256": "b5811d331c5f14b645ab6f6ed00b4a18f1eab3d7c82c700bcf785bb8bafc288c"
     },
     {
       "id": "prop_palm_realistic",
@@ -225,7 +230,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 504140
+      "bytes": 504140,
+      "sha256": "62d329d712e6cba21671246d9efa43cc145279c84158f15a7a4b078a2322f53c"
     },
     {
       "id": "prop_streetlamp_1976",
@@ -234,7 +240,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 87396
+      "bytes": 87396,
+      "sha256": "52784137e1f5b767ee13619beccc99489c07b570e215dbc23db55be06096ec87"
     },
     {
       "id": "coastal_waves",
@@ -243,7 +250,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 882044
+      "bytes": 882044,
+      "sha256": "51141164381d1ead8c569201702d311a6fd12cacb12860f459834789f620dc69"
     },
     {
       "id": "interior_quiet",
@@ -252,7 +260,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 882044
+      "bytes": 882044,
+      "sha256": "1b0b38666ae7db8470c4680e4df04e850c0c8559ec5b95cb0d3815a7432556ff"
     },
     {
       "id": "monsoon_rain_cc",
@@ -263,7 +272,8 @@
       "author": "User:Caesar",
       "license": "Public domain",
       "status": "production_v0.2",
-      "bytes": 882078
+      "bytes": 882078,
+      "sha256": "a7483a0ccde707522f0a086a92ee42d37a8c48f8da27f54303903220b66f70ec"
     },
     {
       "id": "nightmare_pad_soft",
@@ -272,7 +282,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 1058444
+      "bytes": 1058444,
+      "sha256": "9044030928a0b74f69ffc73b073d013cbf2ae3288fb6a4e7156fe3e186cc468a"
     },
     {
       "id": "puerto_solis_radio_1976",
@@ -281,7 +292,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 684476
+      "bytes": 684476,
+      "sha256": "8c7c88e487427067be482cf9e5cf3dee39014967db779574308c3f9dc5e4fbb7"
     },
     {
       "id": "warsaw_main_theme",
@@ -290,7 +302,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 910268
+      "bytes": 910268,
+      "sha256": "777f7c48dd4aa42c8df4c8e015aa8df66009299a4ccdc9d4114e2efb3b443669"
     },
     {
       "id": "warsaw_soft_piano",
@@ -299,7 +312,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 1411244
+      "bytes": 1411244,
+      "sha256": "f311ecdd22d2bdfcb67d1beb56e451bba7b2550b17d4d9af8538b8338ec7265d"
     },
     {
       "id": "car_engine_1974",
@@ -308,7 +322,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 529244
+      "bytes": 529244,
+      "sha256": "fa311da4684762c5a88a8f841a7f86f52c2875b6595101a59d6aa79a16d628a3"
     },
     {
       "id": "door_latch_cc",
@@ -319,7 +334,8 @@
       "author": "Hitachi-Train (talk)",
       "license": "CC BY-SA 3.0",
       "status": "production_v0.2",
-      "bytes": 132378
+      "bytes": 132378,
+      "sha256": "de3bedc15b7df9b0432110fbdd2ce9c4654740fad653b5f200f8df8e4bcd593b"
     },
     {
       "id": "footstep_walk",
@@ -328,7 +344,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 15920
+      "bytes": 15920,
+      "sha256": "9dc1401ec08e66b2b8515b7ec13854460756e81aca8df63d3e64ccfaf54db8e3"
     },
     {
       "id": "m01_epi_001",
@@ -337,7 +354,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 31152
+      "bytes": 31152,
+      "sha256": "841f3a5ed8a09cff7f858b48b43eadfd7a85014cd86a0f819eb594de1ba7e63f"
     },
     {
       "id": "m01_epi_002",
@@ -346,7 +364,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 26244
+      "bytes": 26244,
+      "sha256": "4047fb259c7977fc74e88ef15a79a35e74873c39870cf47ca01296930b7d5012"
     },
     {
       "id": "m01_epi_003",
@@ -355,7 +374,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 40844
+      "bytes": 40844,
+      "sha256": "89458e7790b73536e1fb2579a57077c6da43b5e9400f0573a38df6b5268c511d"
     },
     {
       "id": "m01_epi_004",
@@ -364,7 +384,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 53903
+      "bytes": 53903,
+      "sha256": "fe1a5c695a11d2501af12c25fb8fd1f19cbbb513833ee5f76137d1ac29e8b701"
     },
     {
       "id": "m01_epi_005",
@@ -373,7 +394,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 83709
+      "bytes": 83709,
+      "sha256": "5f52dfa90adebc75685504ae0d739af8bf73ce3569b92a406b7acf1aa863dc06"
     },
     {
       "id": "m01_epi_006",
@@ -382,7 +404,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 23192
+      "bytes": 23192,
+      "sha256": "b7e5a83cfc1b2796008e4e28c008f412d60f35c4ce2d468250beb8b5720f148c"
     },
     {
       "id": "m01_epi_007",
@@ -391,7 +414,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 67019
+      "bytes": 67019,
+      "sha256": "4d9b55bd6b7a8e7abc5eca7bb304a57cfb0bffed4fdf6446d9320a1149ac9c7b"
     },
     {
       "id": "m01_epi_008",
@@ -400,7 +424,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 32641
+      "bytes": 32641,
+      "sha256": "d73b7ba74c3f1cedb18e899a5c7b7d7804bd2b3eb5db0b5dfb04fb4beee7b2ae"
     },
     {
       "id": "m01_epi_009",
@@ -409,7 +434,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 42903
+      "bytes": 42903,
+      "sha256": "e98aede9f56646a5265dbfb895f71309cde6b1d43298a9bfa001f88f99ab0cd6"
     },
     {
       "id": "m01_epi_010",
@@ -418,7 +444,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 18297
+      "bytes": 18297,
+      "sha256": "060d63888ade7ebc1d39b85794f92aba40ceccca31f9c6c22daa00eb198ae5bf"
     },
     {
       "id": "m01_epi_011",
@@ -427,7 +454,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 50226
+      "bytes": 50226,
+      "sha256": "0aef4bc68b32b95c34cc960ee41f0da891352245c0ece8bcc8f383959155d1ce"
     },
     {
       "id": "m01_epi_012",
@@ -436,7 +464,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 21012
+      "bytes": 21012,
+      "sha256": "6e269e155519672854a2405f52131082d5c8655b439d990d9821d9f5ac883617"
     },
     {
       "id": "m01_epi_013",
@@ -445,7 +474,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 32677
+      "bytes": 32677,
+      "sha256": "1239e518b569e6a66645ed0331933b33fb310dc01904d383969a53503bac535b"
     },
     {
       "id": "m01_pro_001",
@@ -454,7 +484,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 28359
+      "bytes": 28359,
+      "sha256": "a8a0ea851af4ecffa8aa16d5525454e8038cccaa345e86157f66bde2deb312e8"
     },
     {
       "id": "m01_pro_002",
@@ -463,7 +494,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 30026
+      "bytes": 30026,
+      "sha256": "a39562476398a17df93d2caeafe21e0243bacef72db7af508909e2844d74e2bc"
     },
     {
       "id": "m01_pro_003",
@@ -472,7 +504,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 36658
+      "bytes": 36658,
+      "sha256": "53e331d54d6e47c9ed544a4e73cd7dcd6f4948942025e168571d2ddb573c0a3f"
     },
     {
       "id": "m01_pro_004",
@@ -481,7 +514,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 15741
+      "bytes": 15741,
+      "sha256": "ec68693ad96ba4e4729a149185248964fc6c720cb292e644bfae9972efbf070e"
     },
     {
       "id": "m01_pro_005",
@@ -490,7 +524,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 23836
+      "bytes": 23836,
+      "sha256": "736deafae353924d7025ad2aa5de33a52dfc65d90921b97ad310ec5bcc7265f8"
     },
     {
       "id": "m01_pro_006",
@@ -499,7 +534,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 19089
+      "bytes": 19089,
+      "sha256": "1652f5ad42b19fed9b7e0d57de067a53623f9b9d5d94cfd08ddb9038619aa728"
     },
     {
       "id": "m01_pro_007",
@@ -508,7 +544,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 22532
+      "bytes": 22532,
+      "sha256": "f8dfb32b06dcc83c89fffa31828d69938c9c9a10373be0d0cbd74653c785b1a2"
     },
     {
       "id": "m01_pro_008",
@@ -517,7 +554,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 22734
+      "bytes": 22734,
+      "sha256": "f93ad31c67b0ce43252ab9b6b0f493bca1b428ed71879b563a42ae41e0899cfc"
     },
     {
       "id": "m01_pro_009",
@@ -526,7 +564,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 36853
+      "bytes": 36853,
+      "sha256": "cdf118c9b3ac258bfb32ecea218a4462362e7506d26a6ad9c9e3243cbc92a3c2"
     },
     {
       "id": "m01_pro_010",
@@ -535,7 +574,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 30369
+      "bytes": 30369,
+      "sha256": "c98dc4b616d701a48c85e3f454a6d0ad4a29bf419ae9f0da60eae6fd3a621116"
     },
     {
       "id": "m01_pro_011",
@@ -544,7 +584,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 66312
+      "bytes": 66312,
+      "sha256": "a4781fc58f25aa6de656a2357db9ea63403e781f70a7963ae489de17b4ed754d"
     },
     {
       "id": "m01_pro_012",
@@ -553,7 +594,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 58270
+      "bytes": 58270,
+      "sha256": "89c8951f69578b07b50ba13a21cd637e0edefce549b67badd971f877ff4edea8"
     },
     {
       "id": "m01_pro_013",
@@ -562,7 +604,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 82283
+      "bytes": 82283,
+      "sha256": "e4c7f5830c219661b21c4464f5632bf837d72d4db5b7a5c7c5f2c3eb1faaf247"
     },
     {
       "id": "m01_pro_014",
@@ -571,7 +614,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 50096
+      "bytes": 50096,
+      "sha256": "af0541603a6f55c0166990ccd854dada2163be9c69ebaf49af66e164b886e942"
     },
     {
       "id": "m01_pro_015",
@@ -580,7 +624,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 61696
+      "bytes": 61696,
+      "sha256": "6f45dc7f4ebc16e805914195805263579bc2e86447b99880b5bdd4aaaca3ad1a"
     },
     {
       "id": "m01_pro_016",
@@ -589,7 +634,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 24332
+      "bytes": 24332,
+      "sha256": "00d9e2b7720dfab9b8cde9d17450d8ea70c8859b995b8e81760eecca9182b6aa"
     },
     {
       "id": "m01_pro_017",
@@ -598,7 +644,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 57145
+      "bytes": 57145,
+      "sha256": "961bc42c6f105cb5d493611def6c85f156fdfab5a988e188cf27741d12763305"
     },
     {
       "id": "m01_pro_018",
@@ -607,7 +654,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 16326
+      "bytes": 16326,
+      "sha256": "578b0579b6907f7174b2db694efe8f4a2b28bc9792206369c135b0b73b346859"
     },
     {
       "id": "m01_pro_019",
@@ -616,7 +664,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 26205
+      "bytes": 26205,
+      "sha256": "6c07c884de5642af8cc5ff1610c0b78a6877e3c4960195d43b07becdedf24808"
     },
     {
       "id": "m01_pro_020",
@@ -625,7 +674,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 31606
+      "bytes": 31606,
+      "sha256": "05057fe5104828c8a94427a30d5bc5f974aab210bd32a822958679bcfc6c12ea"
     },
     {
       "id": "m01_pro_021",
@@ -634,7 +684,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 44820
+      "bytes": 44820,
+      "sha256": "02c084253215ca9c1a29bc2928f1e9567f1ec64a72e9b2aea438fa84bd4e06e7"
     },
     {
       "id": "m01_pro_022",
@@ -643,7 +694,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 23993
+      "bytes": 23993,
+      "sha256": "75e04cbd7f6958fcad707713d579b58a53f93baccda70a96477be72d6b1ff543"
     },
     {
       "id": "m01_pro_023",
@@ -652,7 +704,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 56411
+      "bytes": 56411,
+      "sha256": "81a8f7aed9506cc472750162c47590c208cc9e65b8711b78fed212236d84d3a3"
     },
     {
       "id": "m02_epi_001",
@@ -661,7 +714,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 37603
+      "bytes": 37603,
+      "sha256": "bba009f5a59b138be93639e809f07680b306539f394f132ad49d52b934fa0a43"
     },
     {
       "id": "m02_epi_002",
@@ -670,7 +724,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 25873
+      "bytes": 25873,
+      "sha256": "118011bb4b3559944f0899a74abcc6693ef6e8186d9b1068d51a21ade0729a3b"
     },
     {
       "id": "m02_epi_003",
@@ -679,7 +734,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 67641
+      "bytes": 67641,
+      "sha256": "c4d39ab03eb6133a80ba2477519f68a36e14bb0cbd1b4bc3a0b349c4f75003ae"
     },
     {
       "id": "m02_epi_004",
@@ -688,7 +744,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 29330
+      "bytes": 29330,
+      "sha256": "6f5cc43c14756e9b8e3152311c4374538b4c8f8965d7cab98fbc52703d47d1a1"
     },
     {
       "id": "m02_pro_001",
@@ -697,7 +754,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 38129
+      "bytes": 38129,
+      "sha256": "8db78ae64feabfe2045b7bb1cf63e9e373938d568156f3c75de32816beb341f7"
     },
     {
       "id": "m02_pro_002",
@@ -706,7 +764,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 37492
+      "bytes": 37492,
+      "sha256": "033ee8ac3e6f8260ce830d00ac325ed684b2510a755ab1f0f0f3a61d50e26c44"
     },
     {
       "id": "m02_pro_003",
@@ -715,7 +774,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 65958
+      "bytes": 65958,
+      "sha256": "60ac7b069d6a5ba7df5bad03fd210d9526a05cb1e1ec71f07d8984f7204a15bc"
     },
     {
       "id": "m02_pro_004",
@@ -724,7 +784,8 @@
       "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
       "license": "Open-Source Neural Synthesis (MIT / CC0)",
       "status": "production_v0.2",
-      "bytes": 53495
+      "bytes": 53495,
+      "sha256": "2ce7a5478cfa99bfe4703f6231e548744ecb7c3c700ba5ac79f9dcfba85d4491"
     },
     {
       "id": "char_civilian_01",
@@ -733,7 +794,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 690140
+      "bytes": 690140,
+      "sha256": "1e9e61964c4ef28876d2ecfd825070a2c518215bd058c034e7239b1bd10b3134"
     },
     {
       "id": "char_civilian_02",
@@ -742,7 +804,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 695540
+      "bytes": 695540,
+      "sha256": "6b74baf4e500d4547de763a4145401a17dc8cc8b99b9878f467db6f4a6781290"
     },
     {
       "id": "char_elena",
@@ -761,7 +824,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 705384
+      "bytes": 705384,
+      "sha256": "223cfc93c733556359c82f04937f232004c4521753c6e38aefa15cfe208abd14"
     },
     {
       "id": "char_mateo",
@@ -780,7 +844,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 692120
+      "bytes": 692120,
+      "sha256": "c952d09cd900197478b773f669a07f84e3320e2d7e5901e24bccd0d8e26edd38"
     },
     {
       "id": "char_receptionist",
@@ -789,7 +854,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 695540
+      "bytes": 695540,
+      "sha256": "373d36dfd923e372eb31eb1c80d9a70ca3e0be77dcdbb0a3701421bb795e8bb4"
     },
     {
       "id": "char_security_01",
@@ -798,7 +864,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 708300
+      "bytes": 708300,
+      "sha256": "338aebcae504f58bbb7f32d285d514f7857185ce93accc8cfde6b25d3f465c40"
     },
     {
       "id": "char_shopkeeper_cafe",
@@ -807,7 +874,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 687764
+      "bytes": 687764,
+      "sha256": "97dd5f9705e2f2eb6e6f5b7fdce15023d1b7289bfff87b32b2b6a839165c1d6f"
     },
     {
       "id": "char_shopkeeper_market",
@@ -866,7 +934,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 2876159
+      "bytes": 2876159,
+      "sha256": "17d3addc87b3579e5e7f99d25acca874d887530789f6e2703a7a63bac1b1966c"
     },
     {
       "id": "char_mateo_albedo",
@@ -875,7 +944,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 2955671
+      "bytes": 2955671,
+      "sha256": "4e81e16d36c2ca64eaca04826b5662a55840b5bd788e5bd1a8679a9c4b741c44"
     },
     {
       "id": "char_shopkeeper_market_albedo",
@@ -884,7 +954,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 2951990
+      "bytes": 2951990,
+      "sha256": "bea9e0bf820f8187985aac908f78717ecfc9ea2ee04d4ab9306418416546eca4"
     },
     {
       "id": "char_taxi_driver_albedo",
@@ -893,7 +964,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 2782901
+      "bytes": 2782901,
+      "sha256": "bb44063dd7eeb4f17633a30318ac9c4403ccdc918e73c1d4f46619eb9d11e9c6"
     },
     {
       "id": "char_wilhelm_albedo",
@@ -902,7 +974,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 2767616
+      "bytes": 2767616,
+      "sha256": "8fc671cd9311cf46ff65c070ef38d99ac093f43af05996564029b34b0dde9d31"
     },
     {
       "id": "Building_Medium_2_001",
@@ -912,7 +985,8 @@
       "author": "Quaternius",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 2459520
+      "bytes": 2459520,
+      "sha256": "f880cda0e6072e48961f1dcc4c468a85230a04e7634274c7a86f9bc91842a96d"
     },
     {
       "id": "Building_Small_1",
@@ -922,7 +996,8 @@
       "author": "Quaternius",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 1573420
+      "bytes": 1573420,
+      "sha256": "74f2b4453f211494e09583196dad5f03e7844b15b11227d0794645644f789dc7"
     },
     {
       "id": "Decal_Crosswalk_Wide_buffer",
@@ -932,7 +1007,8 @@
       "author": "Quaternius",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 280
+      "bytes": 280,
+      "sha256": "6318f94da7fb5529f9485b06cd7569fb2615870363fc2ab846634fe9ea37ffeb"
     },
     {
       "id": "Decal_Crosswalk_Wide",
@@ -942,7 +1018,8 @@
       "author": "Quaternius",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 2512
+      "bytes": 2512,
+      "sha256": "f3ec093b5c5d4af6cd46df43c1192b0683f70ca12e73749cb2c370fefd8441f1"
     },
     {
       "id": "Decal_DoubleYellow_Straight_buffer",
@@ -952,7 +1029,8 @@
       "author": "Quaternius",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 140
+      "bytes": 140,
+      "sha256": "c9712444e0e0d760680b795265127021ce78480e24c457c6a9c2fc1ab9f6dd5d"
     },
     {
       "id": "Decal_DoubleYellow_Straight",
@@ -962,7 +1040,8 @@
       "author": "Quaternius",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 2420
+      "bytes": 2420,
+      "sha256": "f23342f8547dda61e5292d0ecb302d800f1541990583c750b16237dbd5f94b42"
     },
     {
       "id": "Prop_Bollard",
@@ -972,7 +1051,8 @@
       "author": "Quaternius",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 11452
+      "bytes": 11452,
+      "sha256": "694a616228bf7c5581e4fb231829ca5c366e2795e4678b3b4df131fc5a6d9b1e"
     },
     {
       "id": "Prop_Drain",
@@ -982,7 +1062,8 @@
       "author": "Quaternius",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 1844
+      "bytes": 1844,
+      "sha256": "8efa31b953c28cbd8a668fc702f58603568f2f110d0b7fbcec0fa4d64af83b3b"
     },
     {
       "id": "Prop_ManholeCover",
@@ -992,7 +1073,8 @@
       "author": "Quaternius",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 5736
+      "bytes": 5736,
+      "sha256": "0788d40fbd3327c12672530235434fcf39272f9593bb4919cf3e6e7e5bfc3e16"
     },
     {
       "id": "Prop_Planter_Single",
@@ -1002,7 +1084,8 @@
       "author": "Quaternius",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 11648
+      "bytes": 11648,
+      "sha256": "9ee206b02ba1329f8bee485cb8bb44ee05a309af4c670084facd2ad32cc4e5a4"
     },
     {
       "id": "T_Street_Decals",
@@ -1012,7 +1095,8 @@
       "author": "Quaternius",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 2233893
+      "bytes": 2233893,
+      "sha256": "90eca7571c910f713952d7568674e231fd21bc6f6693de5514a563c19c91148e"
     },
     {
       "id": "Exterior_Lot_Props_Set",
@@ -1022,7 +1106,8 @@
       "author": "Uncredited in supplied sampler",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 205044
+      "bytes": 205044,
+      "sha256": "8285c6592e8889d57fedf69482518d51d1d02da9237073f169b8d8cd561de6b6"
     },
     {
       "id": "Floor_Jack_Stands_Creeper",
@@ -1032,7 +1117,8 @@
       "author": "Uncredited in supplied sampler",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 381068
+      "bytes": 381068,
+      "sha256": "1c16cfd51deb7a3caf4316a6949d1b34fc6ed2659d09dacaad7c13cecc8dd587"
     },
     {
       "id": "Fuel_Pump_Dispenser",
@@ -1042,7 +1128,8 @@
       "author": "Uncredited in supplied sampler",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 345076
+      "bytes": 345076,
+      "sha256": "a9fd2a382618b9cbd083f6cfb724feed911a4ad7dac3b6064eadfb9369b8b2ce"
     },
     {
       "id": "Rolling_Tool_Chest",
@@ -1052,7 +1139,8 @@
       "author": "Uncredited in supplied sampler",
       "license": "CC0 1.0 Universal",
       "status": "integrated",
-      "bytes": 363784
+      "bytes": 363784,
+      "sha256": "4520db828139c5d5a2b031f0d7c8e4051c83146864aad51a8a0a8244897860e7"
     },
     {
       "id": "damaged_photograph_prop",
@@ -1061,7 +1149,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 10740
+      "bytes": 10740,
+      "sha256": "9c33832cac521c29d4f475471a422a6ceee10a1e4ca4619d215b51fa7248dfcf"
     },
     {
       "id": "damaged_plaster_wall",
@@ -1070,7 +1159,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 24312
+      "bytes": 24312,
+      "sha256": "5e961c48045fd5689e6617f5b8853e37e6f8e25adf5951989ad7567b75043255"
     },
     {
       "id": "distant_aircraft_silhouette",
@@ -1079,7 +1169,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 19604
+      "bytes": 19604,
+      "sha256": "4b8d48e51c727dd63796f113e073bfd7357e5a76c0419a1def5e209a1ff19997"
     },
     {
       "id": "jungle_foliage_cluster",
@@ -1088,7 +1179,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 198444
+      "bytes": 198444,
+      "sha256": "534874f41d8c55977acf644c9fecdaa21799f061f8ae6c34142b54b6bad4bd2e"
     },
     {
       "id": "wartime_apc_1970s",
@@ -1097,7 +1189,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 125260
+      "bytes": 125260,
+      "sha256": "c2ff60bc43ada863f558bedf07482eff3e59ccacad3a95008dec3097fe427987"
     },
     {
       "id": "bed_iron_1976",
@@ -1106,7 +1199,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 5404
+      "bytes": 5404,
+      "sha256": "6df332f5616d501eb4af0bb47583482232f346bc03f38275c602ebee838cbfca"
     },
     {
       "id": "cafe_table_set",
@@ -1115,7 +1209,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 20412
+      "bytes": 20412,
+      "sha256": "0c4e354b694847474361165e14e4e69bbae54fdf281a28aadcf2ac1698826593"
     },
     {
       "id": "hydraulic_lift",
@@ -1124,7 +1219,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 22596
+      "bytes": 22596,
+      "sha256": "20dc1a3fd23cced5a9f5c2416957227e081673f2b0d69a2374a3c5c084dc40a6"
     },
     {
       "id": "market_crate_mangoes",
@@ -1133,7 +1229,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 81992
+      "bytes": 81992,
+      "sha256": "175ae428d1448555e2a5bd6b55333d33af4b809a4d65176ff7d898a9f39eb88f"
     },
     {
       "id": "mechanic_workbench",
@@ -1142,7 +1239,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 22920
+      "bytes": 22920,
+      "sha256": "cce5c47ea681745be3ecd3ab7b203e4f2b872d57daf799d94bd6dadfa0a5d5d4"
     },
     {
       "id": "palm_tree",
@@ -1151,7 +1249,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 36924
+      "bytes": 36924,
+      "sha256": "f117e9d4b23a63b3316e6ad832bc299e99a3a4343626bb2ffddd4d4fa1c1a9a6"
     },
     {
       "id": "rotary_phone",
@@ -1160,7 +1259,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 11844
+      "bytes": 11844,
+      "sha256": "8b92ecb6e4517a602043fee720f6e0f1f8229cb10d510dc5883fb8e5bd42a1bf"
     },
     {
       "id": "spare_parts_crate",
@@ -1169,7 +1269,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 90468
+      "bytes": 90468,
+      "sha256": "a7c9066b555fe8d2ac02b32181df7891bb478873e4e3c9a207d6815176b9ff8c"
     },
     {
       "id": "street_lamp_1976",
@@ -1178,7 +1279,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 19056
+      "bytes": 19056,
+      "sha256": "8c4012f208dcbddca26c50381b2435971bc2ecf9ae409d8562d5f85bc2bae195"
     },
     {
       "id": "therapy_armchair",
@@ -1187,7 +1289,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 17720
+      "bytes": 17720,
+      "sha256": "6ba63e6bda4256e1f0fe3a80aee2abad8124de8089944bf818df19934ab64fa1"
     },
     {
       "id": "transistor_radio",
@@ -1196,7 +1299,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 5332
+      "bytes": 5332,
+      "sha256": "8c8cedc118c5c4768b586108d0c1a357578bcec0a15081e7a279d9692e9a0bf6"
     },
     {
       "id": "makehuman_base",
@@ -1205,7 +1309,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 1749303
+      "bytes": 1749303,
+      "sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c"
     },
     {
       "id": "makehuman_body_only",
@@ -1214,7 +1319,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 1490599
+      "bytes": 1490599,
+      "sha256": "60d9c24b058911589974073a0db53c153ee3a50dcb78dfa792aab25b62ada22d"
     },
     {
       "id": "coastal_asphalt_albedo",
@@ -1225,7 +1331,8 @@
       "author": "Rob Tuytel",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 2606092
+      "bytes": 2606092,
+      "sha256": "72421d5234476c26c3f67232e13f5aa4726a4fc22207191b2c02e239cc55bf24"
     },
     {
       "id": "coastal_asphalt_normal",
@@ -1236,7 +1343,8 @@
       "author": "Rob Tuytel",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 468749
+      "bytes": 468749,
+      "sha256": "903fa774a6d24ba9219d2c1bfe8ca32c8f3536399f07530b1541c7feff6946d7"
     },
     {
       "id": "coastal_asphalt_roughness",
@@ -1247,7 +1355,8 @@
       "author": "Rob Tuytel",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 291961
+      "bytes": 291961,
+      "sha256": "3c74d8dea73e5fc894a9ff0adcbce6cdcd73026f86b67c651a8d965b0e756241"
     },
     {
       "id": "coastal_sand_albedo",
@@ -1258,7 +1367,8 @@
       "author": "Rob Tuytel",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 115382
+      "bytes": 115382,
+      "sha256": "5b849983d08fda1c6d28b95b55851c2227697598721b25ff2b85e57cf8b04fc4"
     },
     {
       "id": "coastal_sand_normal",
@@ -1269,7 +1379,8 @@
       "author": "Rob Tuytel",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 262878
+      "bytes": 262878,
+      "sha256": "0133712fbe5de7389948150a6900a687707b93df4e6652b531b6e317b49737b3"
     },
     {
       "id": "coastal_sand_roughness",
@@ -1280,7 +1391,8 @@
       "author": "Rob Tuytel",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 155774
+      "bytes": 155774,
+      "sha256": "1c5ed28fc47821fea601da5f8793462fc1aebe009ea72c272b9c32ce5eb27ccf"
     },
     {
       "id": "wood_planks_albedo",
@@ -1291,7 +1403,8 @@
       "author": "Dimitrios Savva",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 617926
+      "bytes": 617926,
+      "sha256": "47ce0f57b7ae902f4eb194e70569a0da34523f1df57ba2c4116216f403c301d2"
     },
     {
       "id": "wood_planks_normal",
@@ -1302,7 +1415,8 @@
       "author": "Dimitrios Savva",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 696401
+      "bytes": 696401,
+      "sha256": "3ea2d1add30314e45036fa8dc5f0f862588e9b260c45592ab332240b4e25a337"
     },
     {
       "id": "wood_planks_roughness",
@@ -1313,7 +1427,8 @@
       "author": "Dimitrios Savva",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 350805
+      "bytes": 350805,
+      "sha256": "2a7a0922fae95dd8e5af8a1183d014a769353fc6788d17c40f8c2fb19b61800f"
     },
     {
       "id": "workshop_concrete_albedo",
@@ -1324,7 +1439,8 @@
       "author": "Charlotte Baglioni",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 1059399
+      "bytes": 1059399,
+      "sha256": "d3ec34d5eea2fe9cba9e9e11787488c49be6610dd8a07460ad310960eac60f24"
     },
     {
       "id": "workshop_concrete_normal",
@@ -1335,7 +1451,8 @@
       "author": "Charlotte Baglioni",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 973425
+      "bytes": 973425,
+      "sha256": "ec6cf4d4535c873b549fd5ec501ac48bfab3dbb72cc4953ee8f134aa8f02c521"
     },
     {
       "id": "workshop_concrete_roughness",
@@ -1346,7 +1463,8 @@
       "author": "Charlotte Baglioni",
       "license": "CC0 1.0 Public Domain",
       "status": "production_v0.2",
-      "bytes": 268502
+      "bytes": 268502,
+      "sha256": "9749bdf9f44c622df979a3ce13444dea04ee8fdcf8109651ac02843bf5297aab"
     },
     {
       "id": "bg_home_screen",
@@ -1355,7 +1473,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 1551161
+      "bytes": 1551161,
+      "sha256": "64893124b8e48f0a51487852ff12ccb23a87dcb524b88d16ceb21bc2f447911a"
     },
     {
       "id": "bg_loading_screen",
@@ -1364,7 +1483,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 1591364
+      "bytes": 1591364,
+      "sha256": "7408606d253e0d321d6b737312339e1b3fc365151f66a37a2cca5aace2369edb"
     },
     {
       "id": "bg_loading_split_memory",
@@ -1373,7 +1493,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 1521901
+      "bytes": 1521901,
+      "sha256": "75820adda94763539d4f998371cc841a3ade52fceb0ec49e7f31c246e9ab70d5"
     },
     {
       "id": "requiem_logo_mark",
@@ -1382,7 +1503,8 @@
       "source": "node_procedural_synthesis",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 594759
+      "bytes": 594759,
+      "sha256": "1c929a3f224a5ef9630e011a37917a73f2c113ec3ccf0efb90e66f69b7c5508b"
     },
     {
       "id": "delivery_truck_1972",
@@ -1391,7 +1513,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 39284
+      "bytes": 39284,
+      "sha256": "b7abe188d83333d79ca4320fc83f602459460162107ffb3f5cd23e26d7394327"
     },
     {
       "id": "hector_taxi_1974",
@@ -1400,7 +1523,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 461956
+      "bytes": 461956,
+      "sha256": "8d17215a3c378d2622872e7d26ac82e8043cd30dd20a5ea2b6b3dbea5904ebc1"
     },
     {
       "id": "mateo_sedan_1974",
@@ -1409,7 +1533,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 455980
+      "bytes": 455980,
+      "sha256": "cf77bbc9b08e6d19dc01ed85733be75a259c1333f5ccfa37c13479f425d3abff"
     },
     {
       "id": "m16a1_service_rifle_1968",
@@ -1418,7 +1543,8 @@
       "source": "blender_5.3_procedural_pipeline",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.2",
-      "bytes": 96080
+      "bytes": 96080,
+      "sha256": "cecbe3c262f714741d17ef52cceae94df8468345a2c32c436462338987539de4"
     },
     {
       "id": "ch01_arrival_01",
@@ -1480,7 +1606,8 @@
       "author": "Charlotte Baglioni and Dario Barresi",
       "license": "CC0 1.0 Public Domain",
       "status": "integrated",
-      "bytes": 1100243
+      "bytes": 1100243,
+      "sha256": "ea06cda677757b166c514613cfb0caf1d12366b88ad4727e9ba14c1f780947a8"
     },
     {
       "id": "painted_concrete_normal",
@@ -1491,7 +1618,8 @@
       "author": "Charlotte Baglioni and Dario Barresi",
       "license": "CC0 1.0 Public Domain",
       "status": "integrated",
-      "bytes": 897404
+      "bytes": 897404,
+      "sha256": "7afa1d20ad0490d5814ad5466d5dc2965f991c643d65549ffb3ae27579d2eae2"
     },
     {
       "id": "painted_concrete_roughness",
@@ -1502,7 +1630,8 @@
       "author": "Charlotte Baglioni and Dario Barresi",
       "license": "CC0 1.0 Public Domain",
       "status": "integrated",
-      "bytes": 58244
+      "bytes": 58244,
+      "sha256": "c63f1685b20edb6a854b0e24704beaff1470d71fa8560c84226f1d139002d205"
     },
     {
       "id": "wooden_crate_01",
@@ -3648,7 +3777,8 @@
       "source": "blender_5.3_procedural_pipeline (tools/blender/build_morality_reward_props.py)",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.9",
-      "bytes": 108196
+      "bytes": 108196,
+      "sha256": "9ff4a1ee59a0fd137585bb71b7f04b38fc129c47317e52c69392aa3befc08a50"
     },
     {
       "id": "prop_hibiscus_tea_1976",
@@ -3657,7 +3787,8 @@
       "source": "blender_5.3_procedural_pipeline (tools/blender/build_morality_reward_props.py)",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.9",
-      "bytes": 22780
+      "bytes": 22780,
+      "sha256": "b21ab1482100f59e472b7f7b701ff691116a2c08921f59b5ebf6b77d4eca09c8"
     },
     {
       "id": "prop_homemade_meal_1976",
@@ -3666,7 +3797,8 @@
       "source": "blender_5.3_procedural_pipeline (tools/blender/build_morality_reward_props.py)",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.9",
-      "bytes": 13356
+      "bytes": 13356,
+      "sha256": "e65d3c367b16e441a305e8d17a61f993d255de34dc5fa81e4ec916be3715d920"
     },
     {
       "id": "prop_thank_you_letter_1976",
@@ -3675,7 +3807,8 @@
       "source": "blender_5.3_procedural_pipeline (tools/blender/build_morality_reward_props.py)",
       "license": "Original Studio Asset (Requiem to Die For)",
       "status": "production_v0.9",
-      "bytes": 12056
+      "bytes": 12056,
+      "sha256": "f50944c9d02793d3ac8db80781ceb6bc87429c034ef9807553aad6e522cc8e15"
     },
     {
       "id": "requiem_menu_plate",
@@ -4762,7 +4895,11 @@
       "path": "assets/audio/music/pause_sanctuary_cc0.mp3",
       "source": "Internet Archive — The Dust That Rises (Daniel William Lawrence, trimmed 2:15 excerpt)",
       "license": "CC0-1.0",
-      "url": "https://archive.org/details/the-dust-that-rises-full-album"
+      "url": "https://archive.org/details/the-dust-that-rises-full-album",
+      "sha256": "b65e269c54352b225ecabd0d950a3b3c7d6252eb67bfb5d5af75030a31585a2a",
+      "bytes": 2160906,
+      "type": "audio_music_mp3",
+      "source_url": "https://archive.org/details/the-dust-that-rises-full-album"
     },
     {
       "id": "music_radio_folk_1976_cc0",
@@ -4771,7 +4908,11 @@
       "path": "assets/audio/music/radio_folk_1976_cc0.mp3",
       "source": "Internet Archive — Ghostman Blues (Daniel William Lawrence, trimmed 2:15 excerpt)",
       "license": "CC0-1.0",
-      "url": "https://archive.org/details/ghostman-blues-full-album"
+      "url": "https://archive.org/details/ghostman-blues-full-album",
+      "sha256": "7aa77a6547e180dd6de294e0b93ce72d006482be017c7b15b3431e8c30490535",
+      "bytes": 2160901,
+      "type": "audio_music_mp3",
+      "source_url": "https://archive.org/details/ghostman-blues-full-album"
     },
     {
       "id": "music_radio_bossa_1976_cc0",
@@ -4780,7 +4921,11 @@
       "path": "assets/audio/music/radio_bossa_1976_cc0.mp3",
       "source": "Internet Archive — water-bossa-music-169547.mp3 (cl0udn0te)",
       "license": "CC0-1.0",
-      "url": "https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi"
+      "url": "https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi",
+      "sha256": "f2b81bd2d0702e6bd995ba00ea10189f71ed2c99835908d3558b4416621c32c3",
+      "bytes": 1272267,
+      "type": "audio_music_mp3",
+      "source_url": "https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi"
     },
     {
       "id": "music_radio_lounge_1976_cc0",
@@ -4789,7 +4934,11 @@
       "path": "assets/audio/music/radio_lounge_1976_cc0.mp3",
       "source": "Internet Archive — lovely-morning-90-199840.mp3 (cl0udn0te)",
       "license": "CC0-1.0",
-      "url": "https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi"
+      "url": "https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi",
+      "sha256": "120a054b3c18e0d32dbab733ebe9025a2a0d87eeeaaa8dd47031bd2ce1af9b86",
+      "bytes": 2113201,
+      "type": "audio_music_mp3",
+      "source_url": "https://archive.org/details/brazilian-instrumental-music-bossa-nova-samba-lounge-jazz-lo-fi"
     },
     {
       "id": "m1_bag_01",
