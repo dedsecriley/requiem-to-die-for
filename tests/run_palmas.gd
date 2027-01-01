@@ -110,6 +110,28 @@ func _run() -> void:
 		traffic.cars[i].s = i*traffic.LOOP/4.0
 		traffic.cars[i].speed = 0.0
 		traffic._pose(traffic.cars[i])
+	traffic.set_physics_process(false)
+	for c in traffic.cars:
+		var body: Node3D = c.node
+		if not c.bike:
+			for actor in body.get_children():
+				if actor.get("_seat"):
+					check_roof(body,actor)
+		game.player.global_position = body.to_global(Vector3(2,0.1,0))
+		await physics_frame
+		await physics_frame
+		var contact := KinematicCollision3D.new()
+		var hit: bool = game.player.test_move(game.player.global_transform,-body.global_basis.x*2,contact)
+		check(hit and contact.get_collider()==c.hull,body.name+" blocks lateral player movement")
+		game.player.global_position = body.to_global(Vector3(0,0.1,4))
+		await physics_frame
+		await physics_frame
+		check(game.player.global_position.distance_to(body.to_global(Vector3(0,0.1,4)))<0.25,body.name+" lane remains walkable")
+		check(traffic._blocked(c,c.s+7.0),body.name+" cannot sweep through player")
+	game.player.global_position = traffic.STANDS[0]
+	await physics_frame
+	await physics_frame
+	traffic.set_physics_process(true)
 	var cash: int = state.wallet_cents()
 	game.player.global_position = traffic.STANDS[0]
 	traffic.request_cab(0)
@@ -135,6 +157,7 @@ func _run() -> void:
 					var sk: Skeleton3D = actor._skeleton
 					var head: Vector3 = car.node.to_local(sk.to_global(sk.get_bone_global_pose(sk.find_bone("Head")).origin))
 					var foot: Vector3 = car.node.to_local(sk.to_global(sk.get_bone_global_pose(sk.find_bone("Foot.L")).origin))
+					check_roof(car.node,actor)
 					check(head.y+0.18<1.43,"head clears taxi roof")
 					check(foot.y>0.16 and foot.y<0.40,"seated foot above chassis floor")
 		for tick in 3300:
@@ -247,3 +270,25 @@ func _run() -> void:
 	check(game._mission_scene.response==response,"no repeated dispatch for continuous high damage")
 	print("Palmas checks ",checks," failures ",failed," walk phases ",walks)
 	quit(1 if failed else 0)
+
+# Cast against the actual roof triangles, away from the central TAXI sign.
+# Include head/hair mesh bounds, since the Head bone alone misses the crown.
+func check_roof(car: Node3D, actor: Node3D) -> void:
+	var shell: MeshInstance3D = car.get_child(0).find_children("*","MeshInstance3D",true,false)[0]
+	var faces := shell.mesh.get_faces()
+	var crown := 0.0
+	for part in actor.find_children("*","MeshInstance3D",true,false):
+		if part.visible:
+			var bounds: AABB = (car.global_transform.affine_inverse()*part.global_transform)*part.get_aabb()
+			crown = maxf(crown,bounds.end.y)
+	var roof := INF
+	for dz in [-0.12,0.0,0.12]:
+		var point := actor.position + Vector3(signf(actor.position.x)*0.06,2,dz)
+		var height := 0.0
+		for i in range(0,faces.size(),3):
+			var hit = Geometry3D.ray_intersects_triangle(point,Vector3.DOWN,car.to_local(shell.to_global(faces[i])),car.to_local(shell.to_global(faces[i+1])),car.to_local(shell.to_global(faces[i+2])))
+			if hit:
+				height = maxf(height,hit.y)
+		roof = minf(roof,height)
+	print(car.name," ",actor.character_id," crown ",crown," roof ",roof)
+	check(crown>1 and roof-crown>0.03,"roof clears seated mesh bounds by 3 cm")
