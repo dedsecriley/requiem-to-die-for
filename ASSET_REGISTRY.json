@@ -3,8 +3,8 @@
   "project": "Requiem to Die For",
   "last_updated": "2027-01-01",
   "voice_status": {
-    "offline_neural_ogg_count": 120,
-    "engine": "ElevenLabs eleven_v3 (73 Chapter I takes), Piper (visitor and legacy dialogue)",
+    "offline_neural_ogg_count": 246,
+    "engine": "ElevenLabs eleven_v3 (243 takes), Piper (three visitor lines)",
     "web_fallback": "Browser Web Speech API (window.speechSynthesis via JavaScriptBridge)"
   },
   "assets": [
@@ -351,441 +351,441 @@
       "id": "m01_epi_001",
       "path": "assets/audio/voice/mission_01/m01_epi_001.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 31152,
-      "sha256": "841f3a5ed8a09cff7f858b48b43eadfd7a85014cd86a0f819eb594de1ba7e63f"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 72345,
+      "sha256": "838e45a88bbe4e3c5268f7ff10e9c019bb75e1a1da87c640ac9b9b5b7e2ecad4"
     },
     {
       "id": "m01_epi_002",
       "path": "assets/audio/voice/mission_01/m01_epi_002.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 26244,
-      "sha256": "4047fb259c7977fc74e88ef15a79a35e74873c39870cf47ca01296930b7d5012"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 63540,
+      "sha256": "7dcead325bc1c17351346eb1ed7398db3da71b7a4a3438da94ead203055c0ebc"
     },
     {
       "id": "m01_epi_003",
       "path": "assets/audio/voice/mission_01/m01_epi_003.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 40844,
-      "sha256": "89458e7790b73536e1fb2579a57077c6da43b5e9400f0573a38df6b5268c511d"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 112437,
+      "sha256": "4b75aa95975c889401bcb1f4604dbe056c9b3aabee9c5fe8cfe4f26970a3484f"
     },
     {
       "id": "m01_epi_004",
       "path": "assets/audio/voice/mission_01/m01_epi_004.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 53903,
-      "sha256": "fe1a5c695a11d2501af12c25fb8fd1f19cbbb513833ee5f76137d1ac29e8b701"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 141382,
+      "sha256": "dbcfeb3b18e5103f48ec46e943ca0fc31e0dcfb2e4284bdff309b057f785f9fd"
     },
     {
       "id": "m01_epi_005",
       "path": "assets/audio/voice/mission_01/m01_epi_005.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 83709,
-      "sha256": "5f52dfa90adebc75685504ae0d739af8bf73ce3569b92a406b7acf1aa863dc06"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 237799,
+      "sha256": "9b6d778ab4dd0628f98656d3baffb9bbfc62613ca7f17ca7ab0b957854d961c8"
     },
     {
       "id": "m01_epi_006",
       "path": "assets/audio/voice/mission_01/m01_epi_006.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 23192,
-      "sha256": "b7e5a83cfc1b2796008e4e28c008f412d60f35c4ce2d468250beb8b5720f148c"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 52312,
+      "sha256": "bc41d79228cb8b6824beb8e22fc110ad240a6acf1a6dd4af04823838c77b40b1"
     },
     {
       "id": "m01_epi_007",
       "path": "assets/audio/voice/mission_01/m01_epi_007.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 67019,
-      "sha256": "4d9b55bd6b7a8e7abc5eca7bb304a57cfb0bffed4fdf6446d9320a1149ac9c7b"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 190671,
+      "sha256": "baa8f95eacd1e3d2f92105d6105121d6fdb008937b6babce5a18600232a5e2e1"
     },
     {
       "id": "m01_epi_008",
       "path": "assets/audio/voice/mission_01/m01_epi_008.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 32641,
-      "sha256": "d73b7ba74c3f1cedb18e899a5c7b7d7804bd2b3eb5db0b5dfb04fb4beee7b2ae"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 73169,
+      "sha256": "a08d14881f0fce2b8f0e30bd0c817c095d14ef090f629b0805ecee1c3d544766"
     },
     {
       "id": "m01_epi_009",
       "path": "assets/audio/voice/mission_01/m01_epi_009.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 42903,
-      "sha256": "e98aede9f56646a5265dbfb895f71309cde6b1d43298a9bfa001f88f99ab0cd6"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 101975,
+      "sha256": "9eec1c30dd0c3a017010172e74a50ee7d6a10b2130236fc39773bc275b55d2d0"
     },
     {
       "id": "m01_epi_010",
       "path": "assets/audio/voice/mission_01/m01_epi_010.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 18297,
-      "sha256": "060d63888ade7ebc1d39b85794f92aba40ceccca31f9c6c22daa00eb198ae5bf"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 41421,
+      "sha256": "e840eba777a26562ce9dc4fd283c42e179f797a43328c3ff9e7f947008a0e2dd"
     },
     {
       "id": "m01_epi_011",
       "path": "assets/audio/voice/mission_01/m01_epi_011.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 50226,
-      "sha256": "0aef4bc68b32b95c34cc960ee41f0da891352245c0ece8bcc8f383959155d1ce"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 131038,
+      "sha256": "20a514229418edf1397423d8e3083ef7b33e020647f35f1cd8d590d975e05324"
     },
     {
       "id": "m01_epi_012",
       "path": "assets/audio/voice/mission_01/m01_epi_012.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 21012,
-      "sha256": "6e269e155519672854a2405f52131082d5c8655b439d990d9821d9f5ac883617"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 47617,
+      "sha256": "8f30c7825c77aff6e4e4f57757ffc701990e584cfef12064056bc1ecb5fdb8cb"
     },
     {
       "id": "m01_epi_013",
       "path": "assets/audio/voice/mission_01/m01_epi_013.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 32677,
-      "sha256": "1239e518b569e6a66645ed0331933b33fb310dc01904d383969a53503bac535b"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 78773,
+      "sha256": "d407470e063a296c0f3609f0532dbb273c38aecef3735baff837086f481f8b6f"
     },
     {
       "id": "m01_pro_001",
       "path": "assets/audio/voice/mission_01/m01_pro_001.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 28359,
-      "sha256": "a8a0ea851af4ecffa8aa16d5525454e8038cccaa345e86157f66bde2deb312e8"
+      "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 54944,
+      "sha256": "f0f27d23acacdc67709ddebca2e216e61a4e5aa8ad72196871ae586314759c89"
     },
     {
       "id": "m01_pro_002",
       "path": "assets/audio/voice/mission_01/m01_pro_002.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 30026,
-      "sha256": "a39562476398a17df93d2caeafe21e0243bacef72db7af508909e2844d74e2bc"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 65306,
+      "sha256": "7bd4b44996e57d2cfcbb0294d33fdb5e5337135f79bd6f62ae3f1808413be180"
     },
     {
       "id": "m01_pro_003",
       "path": "assets/audio/voice/mission_01/m01_pro_003.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 36658,
-      "sha256": "53e331d54d6e47c9ed544a4e73cd7dcd6f4948942025e168571d2ddb573c0a3f"
+      "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 63900,
+      "sha256": "b35c870ca69f9ad944e773ca62ab5b0bb938d41430e71dcfdc6f52782900c9f1"
     },
     {
       "id": "m01_pro_004",
       "path": "assets/audio/voice/mission_01/m01_pro_004.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 15741,
-      "sha256": "ec68693ad96ba4e4729a149185248964fc6c720cb292e644bfae9972efbf070e"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 27845,
+      "sha256": "2254fea537689aae7c082a0e4d5930148184f1e993b27c90c383dc550cef2c94"
     },
     {
       "id": "m01_pro_005",
       "path": "assets/audio/voice/mission_01/m01_pro_005.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 23836,
-      "sha256": "736deafae353924d7025ad2aa5de33a52dfc65d90921b97ad310ec5bcc7265f8"
+      "source": "ElevenLabs eleven_v3 / BVPhWQykET1TSvfGzrUr",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 72279,
+      "sha256": "5d8ff2be7b9549d0424c6c4d2167c4683c59960151debaed027b8198b6dd7b19"
     },
     {
       "id": "m01_pro_006",
       "path": "assets/audio/voice/mission_01/m01_pro_006.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 19089,
-      "sha256": "1652f5ad42b19fed9b7e0d57de067a53623f9b9d5d94cfd08ddb9038619aa728"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 48398,
+      "sha256": "291c22430a9287f4a5dd90580950c8e50c43c986d568bc733de35cc075a57a04"
     },
     {
       "id": "m01_pro_007",
       "path": "assets/audio/voice/mission_01/m01_pro_007.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 22532,
-      "sha256": "f8dfb32b06dcc83c89fffa31828d69938c9c9a10373be0d0cbd74653c785b1a2"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 63455,
+      "sha256": "766118958d762905c8cfbbe8af95cd280fc5c8aba4cc8fa5edf0b0dde5894a36"
     },
     {
       "id": "m01_pro_008",
       "path": "assets/audio/voice/mission_01/m01_pro_008.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 22734,
-      "sha256": "f93ad31c67b0ce43252ab9b6b0f493bca1b428ed71879b563a42ae41e0899cfc"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 53005,
+      "sha256": "5a31400d158132128d86245930ed32a6d38af59948018f6a9b418977c85ada25"
     },
     {
       "id": "m01_pro_009",
       "path": "assets/audio/voice/mission_01/m01_pro_009.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 36853,
-      "sha256": "cdf118c9b3ac258bfb32ecea218a4462362e7506d26a6ad9c9e3243cbc92a3c2"
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 45813,
+      "sha256": "87dfef8c99eb1b06bd9911006b4aff09da45e6829a14d0408e64d4a594b78d70"
     },
     {
       "id": "m01_pro_010",
       "path": "assets/audio/voice/mission_01/m01_pro_010.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 30369,
-      "sha256": "c98dc4b616d701a48c85e3f454a6d0ad4a29bf419ae9f0da60eae6fd3a621116"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 73391,
+      "sha256": "5413d57e897769847c9525d708ebb04bd3c10d74b909094c9209c779343839c7"
     },
     {
       "id": "m01_pro_011",
       "path": "assets/audio/voice/mission_01/m01_pro_011.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 66312,
-      "sha256": "a4781fc58f25aa6de656a2357db9ea63403e781f70a7963ae489de17b4ed754d"
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 90646,
+      "sha256": "e27dcfaa6739789a989196462eebf556a5b89a9de971816f47df964cc3075c43"
     },
     {
       "id": "m01_pro_012",
       "path": "assets/audio/voice/mission_01/m01_pro_012.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 58270,
-      "sha256": "89c8951f69578b07b50ba13a21cd637e0edefce549b67badd971f877ff4edea8"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 163070,
+      "sha256": "0a6de944e4a8b6c8b5065bed6c84f3e162517052e6c7c39cbb7bbe1966d4b782"
     },
     {
       "id": "m01_pro_013",
       "path": "assets/audio/voice/mission_01/m01_pro_013.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 82283,
-      "sha256": "e4c7f5830c219661b21c4464f5632bf837d72d4db5b7a5c7c5f2c3eb1faaf247"
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 136645,
+      "sha256": "87b829310d6263e6a56cc5506ca48c22b2f33705b8e5391d15a2406c2e01b55f"
     },
     {
       "id": "m01_pro_014",
       "path": "assets/audio/voice/mission_01/m01_pro_014.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 50096,
-      "sha256": "af0541603a6f55c0166990ccd854dada2163be9c69ebaf49af66e164b886e942"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 136145,
+      "sha256": "74499935432b3450d4416bf835f18597872be348c711142f36b68b7585718e9c"
     },
     {
       "id": "m01_pro_015",
       "path": "assets/audio/voice/mission_01/m01_pro_015.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 61696,
-      "sha256": "6f45dc7f4ebc16e805914195805263579bc2e86447b99880b5bdd4aaaca3ad1a"
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 94802,
+      "sha256": "f1fc42ba20d2e5b6d418cc795854a1cdc9f1b694ded9fec0d2e892caf47c0f33"
     },
     {
       "id": "m01_pro_016",
       "path": "assets/audio/voice/mission_01/m01_pro_016.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 24332,
-      "sha256": "00d9e2b7720dfab9b8cde9d17450d8ea70c8859b995b8e81760eecca9182b6aa"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 78826,
+      "sha256": "c255e478db0cf0713963c50a0160e06e1a5c0f4360bd2607ec07800b682cfe86"
     },
     {
       "id": "m01_pro_017",
       "path": "assets/audio/voice/mission_01/m01_pro_017.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 57145,
-      "sha256": "961bc42c6f105cb5d493611def6c85f156fdfab5a988e188cf27741d12763305"
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 78580,
+      "sha256": "ef0fcb106c7741ac8b484efc4b05748df6140f812b35f2a1c536438ccaf673b7"
     },
     {
       "id": "m01_pro_018",
       "path": "assets/audio/voice/mission_01/m01_pro_018.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 16326,
-      "sha256": "578b0579b6907f7174b2db694efe8f4a2b28bc9792206369c135b0b73b346859"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 28416,
+      "sha256": "fcb4d55ddc308fef8931f149b82f7ffee3ede78be3c454dbacbee05e607e04b7"
     },
     {
       "id": "m01_pro_019",
       "path": "assets/audio/voice/mission_01/m01_pro_019.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 26205,
-      "sha256": "6c07c884de5642af8cc5ff1610c0b78a6877e3c4960195d43b07becdedf24808"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 54183,
+      "sha256": "aacc6e61d3092cfb137cc6e554893eebeb38c83c0cb44908f481b2d408b21c63"
     },
     {
       "id": "m01_pro_020",
       "path": "assets/audio/voice/mission_01/m01_pro_020.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 31606,
-      "sha256": "05057fe5104828c8a94427a30d5bc5f974aab210bd32a822958679bcfc6c12ea"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 93920,
+      "sha256": "d44c8c6053b4f2ed11f927162e6c2b6f856a3d726deaf2d10dc9da6c5ab2c2a7"
     },
     {
       "id": "m01_pro_021",
       "path": "assets/audio/voice/mission_01/m01_pro_021.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 44820,
-      "sha256": "02c084253215ca9c1a29bc2928f1e9567f1ec64a72e9b2aea438fa84bd4e06e7"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 114277,
+      "sha256": "7c8ef9e2a748904ee0f20f3d9b7493d1c74d1ded538fc9e5e4ef46bfb06cf022"
     },
     {
       "id": "m01_pro_022",
       "path": "assets/audio/voice/mission_01/m01_pro_022.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 23993,
-      "sha256": "75e04cbd7f6958fcad707713d579b58a53f93baccda70a96477be72d6b1ff543"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 63146,
+      "sha256": "6310bd60fea7cf1ea1285d70367a314cd1585116d551a9ab45d76ee31ce14b53"
     },
     {
       "id": "m01_pro_023",
       "path": "assets/audio/voice/mission_01/m01_pro_023.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 56411,
-      "sha256": "81a8f7aed9506cc472750162c47590c208cc9e65b8711b78fed212236d84d3a3"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 156961,
+      "sha256": "c2a49b2ce54c80fed33875273489db254b9cdf1e9bb1aff9d672b7919673c6b3"
     },
     {
       "id": "m02_epi_001",
       "path": "assets/audio/voice/mission_02/m02_epi_001.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 37603,
-      "sha256": "bba009f5a59b138be93639e809f07680b306539f394f132ad49d52b934fa0a43"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 90875,
+      "sha256": "acc6f4c63aa9affddf7b98685b58c81331321a438c5699ec80698e365f09e2a4"
     },
     {
       "id": "m02_epi_002",
       "path": "assets/audio/voice/mission_02/m02_epi_002.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 25873,
-      "sha256": "118011bb4b3559944f0899a74abcc6693ef6e8186d9b1068d51a21ade0729a3b"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 62785,
+      "sha256": "7bbc8ebd68f208e0b989b6cd30a377c02830b34277354bea0233c3b0423d38a5"
     },
     {
       "id": "m02_epi_003",
       "path": "assets/audio/voice/mission_02/m02_epi_003.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 67641,
-      "sha256": "c4d39ab03eb6133a80ba2477519f68a36e14bb0cbd1b4bc3a0b349c4f75003ae"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 184215,
+      "sha256": "c5f984519711d8bc06b4ce7dac6df11fb92cb322cc76d8476925651f93e08866"
     },
     {
       "id": "m02_epi_004",
       "path": "assets/audio/voice/mission_02/m02_epi_004.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 29330,
-      "sha256": "6f5cc43c14756e9b8e3152311c4374538b4c8f8965d7cab98fbc52703d47d1a1"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 73729,
+      "sha256": "e1095fd1f2b9d6c095154b2a77bb41f3a574e14cee2d5893167cf2c229af12cf"
     },
     {
       "id": "m02_pro_001",
       "path": "assets/audio/voice/mission_02/m02_pro_001.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 38129,
-      "sha256": "8db78ae64feabfe2045b7bb1cf63e9e373938d568156f3c75de32816beb341f7"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 93128,
+      "sha256": "424dafe84a3f63a5c653f5effad5f90b3e26717e56cb6372c6245d88ab7e0bc2"
     },
     {
       "id": "m02_pro_002",
       "path": "assets/audio/voice/mission_02/m02_pro_002.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 37492,
-      "sha256": "033ee8ac3e6f8260ce830d00ac325ed684b2510a755ab1f0f0f3a61d50e26c44"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 85591,
+      "sha256": "f304b19b3b0b162079df835be3f28b09fc1dbc71c19de24d97d1e67c3fd46d49"
     },
     {
       "id": "m02_pro_003",
       "path": "assets/audio/voice/mission_02/m02_pro_003.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 65958,
-      "sha256": "60ac7b069d6a5ba7df5bad03fd210d9526a05cb1e1ec71f07d8984f7204a15bc"
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 194206,
+      "sha256": "1da5a412a137a969a62c3f2f3b7fff594878239de1bf89f3418871470d3bda81"
     },
     {
       "id": "m02_pro_004",
       "path": "assets/audio/voice/mission_02/m02_pro_004.ogg",
       "type": "voice_ogg",
-      "source": "Rhasspy Piper Neural TTS (en_US ONNX: ryan/amy/joe)",
-      "license": "Open-Source Neural Synthesis (MIT / CC0)",
-      "status": "production_v0.2",
-      "bytes": 53495,
-      "sha256": "2ce7a5478cfa99bfe4703f6231e548744ecb7c3c700ba5ac79f9dcfba85d4491"
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 119989,
+      "sha256": "0a4645fc001744a050ffa46f7eb5e008e0f24c9cf22b4bc9f6e4e00c1e16f683"
     },
     {
       "id": "char_civilian_01",
@@ -1553,18 +1553,18 @@
       "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 9323,
-      "sha256": "88e43aba7a91ae7813df829c3a397fb2e2ddf3c156d9a30671aeba87a4f2db4e"
+      "bytes": 11949,
+      "sha256": "7699d114d519a90d8b8aff0a47e92a4509f5592e20ecdfd90e6eb5542a2bdb47"
     },
     {
       "id": "ch01_arrival_02",
       "path": "assets/audio/voice/chapter_01/ch01_arrival_02.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 15368,
-      "sha256": "10955d71f6484b79a922392b7d3cf4bf0d60c6e9f2b2856dff5127af532d5d01"
+      "bytes": 17260,
+      "sha256": "23b8f97107253a0fb3afde09ac4d16c070eb6f759bab590abe18b687e3a6c73f"
     },
     {
       "id": "ch01_arrival_03",
@@ -1573,18 +1573,18 @@
       "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 11551,
-      "sha256": "53acce0549c80803a5f7b53120ff19eb474c977bd684f4c93ab36046e165e753"
+      "bytes": 14795,
+      "sha256": "07023d3921528579e2946bc54dd2a69c2de6a7fb06fc25e8b2cd6c90ddac1554"
     },
     {
       "id": "ch01_arrival_04",
       "path": "assets/audio/voice/chapter_01/ch01_arrival_04.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 11046,
-      "sha256": "45dc4fbe0533833930176c2d51985d0f3c04c2621fd0a835004431409b4c7f15"
+      "bytes": 14984,
+      "sha256": "21762c37e4bf380ca92f70d27657c4557b0dcf705011aef30fe75a8e88b3a15e"
     },
     {
       "id": "arrivals_cart_1976",
@@ -2132,101 +2132,101 @@
       "id": "ch01_m01_05",
       "path": "assets/audio/voice/chapter_01/ch01_m01_05.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 24072,
-      "sha256": "d99613f599c1cbb7056495a7817eef390f2c9c6e1ed701594a142a6a1225acbd"
+      "bytes": 34908,
+      "sha256": "028744fe5ac09e86ded050fec47625def178c40d9e591290df45a3d56ae78dcf"
     },
     {
       "id": "ch01_m02_01",
       "path": "assets/audio/voice/chapter_01/ch01_m02_01.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / nTkjq09AuYgsNR8E4sDe",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 17033,
-      "sha256": "9d3a61a07a504982263c2801e3eaec1ca31a8d9eb3b05d91e31c05a1a5940ee3"
+      "bytes": 16765,
+      "sha256": "7dfccd5f07d5bc833cf263c40eb963d4bc058e5b5ac9182a2b44f6dbb5fb7662"
     },
     {
       "id": "ch01_m02_02",
       "path": "assets/audio/voice/chapter_01/ch01_m02_02.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 31065,
-      "sha256": "de568063632c7f4a7233fa68a6716cf0936d4b7030fe038c14c6e31061828b9f"
+      "bytes": 43307,
+      "sha256": "5a4a61b7eb606d8d238d38f8945148629596ad382664d86f768cae89eb97cb6c"
     },
     {
       "id": "ch01_m02_03",
       "path": "assets/audio/voice/chapter_01/ch01_m02_03.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / nTkjq09AuYgsNR8E4sDe",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 21490,
-      "sha256": "1ee45ebab71a57d28d7f4186b21470a291329d6b4db0636c629da1d59a182cab"
+      "bytes": 23564,
+      "sha256": "4560f96d2fb6002d9f07d7b81b1df6b69d6b568e3b473bb0fb27aed735877b4d"
     },
     {
       "id": "ch01_m02_04",
       "path": "assets/audio/voice/chapter_01/ch01_m02_04.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 20225,
-      "sha256": "f9e34ffd4b70898f4ebb4d3cb99e899aeab365664d9d767dd545ea4db4a7a0a6"
+      "bytes": 30749,
+      "sha256": "d158dbefea389152587e34da873c9786f8a3748a6c8205006617329c620d2dbe"
     },
     {
       "id": "ch01_m02_05",
       "path": "assets/audio/voice/chapter_01/ch01_m02_05.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / nTkjq09AuYgsNR8E4sDe",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 46289,
-      "sha256": "6e9b09d74fbd27a25087fd4adc2f5cc9881d9e8832e55c1e91f74a17eccbb849"
+      "bytes": 43719,
+      "sha256": "dbd7d7b47bc6924f4b57f2fd85be0461eac310862e80586b998d6503fba6e2b8"
     },
     {
       "id": "ch01_m02_06",
       "path": "assets/audio/voice/chapter_01/ch01_m02_06.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 21534,
-      "sha256": "a48bc68f55acead6c6c27085bcb83b1a6ab144145f62e50f333fd783984f9d97"
+      "bytes": 28584,
+      "sha256": "98da82bc28d148b42003d1e1e19e07c67a9037d9e626d422f8176cd95185fc38"
     },
     {
       "id": "ch01_m02_07",
       "path": "assets/audio/voice/chapter_01/ch01_m02_07.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / nTkjq09AuYgsNR8E4sDe",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 47307,
-      "sha256": "73f56822c6b8d2ccaf8bc4ca51b7113cff5c3141e40b1b53c6b14a321a25592e"
+      "bytes": 59050,
+      "sha256": "6f29a0e02c85cfa6d34fc65dd090a5c7bb6da79c2dec61aa70eeee2be9dd203d"
     },
     {
       "id": "ch01_m02_08",
       "path": "assets/audio/voice/chapter_01/ch01_m02_08.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 24181,
-      "sha256": "1b018c731fd969309926db68d7c6553ba498139129d94538749a346e8bd48b3e"
+      "bytes": 31873,
+      "sha256": "e863ad54e890cb716b3682f7b2325a741c8bc3073debefe730c64b2d8efae607"
     },
     {
       "id": "ch01_m02_09",
       "path": "assets/audio/voice/chapter_01/ch01_m02_09.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / nTkjq09AuYgsNR8E4sDe",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 19509,
-      "sha256": "c8dfa0f88e432a395017d034e3863a248c2e7867f044934e14af076f344312b7"
+      "bytes": 22996,
+      "sha256": "e8f00fb73939955344cba8ce07f221fd0107094e7a14ed1c8d1977e46927c917"
     },
     {
       "id": "ch01_m03_01",
@@ -2235,18 +2235,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 29418,
-      "sha256": "c0ed6fafadbb53b22688b3a7431745155433a048f85209f989db23411a6891ae"
+      "bytes": 38381,
+      "sha256": "c13850d5bbab384c295639da6cff6191a496c0bf2c2e3596990f6ddc18df9d75"
     },
     {
       "id": "ch01_m03_02",
       "path": "assets/audio/voice/chapter_01/ch01_m03_02.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 12181,
-      "sha256": "2c1674d11361123243c55f9ae40f0edb653ddb10889d78f92cf3ec999a5a3827"
+      "bytes": 20472,
+      "sha256": "02066dc6c3bb88dceb1edf24763fbdab37ceb7c4c05dd95d69c99d8f5b3c0ba6"
     },
     {
       "id": "ch01_m03_03",
@@ -2255,18 +2255,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 28742,
-      "sha256": "ee3125830d4370f410d4faaeb241294a91ed876845a47d7aaf9bfbb4ab804c51"
+      "bytes": 36163,
+      "sha256": "d33696a54ea8d842f4abeddc43f74c66414a6d7a03fce10deedbb15eddf39b2d"
     },
     {
       "id": "ch01_m03_04",
       "path": "assets/audio/voice/chapter_01/ch01_m03_04.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 19596,
-      "sha256": "3b6fd7af35706153b8e7e00919870e36954fe8e97bbf98569e17ed834bc1ce7e"
+      "bytes": 29038,
+      "sha256": "df0426d53fcddfc584587263855fe1bd1ba9c9ddfb385d289c0ae2492f2f03de"
     },
     {
       "id": "ch01_m03_05",
@@ -2275,8 +2275,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 28028,
-      "sha256": "d4b041eee5441df14d4c0a033b5310c8910743ad90042092304e701df7f3a347"
+      "bytes": 34698,
+      "sha256": "1ad4d2fc639e0c8e2816132aabfb635a7ba9451412193a749a460d13399bbc66"
     },
     {
       "id": "ch01_m03_06",
@@ -2285,18 +2285,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 37327,
-      "sha256": "af6b224ff7b85c666102aad6f6e0f95f14db8268cc57a5d16ea9e80a9e353809"
+      "bytes": 50620,
+      "sha256": "61fab1ac318120e55af12f311552fa8b6a88f22bcd940cb854ecd0d6891a94ea"
     },
     {
       "id": "ch01_m03_07",
       "path": "assets/audio/voice/chapter_01/ch01_m03_07.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 28886,
-      "sha256": "88f0f753b7aca429e149feee90079e1961e0aa18d58b7100e5284c14c89de419"
+      "bytes": 43455,
+      "sha256": "fe2b830c109eed3aeedfe5464985db10bbb506a75c17263bdf488ca1d82526b4"
     },
     {
       "id": "ch01_m03_08",
@@ -2305,8 +2305,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 25632,
-      "sha256": "9fd191aa10309782f150438ff5b09d049f6bd091c18584d8e430a1f077ceb2ae"
+      "bytes": 32228,
+      "sha256": "2f88390ac37efe375d6d81e5e6c33f92946e7d3f2c90c20078bae3033c3bae64"
     },
     {
       "id": "ch01_m03_09",
@@ -2315,18 +2315,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 13657,
-      "sha256": "d8c38d07d9ea28db07703a9ef5d0a70245cf35d3fbc06a0ef3d319c3b7024a86"
+      "bytes": 17090,
+      "sha256": "13451750031995882b13ebd5f3bb7291aa5137cd21ab079b80c681122ca3605d"
     },
     {
       "id": "ch01_m03_10",
       "path": "assets/audio/voice/chapter_01/ch01_m03_10.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 20723,
-      "sha256": "8206d1fd5af9eb28da8225e202d49a9a920c1ffb3153d85e39a6d06737b66755"
+      "bytes": 24874,
+      "sha256": "894e374ecd6a8c4c68f5791803147e13e3809deba649268f1db9ddc73e875e75"
     },
     {
       "id": "ch01_m03_11",
@@ -2335,8 +2335,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 17376,
-      "sha256": "e2b7b1f1033dc2d531affd5eeb18c1195fbe6c22bbdb5fad37e4f089e5596f31"
+      "bytes": 21566,
+      "sha256": "76042bf79ab871822c6626018e3d5db31abb7f438b628900e10e0e9cad5ade28"
     },
     {
       "id": "ch01_m03_12",
@@ -2345,18 +2345,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 51656,
-      "sha256": "de722b63de42a95fc92588e9367f7bddad28783520a49b60152122843a2ed6bc"
+      "bytes": 70799,
+      "sha256": "0d57e223eab2f1db4222378de1ca1987ce83764c8aeb76b3356b63bdf88340e4"
     },
     {
       "id": "ch01_m03_13",
       "path": "assets/audio/voice/chapter_01/ch01_m03_13.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 12746,
-      "sha256": "3c2d8805a885963502800844ea4692a91ef9be8634690f5dfc84649a857ce520"
+      "bytes": 16978,
+      "sha256": "7966ce44e379b6c6ff821a5d3f4a7723698291a046b54222598977f532cb0712"
     },
     {
       "id": "ch01_m03_14",
@@ -2365,18 +2365,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 43287,
-      "sha256": "96e1a2a31c062f50ea23001fbf8a521cb1596eb4d14edfb95656db377a60daef"
+      "bytes": 57389,
+      "sha256": "07fcd0e126095538f507f09f550436a05a227f44f0eb87a5a461dee131b26d17"
     },
     {
       "id": "ch01_m03_15",
       "path": "assets/audio/voice/chapter_01/ch01_m03_15.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 27602,
-      "sha256": "963df008511d0d5a881db814fa0e9b9dcfa66e01f8cce4bfb0144742400b7f67"
+      "bytes": 41493,
+      "sha256": "2b5905bace5d5af87247dbc19f62934eefdc9962d022ff1c249712b5b8cbd731"
     },
     {
       "id": "ch01_m03_16",
@@ -2385,8 +2385,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 33460,
-      "sha256": "6ad79a846f691a97e37855701013cc6a34df772e4b886acc4255a999d1dda48d"
+      "bytes": 47827,
+      "sha256": "d0354b3f8fa4c7ab2d2d8bd262b40df8b689c9bbd2bf5d99fc4078df0ab30318"
     },
     {
       "id": "ch01_m03_17",
@@ -2395,18 +2395,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 15077,
-      "sha256": "7abf97305a688444552fc500bd43020e557d349082a6367e86fe0646575aba9c"
+      "bytes": 20100,
+      "sha256": "584020b766cf1c701f6a4999414aa8a666ea7566a05a7ef04155a2a1ee8c5d8f"
     },
     {
       "id": "ch01_m03_18",
       "path": "assets/audio/voice/chapter_01/ch01_m03_18.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 18017,
-      "sha256": "ee5c9576c8910852397af80a2b123bf8f91623411d242bc960869b4dabb4b5ac"
+      "bytes": 27878,
+      "sha256": "482369613fdef83a6b8134c75c6e556d2c5d7bb43f5d5a28d7cf5a4ec39ef4ab"
     },
     {
       "id": "ch01_m03_19",
@@ -2415,8 +2415,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 23945,
-      "sha256": "b9b4ec486482e60a10df2ecce5024f0d870105c6527589f1da141ff38cf656de"
+      "bytes": 30564,
+      "sha256": "8867af2615edfc1c5bf1ce6e8f71f4750aba1967bda66c73722527bdcb0fab1a"
     },
     {
       "id": "ch01_m04_01",
@@ -2425,18 +2425,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 20859,
-      "sha256": "85a7dc05774ddad47c6fd30a7c89b73608c0c03a8f388deddce372f2f7a812ae"
+      "bytes": 26491,
+      "sha256": "c90fc2c75292999df67fd120d0c6e286c125a960af721d31080c92fb66250789"
     },
     {
       "id": "ch01_m04_02",
       "path": "assets/audio/voice/chapter_01/ch01_m04_02.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 16598,
-      "sha256": "61655f03cfa5fd5d3a0295ce63bcf92e4ea559026fa97704afda6035040ad997"
+      "bytes": 21632,
+      "sha256": "c219e3e828a1897a1cbf984a46152a4bd38c1cd704cb1840cae70648e2e45249"
     },
     {
       "id": "ch01_m04_03",
@@ -2445,18 +2445,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 21753,
-      "sha256": "4e28e8f9dee27a9b2b7e811341a67109eaa68c1d59a25a3bda560f31bd4a07d3"
+      "bytes": 27902,
+      "sha256": "a2565b2df41cd55cbeb5fdbbd9de8bd581ead5ab77e0b3913b94bf0e55453a0c"
     },
     {
       "id": "ch01_m04_04",
       "path": "assets/audio/voice/chapter_01/ch01_m04_04.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 20755,
-      "sha256": "1cd1976a20ab73fefd5a83b22c81e0e7f72c72cdc207388e2736b61d2a19029d"
+      "bytes": 29339,
+      "sha256": "961a287edb5ea970d703cf4995f0f7d43f1c4865da59da4702fafcd43b9464a8"
     },
     {
       "id": "ch01_m04_05",
@@ -2465,8 +2465,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 16347,
-      "sha256": "6f8eb4141a35835ce8bea09bc76dbae37d0a3d138117dbd215d63f31c155a906"
+      "bytes": 20742,
+      "sha256": "e26e48940733922c6d478a7dbce95e04959b438dcf3ed946dbda2827a6015c47"
     },
     {
       "id": "ch01_m04_06",
@@ -2485,8 +2485,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 17054,
-      "sha256": "1e4a9f15a0c3d6ba204055f854a894477d4297324e64e9355c01d5147681a827"
+      "bytes": 20606,
+      "sha256": "3dfecbbab67dbf20356737d34faa07608f0ad0bbd3bdcfd098dded8851c98391"
     },
     {
       "id": "ch01_m04_08",
@@ -2505,8 +2505,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 15279,
-      "sha256": "2a74d76c524d13465907f858e4d7df019a7dc3d69d0ad461e21acdfe9733bf89"
+      "bytes": 19139,
+      "sha256": "13ea568fa7e0d11b959aa05a04845330685fc4483a124c2dcc37ed823c7284c1"
     },
     {
       "id": "ch01_m04_10",
@@ -2522,11 +2522,11 @@
       "id": "ch01_m04_11",
       "path": "assets/audio/voice/chapter_01/ch01_m04_11.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 16453,
-      "sha256": "d2d8ff681d4a8a82943e475b95e9f25ee88411ee0368a4c6e0b111d97d7ec841"
+      "bytes": 18701,
+      "sha256": "53683ad5076e6a76caf3595d2e67b2924146cf07ba872b24d47953647dd86e08"
     },
     {
       "id": "ch01_m04_12",
@@ -2535,18 +2535,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 16920,
-      "sha256": "84fafe400a70f033482d63c4f59ed6e8f005bbab436adc7ccb121bd7853b52a7"
+      "bytes": 22226,
+      "sha256": "7c53e2b2933064d4dc42a165ff628d39625de3bfc2ba8948e14e8035ef98b296"
     },
     {
       "id": "ch01_m04_13",
       "path": "assets/audio/voice/chapter_01/ch01_m04_13.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 23496,
-      "sha256": "04beef5d0b6a0776f4022a4ea77f39a41b1425489ff977afa53dfb98240d02a9"
+      "bytes": 21594,
+      "sha256": "20a0273a64fb48b95bba52b10c2b2e90cb63e2c93701336c7fd37fbcd3d6253d"
     },
     {
       "id": "ch01_m04_14",
@@ -2555,8 +2555,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 23864,
-      "sha256": "d8e73969aed690faadafa2294e2a2bb8d6a2583f04a9227c6e2a609a6fc6bf01"
+      "bytes": 31105,
+      "sha256": "82fc5554b9e50802324463ce8cbab7da488e84f226aa8c3d08f1c9c332111d2a"
     },
     {
       "id": "ch01_m04_15",
@@ -2565,18 +2565,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 49492,
-      "sha256": "a72708b1a7c59f91c6f197111ef124aeeb51cf289dd42c3cd6435f974da838be"
+      "bytes": 66127,
+      "sha256": "589591bc4d73190023fcc0ac0768b8a56fe58506b5ddf811d289a737d948ec68"
     },
     {
       "id": "ch01_m04_16",
       "path": "assets/audio/voice/chapter_01/ch01_m04_16.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 17550,
-      "sha256": "59c015fcc492617cab0b900f5bd9b1f9d8ebbb78c6818598fb513929986f3e70"
+      "bytes": 30175,
+      "sha256": "aacb1883b0ce118893562f02389c5913996f6d2832bdac61384eeb8f2991b1a7"
     },
     {
       "id": "ch01_m04_17",
@@ -2585,8 +2585,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 12048,
-      "sha256": "86238f4caee5d73108441fdf325b4a612b300b01b1e5f35339eda8dc16ac2b54"
+      "bytes": 15441,
+      "sha256": "e2f6b7563f9321e4e82bbdf201e31145f09dc636161911460e91f4e747cf2739"
     },
     {
       "id": "ch01_m05_01",
@@ -2595,18 +2595,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 38581,
-      "sha256": "87ae16b6c486990276ba935881791ce99850ebde9c105db4584c4e9f398ba716"
+      "bytes": 53940,
+      "sha256": "7c5d138e67d5e235b3202b2e2e9035833b3831a83ba6e4f0c9944f84b9a0559e"
     },
     {
       "id": "ch01_m05_02",
       "path": "assets/audio/voice/chapter_01/ch01_m05_02.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 19185,
-      "sha256": "0b1f7ff0333eee2440288bddaad3c81e171cda52ba1e4f6725651063747995ca"
+      "bytes": 20553,
+      "sha256": "ec30fd19522ff4454d946d926b05eff906ead6fe4988bce6d7088b8936651bea"
     },
     {
       "id": "ch01_m05_03",
@@ -2615,18 +2615,18 @@
       "source": "ElevenLabs eleven_v3 / 0l6EZBgVj5gBcvxdAQTR",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 26339,
-      "sha256": "a0e208bce16f555e5153960c5f49500d2df9410a3280cec6f7b6511d5e2777b9"
+      "bytes": 33084,
+      "sha256": "8e9a523d434b99b7a180ee63cf3ccbac3e49590d6e18c65c89742d8c977c7e8b"
     },
     {
       "id": "ch01_m05_04",
       "path": "assets/audio/voice/chapter_01/ch01_m05_04.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 22270,
-      "sha256": "72df731c55950c77a8b5ed4759f2a079ffc496935418b9381d2b258735401ac4"
+      "bytes": 31131,
+      "sha256": "6523203fc1e1e40676ed2d595874d48290a706e366496f299b314d46763c7f8c"
     },
     {
       "id": "ch01_m05_05",
@@ -2635,18 +2635,18 @@
       "source": "ElevenLabs eleven_v3 / 0l6EZBgVj5gBcvxdAQTR",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 32009,
-      "sha256": "412970fa979f72a1929b09e32a5db19756001b7b7b7807ced47a87423109c9dd"
+      "bytes": 39263,
+      "sha256": "1a978df7b14db76b26888e2add563fb03bb3fd8fc352ef40a2bf9a157ed37915"
     },
     {
       "id": "ch01_m05_06",
       "path": "assets/audio/voice/chapter_01/ch01_m05_06.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 22302,
-      "sha256": "3b7da57622fbb7fd98c5d3501bfcf40379c5b3768fa359e8fa106e92852c2d92"
+      "bytes": 23624,
+      "sha256": "21638ba65b843d0e3c51bba358363f2c2bcf824a973f59d16a72216af8b70df5"
     },
     {
       "id": "ch01_m05_07",
@@ -2655,8 +2655,8 @@
       "source": "ElevenLabs eleven_v3 / 0l6EZBgVj5gBcvxdAQTR",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 22218,
-      "sha256": "64b8ed34fceed8b1a5e24de6d3e8bd2e84f50b62e7535a0d700d0513e41d8d86"
+      "bytes": 26642,
+      "sha256": "2e62ecd6c5945c5d6e382646e8b3a369a2c6816269f17e4d6257e06e5016219d"
     },
     {
       "id": "ch01_m05_08",
@@ -2665,8 +2665,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 13346,
-      "sha256": "d96a33ff1c8ff4609d11111efa92f6894443727cc092f9869544f6a940657b1c"
+      "bytes": 15998,
+      "sha256": "2ae9be6fe5a0b52a17dfee4240f3e5d7528129ecfd752c691f690d49b2b774f0"
     },
     {
       "id": "ch01_m05_09",
@@ -2675,8 +2675,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 14751,
-      "sha256": "0ef441c3bed294938bc0e1fe8b13b97903ca27ed9d42c528aeb4d58d5b9e37d0"
+      "bytes": 17496,
+      "sha256": "2bff026a69946ea2ce2a8c06ab635cc341fd34458cea9e67b149495d34786a1c"
     },
     {
       "id": "ch01_m05_10",
@@ -2685,28 +2685,28 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 16066,
-      "sha256": "8b947722a1c556bda23194cc1c5b49de6e9ee94b54566fb1dd97aeeb72a97a12"
+      "bytes": 18866,
+      "sha256": "e04f6b121dc54220803b197ef9c3de5b73632fe2712e64d953760e940626b46a"
     },
     {
       "id": "ch01_m05_11",
       "path": "assets/audio/voice/chapter_01/ch01_m05_11.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 19998,
-      "sha256": "14a3537426cfff005eba8c63bf28314f8a4015a72129061a81561010b9b451c8"
+      "bytes": 25101,
+      "sha256": "2d4611508017c8dc5ed0bb10d7a654b21921cbf51587026a83918e8bb605ec1e"
     },
     {
       "id": "ch01_m05_12",
       "path": "assets/audio/voice/chapter_01/ch01_m05_12.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 19454,
-      "sha256": "b40ec87ee4bc9e0f832201630c58bf564cbbbc7208e89320081be14dbaa98f11"
+      "bytes": 15026,
+      "sha256": "5891037d5bf6b7654dd475b2f0212f118f6db4bbcbbb6d71fc8f9d2b79ec0a9e"
     },
     {
       "id": "ch01_m05_13",
@@ -2715,18 +2715,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 21074,
-      "sha256": "4a646c9d5793ff902431571be563eeeb0e0aeadcd4c6b34775e8ff3b220fed42"
+      "bytes": 27677,
+      "sha256": "ea70d09b0527a493b852a77b3c99dda64eba4ef83fd04ae6feefa59354486729"
     },
     {
       "id": "ch01_m05_14",
       "path": "assets/audio/voice/chapter_01/ch01_m05_14.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 19163,
-      "sha256": "af64321a0eb95dad850f10453abd959b213b368836b24c4730ebce73f087e7bd"
+      "bytes": 24629,
+      "sha256": "b8b4c6d46b78a56e8afce6d7922a4bd9cfdb1d3b80a8c5aed53a0d65908b16b4"
     },
     {
       "id": "ch01_m05_15",
@@ -2735,18 +2735,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 18541,
-      "sha256": "3ddc09d3764388588135bbb19f148989a9fe65f913ad687c7ba0388342f94d8f"
+      "bytes": 21804,
+      "sha256": "78b73cbcda0afef13f76c0e18be3377488a4332d2875928f594b7a39f90ad959"
     },
     {
       "id": "ch01_m05_16",
       "path": "assets/audio/voice/chapter_01/ch01_m05_16.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 13899,
-      "sha256": "652de2b79d12bfda3c7da0b8ab6110222ba2d2783dc599901ed957820b0e0b91"
+      "bytes": 19402,
+      "sha256": "7c2c2688c3b57b32e6bbd829f946abb733ed1a880e623ffd43c4f661bf7a831f"
     },
     {
       "id": "ch01_m05_17",
@@ -2755,18 +2755,18 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 29261,
-      "sha256": "1183929fbac20d84bcc8193eaf4cb2708b5477fc691b77a0fc7396bcc5d2add1"
+      "bytes": 37668,
+      "sha256": "4d4bf38790519ac15f5fc93cc23fe4cc5dc4dca4ca92730e3457352252ec2fa1"
     },
     {
       "id": "ch01_m05_18",
       "path": "assets/audio/voice/chapter_01/ch01_m05_18.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 18540,
-      "sha256": "b3e92f31e83881fc93f22f53897c766f8fdcdd21b79d404125ecb333da773112"
+      "bytes": 28017,
+      "sha256": "41fd31571d367ca45fee4cddfb166ff20346e8bdb38534c2668a446db42b61de"
     },
     {
       "id": "ch01_m05_19",
@@ -2775,8 +2775,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 15686,
-      "sha256": "a807c0d92581f54e6f81d36fc6d6779e3e93ed7f32a50d69594153c76fcec912"
+      "bytes": 19503,
+      "sha256": "5b822b27247495f3a5ddddea61164e95f8e4d4951da6d36cdd1ae75b28993699"
     },
     {
       "id": "ch01_m05_20",
@@ -2785,8 +2785,8 @@
       "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 18473,
-      "sha256": "783a82b503f01f3510140594eb3ab921622a99fecf01f7560e4c4ca3c5510f85"
+      "bytes": 23221,
+      "sha256": "151ef667829f4932b33146d6568f11743f8fecb14d8a28d8497d44bbb333462c"
     },
     {
       "id": "kit_Bed_Single",
@@ -3475,18 +3475,18 @@
       "source": "ElevenLabs eleven_v3 / eZxqQzb5CuYo3Kl6EXfZ",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 52240,
-      "sha256": "93744dab461d70e07bcc012df7d137ab997b3de677f3304c8dbca9cda6f13156"
+      "bytes": 66225,
+      "sha256": "2c85ba62ba8c1dc92a23ea46bfdbc75e8706274c0a6ad12175e30c98d5398c84"
     },
     {
       "id": "amb_rosa_001_reply",
       "path": "assets/audio/voice/chapter_01/amb_rosa_001_reply.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 40936,
-      "sha256": "a5e4e8d3200284f57918c9187152e655a5c168b4239ed332a9703d9692404499"
+      "bytes": 59444,
+      "sha256": "16bac8ccd389fc61390107accdd8e0d87958b1b34882b1e346b3382b79cb3c28"
     },
     {
       "id": "amb_rosa_002",
@@ -3495,18 +3495,18 @@
       "source": "ElevenLabs eleven_v3 / eZxqQzb5CuYo3Kl6EXfZ",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 48884,
-      "sha256": "18d3ff8a094da8f70839c74e135171f8b948fd289e93dd96d0df430aade53c71"
+      "bytes": 61287,
+      "sha256": "f4b1222864253c1a94dec70fa95904ab0b56c48a043b96c843d847fed50a5852"
     },
     {
       "id": "amb_rosa_002_reply",
       "path": "assets/audio/voice/chapter_01/amb_rosa_002_reply.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 33147,
-      "sha256": "8727eaeb60212415ca5d099252c6d6a63ff04772cbd922d397b6c4ad63ecb0d6"
+      "bytes": 51552,
+      "sha256": "bd5cc035d3d7b6a900031b26e5207c30a6bb60b037c8adc851c4b2c86243ea52"
     },
     {
       "id": "amb_rosa_003",
@@ -3515,18 +3515,18 @@
       "source": "ElevenLabs eleven_v3 / eZxqQzb5CuYo3Kl6EXfZ",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 57461,
-      "sha256": "b6cafcf3d37018cbe1cd7629ebd201934d0f4e1f2bd8f279cbda474ec5b49474"
+      "bytes": 71606,
+      "sha256": "43fad3d5a41353fc1d734408e47e6b5203e64fb2072bae5db0f5731b3ffd9ed7"
     },
     {
       "id": "amb_rosa_003_reply",
       "path": "assets/audio/voice/chapter_01/amb_rosa_003_reply.ogg",
       "type": "voice_ogg",
-      "source": "ElevenLabs eleven_v3 / htFfPSZGJwjBv1CL0aMD",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
       "status": "integrated",
-      "bytes": 30164,
-      "sha256": "2410954a6a19f408fc5ef05a843aa18fa111455917d4286cfc35ed0ef4dde353"
+      "bytes": 44887,
+      "sha256": "05844571dae68a563fcc0459dd2cf0f5fc86c24c257b849d2a06dcb763e5cd68"
     },
     {
       "id": "wilhelm_home_studio",
@@ -4943,343 +4943,343 @@
     {
       "id": "m1_bag_01",
       "path": "assets/audio/voice/m1_temp/m1_bag_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 19530,
-      "sha256": "79f75b4ed0543a3369a2d23c4fb3b7d6f53c6af7a2e297aa27f329a87c630c9d"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 48742,
+      "sha256": "28ca1193d4a78cc434fe7695c70b1cd3ccee6e6242c05e3e5975f8cbd3a31685"
     },
     {
       "id": "m1_bare_01",
       "path": "assets/audio/voice/m1_temp/m1_bare_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 16896,
-      "sha256": "ed445d80ba020f98530fc5a2360496b9189fe4626679944f33c7ef86f4886c76"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 26126,
+      "sha256": "b88b9e04f7ba26ac3dfa76947f15670ba7d3ee7a8543357281059830ccf4febc"
     },
     {
       "id": "m1_bath_01",
       "path": "assets/audio/voice/m1_temp/m1_bath_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 18557,
-      "sha256": "7060a8f71146b380cc329083f4a2421a286df39ec095e83cae81c11967b1be69"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 55564,
+      "sha256": "af96587ba94954b7422787c063471244fa7fd526fc0fd5a3afe21db10b5727d3"
     },
     {
       "id": "m1_book_01",
       "path": "assets/audio/voice/m1_temp/m1_book_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 19416,
-      "sha256": "a34a506273206379bea66b48897ca80e5888f2cda078d231a14f6df5dc4e00bd"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 45901,
+      "sha256": "229531671f098dd34b48b2d9cd570323199ce8b5186031ae2755eec33b9147f8"
     },
     {
       "id": "m1_choice0_01",
       "path": "assets/audio/voice/m1_temp/m1_choice0_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 23597,
-      "sha256": "72d92dbc1a0529d1f8ab326fac6ff692f279a8f2f92c99dd30a2034a3b3bd4d2"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 54462,
+      "sha256": "a264ab85b7963b1b91944892997f9ccd6d111686772e3243fcfa52085c28706a"
     },
     {
       "id": "m1_choice0_02",
       "path": "assets/audio/voice/m1_temp/m1_choice0_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 23226,
-      "sha256": "ef33f0225b507b3f7d3f6058886f65ac13b9d779a7c9405470459f1dfe8cf2de"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 54582,
+      "sha256": "3bfc5f688b58535e4ecaa1e42f54fa41492c3820a3219f946b2197307fdc934d"
     },
     {
       "id": "m1_choice1_01",
       "path": "assets/audio/voice/m1_temp/m1_choice1_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 26553,
-      "sha256": "65ce29e964fdc785ff313771567bde3a5754c18c681c1cbd529a4561aa278180"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 52378,
+      "sha256": "f1b5bbd4b63d95b050890c8c6e88bcaca11610c0c79efe7acbcacaf48582cc99"
     },
     {
       "id": "m1_choice1_02",
       "path": "assets/audio/voice/m1_temp/m1_choice1_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 18989,
-      "sha256": "dbfb4e29d375144fd82db520426069d6eb427642c47882a11cf7673e8ab8aadc"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 34728,
+      "sha256": "5a300321e51eed24de07012b16d89b8d0f642f7fb3b3febf8b9bb9e582b595b0"
     },
     {
       "id": "m1_choice2_01",
       "path": "assets/audio/voice/m1_temp/m1_choice2_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 16463,
-      "sha256": "b0962ce62eaa9156a71c4ab17d3282f7d37f922a45858c4d881fd7ca70b15b30"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 36426,
+      "sha256": "4098fa24e12d9e353263090f924d2671be96a04ceed24dffd01bd06c05cfc9f1"
     },
     {
       "id": "m1_choice2_02",
       "path": "assets/audio/voice/m1_temp/m1_choice2_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 21311,
-      "sha256": "50806d9285f62cae8e6d7b4b15b61c8d7af4a6dc93d7dd846717606a7e16a7ee"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 52658,
+      "sha256": "d3c3c7f79633e6b2bc7e53dab0d185fedf891242ba83799ead48191fcba2dc10"
     },
     {
       "id": "m1_choice3_01",
       "path": "assets/audio/voice/m1_temp/m1_choice3_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 19882,
-      "sha256": "d1613bb6f1ab9c3b5961297e2d70602ebef50e6262dd72d471cd202e00e13789"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 39608,
+      "sha256": "1a97828348dcad7fb1f7a8d464642aed279119a1eba8d6b54ef19ce663b5eec4"
     },
     {
       "id": "m1_clean_01",
       "path": "assets/audio/voice/m1_temp/m1_clean_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 21144,
-      "sha256": "0021095247a960ea4d7c57bde92c55cc5dd699d0539bfab0a6a65556cac0da2d"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 51366,
+      "sha256": "a9ddecc181be2e42fb6b37a591c6da55f4151f7f777e0f8a32fbcc59fc78a211"
     },
     {
       "id": "m1_clinic_01",
       "path": "assets/audio/voice/m1_temp/m1_clinic_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 15769,
-      "sha256": "4dbc18bcee201b23d6dde114097ce5642b79bb32236b3b1b5389a30a5f5eb3c2"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 28797,
+      "sha256": "11683d0ee34f19dbee5fd836cc1c335e9900d4f6f0038784d5f04a3e9170ac64"
     },
     {
       "id": "m1_clinic_02",
       "path": "assets/audio/voice/m1_temp/m1_clinic_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 21035,
-      "sha256": "f2bb855f5344d7e05723d70be6aa5a0f72dd25ccf793c581582b31204dc3654f"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 70394,
+      "sha256": "cb9eef99334fd9bf91551cfc63dd39554b5edfda29e0be2b8b1d55ae19a89fa7"
     },
     {
       "id": "m1_clinic_03",
       "path": "assets/audio/voice/m1_temp/m1_clinic_03.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 11695,
-      "sha256": "2de88d750216e6e0b167cd118a394dcdc47f3dbd5e645ac12cb909bce09d9125"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 24608,
+      "sha256": "8ac55583adeba5a8c73c2c29f069723310eea766778ce1d4e6441eb95b2525b7"
     },
     {
       "id": "m1_clinic_04",
       "path": "assets/audio/voice/m1_temp/m1_clinic_04.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 20581,
-      "sha256": "217d2601cbff7a5f61f95c70fac6ac9d405f99d4c0414c5c6859cba039522025"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 48929,
+      "sha256": "d19c2f9d1f8460b4dbd1225c174cf7c1bc69e69824e6e47c2c360b7ff26e062f"
     },
     {
       "id": "m1_clinic_05",
       "path": "assets/audio/voice/m1_temp/m1_clinic_05.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 19490,
-      "sha256": "ae99a0987fc881fbe630033fac0840948dd4709d17a07522a54d753396463de9"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 38191,
+      "sha256": "6a688f9371fe132cc23508d71b9904a06589e7e834dd233e0589838bb091874e"
     },
     {
       "id": "m1_commute_01",
       "path": "assets/audio/voice/m1_temp/m1_commute_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 22126,
-      "sha256": "d23417f506b2ed68420315a41f6d02c74d3cc59e6289681e027eb57559027e81"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 50720,
+      "sha256": "0d74f1194ed72508430240fe1e3a0ba29d0db0d0fc47c980d8266bf8d6b52355"
     },
     {
       "id": "m1_commute_02",
       "path": "assets/audio/voice/m1_temp/m1_commute_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 16208,
-      "sha256": "d2b99e35b13ae0b2072affc52659d068057e0679a5d4d0e07e7e4df61fa46052"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 32096,
+      "sha256": "16fcf2fa46d2e6117b9ebd7e649177f49936765d85e8ce4d8cd58fb8830f7039"
     },
     {
       "id": "m1_commute_03",
       "path": "assets/audio/voice/m1_temp/m1_commute_03.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 19536,
-      "sha256": "8523647367c08a6712049745d03a867f3517c9e37621293831b63092267f48c8"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 43656,
+      "sha256": "71cbf3fed92ae38ed1b23b0517feedcd477ca7d9bf555b4090fd33daffcbc2ed"
     },
     {
       "id": "m1_commute_04",
       "path": "assets/audio/voice/m1_temp/m1_commute_04.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 10158,
-      "sha256": "62c86e89776c337396799cece0b2113166e8105b37d35ce9b1b2436d80f01339"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 30691,
+      "sha256": "96e30063028a462fe66145cc665bf636dd566d26fb2d1f341944f50f20ce91f0"
     },
     {
       "id": "m1_commute_05",
       "path": "assets/audio/voice/m1_temp/m1_commute_05.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 17960,
-      "sha256": "16da59245f59934ecfa7dd08a41f5e29421b3de8e8afc6e2ab38cfd5b184de07"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 36130,
+      "sha256": "ae11678339fa4a13c92d403908492d4a09f01ceb881a3d59fb5dd73d0fdd109e"
     },
     {
       "id": "m1_cook_01",
       "path": "assets/audio/voice/m1_temp/m1_cook_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 15951,
-      "sha256": "c5ec268ac0d102232cdcd5df9994fa2b8d65cf262ca46026b29aa421d8091ec3"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 38822,
+      "sha256": "a77b4a2bd39e98d0a43c342e0e1519223535492ea7fb45f1aedf1cf4cb83389d"
     },
     {
       "id": "m1_curb_01",
       "path": "assets/audio/voice/m1_temp/m1_curb_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 21149,
-      "sha256": "28cb443b214b6f6517049b196f5556a9c92ec0226673f1c2d9087e78099405ce"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 46336,
+      "sha256": "83ed720d1588d7be3bca9e6f5d38f1d8293da6ffad0bae44997a3e646a8d40bf"
     },
     {
       "id": "m1_curb_02",
       "path": "assets/audio/voice/m1_temp/m1_curb_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 23299,
-      "sha256": "e08c94a1ed3cb64bcd7264bf54ebaaf09447a3449d8af4398503033d6107b91c"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 54191,
+      "sha256": "9b47854aea4258b55d7198fb06b24a0245d0d68435e42996e1a419defed6458c"
     },
     {
       "id": "m1_curb_03",
       "path": "assets/audio/voice/m1_temp/m1_curb_03.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 18768,
-      "sha256": "d3071db927f73f65ad7f2b7e15a8a116a2b1ebc5bbd23b2d542c9de9dd131cf6"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 35066,
+      "sha256": "e198b71b17b451e48b0a2fe4673daffc95e8698fdb4d47277ef461da65d669eb"
     },
     {
       "id": "m1_curb_04",
       "path": "assets/audio/voice/m1_temp/m1_curb_04.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 9723,
-      "sha256": "8680013208b2b86ec56781fa5b0c1d27472eebaf259ee2218584d284cd66de22"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 14644,
+      "sha256": "b3282dd048123764fe80c3f661acf1ac3ac08aa5d1aa3fd798b374cfe630f9bd"
     },
     {
       "id": "m1_curb_05",
       "path": "assets/audio/voice/m1_temp/m1_curb_05.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 20865,
-      "sha256": "31abc262d864f5c6da24f7febd82880785f07c0d538f86db64831ba155cee78a"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 39881,
+      "sha256": "17e29ebeaec127b79cd6f73c226ca7df4a51d787b9a3b526c42cc9f8e0abd92d"
     },
     {
       "id": "m1_curb_06",
       "path": "assets/audio/voice/m1_temp/m1_curb_06.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 16623,
-      "sha256": "8ccd0221dd5d6a960d546262100664ccb6c26fd49e0bf1fff01c042dd146491e"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 31233,
+      "sha256": "6b1c521667e066317488b2f7b8b28f82f921550c9b850396dae14370024cae7d"
     },
     {
       "id": "m1_curb_07",
       "path": "assets/audio/voice/m1_temp/m1_curb_07.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 15094,
-      "sha256": "2a2a73e37e35799283d3db6a7e3bc7bb05c4c6c3c00c2bdc2d6f356ec1664425"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 25420,
+      "sha256": "e9ea87608fa89711b14130e9dcf3c5bd23e920fd2fbca86eec11826887e707f2"
     },
     {
       "id": "m1_curb_08",
       "path": "assets/audio/voice/m1_temp/m1_curb_08.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 21116,
-      "sha256": "a9125e819a1510596430be0c3307226579d6e9b5938855c39aed5e44971f2376"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 38952,
+      "sha256": "cf48a7968129d1ef48d08de531bc3cb9bd32feeeaac3451a2a60c2dddc1f3722"
     },
     {
       "id": "m1_demand_01",
@@ -5295,13 +5295,13 @@
     {
       "id": "m1_demand_02",
       "path": "assets/audio/voice/m1_temp/m1_demand_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 16405,
-      "sha256": "fa3e67e14181ff7c5857b5f7fca6b3a27eb1374a908297fc5833ba471aff9681"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 32733,
+      "sha256": "af8a8378509b1fcc26a611f54dbfefbe84d12cb1bce6b453e956ee60d368eb1d"
     },
     {
       "id": "m1_demand_03",
@@ -5317,13 +5317,13 @@
     {
       "id": "m1_demand_04",
       "path": "assets/audio/voice/m1_temp/m1_demand_04.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 14017,
-      "sha256": "86185ad3198a73d7776cf27e01ffb49fde87ae9104d7890bc5d9e9ed98f3487e"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 27023,
+      "sha256": "97d80b8646df968cbdb28303df046e5e4ba90c38f522c37de183915fd0e0dc8c"
     },
     {
       "id": "m1_demand_05",
@@ -5339,13 +5339,13 @@
     {
       "id": "m1_demand_06",
       "path": "assets/audio/voice/m1_temp/m1_demand_06.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 12598,
-      "sha256": "392441c649e1a30c0b31456b006549a0674e350bc926c29e35dd3e6f5623d159"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 30821,
+      "sha256": "288b69d6efa0320db98803056dde896e889a9f737f7e2254b8b665cc5610926e"
     },
     {
       "id": "m1_demand_07",
@@ -5361,13 +5361,13 @@
     {
       "id": "m1_demand_08",
       "path": "assets/audio/voice/m1_temp/m1_demand_08.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 17953,
-      "sha256": "830dea8ef387a7e72fbb9814162f2793c31fd64dfa0a301ce7ac487476394a08"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 35349,
+      "sha256": "3a6cae000091fa3721475bbf99b1bff41746db8479a4dba20692be1cda519402"
     },
     {
       "id": "m1_demand_09",
@@ -5383,13 +5383,13 @@
     {
       "id": "m1_demand_10",
       "path": "assets/audio/voice/m1_temp/m1_demand_10.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 10418,
-      "sha256": "0da5c1099abd334130d7d1d0d1c7943bd5a156f73dbd7c083651cdd02fbc1fc8"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 21059,
+      "sha256": "7a41660c60a132aee045d4ed21d5d49bc81b74628662bd4541e5acc7a2ada503"
     },
     {
       "id": "m1_demand_11",
@@ -5405,266 +5405,266 @@
     {
       "id": "m1_discharge_01",
       "path": "assets/audio/voice/m1_temp/m1_discharge_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / p7sm2zw5Us66lZr2brDW",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 26293,
-      "sha256": "1474a0c8098b04d74e9fbcc47bc8389a1d96e51375e1b63caa0576529510bcc3"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 63908,
+      "sha256": "a1af368251dfe1123ff367c41049cffb23565acd13248e8bfdfbeb1070e90df2"
     },
     {
       "id": "m1_discharge_02",
       "path": "assets/audio/voice/m1_temp/m1_discharge_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 15847,
-      "sha256": "83bc31c65fbbea0cbea81558cad4a1d278bdc9c6f93a47c7a372a4f12f680f36"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 31759,
+      "sha256": "8a63ccf037b0ace474750b43ddc6682d33ce218cce81651e8922f829ac259180"
     },
     {
       "id": "m1_discharge_03",
       "path": "assets/audio/voice/m1_temp/m1_discharge_03.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 22904,
-      "sha256": "87f5de1dba6cc3e7d857b105b9def6945da0c1e44ca9e84b04494b547c63a1b3"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 51108,
+      "sha256": "bfdf32e5c237eaf7fa89a0bb2a7b6a99bc74eeec822af690b719cf0a52dda997"
     },
     {
       "id": "m1_discharge_04",
       "path": "assets/audio/voice/m1_temp/m1_discharge_04.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 11289,
-      "sha256": "8a627e7d85f7cfc3f21820c046280905c4973faefdbbe1f17117c8893e764c43"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 25664,
+      "sha256": "8eb202c2c0ff0aae8c08f925f09fc50f5f3178ee8767e0bf88844d98d2373cfa"
     },
     {
       "id": "m1_discharge_05",
       "path": "assets/audio/voice/m1_temp/m1_discharge_05.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 18363,
-      "sha256": "c66b745583c634fbdac868fefa63f07a655e175dd7ddf5717c603c60def586da"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 46201,
+      "sha256": "9b30ab38318fe0e13319702216ba10535658dd09b72efeb1088bb57a1a928d3d"
     },
     {
       "id": "m1_discharge_06",
       "path": "assets/audio/voice/m1_temp/m1_discharge_06.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 8233,
-      "sha256": "cf31c2ff7caa8e31c8a6eb1df10300cd735ce01c1bff5d140f426b1035ebf070"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 20573,
+      "sha256": "90184e01e5ea51b7c65713b97b93e354cc7da7556a36ef354b6b08f63849e364"
     },
     {
       "id": "m1_discharge_07",
       "path": "assets/audio/voice/m1_temp/m1_discharge_07.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 11210,
-      "sha256": "e10541939c8ee901335780d44627ef8dbd54232c7a9a5a7093431fd3c22633c7"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 17812,
+      "sha256": "5e3bb55a0ed82069893d1fb0f391f46fb3eec54161142d38fae096a5a958b79e"
     },
     {
       "id": "m1_dream_01",
       "path": "assets/audio/voice/m1_temp/m1_dream_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 9993,
-      "sha256": "3bd298832bffdba5798a960a556917525e681a8b17dc7453dbddf42c42bc1f0e"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 15960,
+      "sha256": "d36454d0e8933a8517c9bbfeee3732f47f167162f82882525308726c4ae174ca"
     },
     {
       "id": "m1_dream_02",
       "path": "assets/audio/voice/m1_temp/m1_dream_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 13573,
-      "sha256": "af9d0a25060dd3e4e6295ebd8874281ece372a895f0efee85bf5499bbcc4bde4"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 37729,
+      "sha256": "fb591c1bd85d51b4b4da1ea73101968d203458981cb20239add68e7b837b9210"
     },
     {
       "id": "m1_dream_03",
       "path": "assets/audio/voice/m1_temp/m1_dream_03.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 16355,
-      "sha256": "2f86d82b41000062a768be8a184c7d8d3108eca2d1f9599229f01c637d86ce46"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 33119,
+      "sha256": "6f63a957e62439add37404268a528ad98194f52f85dc006f70f154f17c09e154"
     },
     {
       "id": "m1_dream_04",
       "path": "assets/audio/voice/m1_temp/m1_dream_04.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 16844,
-      "sha256": "06480fe2a10e97a664cf5b42d50564d4f9a095c821045afc69e946c2b1da5716"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 32851,
+      "sha256": "da57e9ca2bd0104a539f9d1646590a78085b90bcba367d432d1c184ea29ff815"
     },
     {
       "id": "m1_drive_01",
       "path": "assets/audio/voice/m1_temp/m1_drive_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 20322,
-      "sha256": "3870e10465af901be57bad2c14f1969262e5f69cafaa7db131dc3b63bbe033f0"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 48304,
+      "sha256": "2ff3673277a34fe45869f8cc06cd9a56ff97010aab8461cebe352198b6e0baba"
     },
     {
       "id": "m1_drive_02",
       "path": "assets/audio/voice/m1_temp/m1_drive_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 10716,
-      "sha256": "89b5e54cb2d560e5bc82b521784097b889c91659b31543991697ca7427192469"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 25214,
+      "sha256": "1ad99d14424e6ee17a95e0ec5ae105eb3f584dfd2fd10d619a065d173eaffa89"
     },
     {
       "id": "m1_drive_03",
       "path": "assets/audio/voice/m1_temp/m1_drive_03.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 12960,
-      "sha256": "bbb298a5161100ac89c13f8ec9eb9a80443824c93e721a5772e35778178cd282"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 29922,
+      "sha256": "0e7819b747b5c4e6581c91f2507e62f371bbccd05b73d3e865cc2d88b2b0e305"
     },
     {
       "id": "m1_drive_04",
       "path": "assets/audio/voice/m1_temp/m1_drive_04.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 6932,
-      "sha256": "95c43b665b3a145f7be2f2e362fc15f2da2723f6273ac7c57ed2caf43be86bab"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 12683,
+      "sha256": "8acd1682e0f060dec90c7517caa1588abd425fe0bb718c63e2bfa3df62ef060e"
     },
     {
       "id": "m1_drive_05",
       "path": "assets/audio/voice/m1_temp/m1_drive_05.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 18326,
-      "sha256": "b70cc227eed36c628850875d880bc1fe6611429866e6bb7c4264d30d267bce83"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 44591,
+      "sha256": "055d2f8a25fb917b39211a7d5e80e6ead63127984d3fe97cbfe7365b4b19f513"
     },
     {
       "id": "m1_drive_06",
       "path": "assets/audio/voice/m1_temp/m1_drive_06.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 13965,
-      "sha256": "27142edc959af2ab62fd6733221bd5439dd27d652b01da38e92794023da23674"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 32505,
+      "sha256": "0d0874396ccf523cac4e997212ef0c7d6fca698aa6ea0f7a6e570c8037e8a5fd"
     },
     {
       "id": "m1_eat_01",
       "path": "assets/audio/voice/m1_temp/m1_eat_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 13637,
-      "sha256": "934092e795150fca61d7c5310276219aaa9cdbdbbd1001634935ace168c84805"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 29977,
+      "sha256": "946c0f45abd7124534ebf745fff83dfbb1a09c38fd9518e672797b0522b9f198"
     },
     {
       "id": "m1_enter_01",
       "path": "assets/audio/voice/m1_temp/m1_enter_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 18065,
-      "sha256": "18b7f0163754295aa5a0e03bb092cdaece4fb8f83f69ff7133d6f5d638ee7bd2"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 42873,
+      "sha256": "2394dedb044b16200d249a3fd373cbe68f61561f2653e22fc48178a5e39960b7"
     },
     {
       "id": "m1_found_01",
       "path": "assets/audio/voice/m1_temp/m1_found_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 17386,
-      "sha256": "7ffcb9c67757a7db6af5bdcdbdab8fac2689ca44cd7413a985f79ad8f65617e9"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 33656,
+      "sha256": "ed5e72996ac88818f045e07701127cb7010171cd8f91518a9a250cb2810c47ba"
     },
     {
       "id": "m1_found_02",
       "path": "assets/audio/voice/m1_temp/m1_found_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 27956,
-      "sha256": "702342bc9773fad925e6907253ccb948cbb2ac912f7acce0b0524f684e2c7a1a"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 60276,
+      "sha256": "1d8cda64809eee9321c275de600a7ce5e2b3da55f357f872aafe4d80465b17c1"
     },
     {
       "id": "m1_found_03",
       "path": "assets/audio/voice/m1_temp/m1_found_03.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 17061,
-      "sha256": "14783e806ea022e2c7573a4f80ace23d18c191622f7d4b2adb0883ea06c8f19e"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 35607,
+      "sha256": "ea762faf96b931a252d2639941d8ddb5d39ea891e25764b36ad14a0f0a995a52"
     },
     {
       "id": "m1_glasses_01",
       "path": "assets/audio/voice/m1_temp/m1_glasses_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 15810,
-      "sha256": "137b1a9627c257d6e307e5bc01c212f9db6d2fea9ed8dbaa00e43d510478e041"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 32738,
+      "sha256": "8ec02ebd08992632ab6134a70beac615248e377a7a7594291c3ebbb75718ce8c"
     },
     {
       "id": "m1_inspect_01",
       "path": "assets/audio/voice/m1_temp/m1_inspect_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 19657,
-      "sha256": "0f108f1306e3264712e862b75a8a809bfe4012deba36356dc0db6f9b7894a4ea"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 43602,
+      "sha256": "e856bcb06e5873233b6d4efbad8e04789d9a040c91877d8f47686b2c95027507"
     },
     {
       "id": "m1_knife_01",
@@ -5680,530 +5680,530 @@
     {
       "id": "m1_morning_01",
       "path": "assets/audio/voice/m1_temp/m1_morning_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 8102,
-      "sha256": "67fa6541da04f433ea128dd9e4ad29558b2aa90babde0c3610d52526b2a27b6e"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 14277,
+      "sha256": "d9eb4e14316e6627187d0933b75131fbf0983f57ce4fbe8ca642722162dc5b26"
     },
     {
       "id": "m1_morning_02",
       "path": "assets/audio/voice/m1_temp/m1_morning_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 17155,
-      "sha256": "8577f659676bf27aeccb44e4ebf2946aaced3ee7b916fc35af402a6f3d63e02f"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 33757,
+      "sha256": "25a7608126a6a13cc43b1d5c756c173dad801f5485deea387580e0b6b982a44b"
     },
     {
       "id": "m1_morning_03",
       "path": "assets/audio/voice/m1_temp/m1_morning_03.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 10900,
-      "sha256": "23d4a912e135d5e92738cbbc82b4ab8de6787d758e44097f4118347e99445d37"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 33794,
+      "sha256": "e6952c213233f23db68a7ea56fb00c4e0398e3a98d7cbd35f566a7a356c863fc"
     },
     {
       "id": "m1_morning_04",
       "path": "assets/audio/voice/m1_temp/m1_morning_04.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 14928,
-      "sha256": "defdfb6fb9ea0ea94d44bba8631d89dbd127cdddeadf82d4dcea5d97bb33cf5c"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 32649,
+      "sha256": "c34d743a24d91ab22adf9ba083dbfaab5457f21b86754671d9bcceb3d37d5d67"
     },
     {
       "id": "m1_morning_05",
       "path": "assets/audio/voice/m1_temp/m1_morning_05.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 21290,
-      "sha256": "e091d13ca9e9d90eb3bcec64e76dcf8686ef5251c15fd4b82155bcc1af121334"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 52603,
+      "sha256": "7b2f557ffb41956c1cb282c03614d46bdff84ec3471088aeb46b0e0902d6bd00"
     },
     {
       "id": "m1_morning_06",
       "path": "assets/audio/voice/m1_temp/m1_morning_06.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 23398,
-      "sha256": "56d784d65687c6683a9e543828543b4dc526bb8a3a509983b1076b6844491491"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 52720,
+      "sha256": "69a29bb3d02f8ca8469994061ec31bd73d170e0ca0749667999f93d26879c8d3"
     },
     {
       "id": "m1_morning_07",
       "path": "assets/audio/voice/m1_temp/m1_morning_07.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 11809,
-      "sha256": "f292485cbe19312515e9003dea74c8d8f19ec5c7c2748f7d3f2580491d6ce223"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 35762,
+      "sha256": "4d27011320d9de6db72b7e7340faa5b9304596dd5f9121325a08db0975a85127"
     },
     {
       "id": "m1_morning_08",
       "path": "assets/audio/voice/m1_temp/m1_morning_08.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 22283,
-      "sha256": "f8c4843027c09e30045c373954fa37fb08b0681b4dfeb1ee2e6adfdc04b1b550"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 45705,
+      "sha256": "82968d5a63281eba9b5773d2684265e3d0ee1405da49452e3cabbfaa75952adb"
     },
     {
       "id": "m1_morning_09",
       "path": "assets/audio/voice/m1_temp/m1_morning_09.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 26871,
-      "sha256": "2fcbac5f20229d24b3819d390efc0b702e00684f7483fe9d8031d65936f93eb5"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 51701,
+      "sha256": "21e0889f465983291112a45ab9edc794a4d3fde945524fcdf8277a00a5daa60f"
     },
     {
       "id": "m1_morning_10",
       "path": "assets/audio/voice/m1_temp/m1_morning_10.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 15063,
-      "sha256": "343b310a90803fd96539b9d519d24035c739008568592c54487df0992bbdc3ca"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 35933,
+      "sha256": "6f77eb7d9e62a6e88ad38df36c5b65df20428c127ce010811c3030324568e38c"
     },
     {
       "id": "m1_morning_11",
       "path": "assets/audio/voice/m1_temp/m1_morning_11.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 6260,
-      "sha256": "b69e53c1d08a3fdde87024ca7aca1b3b87e6964258a7a4fbc1545ddd2b0735aa"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 12946,
+      "sha256": "16a40dc318ce6d80fc39ae6b7701e5130d1081e6a46252002908f391ff6e4de9"
     },
     {
       "id": "m1_morning_12",
       "path": "assets/audio/voice/m1_temp/m1_morning_12.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 5935,
-      "sha256": "e502f9d442161817613032cd0b3abaed9d1b1e5ecfab777677fc6c1ce4d5fb73"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 14229,
+      "sha256": "f19ce2ab5109166ce99790d3c7c6210534a3e2cbd9c138a732f40c8bf0a2cfde"
     },
     {
       "id": "m1_morning_13",
       "path": "assets/audio/voice/m1_temp/m1_morning_13.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 13540,
-      "sha256": "4736588b07eb0f1625dce8c2462a162cd8e12aa7bf2e1814681d627042b8925f"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 31056,
+      "sha256": "86945f82d4e71b976f3d822140963c391c744c74e75e88ccea3bdbdc8d933ba9"
     },
     {
       "id": "m1_offer_01",
       "path": "assets/audio/voice/m1_temp/m1_offer_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 18581,
-      "sha256": "62e4b31b31885c5d2c419d18665c13b09e42b27f2f22780391a00a8478a13e76"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 40040,
+      "sha256": "025ea78724523679a0267e4f1541ccb1baf9f0112a191fc0bd82cddc22aa4b68"
     },
     {
       "id": "m1_offer_02",
       "path": "assets/audio/voice/m1_temp/m1_offer_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 12393,
-      "sha256": "b253d52e76a588495ff9211d11475762732252c58b150ecf01ea79522a6eca7f"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 27272,
+      "sha256": "4137822b33a0d6caa9ea30ead94ce391b31f121e822af95502dfe23d122d0d7c"
     },
     {
       "id": "m1_offer_03",
       "path": "assets/audio/voice/m1_temp/m1_offer_03.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 18443,
-      "sha256": "7324765eb1e3aa99555b402ca07a4f2f3a25ef0fb967c694eabc1f301b06bb41"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 44120,
+      "sha256": "64e71864c8458b3d15420fe6b6cf89bf0aa1486bcdd6c778ec863f4c3b3fa08e"
     },
     {
       "id": "m1_oil_01",
       "path": "assets/audio/voice/m1_temp/m1_oil_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 15652,
-      "sha256": "63f883e80a44c25e5df129dad6849f51c8b171c8cc69ea614007ae253478e931"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 36047,
+      "sha256": "7d18ade756f3dde532d7c33d29fbc1f1d1f99360535464c857ce603f79ffb1c6"
     },
     {
       "id": "m1_pain_01",
       "path": "assets/audio/voice/m1_temp/m1_pain_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 16332,
-      "sha256": "7b50351f4aef260a5a930135c2f8d6fc4ff121e39770412e0a5bfe074bc172a8"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 46212,
+      "sha256": "2a1bd7463f326f50f4e2a97b6e4aa81086aca90a3f02f7ca6578c4ec3fc04414"
     },
     {
       "id": "m1_pain_02",
       "path": "assets/audio/voice/m1_temp/m1_pain_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 15011,
-      "sha256": "cd13391bde1ba3402bf2cfe212ffcaba0cb04e7ce88e139f006d70bd3be53dec"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 36500,
+      "sha256": "701126a61169c7dc32d23140a49dcd498515e00f7ca8c9c7d1d71c4cc3aa2e04"
     },
     {
       "id": "m1_parts_01",
       "path": "assets/audio/voice/m1_temp/m1_parts_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 18915,
-      "sha256": "017ab723f6e2326190e6ec0da2947a4ef5c2ab813444a9383cf47b3c06d686b5"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 42380,
+      "sha256": "746920218fcb73d394fdf88389b64801a0ff2f26ebf241a79bcbb8a9dd29d3c2"
     },
     {
       "id": "m1_payment_01",
       "path": "assets/audio/voice/m1_temp/m1_payment_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 22850,
-      "sha256": "d9767e2bf3def4e7996750c44ab2a4b01cb050dc697bf67d80106e1ca79daeb5"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 51175,
+      "sha256": "8c7e6691b7e58a9dda89086ac3ec65aae54ef6050f00032abd1aad05c8774a0f"
     },
     {
       "id": "m1_photo_01",
       "path": "assets/audio/voice/m1_temp/m1_photo_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 13692,
-      "sha256": "683a3efa32223b6c112609b881aecbe9037181610d6fa3b0dee50b656f34ea49"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 35587,
+      "sha256": "d5539758ff109be727bdbea531f5224f2fd3a784e26af2a794ad551484e6837a"
     },
     {
       "id": "m1_photo_02",
       "path": "assets/audio/voice/m1_temp/m1_photo_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 24047,
-      "sha256": "e75031a59d7481c4216da860223654845e62b9643529f2d8773de46a5a1abcec"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 49191,
+      "sha256": "e0e700a3cee2ccf2300e6355bcce3e0a850a24c48be83fb1f1a6de8d1ea13b4e"
     },
     {
       "id": "m1_radio_01",
       "path": "assets/audio/voice/m1_temp/m1_radio_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 20956,
-      "sha256": "008ca713433a202626992576740c15d9f589972f006262e677d4a1c2502cdb5c"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 41695,
+      "sha256": "9b7bbb953d29ab2675d92e8a61fa1c224f72231635cb5419c9d29fc896543ff7"
     },
     {
       "id": "m1_read_01",
       "path": "assets/audio/voice/m1_temp/m1_read_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 16453,
-      "sha256": "1f672f5296b7540879787724ba98b6c6a751131521774cbeb6bdfda98cf15b7a"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 33533,
+      "sha256": "32671928e269d67fe3b41c4c091a82406f89def6cdf8877cba3773bc87584bca"
     },
     {
       "id": "m1_repair_01",
       "path": "assets/audio/voice/m1_temp/m1_repair_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 17801,
-      "sha256": "00a66972514a33f7f61e8fb75da685ec6fbef2f94464ce3202d4a7305d7c646d"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 41160,
+      "sha256": "d893f88bffc6713b28f4c0ab7acaf03346fd851cfa0170f0df45b857f38c670c"
     },
     {
       "id": "m1_rest_01",
       "path": "assets/audio/voice/m1_temp/m1_rest_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 10971,
-      "sha256": "ef93e00d794b287393c603f99bc6dcf2f87f04c465fbb22b2508e571496c0e0a"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 27134,
+      "sha256": "12412957a98f85110a598becf62c4e0450e5659a948b45ad8b1ea07c40536e63"
     },
     {
       "id": "m1_reunion_01",
       "path": "assets/audio/voice/m1_temp/m1_reunion_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 17452,
-      "sha256": "1a0a0496d6abba4eca4b96cd306d7f3a06219ee470c37850d800192bf2877302"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 38327,
+      "sha256": "cd6c728d244992438cc3b2bea3ce3821afef53352ce78a87ffba58f5c50876e3"
     },
     {
       "id": "m1_reunion_02",
       "path": "assets/audio/voice/m1_temp/m1_reunion_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 20326,
-      "sha256": "f2a6d780b52bb40bb0131167522cdc17371355e973baae195bd7accd5239b2d4"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 68203,
+      "sha256": "2719a522f7becbf7352b227542e56c3384ab33ee0eac63f9ead77ff28283161f"
     },
     {
       "id": "m1_reunion_03",
       "path": "assets/audio/voice/m1_temp/m1_reunion_03.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 18375,
-      "sha256": "5d84de8f05846fcbae35681791ed0172147689cd4a73a052aa99d049ca9f2783"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 40502,
+      "sha256": "3701650122a086d0746f9071471ade5ad6081d624a899b3ead36646787a34118"
     },
     {
       "id": "m1_reunion_04",
       "path": "assets/audio/voice/m1_temp/m1_reunion_04.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 30239,
-      "sha256": "f400d5bc874f65205323e54a12ec0e38955793d16632429ee14aa7b11cfe0f20"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 86115,
+      "sha256": "b2c79a94852bb26b0daa2bba4198bd91e2d796ce9ae19a24065dd6f2f1669fa5"
     },
     {
       "id": "m1_reunion_05",
       "path": "assets/audio/voice/m1_temp/m1_reunion_05.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 12080,
-      "sha256": "4eca6bef3bc10d195b8cb4cd4144e9c9f74a7d8888d78d652ef5a9c182faa2d5"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 26738,
+      "sha256": "25697d4c5bb12ad882a80eeca24d96503be16e4532c30a756a28f761c87191f3"
     },
     {
       "id": "m1_reunion_06",
       "path": "assets/audio/voice/m1_temp/m1_reunion_06.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 11316,
-      "sha256": "f18ac808f2e9ce0307553a4d050e6541f25557a3aef147ac04390606274b89fa"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 32079,
+      "sha256": "c2253e03054cd1d5b12ac2ca5cccfdec5debea84b0796165ad81780488d1ce19"
     },
     {
       "id": "m1_reunion_07",
       "path": "assets/audio/voice/m1_temp/m1_reunion_07.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 24641,
-      "sha256": "3f96b381e47a7f8f18c691d66024cc3182b8fc625a2c14d93a60eadd2f8099a9"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 68597,
+      "sha256": "6367dac35e1adca861b4233448d837e2321782e3cbe79937dc91d6aae7b0ab1d"
     },
     {
       "id": "m1_reunion_08",
       "path": "assets/audio/voice/m1_temp/m1_reunion_08.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 8661,
-      "sha256": "c466feb3c56f270f5603316a5fa15240684fc43ee577d3af30f99c9559083547"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 26704,
+      "sha256": "ed9ec82cbd1861d6ab83fa9f98df52fad3606bf02df3ab7af832cc8de2f57f05"
     },
     {
       "id": "m1_reunion_09",
       "path": "assets/audio/voice/m1_temp/m1_reunion_09.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 17016,
-      "sha256": "ac97af8fc1565540a870f7491104c492cb0f5ad04523d49e8b52e357aaa47f45"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 29785,
+      "sha256": "d3c87952c04765857376a04e33d915f86b7a3eb93108b791ca2a70c025774a14"
     },
     {
       "id": "m1_ride_01",
       "path": "assets/audio/voice/m1_temp/m1_ride_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 20979,
-      "sha256": "f469ac6b7af7936df2a736c68f2ecf2249d001c85183fe85635dc2d193884d29"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 43326,
+      "sha256": "465862865a2aab83f8c7cd44cedee5bae5484cd86e52ff27380a77349e8eb217"
     },
     {
       "id": "m1_ride_02",
       "path": "assets/audio/voice/m1_temp/m1_ride_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 18102,
-      "sha256": "f0db41d6e600a07874293d3490bc423f32e920806b153d32051faaee6913b45e"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 37526,
+      "sha256": "791d2e0aaf5583528b2a61305cc356efe264ae581f8ebba1e8367e60a96c01b6"
     },
     {
       "id": "m1_ride_03",
       "path": "assets/audio/voice/m1_temp/m1_ride_03.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 21409,
-      "sha256": "3d1232207ba07a26e02e47e4d4243b5642290dcc4ed1bf228f30f6c8c809e5a7"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 40489,
+      "sha256": "53537520058829e80e8218a17bdbdb0a70b9197e03a21ffffeefd4c90961f10b"
     },
     {
       "id": "m1_ride_04",
       "path": "assets/audio/voice/m1_temp/m1_ride_04.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 20861,
-      "sha256": "2c8c549f21e4a794bb46588ab4a9d6c4fba6736ea3df58b55ffff210e280f0b8"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 54246,
+      "sha256": "f1eaebba64d3e3ff36999e1cec11e4a1259db212d27ba4bc31395fef505dc1d1"
     },
     {
       "id": "m1_ride_05",
       "path": "assets/audio/voice/m1_temp/m1_ride_05.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 7943,
-      "sha256": "f7069885f108e04350f98ede8eee710a9755e028e26487ede59cb41ca661bd9f"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 13738,
+      "sha256": "736d954d2b5a3ef2436fec671fd077eef3467749595b48df7c02bbe5f492da99"
     },
     {
       "id": "m1_ride_06",
       "path": "assets/audio/voice/m1_temp/m1_ride_06.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 18992,
-      "sha256": "3995d182bb60f87d4f5348b6ae026884f00ab26510d44d92c7ac81d384e24cd2"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 47798,
+      "sha256": "0d4d750724b89409223620b6b0885fe890e8b49cc1e2b1b4e48bfcb7f01c19da"
     },
     {
       "id": "m1_ride_07",
       "path": "assets/audio/voice/m1_temp/m1_ride_07.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / dlGxemPxFMTY7iXagmOj",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 20842,
-      "sha256": "2eff245dacbcc8901e4078b5d20c824bd59eccf84a39dd8b59ab02915297e89d"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 35842,
+      "sha256": "2009286ba10031b66ab1a5c1d37fc111bd314edc2900a0e9abeb94682b979293"
     },
     {
       "id": "m1_ride_08",
       "path": "assets/audio/voice/m1_temp/m1_ride_08.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 21394,
-      "sha256": "e9a9d6a5cac66c6a441a0aae893b48d72efc578be6422d025443b0a8fdd835da"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 55224,
+      "sha256": "5e223cd0b4f61d236b846e1e7a07d34d6417410af0b4f23eb99606fdcf55943b"
     },
     {
       "id": "m1_shutters_01",
       "path": "assets/audio/voice/m1_temp/m1_shutters_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 12288,
-      "sha256": "7aef7d63a79e10c92e5ff7a13abbcda1887c4d7f4b3298366ed4d865b98893af"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 25116,
+      "sha256": "b46b48218d131af00ab7f847eb24d25408f9a3d69bbacd7151e0f39217e8f6a6"
     },
     {
       "id": "m1_sofa_01",
       "path": "assets/audio/voice/m1_temp/m1_sofa_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 22190,
-      "sha256": "1311c0479896f2bdee2bc32b587dc55ef754b69bb93f01337ae352295085b460"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 44802,
+      "sha256": "554333b6e41a48946e128d0b6ab8667edbd9783b16820c5568ae1fbf8dc49fc7"
     },
     {
       "id": "m1_spare_01",
       "path": "assets/audio/voice/m1_temp/m1_spare_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 19055,
-      "sha256": "5ae6cc48bc27bbbfd3353426742e817baff6bd9c3a2d6ae6f7bd5ecdeb2896c6"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 33122,
+      "sha256": "eff18cf7399b021dbf4514c38275a032ef0dd8be71f5d6db3eaf203cd4983e26"
     },
     {
       "id": "m1_test_01",
       "path": "assets/audio/voice/m1_temp/m1_test_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 25305,
-      "sha256": "0f3ca567870e81b0ec3ed77ca50771c2e68d06673642e778b85100c706be1071"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 60339,
+      "sha256": "85bde6d8d7d109c598b551570efbcd2b32962d610d61aff6242f48086c4e459e"
     },
     {
       "id": "m1_visitor_01",
@@ -6219,13 +6219,13 @@
     {
       "id": "m1_visitor_02",
       "path": "assets/audio/voice/m1_temp/m1_visitor_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 15318,
-      "sha256": "894ed020598ce2dffdcc1660b1f5856206cff9e94f244b854ccec7e2381bd235"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 37638,
+      "sha256": "d4b772c938ebce003b934103ac1d186273dadc860f7a3484d49a2b5a922ae3b2"
     },
     {
       "id": "m1_visitor_03",
@@ -6241,13 +6241,13 @@
     {
       "id": "m1_visitor_04",
       "path": "assets/audio/voice/m1_temp/m1_visitor_04.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 13563,
-      "sha256": "4293f4acd06ff1c22b60343a07f7ac6852e83d89fd53a04f209a4d07bb7eb01a"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 26852,
+      "sha256": "3d411c70040a6df73110e154dd3675e7eb2b2cc139ef99fa90fb88fdc2f72eb0"
     },
     {
       "id": "m1_visitor_05",
@@ -6263,112 +6263,112 @@
     {
       "id": "m1_wake_01",
       "path": "assets/audio/voice/m1_temp/m1_wake_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 20578,
-      "sha256": "a20a2ca0992eb2e537e69393821e466ca5567e7dc15073947b1d1ac1c6a412e8"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 59156,
+      "sha256": "fc894f73788d620bbc00647c64239dc7bd4d6489e664837d2ea1b0cba5592c5c"
     },
     {
       "id": "m1_wake_02",
       "path": "assets/audio/voice/m1_temp/m1_wake_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 15979,
-      "sha256": "8ff7c354fcdb0677eb71fd16d1bdb6ee5f810021e833b911a5631bd2850cfb1d"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 33969,
+      "sha256": "02153ae096ee9fd82c94c6bda32f31747a9d5cf79748e7bc72e0993db7277b10"
     },
     {
       "id": "m1_ward_01",
       "path": "assets/audio/voice/m1_temp/m1_ward_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 14653,
-      "sha256": "46be07813775e819539efd2d6f10fbc9b29240fe6e132431b8472e5cc37c6754"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 34353,
+      "sha256": "e55ef0a70248000660cd033e045aaf83877629fa94ae6c7028e72b977e71209f"
     },
     {
       "id": "m1_ward_02",
       "path": "assets/audio/voice/m1_temp/m1_ward_02.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / p7sm2zw5Us66lZr2brDW",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 21485,
-      "sha256": "8bb035a5c969e7c5c34a941fb2ffb34911deb704253bd139a8d2784265895179"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 59022,
+      "sha256": "5ae40af4d7abd1d06389bcc45b536055c5271f06676bf99fd93c7a51a7ce9ecd"
     },
     {
       "id": "m1_ward_03",
       "path": "assets/audio/voice/m1_temp/m1_ward_03.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 9101,
-      "sha256": "1983cd56951bfaf241721684aab445325a692cfe50e5e22a357b3c2f3850f898"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 21920,
+      "sha256": "170a3e88e49261414d92d2df159e2cf94e5f4ddfffc6c738c498cc8539687768"
     },
     {
       "id": "m1_ward_04",
       "path": "assets/audio/voice/m1_temp/m1_ward_04.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / p7sm2zw5Us66lZr2brDW",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 21020,
-      "sha256": "401e39dd1ef228eebcd52a085be0c67840572d25ba0b62f8551564726c09b48f"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 44763,
+      "sha256": "1d4259347ad8768012012764795caa118c7254017a4dbce5e0fefcfb0b370477"
     },
     {
       "id": "m1_ward_05",
       "path": "assets/audio/voice/m1_temp/m1_ward_05.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Nh2zY9kknu6z4pZy6FhD",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 23503,
-      "sha256": "b6a921d9c68d53070f2291ce1afec11e66be76b6a6329898d1b68b4823f4fa46"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 46708,
+      "sha256": "b163a735432b534ffdd5698d8da29022d48aa178b92324ef30d7e17f26677dca"
     },
     {
       "id": "m1_wash_01",
       "path": "assets/audio/voice/m1_temp/m1_wash_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 12031,
-      "sha256": "8efc27669cac4376cd8e689200b87febd1560f114300734f93cdbc884a0d3b0f"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 28541,
+      "sha256": "0454dc2b7438cee01eedcede04ff0b430131c06d932bca3e6935ad640df39cbd"
     },
     {
       "id": "m1_water_01",
       "path": "assets/audio/voice/m1_temp/m1_water_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 15377,
-      "sha256": "0c349411ae265a7323ae760d4bcce660b26bcc161bbf4bd2206f314bf664008f"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 29707,
+      "sha256": "cffa131b2509bcf302a172dbefb0805ded020aa251fe153a4cc4cef51e112b95"
     },
     {
       "id": "m1_work_01",
       "path": "assets/audio/voice/m1_temp/m1_work_01.ogg",
-      "type": "temporary_speech",
-      "source": "Original Mission 1 script rendered via FFmpeg Flite",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
       "author": "Requiem to Die For studio",
-      "license": "Project dialogue, synthesized guide audio, see LICENSES.md",
-      "status": "temporary",
-      "bytes": 16284,
-      "sha256": "04ae41b6c881783108c26be8ea4c1bd8ec083d6992732dfb20382583d8f5124e"
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 39720,
+      "sha256": "e11f204d49fe573d0f7f197e24d9fc2ab0f5ed6a6d50aac3fe500dbfe7d89f0d"
     },
     {
       "id": "bloodshot_solis_ceramic_vessel",
@@ -6501,6 +6501,66 @@
       "status": "integrated",
       "bytes": 911772,
       "sha256": "73a6bd6393f6de7be42058584c2d382f2a3e9148ceabc2d02e748e2c860e74d1"
+    },
+    {
+      "id": "ch01_ruiz_0",
+      "path": "assets/audio/voice/chapter_01/ch01_ruiz_0.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 65578,
+      "sha256": "7c4f57c5dd4125da0e1cb8f34880d410e8de522eb9d459635b2223f409a87b6f"
+    },
+    {
+      "id": "ch01_ruiz_1",
+      "path": "assets/audio/voice/chapter_01/ch01_ruiz_1.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 48306,
+      "sha256": "a94ac977ac8c8e52804b2f6238fc61d07c810339fb5aed1173322ca4cf22bab9"
+    },
+    {
+      "id": "ch01_ruiz_2",
+      "path": "assets/audio/voice/chapter_01/ch01_ruiz_2.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 59898,
+      "sha256": "18738514ff89750d52247a1195015043f3b19bd333cbb958f3d9ac5efda95189"
+    },
+    {
+      "id": "ch01_ruiz_3",
+      "path": "assets/audio/voice/chapter_01/ch01_ruiz_3.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / GmtcEEMFvC7O5dGtyB3K",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 40809,
+      "sha256": "95363290825a9bfcdb05cdcf2bea9df48c624e5e786538f96c51ebd4883d5200"
+    },
+    {
+      "id": "m01_open_001",
+      "path": "assets/audio/voice/chapter_01/m01_open_001.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 23738,
+      "sha256": "f05aa312d3e430a8d0db748bd8c4a4d79b9d397c4555a262c0c99c6c0d146dce"
+    },
+    {
+      "id": "m01_open_002",
+      "path": "assets/audio/voice/chapter_01/m01_open_002.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 22165,
+      "sha256": "4617fa17778668ab2994140f52b5ef441fa01e5fe2efd294b7d4f234f8376eea"
     }
   ],
   "total_assets": 585

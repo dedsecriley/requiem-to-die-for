@@ -14,7 +14,7 @@
       "facial_expression": "concern",
       "gesture": "none",
       "camera_ref": "chapter_one",
-      "audio_resource": "",
+      "audio_resource": "res://assets/audio/voice/chapter_01/ch01_ruiz_0.ogg",
       "localization_key": "CH01_RUIZ_0",
       "cinematic_event_trigger": "none"
     },
@@ -30,7 +30,7 @@
       "facial_expression": "sadness",
       "gesture": "none",
       "camera_ref": "chapter_one",
-      "audio_resource": "",
+      "audio_resource": "res://assets/audio/voice/chapter_01/ch01_ruiz_1.ogg",
       "localization_key": "CH01_RUIZ_1",
       "cinematic_event_trigger": "none"
     },
@@ -46,7 +46,7 @@
       "facial_expression": "reflective",
       "gesture": "none",
       "camera_ref": "chapter_one",
-      "audio_resource": "",
+      "audio_resource": "res://assets/audio/voice/chapter_01/ch01_ruiz_2.ogg",
       "localization_key": "CH01_RUIZ_2",
       "cinematic_event_trigger": "none"
     },
@@ -62,7 +62,7 @@
       "facial_expression": "concern",
       "gesture": "none",
       "camera_ref": "chapter_one",
-      "audio_resource": "",
+      "audio_resource": "res://assets/audio/voice/chapter_01/ch01_ruiz_3.ogg",
       "localization_key": "CH01_RUIZ_3",
       "cinematic_event_trigger": "none"
     },

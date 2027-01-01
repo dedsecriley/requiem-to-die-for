@@ -991,7 +991,25 @@ var _listener
 var _answer := ""
 var _reply_mood := "thoughtful"
 
+var _exchange_id := ""
+var _exchange_serial := -1
+
+func _play_exchange_voice(id: String, rig: Node) -> bool:
+	if not DialogueManager.mouth_cues.has(id) or AudioManager.is_voice_playing():
+		return false
+	var line := DialogueManager.get_line(id)
+	if not AudioManager.play_voice(line.audio_resource):
+		return false
+	_exchange_serial = AudioManager.voice_serial
+	_toast_timer = AudioManager.voice_length() + 0.15
+	rig.begin_recording(DialogueManager.mouth_cues[id], _exchange_serial)
+	return true
+
 func _end_exchange() -> void:
+	if _exchange_serial == AudioManager.voice_serial:
+		AudioManager.stop_voice()
+	_exchange_serial = -1
+	_exchange_id = ""
 	for actor in [_speaker_npc,_listener]:
 		if is_instance_valid(actor) and actor.get("rig"):
 			actor.rig.set_gaze_target(null)
@@ -1009,11 +1027,12 @@ func _reply() -> void:
 	_ambient_toast_label.modulate = Color("#ffda98")
 	if is_instance_valid(_listener) and _listener.get("rig"):
 		_listener.rig.set_expression(_reply_mood)
-		_listener.rig.begin_speech(_answer,_toast_timer)
+		if _exchange_id.is_empty() or not _play_exchange_voice(_exchange_id + "_reply", _listener.rig):
+			_listener.rig.begin_speech(_answer,_toast_timer)
 	_answer = ""
 
 func show_overheard(line: String) -> void:
-	if not AccessibilityManager.subtitles_enabled or CinematicDirector.is_playing: return
+	if not _exchange_id.is_empty() or not AccessibilityManager.subtitles_enabled or CinematicDirector.is_playing: return
 	overheard = true
 	_ambient_toast_label.modulate = Color.WHITE
 	_ambient_toast_label.text = line
@@ -1041,7 +1060,11 @@ func show_ambient_exchange(npc_line: String, wilhelm_reply: String, npc=null, pl
 	if npc and npc.rig:
 		npc.rig.set_expression(data.get("emotion","calm_polite"))
 		npc.rig.set_gaze_target(player)
-		npc.rig.begin_speech(npc_line.get_slice(": ",1),_toast_timer)
+		var id := str(data.get("dialogue_id", ""))
+		if _play_exchange_voice(id, npc.rig):
+			_exchange_id = id
+		else:
+			npc.rig.begin_speech(npc_line.get_slice(": ",1),_toast_timer)
 	if player and player.get("rig"):
 		player.rig.set_expression("thoughtful")
 		player.rig.set_gaze_target(npc)

@@ -979,3 +979,11 @@ Rig, terrain, vehicle, campaign, mission revision, cover, water, citizen, incide
 ### 2027-01-01 — Streaming and shutdown follow-up
 
 Moved distant island sampling to a worker with stale-result rejection and teardown coverage. Prepared the gameplay script before threaded arrival loading. Added trigger hysteresis and smoothed the two Wilhelm exports. Chapter replay, both rigs, coast, checkpoint restore, flora, transit unlock, worker cancellation, cover and terrain checks passed. The [audit](docs/mechanics/2027-01-01-physics-models-audit.md) records frame times, a camera warning and hardware limits.
+
+## 2027-01-01 — ElevenLabs dialogue and mouth animation
+
+Mapped 21 supplied voices. Seven have dialogue in the current recording pipeline. The memory voice uses char_memory_01. Named speakers keep their identities in the dream. The customer and visitor retain their prior casting. Replaced 199 takes, recorded six missing lines and balanced 38 retained takes with the new audio at a target of -17 LUFS and -2 dBTP. Restored recorded market exchanges and cancellation on interruption. The other 14 assignments await scripts.
+
+Game Studio rate_assets scored all 243 mixed recordings 5/5 for technical checks. Local Whisper transcription covered all 205 new lines. Review Mateo's pronunciation of “Warsa” in m1_commute_03 by ear. Voice metadata and account credit checks were unavailable with the configured key. No commercial clearance inferred.
+
+Godot 4.8 passed run_airport_audio and run_voice_sync. The latter validated 5,637 timed cues, taxi skip into the voiced ride and the market reply. The 640×360 Vulkan run on RTX 3060 recorded 29 frames over the 1.1 s taxi probe and 0.34 peak jaw weight. This short probe does not measure whole-game performance.

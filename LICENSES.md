@@ -11,7 +11,7 @@ Every external, procedural, and generated asset in this repository is tracked in
 - All procedurally generated 3D characters, vehicles, workshop equipment, and acoustic music cues produced by `tools/blender/` and `tools/audio/` are original studio assets.
 
 ## Offline Neural Voice Acting
-- **120 OGG Voice Lines** use ElevenLabs eleven_v3 (73 Chapter I takes), Piper (visitor and legacy dialogue), with browser **Web Speech API** fallback.
+- **246 OGG Voice Lines** use ElevenLabs eleven_v3 (243 takes), Piper (three visitor lines), with browser **Web Speech API** fallback.
 
 ## Puerto Solís environment kits
 
@@ -31,7 +31,7 @@ Every external, procedural, and generated asset in this repository is tracked in
 
 ## Chapter I dialogue and props
 
-The 73 ElevenLabs v3 performances in `assets/audio/voice/chapter_01/` use the project script and the six user-selected voices in `tools/elevenlabs_cast.json`. Usage is subject to the generating account's ElevenLabs terms and applicable voice permissions. Commercial distribution rights have not been verified. The mouth cues in `data/chapter_lipsync.json` were generated locally from these performances using Rhubarb Lip Sync 1.14.0. No voice models or recognizer binaries are distributed.
+The 243 ElevenLabs v3 performances under `assets/audio/voice/` use the project script and the assigned voices in `tools/elevenlabs_cast.json`. Usage is subject to the generating account's ElevenLabs terms and applicable voice permissions. Commercial distribution rights have not been verified. The mouth cues in `data/chapter_lipsync.json` were generated locally from these performances using Rhubarb Lip Sync 1.14.0. No voice models or recognizer binaries are distributed.
 
 The three separate visitor lines use Piper 1.9.2 [Joe medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/joe/medium/MODEL_CARD) with CC0 source data. The Godot canvas bag and terminal geometry are original project code.
 

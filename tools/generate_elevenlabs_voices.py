@@ -32,34 +32,39 @@ DIRECTION = {
 }
 
 
-def dialogue():
-    plan = json.loads((ROOT / "VOICES_PLAN.json").read_text())
-    lines = {
-        line["id"]: (character["character_id"], line["text"], line["source_emotion"].replace("_", " "))
-        for character in plan["characters"]
-        for line in character["lines"]
-    }
-    chapter = json.loads((ROOT / "data/dialogue/chapter_one.json").read_text())
-    for line in chapter["lines"]:
-        name = line["dialogue_id"]
-        _, scene, number = name.split("_")
-        cue = DIRECTION[scene][0 if scene == "m01" else int(number) - 1]
-        lines[name] = (line["character_id"], line["spoken_text"], cue)
+def recordings():
+    """Use the same scripts and recording paths loaded by DialogueManager."""
+    rows = {}
+    for path in sorted((ROOT / "data/dialogue").rglob("*.json")):
+        for line in json.loads(path.read_text())["lines"]:
+            name = line["dialogue_id"]
+            cue = line["emotion"].replace("_", " ")
+            if name.startswith("ch01_"):
+                _, scene, number = name.split("_")
+                if scene in DIRECTION:
+                    cue = DIRECTION[scene][0 if scene == "m01" else int(number) - 1]
+            audio = line["audio_resource"].removeprefix("res://")
+            rows[name] = (line["character_id"], line["spoken_text"], cue, audio)
     ambient = json.loads((ROOT / "data/ambient_dialogue/puerto_solis_ambient.json").read_text())
     for pool in ambient["pools"]:
-        if pool["character_id"] == "char_shopkeeper_market":
+        if pool["pool_id"] == "market_dona_rosa":
             for line in pool["lines"]:
                 name = line["dialogue_id"]
-                lines[name] = (pool["character_id"], line["npc_line"], "cheerfully")
-                lines[name + "_reply"] = ("char_wilhelm", line["wilhelm_reply"], "warmly")
-    return lines
+                base = "assets/audio/voice/chapter_01/" + name
+                rows[name] = (pool["character_id"], line["npc_line"], "cheerfully", base + ".ogg")
+                rows[name + "_reply"] = ("char_wilhelm", line["wilhelm_reply"], "warmly", base + "_reply.ogg")
+    return rows
+
+
+def dialogue():
+    return {name: row[:3] for name, row in recordings().items()}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("lines", nargs="+", help="Dialogue IDs or chapter for all assigned Chapter I lines and market exchanges")
+    parser.add_argument("lines", nargs="+", help="Dialogue IDs, chapter, or all for every assigned script")
     parser.add_argument("--voice", action="append", default=[], metavar="CHARACTER=VOICE_ID")
-    parser.add_argument("--output", type=Path, default=ROOT / ".tools_cache/elevenlabs-expressive")
+    parser.add_argument("--output", type=Path, default=ROOT / ".tools_cache/elevenlabs-recast")
     parser.add_argument("--model", default="eleven_v3")
     parser.add_argument("--generate", action="store_true", help="Send paid synthesis requests")
     parser.add_argument("--resume", action="store_true", help="Skip existing takes in this output folder")
@@ -75,7 +80,9 @@ def main():
     voices = {**json.loads((ROOT / "tools/elevenlabs_cast.json").read_text()), **voices}
     lines = dialogue()
     selected = args.lines
-    if selected == ["chapter"]:
+    if selected == ["all"]:
+        selected = [name for name, (actor, _, _) in lines.items() if actor in voices]
+    elif selected == ["chapter"]:
         selected = [name for name, (actor, _, _) in lines.items()
                     if name.startswith(("ch01_", "amb_rosa_")) and actor in voices]
     jobs = []
@@ -116,7 +123,9 @@ def main():
                 with urlopen(request, timeout=90) as response:
                     audio = response.read()
                 subprocess.run(
-                    ["ffmpeg", "-v", "error", "-i", "pipe:0", "-c:a", "libvorbis", str(draft)],
+                    ["ffmpeg", "-v", "error", "-i", "pipe:0", "-af",
+                     "highpass=f=65,loudnorm=I=-17:TP=-2:LRA=9", "-ar", "44100",
+                     "-ac", "1", "-c:a", "libvorbis", "-q:a", "6", str(draft)],
                     input=audio,
                     check=True,
                 )

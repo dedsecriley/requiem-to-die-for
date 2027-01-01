@@ -6,10 +6,9 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from generate_elevenlabs_voices import dialogue
+from generate_elevenlabs_voices import recordings
 
 ROOT = Path(__file__).resolve().parents[1]
-AUDIO = ROOT / "assets/audio/voice/chapter_01"
 
 
 def bake(row):
@@ -18,9 +17,9 @@ def bake(row):
         script = Path(folder) / "line.txt"
         script.write_text(text)
         wav = Path(folder) / "voice.wav"
-        subprocess.run(["ffmpeg", "-v", "error", "-i", AUDIO / name, "-ac", "1",
+        subprocess.run(["ffmpeg", "-v", "error", "-i", ROOT / name, "-ac", "1",
                         "-ar", "16000", wav], check=True)
-        result = subprocess.check_output([sys.argv[1], "-q", "-f", "json", "--threads", "1",
+        result = subprocess.check_output([sys.argv[1], "-r", "phonetic", "-q", "-f", "json", "--threads", "1",
                                           "-d", script, wav])
         cues = json.loads(result)["mouthCues"]
         if not any(c["value"] != "X" for c in cues):
@@ -29,9 +28,9 @@ def bake(row):
 
 
 if __name__ == "__main__":
-    cast = json.loads((ROOT / "tools/elevenlabs_cast.json").read_text())
-    rows = [(name + ".ogg", text) for name, (actor, text, _) in dialogue().items()
-            if name.startswith(("amb_rosa_", "ch01_")) and actor in cast]
+    registry = json.loads((ROOT / "ASSET_REGISTRY.json").read_text())
+    takes = {item["path"] for item in registry["assets"] if item["source"].startswith("ElevenLabs ")}
+    rows = [(path, text) for actor, text, cue, path in recordings().values() if path in takes]
     with ThreadPoolExecutor(4) as pool:
         tracks = dict(pool.map(bake, rows))
     output = ROOT / "data/chapter_lipsync.json"

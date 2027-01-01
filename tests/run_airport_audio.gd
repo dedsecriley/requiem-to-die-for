@@ -23,6 +23,9 @@ func _run() -> void:
 		quit(1)
 		return
 	var rig = preview._mission_scene.wilhelm_rig
+	# The flight now precedes the terminal walk.
+	while director.is_playing and preview.flight_beat.get("id") != "terminal_exit":
+		director._process(director._beat_duration + 0.01)
 	director._process(1.8)
 	preview._arrival_motion()
 	if not (rig.global_position.z > -1.4 and rig.global_position.z < -0.9):

@@ -17,7 +17,7 @@ func _run() -> void:
 	director.skip_sequence()
 	var rosa: Node = game._mission_scene.get_node("npc_dona_rosa")
 	assert(rosa in game.player._interactables)
-	assert(dialogue.mouth_cues.size() == 73)
+	assert(dialogue.mouth_cues.size() == 243)
 	var count := 0
 	for id in dialogue.mouth_cues:
 		var line: Dictionary = dialogue.get_line(id)
@@ -49,9 +49,15 @@ func _run() -> void:
 			captured = true
 	assert(peak > 0.1)
 	assert(face.head_mesh.get_blend_shape_value(jaw) < 0.03)
+	var curb_serial: int = audio.voice_serial
+	director.skip_sequence()
+	assert(director.current_sequence_id == "chapter_ride")
+	assert(audio.voice_serial > curb_serial)
+	assert(audio._voice_player.stream.resource_path == dialogue.get_line("m1_ride_01").audio_resource)
 	director.skip_sequence()
 	assert(not audio._voice_player.playing)
-	director.skip_sequence() # The taxi ride follows the conversation.
+	# The first visit offers the produce favor before regular market dialogue.
+	root.get_node("GameState").processed_morality_events["favor_dona_rosa_produce_01"] = true
 	game.player.global_position = rosa.global_position + Vector3.FORWARD
 	assert(rosa.can_interact())
 	rosa.interact(game.player)
