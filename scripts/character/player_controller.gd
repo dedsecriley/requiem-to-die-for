@@ -557,7 +557,21 @@ var street_step := Vector3.ZERO
 var exerting := false
 var street_lock := 0.0
 
+# Require a deliberate pull and release. Sample even during boarding or cutscenes
+# so a held trigger cannot turn into a new attack when control returns.
+var _trigger_down := false
+
+func _trigger_pressed() -> bool:
+	var pressure := Input.get_action_raw_strength("pad_fire")
+	if pressure <= 0.15:
+		_trigger_down = false
+	if _trigger_down or pressure < 0.40:
+		return false
+	_trigger_down = true
+	return Input.is_action_pressed("pad_fire")
+
 func _physics_process(delta: float) -> void:
+	var fire_pressed := _trigger_pressed()
 	if boarding:
 		_clear_jump()
 		return
@@ -703,7 +717,7 @@ func _physics_process(delta: float) -> void:
 	_was_on_floor = is_on_floor()
 
 	var aim := _aim_held() and can_use_combat()
-	if Input.is_action_just_pressed("pad_fire") and can_use_combat() and not is_crouching:
+	if fire_pressed and can_use_combat() and not is_crouching:
 		_queue_combat("fire" if weapons.is_ranged() else "light")
 	_process_combat_commands()
 	if not can_use_combat():

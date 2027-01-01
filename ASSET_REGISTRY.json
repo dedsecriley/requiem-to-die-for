@@ -1661,12 +1661,12 @@
       "id": "kit_wilhelm",
       "path": "assets/kits/cast/wilhelm.glb",
       "type": "3d_model_glb",
-      "source": "Ultimate Modular Men- Feb 2022 / Casual_Hoodie (civilian clips and wardrobe colors) with original Wilhelm portrait mesh and generated portrait texture + Studio wilhelm_finish.py facial relief, clothing weights and three jump clips retargeted from assets/characters/char_wilhelm.glb",
+      "source": "Ultimate Modular Men- Feb 2022 / Casual_Hoodie (civilian clips and wardrobe colors) with original Wilhelm portrait mesh and generated portrait texture + Studio wilhelm_finish.py facial relief, blended shading normals, clothing weights and three jump clips retargeted from assets/characters/char_wilhelm.glb",
       "author": "Quaternius and Requiem to Die For studio",
       "license": "CC0 1.0 base and project additions (see LICENSES.md)",
       "status": "integrated",
       "bytes": 4814104,
-      "sha256": "4274eeaa2a7dd1501b879288c256bc942f83d68e0dfee64fc5b09da8e7f29e5d"
+      "sha256": "c1c48731a600cac48ab7d8b5316f09ce98d80438409b665d21f4eeb8e0b6b343"
     },
     {
       "id": "kit_driver",
@@ -2847,12 +2847,12 @@
       "id": "kit_wilhelm_field",
       "path": "assets/kits/cast/wilhelm_field.glb",
       "type": "3d_model_glb",
-      "source": "Ultimate Modular Men- Feb 2022 / Adventurer uniform, keyed motions with original Wilhelm portrait mesh and generated portrait texture and studio-modeled fitted M1 helmet with procedural cover + Studio wilhelm_finish.py facial relief, clothing weights and three jump clips retargeted from assets/characters/char_wilhelm.glb",
+      "source": "Ultimate Modular Men- Feb 2022 / Adventurer uniform, keyed motions with original Wilhelm portrait mesh and generated portrait texture and studio-modeled fitted M1 helmet with procedural cover + Studio wilhelm_finish.py facial relief, blended shading normals, clothing weights and three jump clips retargeted from assets/characters/char_wilhelm.glb",
       "author": "Quaternius and Requiem to Die For studio",
       "license": "CC0 1.0 base and project additions (see LICENSES.md)",
       "status": "integrated",
       "bytes": 5536048,
-      "sha256": "beda91942b5f1f7b7bed820c47815f2fb613dc1f1aacf3aecf1d14c058f0a5d3"
+      "sha256": "a9d7d01016e44beea23069b8744710181db4b4ba1808515713e296786e8bb84f"
     },
     {
       "id": "kit_squad_field",

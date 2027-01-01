@@ -29,9 +29,27 @@ func _key(p: Vector2) -> Vector2i:
 
 var pending: Array[Vector2i] = []
 
+# Only packed arrays cross threads. Geography is read-only after world setup.
+# Leave the active key in pending so a changed focus can cancel its publication.
+var _builder := Thread.new()
+var _building: Vector2i
+
+func _exit_tree() -> void:
+	if _builder.is_started():
+		_builder.wait_to_finish()
+
 func _process(_delta: float) -> void:
+	if _builder.is_started():
+		if _builder.is_alive():
+			return
+		var sample: Array = _builder.wait_to_finish()
+		if _building in pending:
+			pending.erase(_building)
+			_publish_chunk(_building, sample)
 	if not pending.is_empty():
-		_make_chunk(pending.pop_front())
+		_building = pending.front()
+		if _builder.start(_sample_chunk.bind(_building, geography)) != OK:
+			_make_chunk(pending.pop_front())
 
 func stream_at(p: Vector2, parked: Vector2, incremental := false) -> void:
 	pending.clear()
@@ -58,6 +76,9 @@ func stream_at(p: Vector2, parked: Vector2, incremental := false) -> void:
 			_make_chunk(k)
 
 func _make_chunk(k: Vector2i) -> void:
+	_publish_chunk(k, _sample_chunk(k, geography))
+
+static func _sample_chunk(k: Vector2i, geo: Geo) -> Array:
 	var origin := Vector2(k * CHUNK)
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
@@ -73,7 +94,7 @@ func _make_chunk(k: Vector2i) -> void:
 	var rows := floori(float(CHUNK) / dz) + 1
 	for z in rows:
 		for x in count:
-			heights.append(geography.height(origin + Vector2(x * dx,z * dz)))
+			heights.append(geo.height(origin + Vector2(x * dx,z * dz)))
 	for z in rows:
 		for x in count:
 			var j := z*count+x
@@ -81,8 +102,8 @@ func _make_chunk(k: Vector2i) -> void:
 			var world := origin + Vector2(x*dx,z*dz)
 			# Central differences at shared boundaries use a fixed world offset
 			# on both sides even when the grid spacing changes.
-			var gx := (heights[j+1]-heights[j-1])/(2*dx) if x > 0 and x < count-1 else (geography.height(world+Vector2(4,0))-geography.height(world-Vector2(4,0)))/8
-			var gz := (heights[j+count]-heights[j-count])/(2*dz) if z > 0 and z < rows-1 else (geography.height(world+Vector2(0,4))-geography.height(world-Vector2(0,4)))/8
+			var gx := (heights[j+1]-heights[j-1])/(2*dx) if x > 0 and x < count-1 else (geo.height(world+Vector2(4,0))-geo.height(world-Vector2(4,0)))/8
+			var gz := (heights[j+count]-heights[j-count])/(2*dz) if z > 0 and z < rows-1 else (geo.height(world+Vector2(0,4))-geo.height(world-Vector2(0,4)))/8
 			var grade := Vector2(gx,gz).length()
 			var color := Geo.tint(h)
 			if h > 6.0:
@@ -114,8 +135,12 @@ func _make_chunk(k: Vector2i) -> void:
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_TEX_UV] = moisture
 	arrays[Mesh.ARRAY_INDEX] = indices
+	return [arrays, heights, Vector2i(dx,dz), count]
+
+func _publish_chunk(k: Vector2i, sample: Array) -> void:
+	var origin := Vector2(k * CHUNK)
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,sample[0])
 	mesh.surface_set_material(0,_material)
 	var body := StaticBody3D.new()
 	body.position = Vector3(origin.x,0,origin.y)
@@ -126,7 +151,7 @@ func _make_chunk(k: Vector2i) -> void:
 	var col := CollisionShape3D.new()
 	col.shape = mesh.create_trimesh_shape()
 	body.add_child(col)
-	flora.populate(body,k,geography,heights,Vector2i(dx,dz),count)
+	flora.populate(body,k,geography,sample[1],sample[2],sample[3])
 	add_child(body)
 	chunks[k] = body
 

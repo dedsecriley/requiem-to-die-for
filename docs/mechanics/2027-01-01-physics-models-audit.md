@@ -127,3 +127,13 @@ Forward+ on RTX 3060 at 1280×720, warmed 60-second phases with image writing of
 | Reload | 29.77 | 41.27 | 127.53 | 0 / 1786 |
 
 No interpolation warnings appeared in these logs. Profile transit stalls in isolation before setting performance targets. Review crowd disappearance at 65 m and return at 57 m from moving cameras.
+
+### Third checkpoint
+
+The chapter test now loads the gameplay script graph before the asynchronous airport scene request. The accelerated replay covered 144 dialogue beats and six beach lines with no ObjectDB shutdown warning. A player camera interpolation warning appeared near reunion. The rendered transit probe did not report that warning.
+
+The terrain worker calculates distant height, vertex and shading arrays. Publication, collision, flora and synchronous restore stay on the main thread. A focus change discards obsolete results. The teardown test found that calling a method on the terrain node locked it during sampling, so the worker now runs a static function and joins on exit. The test compares published vertices with synchronous sampling.
+
+The 1280×720 RTX 3060 Forward+ probe recorded 60 seconds of active travel per service. Train p95 was 40.16 ms and worst frame 114.96 ms. Bus p95 was 42.21 ms and worst frame 114.33 ms. This run used the initial worker before the static callback adjustment. Other jobs overlapped it. The maxima were lower than the previous run but p95 remains above the 33.33 ms frame budget. Studio retains positions and timings for all frames of at least 65 ms.
+
+The controller requires 40% trigger travel and release to 15% before another shot. Injected pressure tests and terrain checks passed 61/61. Hardware comfort is still untested. Portrait review of both exports showed softer shoulder shading. The change blends normals and leaves geometry and joint weights unchanged.

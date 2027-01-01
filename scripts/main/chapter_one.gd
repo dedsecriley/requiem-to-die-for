@@ -3,6 +3,8 @@ extends "res://cinematics/opening/cinematic_timeline.gd"
 static var island_launch_used := false
 var opening_pause: Control
 var opening_pause_layer: CanvasLayer
+# Resolve the gameplay script graph before the threaded scene request.
+const ARRIVAL_SCRIPT := preload("res://scripts/main/chapter_play.gd")
 const ARRIVAL_SCENE := "res://scenes/main/chapter_play.tscn"
 var _arrival_requested := false
 var _arrival_chosen := false

@@ -975,3 +975,7 @@ Added motorcycle taxis, driver and pillion poses, rotating wheels, visible taxi 
 Integrated both revised Wilhelm models and dedicated jump clips, analog controls, door reach and blocked-side exits, cloth sharing, distant crowd visibility and physics-tick transit. Restored resident impact handling and aid dispatch. Essential residents remain protected. In mission worlds with aid support, occupied vehicle impacts at 15 m/s or higher mark nonessential residents lost.
 
 Rig, terrain, vehicle, campaign, mission revision, cover, water, citizen, incident, transit and reload checks passed. The chapter runner now reports state and replay results to Studio. See [the audit](docs/mechanics/2027-01-01-physics-models-audit.md) for measurements, controller limitations, shutdown warnings and transit stalls.
+
+### 2027-01-01 — Streaming and shutdown follow-up
+
+Moved distant island sampling to a worker with stale-result rejection and teardown coverage. Prepared the gameplay script before threaded arrival loading. Added trigger hysteresis and smoothed the two Wilhelm exports. Chapter replay, both rigs, coast, checkpoint restore, flora, transit unlock, worker cancellation, cover and terrain checks passed. The [audit](docs/mechanics/2027-01-01-physics-models-audit.md) records frame times, a camera warning and hardware limits.

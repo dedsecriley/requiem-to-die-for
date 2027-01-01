@@ -83,11 +83,16 @@ func sample(label: String) -> void:
 	var objects := 0
 	var shots := 0
 	var active_ride_frames := 0
+	var stalls := []
 	while (Time.get_ticks_usec()-start)/1000000.0 < duration:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var now := Time.get_ticks_usec()
 		times.append((now-prev)/1000.0)
+		if times[-1] >= 65.0:
+			stalls.append({"ms":times[-1], "at_s":(now-start)/1e6,
+				"z":game.player.global_position.z, "objects":int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+				"draws":int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))})
 		prev = now
 		draws = maxi(draws,int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 		objects = maxi(objects,int(Performance.get_monitor(Performance.OBJECT_COUNT)))
@@ -108,4 +113,4 @@ func sample(label: String) -> void:
 	var count := maxi(1,ceili(times.size()*0.01))
 	for i in range(times.size()-count,times.size()):
 		tail += times[i]
-	print("RENDER_METRICS ",JSON.stringify({"phase":label,"timing_only":timing_only,"frames":times.size(),"wall_seconds":(Time.get_ticks_usec()-start)/1000000.0,"fps":1000.0*times.size()/sum,"one_percent_low_fps":1000.0*count/tail,"p50_ms":times[floori((times.size()-1)*0.5)],"p95_ms":times[floori((times.size()-1)*0.95)],"p99_ms":times[floori((times.size()-1)*0.99)],"max_ms":times[-1],"peak_draws":draws,"peak_objects":objects,"active_ride_frames":active_ride_frames,"static_memory_bytes":Performance.get_monitor(Performance.MEMORY_STATIC),"renderer":RenderingServer.get_current_rendering_method()}))
+	print("RENDER_METRICS ",JSON.stringify({"stalls":stalls,"phase":label,"timing_only":timing_only,"frames":times.size(),"wall_seconds":(Time.get_ticks_usec()-start)/1000000.0,"fps":1000.0*times.size()/sum,"one_percent_low_fps":1000.0*count/tail,"p50_ms":times[floori((times.size()-1)*0.5)],"p95_ms":times[floori((times.size()-1)*0.95)],"p99_ms":times[floori((times.size()-1)*0.99)],"max_ms":times[-1],"peak_draws":draws,"peak_objects":objects,"active_ride_frames":active_ride_frames,"static_memory_bytes":Performance.get_monitor(Performance.MEMORY_STATIC),"renderer":RenderingServer.get_current_rendering_method()}))

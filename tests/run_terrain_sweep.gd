@@ -110,6 +110,10 @@ func run():
 	check(turn > .2 and absf(absf(player._yaw)-turn*1.5) < .06, "aim sensitivity")
 	stick(JOY_AXIS_RIGHT_X, 0)
 	stick(JOY_AXIS_TRIGGER_LEFT, 0)
+	# Sample directly between physics ticks to exercise trigger hysteresis.
+	for sample in [[.25,false],[.45,true],[.39,false],[.42,false],[.18,false],[.95,false],[.10,false],[.7,true],[0.,false]]:
+		stick(JOY_AXIS_TRIGGER_RIGHT, sample[0])
+		check(player._trigger_pressed() == sample[1], "trigger pressure " + str(sample[0]))
 	for pair in [[JOY_BUTTON_A,"jump"],[JOY_BUTTON_X,"interact"],[JOY_BUTTON_B,"crouch"],[JOY_BUTTON_LEFT_STICK,"sprint"],[JOY_BUTTON_Y,"pad_reload"]]:
 		var e := InputEventJoypadButton.new()
 		e.device = 2
