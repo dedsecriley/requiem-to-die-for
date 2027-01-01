@@ -1001,3 +1001,7 @@ Added the project character-generator skill and feedback history. Local SDXL pro
 ## 2027-01-01 — Mateo 01A and 01B approved
 
 Rebuilt the Blender review rig and wardrobe in the sibling Game Studio project. Inspected four views. Blender clothing, pose and facial checks passed along with Bloodshot proxy playback. The playable model remains unchanged pending visual review.
+
+## 2027-01-01 — Mateo hair, eyes and tuck
+
+Updated the Game Studio review with tapered roots, varied iris shading, timed blinks, hip-weighted shirt rings and a fitted waistband. Checked four views and sampled the cloth at belt height for 126 frames. Bloodshot proxy playback passed. The playable game remains unchanged.

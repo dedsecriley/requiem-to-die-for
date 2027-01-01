@@ -21,3 +21,7 @@ User accepted 01A docs/character-reviews/mateo/01/portrait.png for likeness and 
 ## 2027-01-01 • Mateo • 3D review after concept approval
 
 Game Studio projects/requiem/review/mateo contains the rebuilt studio and workshop scenes. Check Mateo-detail.png, the four rest views and Mateo-reunion.mp4 against 01A and 01B. New fabrication checks include contiguous trouser boundaries, leg deformation with anchored waistband, boot attachment and eye travel. Inspect the nape and shoulders from behind after any collar change, then inspect raised arms in motion. Recheck boot openings and toe coverage from floor level. The user approved the concepts only. This model awaits visual review.
+
+## 2027-01-01 • Mateo • refinement of approved 01A and 01B
+
+User reported a wig-like hairline, unnatural eyes and shirt flare through the belt. Compare rendered forehead roots and iris highlights at full resolution. Inspect the belt with raised arms as well as at rest. Check the animated cloth surface in belt space across the complete take. Do not infer cloth clearance from a motion proxy.
