@@ -123,9 +123,17 @@ func _run() -> void:
 	game._enter("enter")
 	await warp(35,5)
 	check(p._nearest_interactable==null,"mission takes priority")
+	p.restore_view([0.15,-0.18,true])
+	var doorstep: Vector3 = p.global_position
+	var view: Array = p.view_state()
 	await press()
 	await frames(32)
 	check(game.stage=="bag" and game.sets.door.is_open,"one press advances one stage")
+	check(p.global_position.distance_to(doorstep)<0.05,"opening the door preserves doorstep position")
+	check(p.view_state()==view,"opening the door preserves camera orientation and mode")
+	await walk(35,3.55)
+	await press()
+	check(game.stage=="rooms","duffel can be placed after walking through the door")
 	game._enter("oil")
 	for direction in [-1,1]:
 		await warp(34.8,0.02)
