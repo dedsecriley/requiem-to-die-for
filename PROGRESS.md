@@ -1,5 +1,9 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## 2027-01-01 — Physics, models and Game Studio audit
+
+[Audit and test log](docs/mechanics/2027-01-01-physics-models-audit.md) covers game 7947b0e and Studio 9606fe4. Twelve of thirteen headless suites passed after isolating navigation. The café fixture uses alternate-layout positions. A separate ray probe confirmed movable cover is excluded. Both rendered suites and 15 Studio checks passed. The supplementary warmed timing wrapper exited 143 after logging results. No gameplay or asset changes.
+
 ## 2026-12-31 — Living City integration repair (local review branch)
 
 - Started from the full authorized main checkout at `66b92ede7eaf537ed88165ae9deb527ae23948b9`; verified and applied the supplied four-file correction. No asset, license, credits, or graphics-setting changes.
