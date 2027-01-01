@@ -659,6 +659,7 @@ func _spawn_bloodshot_studio_props() -> void:
 		crate.name = "DrivewayCrate_%d" % (i + 1)
 		crate.set_script(MovablePropScript)
 		crate.set("prop_name", "1976 Supply Crate")
+		crate.set("crate_visual", true)
 		crate.set("prop_mass_kg", 14.0)
 		crate.position = Vector3(12.6 + i * 0.82, 0.32, 22.8)
 		add_child(crate)

@@ -37,3 +37,6 @@ func _process_modification() -> void:
 			if is_instance_valid(wheel):
 				lap = skeleton.to_local(wheel.to_global(Vector3(-.155*lateral,.064,0)))
 			field_pose._bend(skeleton,"UpperArm"+side,"LowerArm"+side,"Wrist"+side,lap,Vector3(lateral,-1,-0.65))
+			if is_instance_valid(wheel):
+				field_pose._close_hand(skeleton, side, 0.85)
+				field_pose.align_grip(skeleton, side, skeleton.to_global(lap), 0.75)

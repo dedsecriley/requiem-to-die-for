@@ -79,12 +79,21 @@ func run():
 	player.global_position = Vector3(80,3.2,67)
 	await sample(true)
 	var space = player.get_world_3d().direct_space_state
-	for center in [Vector3(24.5,0.6,32.6),Vector3(29,0.6,32.6),Vector3(33.2,0.6,32.6)]:
-		var ray := PhysicsRayQueryParameters3D.create(center+Vector3.UP,center,1)
-		check(not space.intersect_ray(ray).is_empty(),"bench or cafe collision "+str(center))
+	for group in ["cafe_table", "cafe_bench"]:
+		var props := get_nodes_in_group(group)
+		check(props.size() == (2 if group == "cafe_table" else 1), group + " count")
+		for prop_node: Node3D in props:
+			var center := prop_node.global_position + Vector3.UP * 0.44
+			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(center+Vector3.UP,center,1))
+			check(not hit.is_empty() and prop_node.is_ancestor_of(hit.collider), group + " collision " + str(center))
 	var prop := PhysicsRayQueryParameters3D.create(Vector3(14.8,2,32),Vector3(14.8,0,32),player.collision_mask)
 	var result: Dictionary = space.intersect_ray(prop)
 	check(not result.is_empty() and result.collider is RigidBody3D,"movable crate included in player mask")
 	check(samples==2,"both poses evaluated")
+	root.get_node("AudioManager").stop_tree_audio()
+	game.queue_free()
+	for i in 20:
+		OS.delay_msec(10)
+		await process_frame
 	print("Footing failures ",failures)
 	quit(1 if failures else 0)

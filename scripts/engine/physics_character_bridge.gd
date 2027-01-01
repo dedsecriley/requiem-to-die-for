@@ -9,7 +9,7 @@ const MAX_PUSH_IMPULSE: float = 28.0
 static func apply_rigid_body_pushes(character: CharacterBody3D, pre_move_vel: Vector3) -> int:
 	if not is_instance_valid(character):
 		return 0
-	var pushes := 0
+	var contacts := {}
 	var count := character.get_slide_collision_count()
 	for i in count:
 		var col := character.get_slide_collision(i)
@@ -23,17 +23,21 @@ static func apply_rigid_body_pushes(character: CharacterBody3D, pre_move_vel: Ve
 			if push_dir.length_squared() < 0.0001:
 				continue
 			push_dir = push_dir.normalized()
-			var approach_speed := maxf(0.45, pre_move_vel.dot(push_dir))
-			var impulse_mag := clampf(approach_speed * minf(rb.mass * 0.65, 14.0), 0.35, MAX_PUSH_IMPULSE)
-			rb.sleeping = false
-			var offset := col.get_position() - rb.global_position
-			rb.apply_impulse(push_dir * impulse_mag, offset * 0.35)
-			var tree := character.get_tree()
-			var core := tree.root.get_node_or_null("EnginePhysicsCore") if tree else null
-			if core:
-				core.try_resolve_impact(character, rb, push_dir * approach_speed, WILHELM_MASS_KG, rb.mass, col.get_position(), 0.15)
-			pushes += 1
-	return pushes
+			if rb.freeze:
+				continue
+			var closing := (pre_move_vel - col.get_collider_velocity()).dot(push_dir)
+			if closing <= 0.01 or (contacts.has(rb) and contacts[rb].speed >= closing):
+				continue
+			contacts[rb] = {"speed": closing, "dir": push_dir, "point": col.get_position()}
+	for body: RigidBody3D in contacts:
+		var hit: Dictionary = contacts[body]
+		var impulse := minf(hit.speed * minf(body.mass * 0.65, 14.0), MAX_PUSH_IMPULSE)
+		body.sleeping = false
+		body.apply_impulse(hit.dir * impulse, (hit.point - body.global_position) * 0.35)
+		var core := character.get_node_or_null("/root/EnginePhysicsCore")
+		if core:
+			core.try_resolve_impact(character, body, hit.dir * hit.speed, WILHELM_MASS_KG, body.mass, hit.point, 0.15)
+	return contacts.size()
 
 
 static func slope_speed_factor(character: CharacterBody3D, move_dir: Vector3) -> float:

@@ -25,7 +25,7 @@ func _physics_process(delta: float) -> void:
 	var from := global_position
 	velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity",9.81))*delta
 	var to := from+velocity*delta
-	var q := PhysicsRayQueryParameters3D.create(from,to,1|2|4|16,[shooter.get_rid()])
+	var q := PhysicsRayQueryParameters3D.create(from,to,EnginePhysicsCore.SHOT_MASK,[shooter.get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if not hit.is_empty():
 		global_position = hit.position+hit.normal*.04

@@ -1,5 +1,9 @@
 # PROGRESS.md — Requiem to Die For Production Log
 
+## 2027-01-01 — Movement, cover, interaction and Studio checkpoint
+
+[Implementation log and verification](docs/mechanics/2027-01-01-physics-models-audit.md#implementation-log--1-january-2027) records the contact, shooting, boarding, crate, transit and registry changes. Both café layouts now pass. The live rig reached a 1.047 m jump apex over 55 airborne ticks. Short warmed road, train and bus samples averaged 29.94–29.97 FPS with p95 above 33.33 ms. Studio indexed 585 assets and passed 51 tests. Mesh redesign and sustained performance work remain open.
+
 ## 2027-01-01 — Physics, models and Game Studio audit
 
 [Audit and test log](docs/mechanics/2027-01-01-physics-models-audit.md) covers game 7947b0e and Studio 9606fe4. Twelve of thirteen headless suites passed after isolating navigation. The café fixture uses alternate-layout positions. A separate ray probe confirmed movable cover is excluded. Both rendered suites and 15 Studio checks passed. The supplementary warmed timing wrapper exited 143 after logging results. No gameplay or asset changes.

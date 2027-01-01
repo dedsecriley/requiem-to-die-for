@@ -300,7 +300,7 @@ var _board_frame := -10
 
 # Interactive entry has a performance. Cinematic restores use interact directly.
 func board(actor: CharacterBody3D) -> void:
-	if not can_interact() or linear_velocity.length()>1.2: return
+	if not can_interact(): return
 	if not actor.rig or not actor.rig.field_pose:
 		interact(actor)
 		return
@@ -456,7 +456,7 @@ func disembark() -> void:
 	transitioning = false
 
 func can_interact() -> bool:
-	return not transitioning and immersion < .45 and not is_occupied and GameState.player_mode == GameState.PlayerMode.ON_FOOT
+	return not transitioning and linear_velocity.length() <= 1.1 and angular_velocity.length() < 0.5 and immersion < .45 and not is_occupied and GameState.player_mode == GameState.PlayerMode.ON_FOOT
 
 
 func get_interaction_prompt() -> String:

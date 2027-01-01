@@ -65,6 +65,7 @@ func _run_suite() -> void:
 	var MovablePropScript := load("res://scripts/world/movable_prop.gd")
 	var crate: RigidBody3D = MovablePropScript.new()
 	crate.prop_mass_kg = 14.0
+	crate.crate_visual = true
 	crate.position = Vector3(0.0, 2.2, 0.0)
 	arena.add_child(crate)
 
@@ -99,14 +100,28 @@ func _run_suite() -> void:
 	arena.add_child(char_body)
 	await physics_frame
 
+	var mesh := crate.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var bounds := (crate.global_transform.affine_inverse() * mesh.global_transform) * mesh.get_aabb()
+	_assert_true(bounds.size.is_equal_approx(crate.prop_size) and bounds.get_center().length() < 0.001, "Crate art fits collider")
 	var start_x := crate.global_position.x
 	var pushes := 0
+	var checked_glance := false
 	for _i in 22:
 		char_body.velocity = Vector3(3.6, 0.0, 0.0)
 		var pre_v := char_body.velocity
 		char_body.move_and_slide()
+		if not checked_glance and char_body.get_slide_collision_count() > 0:
+			for i in char_body.get_slide_collision_count():
+				var contact := char_body.get_slide_collision(i)
+				if contact.get_collider() == crate:
+					var match_velocity := contact.get_collider_velocity()
+					_assert_true(CharacterBridge.apply_rigid_body_pushes(char_body, match_velocity) == 0, "No push at matching speed")
+					_assert_true(CharacterBridge.apply_rigid_body_pushes(char_body, match_velocity + contact.get_normal()) == 0, "No push while separating")
+					checked_glance = true
+					break
 		pushes += CharacterBridge.apply_rigid_body_pushes(char_body, pre_v)
 		await physics_frame
+	_assert_true(checked_glance, "Contact checks ran")
 	var dx := crate.global_position.x - start_x
 	_assert_true(pushes > 0, "PhysicsCharacterBridge detects and pushes RigidBody3D (%d push contacts)" % pushes)
 	_assert_true(dx > 0.08 and dx < 3.5, "Crate moves smoothly under character momentum without exploding (dx=%.3f m)" % dx)

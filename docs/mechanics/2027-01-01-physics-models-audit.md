@@ -71,3 +71,34 @@ XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" \
 - Game Studio passed 15 tests from projects/requiem using python -m unittest test_contact_review test_geometry test_sync_game test_bloodshot_job test_qa_jobs. These are selected tests. No Blender exports, asset promotions or edits to either runtime were made.
 
 **Next checkpoint** — Start with the two-layout footing fixture and end-to-end cover tests, then fix confirmed behavior. Record the same gait, jumps, pickup, seat entry and firing sequence before and after the next Studio export. Review contact errors and frame times together so smoother poses do not hide collision regressions.
+
+## Implementation log · 1 January 2027
+
+### Gameplay checkpoint
+
+- Shared cover masks now include movable props and hinged doors. Camera, hit, projectile and muzzle checks use the physical layers. A blocked muzzle consumes no ammunition. The cover fixture uses real weapon logic, a sparring target and layer-specific barriers from both cameras.
+- Replaced the duplicate player push with one strongest closing contact per body. Impacts use a simulation clock. Distance sleep respects player proximity and spinning props. Driveway crates use the existing wooden crate mesh fitted to the box collider.
+- Retained analog input magnitude, adjusted cadence and tied early footfalls to new low-speed stance contacts. Static ground allows up to 4.5 cm of horizontal correction. Ledge grace lasts 75 ms and an overhead capsule probe rejects blocked jumps. The takeoff and descent poses keep the knee flexed. Weapon support follows the aiming basis and seated fingers close around the wheel.
+- Interaction scoring now favors facing and resists small distance changes. Indoor objects can supply a ReachPoint child. Objectives still win. Vehicle prompts reject moving or rotating cars. Both storefront layouts now test actual furniture transforms.
+- Moved the transit view into the aisle. Repeated rigid cabin fittings share MultiMesh batches. Animated doors, wheels and transparent glass remain independent. Removed the redundant boarding notification that could persist into the next trip.
+- Filled 137 registry digests and four missing music sizes and types. Studio retained earlier reviews, checked all 585 records and reviewed thumbnails of 91 additional models and 29 images. No rights hold changed.
+
+### Verification
+
+All 18 entries in the targeted headless run passed, counting both storefront layouts. Palmas also passed 58 checks. The updated combat and vehicle suite passed 9,266 assertions. The contact fixture ran 240 frames at 60 Hz, reached 1.047 m and spent 55 ticks airborne. Reviewed eight rendered poses from walk through landing and rest, plus train and bus frames. The first takeoff looked too upright, so the revised pose brings the lead knee forward sooner. The live ankle trace measures 3D displacement including vertical roll, not isolated sliding.
+
+At requested 1280×720 on RTX 3060 Forward+, six-second samples after 60 warm-up frames and with screenshots disabled gave the following results. Other tests were active. The view changed, so draw-count differences cannot be assigned to batching alone.
+
+| View | Mean FPS | p95 ms | Peak draws |
+|---|---:|---:|---:|
+| Road | 29.97 | 36.72 | 1,644 |
+| Train | 29.94 | 36.64 | 3,985 |
+| Bus | 29.94 | 37.01 | 1,541 |
+
+A separate 60-second train run recorded 1,784 active ride frames at 29.73 FPS. The p95 was 38.28 ms, the slowest frame was 246.36 ms and peak draws reached 7,508. The probe completed without failed assertions. Godot warned that both player and transit cameras triggered interpolation outside physics processing. Investigate camera ownership changes and scene activation before tuning render quality.
+
+Run tests/run_motion_contacts.gd with --fixed-fps 60. Set REQUIEM_CONTACT_TRACE and REQUIEM_REVISION to export JSON for Game Studio. For side-view captures set REQUIEM_MOTION_OUT to an existing directory and use a real display. Set REQUIEM_TIMING_ONLY=1 in the city render suite for the warmed measurement path.
+
+### Remaining work
+
+The active models still use procedural jump offsets over existing clips. Compare dedicated retargeted clips before replacing those poses. Facial sculpting, garment deformation, material consolidation, further crowd LODs, full vehicle entry and exit contact traces, wet-slope and curb sweeps and extended performance profiling remain open. A complete mission replay and controller comfort review are still needed. No hardware frame guarantee or license approval is implied.

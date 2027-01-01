@@ -71,6 +71,10 @@ func _run() -> void:
 func sample(label: String) -> void:
 	if OS.has_environment("REQUIEM_RENDER_PHASES") and label not in OS.get_environment("REQUIEM_RENDER_PHASES").split(","):
 		return
+	var timing_only := OS.get_environment("REQUIEM_TIMING_ONLY") == "1"
+	if timing_only:
+		for i in 60:
+			await process_frame
 	print("RENDER_BEGIN ",label)
 	var start := Time.get_ticks_usec()
 	var prev := start
@@ -89,7 +93,7 @@ func sample(label: String) -> void:
 		objects = maxi(objects,int(Performance.get_monitor(Performance.OBJECT_COUNT)))
 		if label in ["taxi","motorcycle"] and traffic.aboard or label in ["train","bus"] and transit.riding:
 			active_ride_frames += 1
-		if shots < 3 and (now-start)/1000000.0 >= (0.0 if shots==0 else duration*shots/3.0):
+		if not timing_only and shots < 3 and (now-start)/1000000.0 >= (0.0 if shots==0 else duration*shots/3.0):
 			var im := root.get_texture().get_image()
 			check(not im.is_empty() and im.save_png(capture_dir+"/"+label+"-"+str(shots)+".png")==OK,"capture "+label)
 			shots += 1
@@ -104,4 +108,4 @@ func sample(label: String) -> void:
 	var count := maxi(1,ceili(times.size()*0.01))
 	for i in range(times.size()-count,times.size()):
 		tail += times[i]
-	print("RENDER_METRICS ",JSON.stringify({"phase":label,"frames":times.size(),"wall_seconds":(Time.get_ticks_usec()-start)/1000000.0,"fps":1000.0*times.size()/sum,"one_percent_low_fps":1000.0*count/tail,"p50_ms":times[floori((times.size()-1)*0.5)],"p95_ms":times[floori((times.size()-1)*0.95)],"p99_ms":times[floori((times.size()-1)*0.99)],"max_ms":times[-1],"peak_draws":draws,"peak_objects":objects,"active_ride_frames":active_ride_frames,"static_memory_bytes":Performance.get_monitor(Performance.MEMORY_STATIC),"renderer":RenderingServer.get_current_rendering_method()}))
+	print("RENDER_METRICS ",JSON.stringify({"phase":label,"timing_only":timing_only,"frames":times.size(),"wall_seconds":(Time.get_ticks_usec()-start)/1000000.0,"fps":1000.0*times.size()/sum,"one_percent_low_fps":1000.0*count/tail,"p50_ms":times[floori((times.size()-1)*0.5)],"p95_ms":times[floori((times.size()-1)*0.95)],"p99_ms":times[floori((times.size()-1)*0.99)],"max_ms":times[-1],"peak_draws":draws,"peak_objects":objects,"active_ride_frames":active_ride_frames,"static_memory_bytes":Performance.get_monitor(Performance.MEMORY_STATIC),"renderer":RenderingServer.get_current_rendering_method()}))

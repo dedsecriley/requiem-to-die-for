@@ -401,11 +401,13 @@ func _apply_weapon_pose(rig: Skeleton3D) -> void:
 	var aiming_dir := aim_direction.normalized() if aiming else Vector3(0,-.28,1).normalized()
 	var right := chest + Vector3(-.16,-.20,.24)
 	if aiming: right = chest + Vector3(-.12,.025,.33)
-	right += Vector3(0,-reload_blend*.15,-recoil*.045)
+	right -= aiming_dir * recoil * 0.045
+	right.y -= reload_blend * 0.15
 	_bend(rig,"UpperArm.R","LowerArm.R","Wrist.R",right,Vector3(-1,-1,-.4))
 	var wrist_id := rig.find_bone("Wrist.R")
 	var wrist := rig.get_bone_global_pose(wrist_id)
-	var model_basis := Basis.looking_at(aiming_dir,Vector3.UP)
+	var up := Vector3.UP if absf(aiming_dir.y) < 0.999 else Vector3.FORWARD
+	var model_basis := Basis.looking_at(aiming_dir,up)
 	var grip_rot: Array = equipped_spec.get("grip_rot_deg",[90,0,0])
 	var grip := Basis.from_euler(Vector3(deg_to_rad(float(grip_rot[0])),deg_to_rad(float(grip_rot[1])),deg_to_rad(float(grip_rot[2]))))
 	var desired := (model_basis*grip.inverse()).orthonormalized()
@@ -416,7 +418,7 @@ func _apply_weapon_pose(rig: Skeleton3D) -> void:
 	rig.set_bone_global_pose(wrist_id,wrist)
 	_close_hand(rig,".R",1)
 	if bool(equipped_spec.get("two_handed",false)):
-		var support := wrist.origin + aiming_dir*minf(.29,float(equipped_spec.get("length",.2))*.43)+Vector3(.045,.025,0)
+		var support := wrist.origin + aiming_dir*minf(.29,float(equipped_spec.get("length",.2))*.43)+model_basis * Vector3(-.045,.025,0)
 		support = support.lerp(chest+Vector3(.10,-.26,.25),reload_blend)
 		_bend(rig,"UpperArm.L","LowerArm.L","Wrist.L",support,Vector3(1,-1,-.35))
 		_close_hand(rig,".L",.92)
@@ -442,7 +444,16 @@ func sample_ground(actor: CharacterBody3D, delta: float) -> void:
 			var previous: Dictionary = contacts[side]
 			height = move_toward(previous.height,height,delta*3.2)
 			normal = previous.normal.lerp(normal,1.0-exp(-22.0*delta)).normalized()
-		contacts[side] = {"height":height,"normal":normal}
+		var contact := {"height":height,"normal":normal,"delta":delta}
+		# Carry the planted sole only across consecutive samples on the same static floor.
+		if hit.collider is StaticBody3D:
+			contact.floor_id = hit.collider_id
+			var last: Dictionary = contacts.get(side, {})
+			if last.get("floor_id") == hit.collider_id:
+				for key in ["plant", "raw"]:
+					if last.has(key):
+						contact[key] = last[key]
+		contacts[side] = contact
 
 
 func _plant_foot(rig: Skeleton3D, side: String, hit: Dictionary) -> void:
@@ -452,9 +463,23 @@ func _plant_foot(rig: Skeleton3D, side: String, hit: Dictionary) -> void:
 	# Preserve the swing height and toe roll from the walk/run clip.
 	var lift_height := maxf(0.0,shoe.origin.y-rest.origin.y)
 	var planted := 1.0-smoothstep(0.025,0.17,lift_height)
+	var target := shoe.origin
+	if hit.has("floor_id"):
+		# A low foot can still be swinging forward. Acquire only at low world speed.
+		var world := rig.to_global(target)
+		var previous: Vector3 = hit.get("raw", world)
+		var speed := (world-previous).slide(Vector3.UP).length() / maxf(hit.delta, 0.001)
+		var anchor: Vector3 = hit.get("plant", world)
+		var drift := (anchor-world).slide(Vector3.UP)
+		if planted < 0.75 or speed > 1.25 or drift.length() > 0.085:
+			hit.erase("plant")
+		elif hit.has("plant") or (hit.has("raw") and speed < 0.8 and planted > 0.9):
+			hit.strike = not hit.has("plant")
+			hit.plant = anchor
+			target = rig.to_local(world + drift.limit_length(0.045) * planted)
+		hit.raw = world
 	if planted <= 0.0:
 		return
-	var target := shoe.origin
 	target.y += float(hit.height)*planted
 	_bend(rig,"UpperLeg"+side,"LowerLeg"+side,"",target,Vector3(0,0,1))
 	var shin := rig.find_bone("LowerLeg"+side)

@@ -81,6 +81,8 @@ func _add_prop(parent: Node3D, glb_path: String, pos: Vector3, rot_y_deg: float 
 	inst.scale = Vector3.ONE * scale_f
 	parent.add_child(inst)
 	if glb_path.ends_with("/solis_bench.glb") or glb_path.ends_with("/solis_cafe.glb"):
+		if glb_path.ends_with("/solis_cafe.glb"):
+			inst.add_to_group("cafe_table")
 		# These single-mesh sets have no imported physics. Keep the collider
 		# in prop space so rotated tables and benches use the same footprint.
 		var model := inst.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
@@ -419,7 +421,9 @@ func _build_neighborhood_and_shops() -> void:
 		_add_static_box(root, Vector3(31.5, 2.1, 38.0), Vector3(10.0, 4.2, 7.0), _make_mat(Color(0, 0, 0, 0)), true, "concrete").visible = false
 		_add_prop(root, "res://assets/props/solis_cafe.glb", Vector3(29.0, 0.16, 32.6), 0.0)
 		_add_prop(root, "res://assets/props/solis_cafe.glb", Vector3(33.2, 0.16, 32.6), 35.0)
-	_add_prop(root, "res://assets/props/solis_bench.glb", Vector3(24.5, 0.16, 32.6), 180.0)
+	var bench := _add_prop(root, "res://assets/props/solis_bench.glb", Vector3(24.5, 0.16, 32.6), 180.0)
+	if bench:
+		bench.add_to_group("cafe_bench")
 
 	# Reconstructed 1976 Coastal Clinic & Residential Buildings across the avenue
 	_add_prop(root, "res://assets/architecture/bldg_clinic_ruiz.glb", Vector3(16.5, 0.0, 13.5), 0.0)

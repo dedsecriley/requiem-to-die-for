@@ -94,14 +94,15 @@ func fire() -> bool:
 	if not is_instance_valid(camera): return false
 	var space := actor.get_world_3d().direct_space_state
 	var forward := -camera.global_basis.z
-	var ray := PhysicsRayQueryParameters3D.create(camera.global_position,camera.global_position+forward*70,1|2|4|16,[actor.get_rid()])
+	var ray := PhysicsRayQueryParameters3D.create(camera.global_position,camera.global_position+forward*70,EnginePhysicsCore.SHOT_MASK,[actor.get_rid()])
 	var view_hit := space.intersect_ray(ray)
 	var goal: Vector3 = view_hit.get("position",ray.to)
 	var start: Vector3 = actor.global_position+Vector3.UP*1.25-actor.rig.global_basis.z*.35
 	if is_instance_valid(actor.rig.weapon_mesh):
 		var mesh: Node3D = actor.rig.weapon_mesh
 		start = mesh.to_global(Vector3(0,.085,-float(spec.length)*.9))
-	var clearance := PhysicsRayQueryParameters3D.create(actor.global_position+Vector3.UP*1.2,start,1|4,[actor.get_rid()])
+	var clearance := PhysicsRayQueryParameters3D.create(actor.global_position+Vector3.UP*1.2,start,EnginePhysicsCore.COVER_MASK,[actor.get_rid()])
+	clearance.hit_from_inside = true
 	if not space.intersect_ray(clearance).is_empty(): return false
 	var dir: Vector3 = (goal-start).normalized()
 	inv.ammo -= 1
@@ -122,7 +123,7 @@ func fire() -> bool:
 	for i in int(spec.pellets):
 		var spread := float(spec.spread)*(1.0 if aim_weight>.8 else 2.5)
 		var shot: Vector3 = (dir+camera.global_basis.x*rng.randf_range(-spread,spread)+camera.global_basis.y*rng.randf_range(-spread,spread)).normalized()
-		var physical_ray := PhysicsRayQueryParameters3D.create(start,start+shot*70,1|2|4|16,[actor.get_rid()])
+		var physical_ray := PhysicsRayQueryParameters3D.create(start,start+shot*70,EnginePhysicsCore.SHOT_MASK,[actor.get_rid()])
 		var hit := space.intersect_ray(physical_ray)
 		if not hit.is_empty():
 			var target: Node3D = hit.collider

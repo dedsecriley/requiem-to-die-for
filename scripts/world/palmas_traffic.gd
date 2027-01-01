@@ -444,7 +444,6 @@ func _cab_stop() -> void:
 		look = 0
 		ride_banner.text = ("MOTO · $0.15" if service==3 else "TAXI · $0.25")+"    ·    Mouse to look    ·    E next curb    ·    Esc pause"
 		ride_banner.show()
-		chapter.hud.show_morality_notification("Moto boarded" if service==3 else "Taxi boarded")
 	else:
 		_leave_cab()
 

@@ -2,6 +2,7 @@ extends RigidBody3D
 ## Sleep-optimized interactive 1976 movable prop (wooden crate, bin, chair)
 ## with realistic mass, friction, and impact-velocity-gated audio cooldown.
 
+@export var crate_visual := false
 @export var prop_name: String = "Wooden Crate"
 @export var prop_mass_kg: float = 14.0
 @export var prop_size: Vector3 = Vector3(0.65, 0.55, 0.55)
@@ -27,15 +28,23 @@ func _ready() -> void:
 	mat.bounce = 0.08
 	physics_material_override = mat
 
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = prop_size
-	mi.mesh = bm
-	var smat := StandardMaterial3D.new()
-	smat.albedo_color = prop_color
-	smat.roughness = 0.84
-	mi.material_override = smat
-	add_child(mi)
+	if crate_visual:
+		var wood := preload("res://assets/props/wooden_crate_01.glb").instantiate()
+		add_child(wood)
+		var mesh := wood.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var bounds := (global_transform.affine_inverse() * mesh.global_transform) * mesh.get_aabb()
+		wood.scale = prop_size / bounds.size
+		wood.position = -bounds.get_center() * wood.scale
+	else:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = prop_size
+		mi.mesh = bm
+		var smat := StandardMaterial3D.new()
+		smat.albedo_color = prop_color
+		smat.roughness = 0.84
+		mi.material_override = smat
+		add_child(mi)
 
 	var cs := CollisionShape3D.new()
 	var shape := BoxShape3D.new()

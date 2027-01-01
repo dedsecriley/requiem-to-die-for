@@ -67,6 +67,7 @@ var _practice_partner: Node3D
 var _beat := 0
 var _window := 0.0
 var _impact_left := 0.0
+var _ledge_grace := 0.0
 var _jump_buffer := 0.0
 var _jump_takeoff_timer: float = 0.0
 var _land_recover_timer: float = 0.0
@@ -90,6 +91,7 @@ var _water_prompt := ""
 
 
 func _ready() -> void:
+	add_to_group("physics_player")
 	GameState.state_restored.connect(_reset_impact)
 	GameState.state_restored.connect(_clear_physical_reaction)
 	GameState.mode_changed.connect(_on_reaction_mode)
@@ -126,7 +128,7 @@ func _build_camera_rig() -> void:
 	spring_arm = SpringArm3D.new()
 	spring_arm.spring_length = 3.35
 	spring_arm.margin = 0.25
-	spring_arm.collision_mask = 1 | 4 | 16
+	spring_arm.collision_mask = EnginePhysicsCore.COVER_MASK
 	spring_arm.shape = SphereShape3D.new()
 	spring_arm.shape.radius = 0.12
 	spring_arm.position = Vector3(0.42, 0.0, 0.0)
@@ -202,6 +204,7 @@ func register_interactable(node: Node) -> void:
 
 
 func enter_interaction_anchor(anchor: Node3D) -> void:
+	_clear_jump()
 	_anchor_view = view_state()
 	if anchor.has_meta("indoor"):
 		var sleeping: bool = anchor.anchor_kind == 3
@@ -312,7 +315,9 @@ func _finish_practice(result: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if boarding: return
+	if boarding:
+		_clear_jump()
+		return
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT:
 		return
 	if impact_reaction.blocks_action() and not event is InputEventMouseMotion:
@@ -503,6 +508,7 @@ func _step_impact(delta: float) -> void:
 
 func _clear_jump(_mode: int = -1) -> void:
 	_jump_buffer = 0.0
+	_ledge_grace = 0.0
 
 
 func _jump_ready(delta: float, pressed: bool, grounded: bool, blocked: bool) -> bool:
@@ -510,7 +516,8 @@ func _jump_ready(delta: float, pressed: bool, grounded: bool, blocked: bool) -> 
 		_clear_jump()
 		return false
 	_jump_buffer = 0.12 if pressed else maxf(0.0, _jump_buffer - delta)
-	if grounded and _jump_buffer > 0.0:
+	_ledge_grace = 0.075 if grounded else maxf(0.0, _ledge_grace - delta)
+	if _ledge_grace > 0.0 and _jump_buffer > 0.0:
 		_clear_jump()
 		return true
 	return false
@@ -544,10 +551,13 @@ var exerting := false
 var street_lock := 0.0
 
 func _physics_process(delta: float) -> void:
-	if boarding: return
+	if boarding:
+		_clear_jump()
+		return
 	if GameState.player_mode != GameState.PlayerMode.ON_FOOT or CinematicDirector.is_playing:
 		if is_instance_valid(climbing_route): finish_climb(true)
 		if not _combat_suspended:
+			_clear_jump()
 			_combat_suspended = true
 			if melee: melee.cancel()
 			if weapons: weapons.cancel_actions()
@@ -595,7 +605,7 @@ func _physics_process(delta: float) -> void:
 		var side := (0.52 if focus else 0.42) * shoulder_side
 		spring_arm.spring_length=lerpf(spring_arm.spring_length,3.05 if focus else 3.35,minf(1,delta*5))
 		var pivot := camera_pivot.global_position
-		var ray := PhysicsRayQueryParameters3D.create(pivot,pivot+camera_pivot.global_basis.x*side*1.45,17)
+		var ray := PhysicsRayQueryParameters3D.create(pivot,pivot+camera_pivot.global_basis.x*side*1.45,EnginePhysicsCore.COVER_MASK)
 		if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 			side = 0.0
 		spring_arm.position.x = side
@@ -611,7 +621,7 @@ func _physics_process(delta: float) -> void:
 		Input.get_action_strength("move_backward") - Input.get_action_strength("move_forward")
 	)
 	var cam_basis := Basis(Vector3.UP, _yaw)
-	var move_dir := (cam_basis * Vector3(input_vec.x, 0.0, input_vec.y)).normalized()
+	var move_dir := cam_basis * Vector3(input_vec.x, 0.0, input_vec.y).limit_length(1.0)
 
 	# Water owns movement and combat arbitration until the body reaches shallows.
 	if in_water:
@@ -669,7 +679,7 @@ func _physics_process(delta: float) -> void:
 	if not Input.is_action_pressed("jump"):
 		_release_jump = false
 	var blocked:bool = _release_jump or in_water or is_crouching or community_carrying or _land_recover_timer > 0.0 or HealthSystem.stamina < 10.0 or impact_reaction.blocks_action() or melee.state!=0
-	if _jump_ready(delta, Input.is_action_just_pressed("jump"), is_on_floor(), blocked):
+	if _jump_ready(delta, Input.is_action_just_pressed("jump"), is_on_floor(), blocked) and not test_move(global_transform, Vector3.UP * 0.12):
 		velocity.y = jump_velocity
 		_jump_takeoff_timer = 0.14
 		HealthSystem.consume_stamina(10.0)
@@ -748,12 +758,20 @@ func _physics_process(delta: float) -> void:
 	preload("res://scripts/character/ground_motion.gd").step(self,delta)
 	var _pre_move_vel := velocity
 	move_and_slide()
-	PhysicsCharacterBridge.apply_rigid_body_pushes(self, _pre_move_vel)
+	if PhysicsCharacterBridge.apply_rigid_body_pushes(self, _pre_move_vel) > 0:
+		_record_collision("Pushed movable prop")
 	_inspect_floor_and_collisions()
 	if rig and rig.has_method("set_air_pose"):
 		if is_on_floor() and not _was_on_floor and _fall_peak_y - global_position.y > 0.35:
 			_land_recover_timer = maxf(_land_recover_timer,0.18)
+		# Keep the knees flexed on descent, then compress on contact.
 		var tuck := 0.0 if is_on_floor() else clampf(1.0-absf(velocity.y)/jump_velocity,0.0,1.0)
+		if not is_on_floor():
+			if velocity.y > 0.0:
+				# Carry the lead knee forward while the takeoff clip blends out.
+				tuck = 0.52 + 0.48 * tuck
+			else:
+				tuck = maxf(tuck, 0.42)
 		var impact := clampf(_land_recover_timer / 0.14, 0.0, 1.0) if is_on_floor() else 0.0
 		_landing_blend = move_toward(_landing_blend, impact, delta * 15.0)
 		rig.set_air_pose(smoothstep(0.0, 1.0, tuck), _landing_blend)
@@ -770,6 +788,7 @@ func begin_climb(route: Node3D) -> bool:
 		return false
 	if not is_on_floor() or not route.claim(self):
 		return false
+	_clear_jump()
 	climbing_route = route
 	if route.route_kind == "zipline": _climb_prompt = "[E] Release zipline"
 	climb_progress = route.nearest_end(global_position)
@@ -976,12 +995,6 @@ func _inspect_floor_and_collisions() -> void:
 		var collider := col.get_collider()
 		if col.get_normal().y > 0.65:
 			current_surface = SurfaceRegistry.detect_surface_from_node(collider)
-		elif collider is RigidBody3D:
-			var rb: RigidBody3D = collider
-			var push_dir := -col.get_normal()
-			push_dir.y = 0.0
-			rb.apply_central_impulse(push_dir.normalized() * minf(velocity.length() * 1.4, 8.0))
-			_record_collision("Pushed %s" % rb.name)
 
 
 func _update_locomotion_state_and_rig(delta: float, horiz_vel: Vector3, in_water: bool) -> void:
@@ -1037,9 +1050,9 @@ func _update_locomotion_state_and_rig(delta: float, horiz_vel: Vector3, in_water
 			LocomotionState.SWIM:
 				rig.call("play_animation","Walk",0.25,0.6)
 			LocomotionState.WALK:
-				rig.call("play_animation", "Walk", 0.18, clampf(spd / 1.5, 0.65, 1.35))
+				rig.call("play_animation", "Walk", 0.18, clampf(spd / walk_speed, 0.35, 1.5))
 			LocomotionState.JOG:
-				rig.call("play_animation", "Jog", 0.18, clampf(spd / 3.0, 0.75, 1.35))
+				rig.call("play_animation", "Jog", 0.18, clampf(spd / jog_speed, 0.65, 1.55))
 			LocomotionState.SPRINT:
 				rig.call("play_animation", "Sprint", 0.15, clampf(spd / sprint_speed, 0.75, 1.35))
 			_:
@@ -1052,8 +1065,15 @@ func _update_locomotion_state_and_rig(delta: float, horiz_vel: Vector3, in_water
 	var travel := get_position_delta()
 	_stride += Vector2(travel.x,travel.z).length()
 	var step := clampf(0.52+spd*0.17,0.56,1.55)
-	if _stride>=step:
-		_stride = fmod(_stride,step)
+	# Use new heel contacts when available, with a distance fallback on moving floors.
+	var strike := false
+	if rig and rig.get("field_pose"):
+		for hit: Dictionary in rig.field_pose.contacts.values():
+			if hit.get("strike", false):
+				strike = true
+				break
+	if (strike and _stride >= step * 0.65) or _stride >= step:
+		_stride = maxf(0.0, _stride - step)
 		_shoe = (_shoe+1)%4
 		var soft := current_surface in ["sand","grass","mud"]
 		_footfalls.stream = load("res://assets/audio/sfx/field_%s_%d.wav" % ["run" if spd>2.7 else "walk",_shoe])
@@ -1091,7 +1111,7 @@ func refresh_interaction_prompt() -> void:
 
 func _update_nearest_interactable(force_emit: bool = false) -> void:
 	var best: Node = null
-	var best_dist := 3.2
+	var best_score := INF
 	var objective := false
 	var reserved := story_priority.is_valid() and bool(story_priority.call())
 	for obj in _interactables:
@@ -1101,14 +1121,17 @@ func _update_nearest_interactable(force_emit: bool = false) -> void:
 			continue
 		if obj.has_method("can_interact") and not obj.call("can_interact"):
 			continue
-		var d := global_position.distance_to(obj.global_position)
+		var reach := obj.get_node_or_null("ReachPoint") as Node3D
+		var point: Vector3 = reach.global_position if reach else obj.global_position
+		var d := global_position.distance_to(point)
 		if obj.has_method("interaction_distance"):
 			d = float(obj.interaction_distance(self))
 		if obj.has_meta("indoor"):
-			var end: Vector3 = obj.global_position
+			var end := point
 			if obj.has_method("restore") and obj.get("panel"):
 				end = obj.panel.global_position
-			end.y = 1.35
+			if not reach:
+				end.y = obj.global_position.y + 1.15
 			var start := global_position+Vector3.UP*1.25
 			if start.distance_to(end)>1.85:
 				continue
@@ -1118,10 +1141,18 @@ func _update_nearest_interactable(force_emit: bool = false) -> void:
 			if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 				continue
 			d = start.distance_to(end)
-		var priority := obj.has_meta("objective_station") and d < 3.2
-		if (priority and not objective) or (priority == objective and d < best_dist):
+		if d >= 3.2:
+			continue
+		var priority := obj.has_meta("objective_station")
+		var camera := fp_camera if is_first_person else player_camera
+		if is_instance_valid(camera):
+			var facing := -camera.global_basis.z.slide(Vector3.UP).normalized()
+			d += 0.18 * (1.0 - facing.dot((point-global_position).slide(Vector3.UP).normalized()))
+		if obj == _nearest_interactable:
+			d -= 0.09
+		if (priority and not objective) or (priority == objective and d < best_score):
 			objective = priority
-			best_dist = d
+			best_score = d
 			best = obj
 
 	if force_emit or best != _nearest_interactable:

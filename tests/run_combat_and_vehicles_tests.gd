@@ -180,6 +180,14 @@ func _run() -> void:
 				var visual_hub: Node3D = wheel.get_child(0)
 				check(absf(visual_hub.global_position.y-wheel.wheel_radius)<.07,"wheel visual ground alignment "+str(car.vehicle_name))
 	var car: VehicleBody3D = cars[0]
+	var parked := car.linear_velocity
+	car.linear_velocity = Vector3.RIGHT * 1.5
+	check(not car.can_interact(), "moving car has no boarding prompt")
+	car.linear_velocity = parked
+	var spin := car.angular_velocity
+	car.angular_velocity = Vector3.UP
+	check(not car.can_interact(), "rotating car has no boarding prompt")
+	car.angular_velocity = spin
 	player.global_position = car.global_position+Vector3.RIGHT*2.4
 	car.interact(player)
 	check(car.is_occupied and player.active_vehicle==car,"fleet entry")

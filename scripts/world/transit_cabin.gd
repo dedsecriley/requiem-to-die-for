@@ -175,6 +175,36 @@ func build(is_train: bool) -> void:
 	cabin_light.light_energy = 1.4
 	cabin_light.omni_range = 6
 	cabin_light.hide()
+	_batch_repeated_parts()
+
+# Group identical rigid fittings only. Door leaves and wheel hubs have moving parents.
+func _batch_repeated_parts() -> void:
+	var groups := {}
+	for child in get_children():
+		if not child is MeshInstance3D or not child.mesh is BoxMesh:
+			continue
+		var mat := child.material_override as StandardMaterial3D
+		if not mat or mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			continue
+		var key := [mat, child.mesh.size, child.visibility_range_end]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(child)
+	for parts: Array in groups.values():
+		if parts.size() < 4:
+			continue
+		var batch := MultiMeshInstance3D.new()
+		var copies := MultiMesh.new()
+		copies.transform_format = MultiMesh.TRANSFORM_3D
+		copies.mesh = parts[0].mesh
+		copies.instance_count = parts.size()
+		batch.material_override = parts[0].material_override
+		batch.visibility_range_end = parts[0].visibility_range_end
+		for i in parts.size():
+			copies.set_instance_transform(i, parts[i].transform)
+			parts[i].free()
+		batch.multimesh = copies
+		add_child(batch)
 
 func slide(opening: float) -> void:
 	for row in doors:

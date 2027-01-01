@@ -382,10 +382,10 @@ func _buy(to: int) -> bool:
 	vehicle.add_child(travel_cam)
 	travel_cam.fov = 76
 	travel_cam.near = 0.045
-	travel_cam.position = Vector3(-0.85 if selected=="train" else -0.71,vehicle.floor_y+1.27,-vehicle.half+2.25+2.32)
+	travel_cam.position = Vector3(0.08, vehicle.floor_y + 1.53, -vehicle.half + 5.15)
 	travel_cam.current = true
-	look = 0.45
-	tilt = -0.06
+	look = 0.16
+	tilt = -0.12
 	AudioManager.play_sfx("res://assets/audio/sfx/door_latch.wav",false,-6)
 	_ride(0)
 	return true
