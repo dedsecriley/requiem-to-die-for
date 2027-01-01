@@ -10,6 +10,8 @@ var elapsed := 0
 var worst := 0
 var stage_frames := 0
 var lines := {}
+var exit_position := Vector3.INF
+var exit_view := []
 
 
 func _init() -> void:
@@ -45,10 +47,27 @@ func _run() -> void:
 		stage_frames += 1
 		var current: String = game.stage if not game.stage.is_empty() else "airport"
 		if current != stage:
+			var previous := stage
 			stage = current
 			stage_frames = 0
 			Input.action_release("move_forward")
 			print("Stage ", stage)
+			if stage == "payment" and previous == "return":
+				if (not exit_position.is_finite() or game.sedan.transitioning or game.sedan.is_occupied
+						or game.player.global_position.distance_to(exit_position) > 0.4
+						or game.player.view_state() != exit_view):
+					push_error("Garage handoff moved the player, changed view or interrupted exit")
+					quit(1)
+					return
+				print("Garage exit preserved ", exit_position)
+			if stage == "payment" and previous.is_empty() and "--resume" in args:
+				if game.player.global_position.distance_to(game._vector(game.saved_chapter.position)) > 0.4 or game.sedan.is_occupied:
+					push_error("Payment checkpoint did not restore on foot at the exit")
+					quit(1)
+					return
+				print("Payment resumed ", game.player.global_position)
+			if stage == "return":
+				game.sedan.vehicle_exited.connect(_record_exit, CONNECT_ONE_SHOT)
 			if "--replay" in args and stage in ["enter","clinic","beach","spare","work"]:
 				var position: Vector3 = game.player.global_position
 				var checkpoint: String = root.get_node("MissionManager").current_checkpoint
@@ -127,6 +146,18 @@ func _run() -> void:
 			if not game.sedan.global_position.is_finite():
 				quit(1)
 				return
+			if stage == "return" and game.sedan.global_position.distance_to(game.target) <= 5.5:
+				Input.action_release("move_backward")
+				if game.sedan.is_occupied and not game.sedan.transitioning:
+					Input.action_press("handbrake")
+					if game.sedan.linear_velocity.length() < 0.4 and stage_frames > 5:
+						var leave := InputEventAction.new()
+						leave.action = "interact"
+						leave.pressed = true
+						root.push_input(leave, true)
+				else:
+					Input.action_release("handbrake")
+				continue
 			if "--drive" in args:
 				if frames % 60 == 0:
 					print("Car ",game.sedan.global_position, " wheels ",game.sedan.get_grounded_wheel_count())
@@ -226,3 +257,8 @@ func _capture(id: String) -> void:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("res://build/chapter-" + id + ".png")
+
+
+func _record_exit() -> void:
+	exit_position = game.player.global_position
+	exit_view = game.player.view_state()
