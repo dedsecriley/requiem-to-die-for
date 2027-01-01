@@ -13,7 +13,11 @@ const CROSS := 45.0
 const FARE := 25
 # The low-roof traffic body shells need a deeper seated pose than the
 # standard bench. Keep motorcycle saddle and peg calibration independent.
-const CAR_SEAT_DROP := 0.58
+const DRIVER_SEATS := [Vector3(0.34,0.22,0.16), Vector3(0.34,0.22,0.16), Vector3(0.33,0.22,-0.04)]
+const DRIVER_DROP := [0.58,0.58,0.58]
+const REAR_SEAT := Vector3(-0.33,0.22,-0.46)
+const REAR_DROP := 0.58
+var fleet_rids: Array[RID] = []
 const STANDS := [Vector3(20,0.16,31.9),Vector3(72,0.16,20)]
 enum Phase { GREEN, AMBER, CLEAR, WALK, HOLD }
 var phase := Phase.GREEN
@@ -77,7 +81,7 @@ func install(owner_scene: Node) -> void:
 	commuter = _person(self,"customer","palmas_commuter")
 	commuter.position = Vector3(33.4,0.16,31.7)
 	passenger = Rig.new()
-	passenger.character_id = "palmas_rider"
+	passenger.character_id = chapter.player.rig.character_id
 	passenger.model_path = chapter.player.rig.model_path
 	add_child(passenger)
 	passenger.hide()
@@ -217,8 +221,13 @@ func _spawn(i: int) -> void:
 		driver.field_pose.cycling = true
 		driver.field_pose.pedal = PI/2
 	else:
-		driver.position = Vector3(0.38,0.22,0.19)
-		driver.set_seated(true,CAR_SEAT_DROP)
+		if i==2:
+			# Match the shorter patrol shell to the shared wheelbase.
+			node.get_child(0).scale = Vector3(1.10,1.47,1.24)
+		else:
+			node.get_child(0).scale.y = 1.10
+		driver.position = DRIVER_SEATS[i]
+		driver.set_seated(true,DRIVER_DROP[i])
 	var beam := SpotLight3D.new()
 	node.add_child(beam)
 	beam.position = Vector3(0,0.83,0.72 if i==3 else 2.38)
@@ -233,6 +242,21 @@ func _spawn(i: int) -> void:
 	horn.volume_db = -10
 	node.add_child(horn)
 	var car := {"node":node,"speed":0.0,"s":float(i)*LOOP/4,"distance":0.0,"beam":beam,"horn":horn,"blocked":0.0,"cooldown":0.0,"bike":i==3}
+	var hull := AnimatableBody3D.new()
+	hull.name = "TrafficHull"
+	hull.sync_to_physics = false
+	hull.collision_layer = 4
+	hull.collision_mask = 0
+	node.add_child(hull)
+	var shape := CollisionShape3D.new()
+	var volume := BoxShape3D.new()
+	volume.size = Vector3(0.67,1.48,1.94) if i==3 else Vector3(1.95,1.32,4.65)
+	shape.shape = volume
+	shape.position.y = 0.82
+	hull.add_child(shape)
+	fleet_rids.append(hull.get_rid())
+	car.hull = hull
+	car.shape = shape
 	cars.append(car)
 	_pose(car)
 
@@ -254,6 +278,25 @@ func _pose(car: Dictionary) -> void:
 		car.node.get_node("Chassis").roll(car.distance)
 	else:
 		car.node.roll(car.distance)
+
+func _blocked(car: Dictionary, next_s: float) -> bool:
+	# Fleet spacing is already handled in lane coordinates. Test the body
+	# at its new heading as well as sweeping from the current position.
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = car.shape.shape
+	q.collision_mask = 2 | 4
+	q.exclude = fleet_rids
+	q.margin = 0.035
+	var dir := lane(next_s+0.025)-lane(next_s-0.025)
+	var pose := Transform3D(Basis(Vector3.UP,atan2(dir.x,dir.z)),lane(next_s))
+	q.transform = global_transform * pose * car.shape.transform
+	var space := get_world_3d().direct_space_state
+	if not space.intersect_shape(q,1).is_empty():
+		return true
+	var end := q.transform.origin
+	q.transform = car.shape.global_transform
+	q.motion = end - q.transform.origin
+	return space.cast_motion(q)[0] < 1.0
 
 func _occupied() -> bool:
 	for car in cars:
@@ -343,6 +386,8 @@ func _drive(car: Dictionary,dt: float,night: bool) -> void:
 	var desired := minf(cruise,sqrt(6.0*maxf(0,gap)))
 	car.speed = move_toward(car.speed,desired,dt*(3.6 if desired<car.speed else 2.2))
 	var step := minf(car.speed*dt,maxf(gap,0))
+	if step>0 and _blocked(car,s+step):
+		step = 0
 	if step==0:
 		car.speed = 0
 	car.s = fposmod(s+step,LOOP)
@@ -367,9 +412,9 @@ func _exchange(dt: float) -> void:
 		return
 	if not seated:
 		commuter.reparent(sedan,false)
-		commuter.position = Vector3(-0.38,0.22,-0.6)
+		commuter.position = REAR_SEAT
 		commuter.rotation.y = PI
-		commuter.set_seated(true,CAR_SEAT_DROP)
+		commuter.set_seated(true,REAR_DROP)
 		commute_stop = 1-commute_stop
 	seated = not seated
 	commute_time = 0
@@ -429,12 +474,12 @@ func _cab_stop() -> void:
 		p.hide()
 		passenger.process_mode = Node.PROCESS_MODE_INHERIT
 		passenger.reparent(cab.node,false)
-		passenger.position = Vector3(0,0,-0.51) if service==3 else Vector3(-0.38,0.22,-0.6)
+		passenger.position = Vector3(0,0,-0.51) if service==3 else REAR_SEAT
 		passenger.rotation.y = PI
 		passenger.play_animation("Idle")
 		passenger.field_pose.cycling = service==3
 		passenger.field_pose.pillion = service==3
-		passenger.set_seated(service!=3,CAR_SEAT_DROP)
+		passenger.set_seated(service!=3,REAR_DROP)
 		passenger.show()
 		GameState.set_mode(GameState.PlayerMode.CINEMATIC)
 		fare_cam = Camera3D.new()
@@ -517,7 +562,10 @@ func _physics_process(dt: float) -> void:
 	var travelling: bool = is_instance_valid(transit) and transit.selected!=""
 	# The physical street is not a UI mode. Simulate only during supported
 	# activity, but do not hide scenery during pause, map or replay.
-	visible = chapter.stage == "complete"
+	if visible != (chapter.stage == "complete"):
+		visible = chapter.stage == "complete"
+		for car in cars:
+			car.hull.collision_layer = 4 if visible else 0
 	active = visible and (chapter.is_free_roam_active() or aboard or travelling)
 	if ride_paused:
 		return
