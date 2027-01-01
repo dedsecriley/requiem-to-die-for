@@ -46,12 +46,13 @@ def recordings():
             audio = line["audio_resource"].removeprefix("res://")
             rows[name] = (line["character_id"], line["spoken_text"], cue, audio)
     ambient = json.loads((ROOT / "data/ambient_dialogue/puerto_solis_ambient.json").read_text())
-    for pool in ambient["pools"]:
-        if pool["pool_id"] == "market_dona_rosa":
+    city = json.loads((ROOT / "data/ambient_dialogue/city_voices.json").read_text())
+    for pool in ambient["pools"] + city["pools"]:
+        if pool["pool_id"] == "market_dona_rosa" or pool["pool_id"].startswith("city_"):
             for line in pool["lines"]:
                 name = line["dialogue_id"]
                 base = "assets/audio/voice/chapter_01/" + name
-                rows[name] = (pool["character_id"], line["npc_line"], "cheerfully", base + ".ogg")
+                rows[name] = (pool["character_id"], line["npc_line"], line.get("direction", "cheerfully"), base + ".ogg")
                 rows[name + "_reply"] = ("char_wilhelm", line["wilhelm_reply"], "warmly", base + "_reply.ogg")
     return rows
 

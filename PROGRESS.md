@@ -987,3 +987,9 @@ Mapped 21 supplied voices. Seven have dialogue in the current recording pipeline
 Game Studio rate_assets scored all 243 mixed recordings 5/5 for technical checks. Local Whisper transcription covered all 205 new lines. Review Mateo's pronunciation of “Warsa” in m1_commute_03 by ear. Voice metadata and account credit checks were unavailable with the configured key. No commercial clearance inferred.
 
 Godot 4.8 passed run_airport_audio and run_voice_sync. The latter validated 5,637 timed cues, taxi skip into the voiced ride and the market reply. The 640×360 Vulkan run on RTX 3060 recorded 29 frames over the 1.1 s taxi probe and 0.34 peak jaw weight. This short probe does not measure whole-game performance.
+
+## 2027-01-01 — Free-roam voices
+
+Added 14 optional conversations after Chapter I, with a recorded Wilhelm reply for every speaker. The clinic desk reuses Carmen. The other roles use existing local cast models as temporary visual stand-ins. Look for them along Calle de las Palmas, by the market, airport, dock, garage, hospital exterior and Puerto Solís train and bus stops. The 21 supplied voices now all have dialogue.
+
+Game Studio rated all 28 new recordings 5/5 technically. Local transcription checked each take. The Vulkan voice test selected all 14 NPCs, verified each voice and reply and checked 6,286 timed cues across 271 clips. The taxi probe rendered 27 frames in 1.1 seconds at 640×360 on RTX 3060. The city schedule suite passed 49 checks. These tests use direct positioning and do not cover walking every route.

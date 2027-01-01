@@ -17,18 +17,7 @@ func _run() -> void:
 	director.skip_sequence()
 	var rosa: Node = game._mission_scene.get_node("npc_dona_rosa")
 	assert(rosa in game.player._interactables)
-	assert(dialogue.mouth_cues.size() == 243)
-	var count := 0
-	for id in dialogue.mouth_cues:
-		var line: Dictionary = dialogue.get_line(id)
-		var actor: Node = rosa.rig if id.begins_with("amb_rosa") and not id.ends_with("_reply") else director._actor_registry[line.character_id]
-		assert(actor._facial_ctrl.head_mesh.find_blend_shape_by_name("JawOpen") >= 0)
-		var stream: AudioStream = load(line.audio_resource)
-		var previous := -1
-		for cue in dialogue.mouth_cues[id]:
-			assert(cue[0] > previous and cue[0] < stream.get_length() * 1000)
-			previous = int(cue[0])
-			count += 1
+	assert(dialogue.mouth_cues.size() == 271)
 	game._start_taxi()
 	var face: Node = director._actor_registry.char_taxi_driver._facial_ctrl
 	assert(face._recording == audio.voice_serial)
@@ -70,5 +59,37 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	assert(not game.player.rig._facial_ctrl._speaking)
+	game._enter("complete")
+	var count := 0
+	for id in dialogue.mouth_cues:
+		var line: Dictionary = dialogue.get_line(id)
+		var actor: Node = rosa.rig if id.begins_with("amb_rosa") and not id.ends_with("_reply") else director._actor_registry[line.character_id]
+		assert(actor._facial_ctrl.head_mesh.find_blend_shape_by_name("JawOpen") >= 0)
+		var stream: AudioStream = load(line.audio_resource)
+		var previous := -1
+		for cue in dialogue.mouth_cues[id]:
+			assert(cue[0] > previous and cue[0] < stream.get_length() * 1000)
+			previous = int(cue[0])
+			count += 1
+	var exchanges := 0
+	for pool in dialogue._ambient_pools.values():
+		if not pool.pool_id.begins_with("city_"):
+			continue
+		var npc = game._mission_scene.get_node("city_receptionist" if pool.pool_id == "city_receptionist" else pool.character_id)
+		var id: String = pool.lines[0].dialogue_id
+		game.player.global_position = npc.global_position + (Vector3.ZERO if pool.pool_id == "city_receptionist" else Vector3.FORWARD)
+		game.player._update_nearest_interactable()
+		assert(game.player._nearest_interactable == npc, id)
+		npc.interact(game.player)
+		assert(audio._voice_player.stream.resource_path == dialogue.get_line(id).audio_resource, id)
+		assert(npc.rig._facial_ctrl._recording == audio.voice_serial, id)
+		audio._voice_player.stop()
+		game.hud._reply()
+		assert(audio._voice_player.stream.resource_path == dialogue.get_line(id + "_reply").audio_resource, id)
+		assert(game.player.rig._facial_ctrl._recording == audio.voice_serial, id)
+		game.hud._end_exchange()
+		assert(not audio.is_voice_playing())
+		exchanges += 1
+	assert(exchanges == 14)
 	print("Voice sync passed, cues ", count, " jaw peak ", peak, " frames in 1.1s ", frames)
 	quit()

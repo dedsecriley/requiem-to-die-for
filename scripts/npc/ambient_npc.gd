@@ -72,7 +72,7 @@ func observe_wait(delta: float) -> void:
 func can_interact() -> bool:
 	if is_instance_valid(civic_brain) and not civic_brain.greeting_available(self):
 		return false
-	if npc_id == "npc_dona_rosa" and AudioManager.is_voice_playing():
+	if (npc_id == "npc_dona_rosa" or ambient_pool_id.begins_with("city_")) and AudioManager.is_voice_playing():
 		return false
 	return is_visible_in_tree() and not busy and alarm <= 0 and GameState.player_mode == GameState.PlayerMode.ON_FOOT
 

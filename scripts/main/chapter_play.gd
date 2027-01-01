@@ -302,6 +302,48 @@ func is_free_roam_active() -> bool:
 	return stage == "complete" and not CinematicDirector.is_playing and GameState.player_mode in [GameState.PlayerMode.ON_FOOT, GameState.PlayerMode.IN_VEHICLE]
 
 
+func _install_city_voices() -> void:
+	var bus: Vector3 = inter_island_transit._platform("bus", 0)
+	var rail: Vector3 = inter_island_transit._platform("train", 0)
+	var posts := {
+		"hawker": ["tomas", Vector3(21.5,0.16,31)],
+		"female_npc1": ["greeter", Vector3(5,0.1,1.3)],
+		"female_npc2": ["neighbor", Vector3(28,0.16,20.4)],
+		"male_npc1": ["fisherman", Vector3(-12,0,143)],
+		"male_npc2": ["resident", Vector3(34,0.16,31)],
+		"garage_mechanic": ["resident", Vector3(11.5,0.1,142)],
+		"train_driver": ["hector", rail + Vector3(0,0,-3.5)],
+		"bus_driver": ["customer", bus + Vector3(0,0,-3.5)],
+		"bus_conductor_female": ["assistant", bus + Vector3(0,0,3.5)],
+		"hospital_doctor_male": ["customer", Vector3(43,0.1,157.3)],
+		"hospital_doctor_female": ["assistant", Vector3(49,0.1,157.3)],
+		"police_officer_female": ["carmen", Vector3(40,0.16,20.5)],
+		"police_officer_male": ["security", Vector3(8,0.16,20.5)]
+	}
+	for pool in DialogueManager._ambient_pools.values():
+		if not pool.pool_id.begins_with("city_"):
+			continue
+		var role: String = pool.pool_id.trim_prefix("city_")
+		if role == "receptionist":
+			# The clinic already has a staffed desk and a collision body.
+			var desk := preload("res://scripts/npc/ambient_npc.gd").new()
+			desk.name = "city_receptionist"
+			desk.npc_id = desk.name
+			desk.ambient_pool_id = pool.pool_id
+			desk.display_name = pool.display_name
+			desk.rig = _mission_scene.get_node("char_receptionist")
+			# Leave the north end of the counter available for reading clinic hours.
+			desk.position = CHECK_IN + Vector3(0, 0, 0.65)
+			desk.is_essential_mission_npc = true
+			_mission_scene.add_child(desk)
+			desk.body.collision_layer = 0
+			player.register_interactable(desk)
+			continue
+		var post: Array = posts[role]
+		_mission_scene._spawn_ambient_npc(pool.character_id, pool.display_name, pool.pool_id,
+			"Talk to", Sets.CAST + "solis_" + post[0] + ".glb", post[1], 0.0)
+
+
 func _bay(enabled: bool) -> void:
 	bench_tool.visible = enabled and stage in ["memory","customer"]
 	lifted_car.visible = enabled
@@ -445,6 +487,7 @@ func _enter(id: String, restoring := false) -> void:
 			city_incidents.install(self, palmas)
 			city_citizens = preload("res://scripts/world/city_citizens.gd").new()
 			city_citizens.install(self)
+			_install_city_voices()
 		if not is_instance_valid(consequences):
 			consequences = preload("res://scripts/world/chapter_consequences.gd").new()
 			consequences.install(self)

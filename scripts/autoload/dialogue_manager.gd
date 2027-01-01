@@ -37,6 +37,7 @@ func _ready() -> void:
 	GameState.state_restored.connect(_reset_greetings)
 	GameState.mode_changed.connect(_reset_greetings)
 	load_ambient_file("res://data/ambient_dialogue/puerto_solis_ambient.json")
+	load_ambient_file("res://data/ambient_dialogue/city_voices.json")
 
 
 func load_dialogue_file(path: String) -> int:
@@ -68,7 +69,7 @@ func load_ambient_file(path: String) -> int:
 	for pool in parsed.get("pools", []):
 		if typeof(pool) == TYPE_DICTIONARY and pool.has("pool_id"):
 			_ambient_pools[str(pool["pool_id"])] = pool
-			if pool.pool_id == "market_dona_rosa":
+			if pool.pool_id == "market_dona_rosa" or pool.pool_id.begins_with("city_"):
 				for entry in pool.lines:
 					for reply in [false, true]:
 						var id := str(entry.dialogue_id) + ("_reply" if reply else "")
@@ -76,7 +77,7 @@ func load_ambient_file(path: String) -> int:
 						_lines[id] = {
 							"character_id": "char_wilhelm" if reply else pool.character_id,
 							"spoken_text": phrase, "pause_duration": 0.25,
-							"subtitle_text": ("Wilhelm: " if reply else "Doña Rosa: ") + phrase,
+							"subtitle_text": ("Wilhelm: " if reply else str(pool.get("display_name", "Doña Rosa")) + ": ") + phrase,
 							"audio_resource": "res://assets/audio/voice/chapter_01/%s.ogg" % id,
 						}
 			count += 1

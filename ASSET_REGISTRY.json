@@ -3,8 +3,8 @@
   "project": "Requiem to Die For",
   "last_updated": "2027-01-01",
   "voice_status": {
-    "offline_neural_ogg_count": 246,
-    "engine": "ElevenLabs eleven_v3 (243 takes), Piper (three visitor lines)",
+    "offline_neural_ogg_count": 274,
+    "engine": "ElevenLabs eleven_v3 (271 takes), Piper (three visitor lines)",
     "web_fallback": "Browser Web Speech API (window.speechSynthesis via JavaScriptBridge)"
   },
   "assets": [
@@ -6561,6 +6561,286 @@
       "status": "integrated",
       "bytes": 22165,
       "sha256": "4617fa17778668ab2994140f52b5ef441fa01e5fe2efd294b7d4f234f8376eea"
+    },
+    {
+      "id": "amb_city_receptionist",
+      "path": "assets/audio/voice/chapter_01/amb_city_receptionist.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / fQliGXtt7iUiCv49UhpV",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 40174,
+      "sha256": "576ae8a78ac9bf5f48022da1fe4ed8b48227a071477b010631e3c0cfb991ff2c"
+    },
+    {
+      "id": "amb_city_receptionist_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_receptionist_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 34126,
+      "sha256": "2c4a8d5cbc99018b8df98ff15e57989d110a91c4a68a9c40510a1aa7a19b7c13"
+    },
+    {
+      "id": "amb_city_hawker",
+      "path": "assets/audio/voice/chapter_01/amb_city_hawker.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / RXPQcKYH6wnQn5NLiWCD",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 48010,
+      "sha256": "a4aefd135fb6415125a3eed4cf42e8c52b5946f55c714456288e716562873a74"
+    },
+    {
+      "id": "amb_city_hawker_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_hawker_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 54443,
+      "sha256": "517287cbb164239cc13a80042ddf583532850c7e786e4c802d416856e1d49798"
+    },
+    {
+      "id": "amb_city_female_npc1",
+      "path": "assets/audio/voice/chapter_01/amb_city_female_npc1.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / 5PIQkseDCjPeX7nAKLfO",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 59335,
+      "sha256": "cbaa59d0cfa7db89357f09e778e3b99efcaa01c4c37bc563ad34eace1c8352ca"
+    },
+    {
+      "id": "amb_city_female_npc1_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_female_npc1_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 29223,
+      "sha256": "65bda6d8df796aac61c09ed01be50834e47e4f3676a4d1c16f97d599f54365c6"
+    },
+    {
+      "id": "amb_city_female_npc2",
+      "path": "assets/audio/voice/chapter_01/amb_city_female_npc2.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Ir1QNHvhaJXbAGhT50w3",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 48614,
+      "sha256": "a538bb8c8554ce0c76762635bda8e03cd12eb1b5bbba90c7063357b7beb36f3d"
+    },
+    {
+      "id": "amb_city_female_npc2_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_female_npc2_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 49375,
+      "sha256": "d918c711530ed0c80df4d82d5e1f4954324525d8eb1d52cc908e5b12938c31ff"
+    },
+    {
+      "id": "amb_city_male_npc1",
+      "path": "assets/audio/voice/chapter_01/amb_city_male_npc1.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / p0BtqOowRRDL0yZSA8ki",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 42388,
+      "sha256": "96d8872fffa34b3fe1b29f057cda5e9a22d8334600222bb71867a47bc08794c1"
+    },
+    {
+      "id": "amb_city_male_npc1_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_male_npc1_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 30121,
+      "sha256": "4b7cfc9b218d92ed8df65bcbb853eb4b576d7ff4bbb36c91a1cd12e6f4b67203"
+    },
+    {
+      "id": "amb_city_male_npc2",
+      "path": "assets/audio/voice/chapter_01/amb_city_male_npc2.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / AcERRlWeeyUhaV8Z6nI7",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 59126,
+      "sha256": "a5679d94c97b07c009a251ff6087cc209982f3ae4668d5b17263e47ba21f70b6"
+    },
+    {
+      "id": "amb_city_male_npc2_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_male_npc2_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 21841,
+      "sha256": "b946304d491e60e22318045893dc2e507b3f2692335cab10270343a19c9f5d0c"
+    },
+    {
+      "id": "amb_city_garage_mechanic",
+      "path": "assets/audio/voice/chapter_01/amb_city_garage_mechanic.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / EGuq18jUC3ilTnuBn2wj",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 49983,
+      "sha256": "d42180f10e1d55e8d454f08e400cc2137c93dd85089994f9172c475f8c82b5b0"
+    },
+    {
+      "id": "amb_city_garage_mechanic_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_garage_mechanic_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 42636,
+      "sha256": "e32f1d7d8e6d6f4ebd5fd56bde3c1aa980905b12293244d21a29566b55883aef"
+    },
+    {
+      "id": "amb_city_train_driver",
+      "path": "assets/audio/voice/chapter_01/amb_city_train_driver.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / PYVTo00Q8WsiZWb97ZHV",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 57921,
+      "sha256": "0d50ac3410b362c07059c4ff75c65d6fda829c9708e4b79df2ec09233c366c2f"
+    },
+    {
+      "id": "amb_city_train_driver_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_train_driver_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 25816,
+      "sha256": "61db1b64fff8d79daafa7556ca8846d3276ba2c6001364ec84e254dab7d53340"
+    },
+    {
+      "id": "amb_city_bus_driver",
+      "path": "assets/audio/voice/chapter_01/amb_city_bus_driver.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / w1rsvPqUG3rlqfR8qlTU",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 38356,
+      "sha256": "88a46f259cd76b596ba1915cf0332732fa1ce02bacbd1bb5c4a650e90be0536a"
+    },
+    {
+      "id": "amb_city_bus_driver_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_bus_driver_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 29569,
+      "sha256": "f7166e4738caf2a4623c9949904cc28726f0c36f157af5bcdaa4dc0ecc823da8"
+    },
+    {
+      "id": "amb_city_bus_conductor_female",
+      "path": "assets/audio/voice/chapter_01/amb_city_bus_conductor_female.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / wzREoze9oLr4unDbCve9",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 42602,
+      "sha256": "194202a3e0adbc43a3b554041c5d2f1bcab6f8658aac8082a2bfc28d80cbf511"
+    },
+    {
+      "id": "amb_city_bus_conductor_female_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_bus_conductor_female_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 36074,
+      "sha256": "2504cf50a2a3a4e2a17baa8ad2d0a9bc56c6dd46444dca687484a25fab722f13"
+    },
+    {
+      "id": "amb_city_hospital_doctor_male",
+      "path": "assets/audio/voice/chapter_01/amb_city_hospital_doctor_male.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / dVVbU9VmHUlnciDLFe55",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 40827,
+      "sha256": "e9e0881a3ad81edc5e90d31be477aa959eaeeb2b034fd114bfd42b7d8f702307"
+    },
+    {
+      "id": "amb_city_hospital_doctor_male_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_hospital_doctor_male_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 33311,
+      "sha256": "d48e9c06536d28704708ba59be03942cb623a6a58c974cdbebebffc2568f0acc"
+    },
+    {
+      "id": "amb_city_hospital_doctor_female",
+      "path": "assets/audio/voice/chapter_01/amb_city_hospital_doctor_female.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / Wuv1s5YTNCjL9mFJTqo4",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 42577,
+      "sha256": "605f11480bbd9dbebb304e7f7d722426a137bdef22f95d06b6affcf8ed13e4ee"
+    },
+    {
+      "id": "amb_city_hospital_doctor_female_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_hospital_doctor_female_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 29535,
+      "sha256": "4d89e0e921e02a1fe50b4e7a077bc57a363a1b45bee46ca5ddbc606ddcd8b7d2"
+    },
+    {
+      "id": "amb_city_police_officer_female",
+      "path": "assets/audio/voice/chapter_01/amb_city_police_officer_female.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / qHkrJuifPpn95wK3rm2A",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 51013,
+      "sha256": "5a05f5f41f6750088f3d97889649ab846453164ede10f93139cd6e094ddf1d29"
+    },
+    {
+      "id": "amb_city_police_officer_female_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_police_officer_female_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 30717,
+      "sha256": "f24a3a3e21a8ac818dc6a2f0314b5ad447fbf9900f441a5f53341e3a7d2a081c"
+    },
+    {
+      "id": "amb_city_police_officer_male",
+      "path": "assets/audio/voice/chapter_01/amb_city_police_officer_male.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / MCbAOnEVCtn6noXdBIo0",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 56069,
+      "sha256": "66916bb77015beef6da54d69365f01a470c536ca8905904e5821d9faf62393a0"
+    },
+    {
+      "id": "amb_city_police_officer_male_reply",
+      "path": "assets/audio/voice/chapter_01/amb_city_police_officer_male_reply.ogg",
+      "type": "voice_ogg",
+      "source": "ElevenLabs eleven_v3 / FA1FBP9TKxnBiw45fHmS",
+      "license": "Original script, ElevenLabs account and voice terms (see LICENSES.md)",
+      "status": "integrated",
+      "bytes": 38784,
+      "sha256": "5572dd96ab3d9545cce54f2075b850e9afe2b77df6bf88d4ae8f1dec0b32067e"
     }
   ],
   "total_assets": 585
