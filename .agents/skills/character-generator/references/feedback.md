@@ -13,3 +13,11 @@ Use Stable Diffusion to propose the look first. Examine the results and obtain t
 ## 2027-01-01 • Mateo • SDXL 01 • awaiting user approval
 
 Review docs/character-reviews/mateo/01/portrait.png (7612) and full-body.png (7611). Both derive from the original turnaround. The adjacent JSON files preserve their ComfyUI requests. Prefer the portrait for identity and the standing view for garment proportions. The stronger alternate changed facial hair. Do not transfer its moustache. Wait for approval or revise the concept. No 3D changes in this pass.
+
+## 2027-01-01 • Mateo • SDXL 01 • approved for modeling
+
+User accepted 01A docs/character-reviews/mateo/01/portrait.png for likeness and 01B docs/character-reviews/mateo/01/full-body.png for clothing and proportions. Proceed with Blender and Bloodshot.
+
+## 2027-01-01 • Mateo • 3D review after concept approval
+
+Game Studio projects/requiem/review/mateo contains the rebuilt studio and workshop scenes. Check Mateo-detail.png, the four rest views and Mateo-reunion.mp4 against 01A and 01B. New fabrication checks include contiguous trouser boundaries, leg deformation with anchored waistband, boot attachment and eye travel. Inspect the nape and shoulders from behind after any collar change, then inspect raised arms in motion. Recheck boot openings and toe coverage from floor level. The user approved the concepts only. This model awaits visual review.

@@ -997,3 +997,7 @@ Game Studio rated all 28 new recordings 5/5 technically. Local transcription che
 ## 2027-01-01 — Mateo concept review
 
 Added the project character-generator skill and feedback history. Local SDXL produced [portrait](docs/character-reviews/mateo/01/portrait.png) and [standing](docs/character-reviews/mateo/01/full-body.png) concepts from the original turnaround. Pending user review before 3D work. Skill validation passed. Bloodshot 0.1.1 is available. No runtime changes.
+
+## 2027-01-01 — Mateo 01A and 01B approved
+
+Rebuilt the Blender review rig and wardrobe in the sibling Game Studio project. Inspected four views. Blender clothing, pose and facial checks passed along with Bloodshot proxy playback. The playable model remains unchanged pending visual review.
