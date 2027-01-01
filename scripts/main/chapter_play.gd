@@ -10,6 +10,11 @@ const STEPS := [
 	"clinic","therapy","choice","exit","shop","reunion","beach","drive","offer","spare","overnight","commute",
 	"garage","clean","inspect","repair","oil","parts","test","road","return","payment","visitor","truth",
 	"day","work","memory","customer","incident","returning","hospital","ending","complete"]
+# Standing marks shared by the cutscene and the first playable frame, including skip.
+const MARKET_WILHELM := Vector3(-9.05,0.05,68.95)
+const MARKET_MATEO := Vector3(-10.32,0.05,68.95)
+const WORKSHOP_WILHELM := Vector3(11,0.08,144)
+const WORKSHOP_OFFSET := Vector3(1.4,0,0)
 const TASKS := {
 	"street": [Vector3(35.2,0.05,7.2), "Walk home from the taxi",Vector3(40,0.17,20.6)],
 	"enter": [Vector3(35,0.1,4.6), "Open the front door"],
@@ -23,9 +28,9 @@ const TASKS := {
 	"clinic": [Vector3(70,0.1,5), "Enter Dr. Ruiz’s clinic",Vector3(38,0.12,-1.2)],
 	"exit": [Vector3(70,0.1,5), "Leave the clinic",Vector3(69,0.1,1.7)],
 	"shop": [Vector3(-10.05,0.1,72.7), "Buy groceries at Colmado Navarro"],
-	"beach": [Vector3(-11,0.05,103), "Walk along the beach with Mateo",Vector3(-8.0,0.05,73)],
+	"beach": [Vector3(-11,0.05,103), "Walk along the beach with Mateo",MARKET_WILHELM],
 	"spare": [Vector3(13,0.1,119), "Rest in the spare room",Vector3(11.85,0.1,115)],
-	"clean": [Vector3(11.5,0.1,142), "Organize the workshop",Vector3(10,0.05,143)],
+	"clean": [Vector3(11.5,0.1,142), "Organize the workshop",WORKSHOP_WILHELM],
 	"inspect": [Vector3(12.4,0.1,146.8), "Inspect the customer’s vehicle"],
 	"repair": [Vector3(12.4,0.1,143), "Repair the belt and hose"],
 	"oil": [Vector3(15.6,0.1,141), "Change the oil"],
@@ -34,7 +39,7 @@ const TASKS := {
 	"road": [Vector3(0,0.1,169), "Test drive south to the marker"],
 	"return": [Vector3(0,0.1,142), "Park at the garage marker and exit [E]"],
 	"payment": [Vector3(12,0.05,146), "Collect $45 for the repair"],
-	"work": [Vector3(15,0.1,142), "Check the tools for today’s work",Vector3(10,0.05,143)]}
+	"work": [Vector3(15,0.1,142), "Check the tools for today’s work",WORKSHOP_WILHELM]}
 const N := "char_ward_nurse"
 const Motion := preload("res://scripts/character/mission_motion.gd")
 const SWITCH := Vector3(38.66,1.08,-2.02)
@@ -614,8 +619,29 @@ func _task(restoring: bool, previous_stage: String) -> void:
 		AudioManager.play_ambience("res://assets/audio/ambience/workshop_room.wav", -3)
 		_place(M, Vector3(12,0.1,142), 75)
 		return
-	# Opening the door changes only the objective. Keep walking with the same view.
-	if previous_stage == "enter" and stage == "bag" and not restoring:
+	if stage == "test":
+		sedan.repair_vehicle()
+	if stage == "shop":
+		shop_time = 0
+		market_ambience = false
+		shop_step = str(GameState.get_flag("navarro_step","produce"))
+		if shop_step not in ["followup","produce","avocados","checkout"]:
+			shop_step = "produce"
+		_shop_goal()
+	if stage == "rest":
+		lamp.show()
+	# Objective-only changes must not stop movement or switch out of first person.
+	if not restoring and TASKS.has(previous_stage) and stage in [
+		"enter","bag","rooms","hall","photo","radio","bedroom","rest",
+		"shop","inspect","repair","oil","parts","test"
+	]:
+		if stage == "enter":
+			AudioManager.play_ambience("res://assets/audio/ambience/interior_quiet.wav", -12)
+		if stage in ["inspect","repair","oil","parts"]:
+			_mission_scene.mateo_companion.show()
+		# Inspection cuts reset the rig. Restore facing and the active camera.
+		if previous_stage in ["photo","radio"]:
+			player.restore_view(player.view_state())
 		return
 	var spawn: Vector3 = info[2] if info.size() > 2 else player.global_position
 	if stage == "exit":
@@ -624,8 +650,6 @@ func _task(restoring: bool, previous_stage: String) -> void:
 		actors[W].set_seated(false)
 		actors[E].set_seated(false)
 		_place(E,Vector3(67.1,0.1,-1.95),0)
-	if stage == "rest":
-		lamp.show()
 	if stage == "clinic":
 		morning_remaining = 0
 		# Existing clinic saves have already left the house.
@@ -658,13 +682,6 @@ func _task(restoring: bool, previous_stage: String) -> void:
 	actors[W].rotation = Vector3.ZERO
 	if stage == "clinic":
 		_update_clinic_goal()
-	if stage == "shop":
-		shop_time = 0
-		market_ambience = false
-		shop_step = str(GameState.get_flag("navarro_step","produce"))
-		if shop_step not in ["followup","produce","avocados","checkout"]:
-			shop_step = "produce"
-		_shop_goal()
 	player.face_destination(target)
 	if stage in ["enter","bag","rooms","hall","photo","radio","bedroom","rest"]:
 		AudioManager.play_ambience("res://assets/audio/ambience/interior_quiet.wav", -12)
@@ -672,17 +689,15 @@ func _task(restoring: bool, previous_stage: String) -> void:
 		AudioManager.play_ambience("res://assets/audio/ambience/workshop_room.wav", -3)
 	if stage == "beach":
 		actors[M].position = Vector3.ZERO
-		_mission_scene.mateo_companion.position = spawn + Vector3(-1.3,0,0.6)
+		_mission_scene.mateo_companion.global_position = spawn + Vector3(-1.3,0,0.6) if restoring else MARKET_MATEO
 		_mission_scene.mateo_companion.visible = true
 		_mission_scene.mateo_companion.active_following = true
 		_mission_scene.mateo_companion.side_offset = Vector3(-1.3,0,0.6)
 		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -6)
-	elif stage == "shop":
-		AudioManager.play_ambience("res://assets/audio/ambience/coastal_waves.wav", -15)
-	elif stage in ["clean","inspect","repair","oil","parts","payment"]:
+	elif stage == "payment":
 		_place(M, Vector3(12,0.1,142), 75)
-	elif stage == "test":
-		sedan.repair_vehicle()
+	elif stage in ["clean","inspect","repair","oil","parts"]:
+		_place(M, WORKSHOP_WILHELM + WORKSHOP_OFFSET, 90)
 
 
 func _vector(values: Array) -> Vector3:
@@ -1339,7 +1354,7 @@ func _exchange(group: String, beats: Array) -> void:
 
 func _scene() -> void:
 	var beats := []
-	var garage := Vector3(11,0.08,144)
+	var garage := WORKSHOP_WILHELM
 	if stage in ["incident","returning"]:
 		cap.reparent(sets)
 		var items: Array = [prescription,cap]+pills+cash_notes
@@ -1382,8 +1397,8 @@ func _scene() -> void:
 			_lines(2,3,9,beats)
 		"reunion":
 			AudioManager.play_ambience("res://assets/audio/ambience/market_square.wav",-12)
-			_place(W,Vector3(-9.05,0.05,68.95),70)
-			_place(M,Vector3(-10.32,0.05,68.95),-70)
+			_place(W,MARKET_WILHELM,70)
+			_place(M,MARKET_MATEO,-70)
 			actors[M].set_gaze_target(actors[W])
 			actors[W].set_gaze_target(actors[M])
 			_lines(3,1,5,beats)
@@ -1437,7 +1452,7 @@ func _gesture(rig: Node3D, action: String, hold: float) -> void:
 
 func _garage_scene(beats: Array, origin: Vector3) -> void:
 	_place(W,origin,-90)
-	_place(M,origin + Vector3(1.4,0,0),90)
+	_place(M,origin + WORKSHOP_OFFSET,90)
 	match stage:
 		"garage":
 			_lines(4,1,5,beats)
@@ -1644,7 +1659,7 @@ func _stage_shot(sequence: String, id: String, beat: Dictionary) -> void:
 			trip.parallel().tween_property(actors[M],"rotation:y",-PI/2,0.52)
 			trip.parallel().tween_property(actors[W],"rotation:y",PI/2,0.52)
 			trip.tween_interval(0.8)
-			trip.tween_property(actors[M],"global_position",Vector3(-10.32,0.05,68.95),0.52)
+			trip.tween_property(actors[M],"global_position",MARKET_MATEO,0.52)
 			trip.parallel().tween_property(actors[M],"rotation:y",deg_to_rad(-70),0.52)
 			trip.parallel().tween_property(actors[W],"rotation:y",deg_to_rad(70),0.52)
 		"dinner":
