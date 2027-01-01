@@ -62,7 +62,11 @@ func _run() -> void:
 	var separation := true
 	var stopped := false
 	var previous: int = traffic.phase
+	var curbs := [19.95,32.05]
+	var continuous := true
+	var at_curb := true
 	for tick in 3000:
+		var before := [traffic.walkers[0].position,traffic.walkers[1].position]
 		step(1)
 		if traffic.phase==traffic.Phase.WALK:
 			if previous!=traffic.phase:
@@ -72,11 +76,20 @@ func _run() -> void:
 					safe = false
 				if car.speed==0:
 					stopped = true
+		for i in 2:
+			var pos: Vector3 = traffic.walkers[i].position
+			# 12.1 m in 8.6 s at 30 Hz, with a small allowance for curb height.
+			if pos.distance_to(before[i])>0.06:
+				continuous = false
+			if traffic.phase!=traffic.Phase.WALK and not is_equal_approx(pos.z,curbs[(i+walks)%2]):
+				at_curb = false
 		previous = traffic.phase
 		for c in traffic.cars:
 			for d in traffic.cars:
 				if c.node!=d.node and fposmod(c.s-d.s,traffic.LOOP)<6.3:
 					separation = false
+	check(continuous,"walkers move continuously across signal changes")
+	check(at_curb,"walkers wait at the arrival curb until the next crossing")
 	check(walks>=3,"repeated walk phases")
 	check(safe and stopped,"cars stop outside pedestrian phase")
 	check(separation,"queued vehicle spacing")
