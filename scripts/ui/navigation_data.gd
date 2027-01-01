@@ -19,6 +19,7 @@ const STREETS := [
 	Rect2(-5.0, 21.0, 91.0, 10.0),  # Calle de las Palmas
 ]
 
+const PALMAS_CORNER := Rect2(53,35,12,12)
 const CLINIC_WALK := Rect2(68.5,5.5,3,12.9)
 const CLINIC_COURT := Rect2(64,5.5,12,7)
 const CLINIC_BLOCK := [Rect2(49,4,10,7),Rect2(81,4,10,7)]
@@ -216,6 +217,7 @@ static func fixtures(chapter: bool) -> Array:
 
 static func _collider_rects(include_chapter_one: bool) -> Array[Rect2]:
 	var rects: Array[Rect2] = []
+	rects.append(PALMAS_CORNER.grow(PLAYER_CLEARANCE))
 	for fixture in [Rect2(73.675,6.15,0.65,1.9),Rect2(64.75,4.63,1.5,0.84),Rect2(73.75,4.63,1.5,0.84)]:
 		rects.append(fixture.grow(PLAYER_CLEARANCE))
 	for x in [65.25,74.75]:
