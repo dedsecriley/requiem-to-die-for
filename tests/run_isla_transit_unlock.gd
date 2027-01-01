@@ -73,10 +73,35 @@ func _run() -> void:
 	var wheel_before: float = transit.train_node.wheel_angle
 	var bus_z0: float = transit.bus_node.position.z
 	var train_z0: float = transit.train_node.position.z
-	transit._process(1.5)
+	transit._physics_process(1.5)
 	_check(not is_equal_approx(transit.bus_node.position.z, bus_z0), "1976 Bus shuttle must actively move")
 	_check(not is_equal_approx(transit.train_node.position.z, train_z0), "1976 Coastal Train must actively move")
 	_check(not is_equal_approx(transit.train_node.wheel_angle,wheel_before),"rail wheels rotate with distance")
+
+	# Check both directions of contact. The moving shell must yield and
+	# the player cannot walk through a stationary service either.
+	transit.set_physics_process(false)
+	var original: Vector3 = world.player.global_position
+	for kind in ["bus","train"]:
+		var cabin = transit.bus_node if kind=="bus" else transit.train_node
+		_check(cabin.passengers.size()==6 and cabin.passengers.all(func(a): return a.is_visible_in_tree()),kind+" occupied before boarding")
+		var z: float = cabin.position.z
+		var offset: float = cabin.half+2.0
+		var near_pose: Transform3D = transit._service_pose(kind,z+offset,1)
+		world.player.global_position = near_pose.origin+Vector3.UP*0.1
+		await physics_frame
+		await physics_frame
+		_check(world.player.test_move(world.player.global_transform,Vector3.FORWARD*3.0),kind+" player blocked by shell")
+		var old_phase: float = transit.phase[kind]
+		transit._scheduled(kind,0.6)
+		_check(transit.phase[kind]==old_phase and is_equal_approx(cabin.position.z,z),kind+" stops before player")
+		_check(not transit._place_service(kind,z+offset+12.0,1),kind+" sweep rejects tunnelling")
+		world.player.global_position = original
+		await physics_frame
+		await physics_frame
+		transit._scheduled(kind,0.1)
+		_check(cabin.position.z>z,kind+" resumes without jumping")
+	transit.set_physics_process(true)
 
 	# 5. Board Train from Puerto Solís -> Isla Libre, then Bus from Isla Libre -> Puerto Solís
 	var solis_train_stop: Node3D = transit.get_node("SolisTrainStop")
@@ -95,7 +120,7 @@ func _run() -> void:
 	_check(transit.travel_cam.current and transit.vehicle.passengers.size()==6,"window camera and occupied train")
 	root_scene.palmas._physics_process(0.016)
 	_check(root_scene.palmas.visible,"Palmas stays visible during transit")
-	transit._process(10.0)
+	transit._physics_process(10.0)
 	_check(is_equal_approx(transit.vehicle.doors[0][0].position.z,transit.vehicle.doors[0][1]),"doors closed during ride")
 	_check(world.player.global_position.z>18 and world.player.global_position.z<219,"intermediate train position")
 	var pos: Vector3 = world.player.global_position
@@ -104,17 +129,17 @@ func _run() -> void:
 	pause_key.pressed = true
 	root.push_input(pause_key,true)
 	_check(transit.paused_trip,"pause key")
-	transit._process(1.0)
+	transit._physics_process(1.0)
 	_check(world.player.global_position==pos,"paused journey holds position")
 	root.push_input(pause_key,true)
 	_check(not transit.paused_trip,"resume key")
 	for i in 200:
-		transit._process(0.1)
+		transit._physics_process(0.1)
 		if transit.segment==1:
 			break
 	_check(transit.segment==1 and transit.dwell>0,"train stops at Mirador")
 	for i in 600:
-		transit._process(0.1)
+		transit._physics_process(0.1)
 		if not transit.riding:
 			break
 	_check(gs.active_region=="isla_libre" and world.player.global_position.z>700,"island arrival")
@@ -129,10 +154,10 @@ func _run() -> void:
 	world.player.global_position = isla_bus_stop.global_position
 	isla_bus_stop.interact(world.player)
 	_check(transit._buy(0),"return bus ticket")
-	transit._process(12.0)
+	transit._physics_process(12.0)
 	_check(world.player.global_position.z<788 and world.player.global_position.z>219,"bus moves continuously")
 	for i in 1000:
-		transit._process(0.1)
+		transit._physics_process(0.1)
 		if not transit.riding:
 			break
 	_check(gs.active_region=="puerto_solis" and world.player.global_position.z<10,"return to terminal")
@@ -152,7 +177,7 @@ func _run() -> void:
 	root.push_input(motion,true)
 	_check(before!=transit.look,"passenger window view")
 	for i in 350:
-		transit._process(0.1)
+		transit._physics_process(0.1)
 		if transit.segment==1:
 			break
 	event.keycode = KEY_E
@@ -161,10 +186,12 @@ func _run() -> void:
 	world.get_node("ViewpointCoachStop").interact(world.player)
 	_check(transit._buy(0),"board at intermediate stop")
 	for i in 350:
-		transit._process(0.1)
+		transit._physics_process(0.1)
 		if not transit.riding:
 			break
 	_check(world.player.global_position.z<10,"return from intermediate stop")
+	for cabin in [transit.bus_node,transit.train_node]:
+		_check(cabin.passengers.size()==6 and cabin.passengers.all(func(a): return a.is_visible_in_tree()),"occupants remain after exit")
 	gs.pay_once("empty_test",gs.wallet_cents())
 	transit.board_transit("bus",0)
 	_check(not transit._buy(2) and not transit.riding,"insufficient cash")
