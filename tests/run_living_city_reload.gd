@@ -82,13 +82,13 @@ func write_fixtures() -> void:
 			check(transit.selected==kind,"board "+kind)
 			check(transit._buy(target),"ticket "+kind)
 			if kind=="train" and target==2:
-				transit._process(9.0)
+				transit._physics_process(9.0)
 				snapshot("interrupted_train")
 				var payload: Dictionary = sm.read_payload(sm.CHAPTER_AUTOSAVE)
 				check(vec(payload.world_state.position).distance_to(transit._platform(kind,origin))<0.01,"mid-trip origin")
 				check(int(payload.game_state.story_flags.personal_wallet.balance)==gs.wallet_cents(),"paid receipt durable")
 			for i in 2000:
-				transit._process(0.1)
+				transit._physics_process(0.1)
 				if not transit.riding:
 					break
 			check(not transit.riding and game.player.visible and game.player.get_parent()==parent,"ride ends")
