@@ -12,6 +12,8 @@ var stage_frames := 0
 var lines := {}
 var exit_position := Vector3.INF
 var exit_view := []
+var cut_mark := Vector3.INF
+var walk_view := []
 
 
 func _init() -> void:
@@ -52,6 +54,25 @@ func _run() -> void:
 			stage_frames = 0
 			Input.action_release("move_forward")
 			print("Stage ", stage)
+			if stage in ["reunion","garage","day"]:
+				cut_mark = game.actors[game.W].global_position
+			if stage in ["beach","clean","work"] and cut_mark.is_finite():
+				var gap: float = game.player.global_position.distance_to(cut_mark)
+				print("Cut handoff ",stage," gap ",gap)
+				if gap > 0.20:
+					push_error("Player moved away from the last standing mark at " + stage)
+					quit(1)
+					return
+				cut_mark = Vector3.INF
+			if "--continuity" in args:
+				if stage in ["street","exit","clean"]:
+					walk_view = [0.65,-0.24,true]
+					game.player.restore_view(walk_view)
+				elif stage in ["enter","bag","rooms","hall","photo","radio","bedroom","rest","shop","inspect","repair","oil","parts","test"]:
+					if not walk_view.is_empty() and (game.player.view_state() != walk_view or not game.player.fp_camera.current):
+						push_error("Lost first-person view at " + stage)
+						quit(1)
+						return
 			if stage == "payment" and previous == "return":
 				if (not exit_position.is_finite() or game.sedan.transitioning or game.sedan.is_occupied
 						or game.player.global_position.distance_to(exit_position) > 0.4
@@ -179,7 +200,7 @@ func _run() -> void:
 			if "--capture" in args and shot != stage:
 				shot = stage
 				await _capture(stage)
-			if "--walk" in args:
+			if "--walk" in args or ("--continuity" in args and stage in ["beach","work"]):
 				if not game._near(1.05):
 					if stage_frames % 30 == 0:
 						game.player.face_destination(game.target)
