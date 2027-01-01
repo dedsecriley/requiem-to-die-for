@@ -12,6 +12,35 @@ var half := 0.0
 var floor_y := 0.0
 var wheel_hubs: Array[Node3D] = []
 var wheel_angle := 0.0
+var hull := AnimatableBody3D.new()
+var volume := BoxShape3D.new()
+var center := Vector3.ZERO
+
+func set_service_active(active: bool) -> void:
+	hull.collision_layer = 4 if active else 0
+	if active and passengers.is_empty():
+		occupy()
+		vacate()
+
+func clear_to(target: Transform3D, excluded: Array[RID], seek := false) -> bool:
+	# Sweep the actual shell through pedestrians and vehicles. Ground and
+	# platform support belong to layer 1 and must not stop a route.
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = volume
+	q.collision_mask = 2 | 4
+	q.margin = 0.08
+	q.exclude = excluded + [hull.get_rid()]
+	var space := get_world_3d().direct_space_state
+	q.transform = target.translated_local(center)
+	if not space.intersect_shape(q,1).is_empty():
+		return false
+	if seek:
+		return true
+	var end := q.transform.origin
+	q.transform = global_transform.translated_local(center)
+	q.motion = end - q.transform.origin
+	return q.motion.length_squared() < 0.000001 or space.cast_motion(q)[0] >= 1.0
+
 
 func material(key: String) -> StandardMaterial3D:
 	if fabrics.has(key):
@@ -83,6 +112,17 @@ func build(is_train: bool) -> void:
 	var w := 1.43 if rail else 1.22
 	var paint := "90392d" if rail else "185559"
 	var top := floor_y+2.14
+	hull.name = "ServiceHull"
+	hull.sync_to_physics = false
+	hull.collision_layer = 0
+	hull.collision_mask = 0
+	add_child(hull)
+	center.y = (top + 0.18 + 0.10) / 2
+	volume.size = Vector3(2*w + 0.12, top + 0.18 - 0.10, half*2 + 0.24)
+	var shape := CollisionShape3D.new()
+	shape.shape = volume
+	shape.position = center
+	hull.add_child(shape)
 	part(Vector3(0,floor_y-0.23,0),Vector3(w*1.96,0.42,half*2),"303537")
 	part(Vector3(0,floor_y,0),Vector3(w*2,0.06,half*2),"rubber_tiles")
 	part(Vector3(0,top,0),Vector3(w*2+0.08,0.12,half*2+0.1),"ebdbbe")
@@ -225,6 +265,9 @@ func perform(t: float) -> void:
 
 func vacate() -> void:
 	cabin_light.hide()
+	# Retain the driver and riders when Wilhelm leaves. Freeze the seated
+	# poses outside the ride to avoid ticking twelve additional rigs.
+	perform(0.0)
+	crew.play_animation("Idle")
 	for actor in passengers:
-		actor.hide()
 		actor.process_mode = Node.PROCESS_MODE_DISABLED
