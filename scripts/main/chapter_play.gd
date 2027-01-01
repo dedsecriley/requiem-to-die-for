@@ -13,7 +13,7 @@ const STEPS := [
 const TASKS := {
 	"street": [Vector3(35.2,0.05,7.2), "Walk home from the taxi",Vector3(40,0.17,20.6)],
 	"enter": [Vector3(35,0.1,4.6), "Open the front door"],
-	"bag": [Vector3(33.4,0.1,2.6), "Put down the duffel", Vector3(34.9,0.1,3.2)],
+	"bag": [Vector3(33.4,0.1,2.6), "Put down the duffel"],
 	"rooms": [Vector3(30,0.1,0), "Explore the kitchen"],
 	"hall": [Vector3(33.5,0.1,0.8), "Return to the living room"],
 	"photo": [Vector3(35.1,0.1,-2.45), "Inspect the photograph"],
@@ -487,7 +487,7 @@ func _enter(id: String, restoring := false) -> void:
 		cinematic_camera.look_at(focus)
 		_show_choices()
 	elif TASKS.has(stage):
-		_task(restoring)
+		_task(restoring, previous_stage)
 	else:
 		_scene()
 	if restoring:
@@ -601,7 +601,7 @@ func travel_to_region(region: String, stop_id: String = "island_station") -> boo
 	return true
 
 
-func _task(restoring: bool) -> void:
+func _task(restoring: bool, previous_stage: String) -> void:
 	var info: Array = TASKS[stage]
 	target = info[0]
 	var text: String = info[1]
@@ -609,6 +609,9 @@ func _task(restoring: bool) -> void:
 	var auto := driving or stage in ["street","rooms","hall","bedroom","beach","exit"]
 	_mission_scene.chapter_goal = {"point":target,"label":text}
 	MissionManager.set_objective(text + ("" if auto else "  ·  [E]"))
+	# Opening the door changes only the objective. Keep walking with the same view.
+	if previous_stage == "enter" and stage == "bag" and not restoring:
+		return
 	var spawn: Vector3 = info[2] if info.size() > 2 else player.global_position
 	if stage == "exit":
 		if not GameState.get_flag("medicine_collected"):
