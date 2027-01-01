@@ -25,3 +25,7 @@ Game Studio projects/requiem/review/mateo contains the rebuilt studio and worksh
 ## 2027-01-01 • Mateo • refinement of approved 01A and 01B
 
 User reported a wig-like hairline, unnatural eyes and shirt flare through the belt. Compare rendered forehead roots and iris highlights at full resolution. Inspect the belt with raised arms as well as at rest. Check the animated cloth surface in belt space across the complete take. Do not infer cloth clearance from a motion proxy.
+
+## 2027-01-01 • Mateo review accepted • Wilhelm selected next
+
+User accepted the latest Mateo review and requested the main protagonist next. Preserve Mateo's review files. For char_wilhelm, use art/turnarounds/char_wilhelm_turnaround.png as the original reference. The everyday and field kits both use 62 joints and WilhelmPortrait. Keep his identity consistent in both. The older char_wilhelm.glb is a separate 27-joint fallback. Check the project's facial shader, glasses alignment and existing clips before any future rig substitution.
