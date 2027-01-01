@@ -51,7 +51,13 @@ func _on_flag_changed(flag_name: String, _val: Variant) -> void:
 func _sync_unlock_state() -> void:
 	_unlocked = GameState.is_isla_libre_unlocked()
 	visible = _unlocked
-	set_process(_unlocked)
+	set_physics_process(_unlocked)
+	for kind in ["bus","train"]:
+		var coach := bus_node if kind=="bus" else train_node
+		coach.set_service_active(false)
+		coach.visible = false
+		if _unlocked:
+			_scheduled(kind,0.0,true)
 	for body in platforms:
 		body.collision_layer = 1 if _unlocked else 0
 
@@ -276,15 +282,28 @@ func _motion(kind: String,a: int,b: int,t: float) -> float:
 	var d := (travel*travel/10.0 if travel<5 else travel-2.5)/(total-5.0)
 	return lerpf(_z(kind,a),_z(kind,b),d if u<=total/2 else 1.0-d)
 
-func _place_service(kind: String,z: float,dir: int) -> void:
-	var node := train_node if kind=="train" else bus_node
+func _service_pose(kind: String,z: float,dir: int) -> Transform3D:
 	var p := _track(z) if kind=="train" else Vector3(-1.85*dir,_height(z)+0.06,z)
 	var ahead := _track(z+dir) if kind=="train" else Vector3(p.x,_height(z+dir)+0.06,z+dir)
-	var distance: float = node.position.distance_to(p)
+	return Transform3D(Basis.looking_at(ahead-p),p)
+
+func _place_service(kind: String,z: float,dir: int,seek := false) -> bool:
+	var node := train_node if kind=="train" else bus_node
+	var pose := _service_pose(kind,z,dir)
+	var excluded: Array[RID] = []
+	if riding and kind==selected:
+		excluded.append(player.get_rid())
+	if not node.clear_to(global_transform * pose,excluded,seek or node.hull.collision_layer==0):
+		return false
+	if node.hull.collision_layer==0:
+		node.set_service_active(true)
+		node.visible = true
+	var distance: float = node.position.distance_to(pose.origin)
 	# Timetable seeks can reposition a service; the visible rotation is
 	# modulo one turn rather than accumulated unbounded angles.
 	node.roll_wheels(distance)
-	node.transform = Transform3D(Basis.looking_at(ahead-p),p)
+	node.transform = pose
+	return true
 
 func _departures(kind: String) -> Array:
 	var times := []
@@ -296,15 +315,17 @@ func _departures(kind: String) -> Array:
 	times.append([0,1,t])
 	return times
 
-func _scheduled(kind: String,delta: float) -> void:
+func _scheduled(kind: String,delta: float,seek := false) -> void:
 	var times := _departures(kind)
-	phase[kind] = fposmod(phase[kind]+delta,times[-1][2])
+	var upcoming := fposmod(phase[kind]+delta,times[-1][2])
 	for i in 4:
-		if phase[kind]<times[i+1][2]:
+		if upcoming<times[i+1][2]:
 			var a: int = times[i][0]
 			var dir: int = times[i][1]
-			var local_time: float = phase[kind]-times[i][2]
-			_place_service(kind,_motion(kind,a,a+dir,local_time-DWELL),dir)
+			var local_time: float = upcoming-times[i][2]
+			if not _place_service(kind,_motion(kind,a,a+dir,local_time-DWELL),dir,seek):
+				return
+			phase[kind] = upcoming
 			var coach := train_node if kind=="train" else bus_node
 			coach.slide(smoothstep(0,0.65,minf(local_time,DWELL-local_time)))
 			break
@@ -341,6 +362,13 @@ func _menu() -> void:
 func _buy(to: int) -> bool:
 	if selected=="" or riding or to==origin or to<0 or to>2:
 		return false
+	var coach := train_node if selected=="train" else bus_node
+	var pose := _service_pose(selected,_z(selected,origin),signi(to-origin))
+	var no_exclusions: Array[RID] = []
+	if not coach.clear_to(global_transform * pose,no_exclusions,true):
+		denied = true
+		panel.text = "Stop obstructed.   [Esc] Cancel and try again"
+		return false
 	var old_wallet: Dictionary = GameState.get_flag("personal_wallet", {"balance":1800,"paid":{}}).duplicate(true)
 	var old_serial := int(GameState.get_flag("coastal_ticket",0))
 	var serial := old_serial+1
@@ -362,10 +390,10 @@ func _buy(to: int) -> bool:
 	direction = signi(to-origin)
 	segment = origin
 	var wait := _wait_for(to)
-	_scheduled(selected,wait)
+	_scheduled(selected,wait,true)
 	TimeWeatherManager.advance_time(wait*TimeWeatherManager.time_scale_hours_per_sec)
 	vehicle = train_node if selected=="train" else bus_node
-	_place_service(selected,_z(selected,origin),direction)
+	_place_service(selected,_z(selected,origin),direction,true)
 	vehicle.occupy()
 	vehicle.reset_physics_interpolation()
 	riding = true
@@ -416,6 +444,11 @@ func _ride(dt: float) -> void:
 		var spent := minf(dt,dwell)
 		dwell -= spent
 		dt -= spent
+	var next_stop := segment+direction
+	var next_z := _motion(selected,segment,next_stop,elapsed+dt)
+	if not _place_service(selected,next_z,direction):
+		panel.text = "Waiting for the route to clear   ·   Esc pauses"
+		return
 	elapsed += dt
 	staff_time += dt
 	vehicle.perform(staff_time)
@@ -435,7 +468,6 @@ func _ride(dt: float) -> void:
 		stop = segment+direction
 		duration = _duration(selected,segment,stop)
 	var z := _motion(selected,segment,stop,elapsed)
-	_place_service(selected,z,direction)
 	player.global_position = vehicle.global_position+Vector3.UP*vehicle.floor_y
 	travel_cam.rotation = Vector3(tilt,look,0)
 	var status := "Next · %s    %d m    ·    %ds" % [NAMES[stop],ceili(absf(z-_z(selected,stop))),ceili(duration-elapsed)]
@@ -482,7 +514,7 @@ func _finish(index: int) -> void:
 	if paid and scene.get("stage")=="complete" and scene.has_method("_save_stage"):
 		scene._save_stage()
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not _unlocked or paused_trip:
 		return
 	for kind in ["bus","train"]:
